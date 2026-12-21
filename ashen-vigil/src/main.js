@@ -42,6 +42,7 @@ class Game {
     const [, knight, warden, hits, ui] = await Promise.all([this.world.init(), loadFighter('./assets/characters/knight.glb', 'knight'), loadFighter('./assets/characters/boss.glb', 'boss'), data, loadUI((s) => this.apply(s)), this.audio.load()]);
     this.ui = ui;
     this.world.scene.add(knight.root, warden.root);
+    this.world.lightByFire(this.world.scene);
     this.fx = new Effects(this.world.scene, this.world.pixel);
     this.player = new Player(this, knight, hits);
     this.boss = new Boss(this, warden, hits);
@@ -159,6 +160,7 @@ class Game {
     this.fx.update(dt);
     this.camera(real);
     w.focus.lerpVectors(p.pos, b.pos, 0.4);
+    w.feet.value[0].set(p.pos.x, p.pos.z, 0.55); w.feet.value[1].set(b.pos.x, b.pos.z, b.height > 0.1 ? 1.6 : 0.95);
     // In front of the chest, so the glow lights the floor and the knight more than the boss's own cape.
     w.bossLight.position.set(b.pos.x + Math.sin(b.yaw) * 1.9, 1.1, b.pos.z + Math.cos(b.yaw) * 1.9); w.bossLight.intensity = b.glow * 2.2;
     w.flash.intensity *= Math.exp(-14 * real);
