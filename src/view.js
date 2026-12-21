@@ -1,0 +1,186 @@
+import * as T from 'three';
+import {grain,makeSky} from './sky.js';
+import {makeResolve} from './resolve.js';
+import {surfaces} from './surface.js';
+import {canvas,masonry,rnd,clamp} from './carve.js';
+import {buildStreet} from './street.js';
+import {dawn} from './dawn.js';
+
+const v=new T.Vector3(),forward=new T.Vector3(),aim=new T.Vector3();
+function haloTexture(){
+ return canvas(192,192,c=>{
+  const g=c.createRadialGradient(96,96,0,96,96,96);
+  for(let [r,alpha] of [[0,1],[.034,.945],[.097,.61],[.206,.302],[.41,.138],[.73,.039],[1,0]])g.addColorStop(r,'rgba(255,255,255,'+alpha+')');
+  c.fillStyle=g;c.fillRect(0,0,192,192);
+ });
+}
+function glow(map,col,size,weight=.65){
+ const clone=new T.Sprite(new T.SpriteMaterial({map,color:col,opacity:weight,transparent:true,blending:T.AdditiveBlending,depthWrite:false,rotation:0}));
+ clone.scale.setScalar(size);return clone;
+}
+function atmosphere(w,noise){
+ const r=rnd(w.room?45:91);
+ const positions=[],params=[],colors=[];
+ const count=w.room?550:1050;
+ for(let i=0;i<count;i++){
+  const x=w.yard?(r()-.5)*24:w.room?r()*40:r()*64,y=r()*(w.room?6:9),z=w.yard?(r()-.5)*20:w.room?r()*20:r()*28+5;
+  positions.push(x,y,z);params.push(r(),r(),r());
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('param',new T.Float32BufferAttribute(params,3));
+ const u={time:{value:0},rain:{value:w.room?0:1}};
+ const points=new T.Points(g,new T.ShaderMaterial({
+  uniforms:u,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  vertexShader:`attribute vec3 param;uniform float time,rain;varying float strength;void main(){
+    vec3 p=position;
+    p.x+=sin(time*.61+param.y*41.)*.26;p.z+=cos(time*.65+param.x*23.)*.32;
+    p.y=mod(p.y+90.-time*(rain>.5?2.16+param.x:.124),rain>.5?9.:6.);
+    vec4 mv=modelViewMatrix*vec4(p,1.);
+    gl_Position=projectionMatrix*mv;
+    gl_PointSize=clamp(23.*(.4+param.z)/max(1.,-mv.z),1.,6.);
+    strength=(.25+param.x*.6)*(1.-smoothstep(1.,20.,-mv.z))*(.53+.37*sin(time*1.6+param.y*91.));
+  }`,fragmentShader:`uniform float rain; varying float strength;
+   void main(){vec2 p=gl_PointCoord-.5;p.x*=1.+rain*2.7;
+    gl_FragColor=vec4(mix(vec3(1.,.75,.39),vec3(.69,.78,.9),rain),strength*(1.-smoothstep(.085,.51,length(p))));}`
+ }));points.frustumCulled=false;w.root.add(points);
+ let mist;
+ if(!w.room){
+  const count=w.yard?6:32,plane=new T.PlaneGeometry(1,1);
+  const a=new T.InstancedBufferGeometry();a.index=plane.index;a.attributes=plane.attributes;a.instanceCount=count;
+  const clouds=[];
+  for(let i=0;i<count;i++)clouds.push(w.yard?(r()-.5)*19:r()*96-8,(w.yard?.86:.66)+r()*.714,w.yard?(r()-.5)*18:(i%4?18.9+r()*2.9:8.6+r()*21),r()*23.94);
+  a.setAttribute('fumes',new T.InstancedBufferAttribute(new Float32Array(clouds),4));
+  mist=new T.Mesh(a,new T.ShaderMaterial({
+   transparent:true,depthWrite:false,uniforms:{time:u.time,grain:{value:noise}},
+   vertexShader:`attribute vec4 fumes;varying vec3 v;varying float far;uniform float time;
+    void main(){v=vec3(uv,fumes.w);vec3 p=fumes.xyz;p.x+=sin(time*.11+v.z)*2.7;
+      vec4 mv=modelViewMatrix*vec4(p,1.);
+      mv.xy+=position.xy*vec2(12.,3.2);
+      far=smoothstep(2.,11.,-mv.z);
+      gl_Position=projectionMatrix*mv;}`,
+   fragmentShader:`varying vec3 v;varying float far;uniform sampler2D grain;uniform float time;
+    void main(){ vec2 p=v.xy-.5;float s=1.-smoothstep(.086,.496,length(p));
+     float f=texture2D(grain,vec2(p.x*.029+v.z+time*.00081,p.y*.013+v.z)).r;
+     f+=.45*texture2D(grain,vec2(p.x*.065-v.z,p.y*.029+time*.00094)).r;
+     gl_FragColor=vec4(.47,.523,.506,s*far*.23*smoothstep(.32,1.26,f));}`
+  }));
+  mist.frustumCulled=false;w.root.add(mist);
+ }
+ return time=>u.time.value=time;
+}
+export function createView(canvasNode){
+ const renderer=new T.WebGLRenderer({canvas:canvasNode,antialias:false,powerPreference:'high-performance'});
+ renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.09;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(51,1,.047,193);
+ scene.fog=new T.FogExp2(0x899698,.021);
+ const noise=grain(),sky=makeSky(scene,renderer,noise),resolve=makeResolve(renderer),material=masonry(noise),ground=surfaces(renderer,noise),flare=haloTexture();
+ const sun=new T.DirectionalLight(0xffdaaa,3.54);
+ sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.normalBias=.023;sun.shadow.bias=-.0002;
+ Object.assign(sun.shadow.camera,{left:-14,right:14,bottom:-14,top:14,near:1,far:93});
+ const hemi=new T.HemisphereLight(0xb8d4ff,0x896650,1.38);
+ const fill=new T.DirectionalLight(0xb7d2fa,.84);fill.position.set(-5,7,5);
+ const points=Array.from({length:3},()=>new T.PointLight(0xffb050,6,6.37,1.58));
+ const palm=new T.PointLight(0xffae51,2.1,3.05,1.7),lampglow=glow(flare,0xff9832,1.09,.86);
+ scene.add(sun,sun.target,hemi,fill,...points,palm,lampglow);
+ const sunlight=new T.Vector3(35,21,6);
+ const worlds={},capacity={high:1080,medium:810,low:570};
+ let world,hero,force=true,viewport='auto',panel=true,frame=0,lastHeight=0,auto=720;
+ let measured=0,span=0,damp=0;
+ function add(w){
+  if(!w.root)throw Error('World missing root');
+  worlds[w.id]=w;
+  w.flares=(w.lamps||[]).map(([x,y,z,lum,col])=>{
+   const spread=w.room?2.06:3.26;
+   const glowball=glow(flare,col||0xffb565,spread,w.room?.56:.71);
+   w.root.add(glowball);
+   return {x,y,z,lum:lum??4,col:col??0xffb565,glowball,d:0};
+  });
+  w.ranked=w.flares.slice();
+  w.air=atmosphere(w,noise);if(w.id==='ashgrove')w.dawn=dawn(w,noise);ground.add(w);
+  return w;
+ }
+ function show(w){
+  if(typeof w==='string')w=worlds[w];
+  if(world===w)return;
+  if(world)scene.remove(world.root);
+  world=w;scene.add(w.root);
+  const room=w.room;
+  sky.visible=!room;
+  scene.fog.color.set(room?0x53676a:0x84959b);scene.fog.density=room?.032:w.yard?.032:.019;
+  scene.environmentIntensity=room?.47:.79;
+  sun.color.set(room?0xffdda3:0xffd49b);sun.intensity=room?1.57:3.52;
+  hemi.intensity=room?1.04:1.55;fill.intensity=room?.58:.93;
+  if(room)sunlight.set(16,26,-26);else sunlight.set(35,21,6);
+  force=true;
+ }
+ function resize(mode=viewport,isTitle=panel){
+  viewport=mode;panel=isTitle;
+  const ratio=innerWidth/innerHeight,max=capacity[mode]||(isTitle?902:auto);
+  camera.aspect=ratio;camera.updateProjectionMatrix();
+  const h=Math.round(Math.min(innerHeight*devicePixelRatio,max,Math.sqrt(max*max*1.86/ratio))),w=Math.round(h*ratio);
+  const ms=mode==='high'||(isTitle&&mode!=='low');
+  renderer.setSize(w,h,false);resolve.resize(w,h,ms);
+  let mul=mode==='low'?.35:ms?.596:.456;
+  ground.resize(w*mul,h*mul);force=true;lastHeight=h;
+  measured=0;span=0;damp=24;
+ }
+ function draw(dt,time,focus,vision=0,localHero=hero,portrait=false,adapt=true){
+  const eye=camera.position;
+  camera.updateMatrixWorld();camera.getWorldDirection(forward);
+  const player=localHero?.root.position||focus;
+  world.update?.(dt,time);world.air(time);world.dawn?.(time);sky.material.uniforms.dawn.value=time;
+  if(portrait){
+   palm.position.copy(camera.position).addScaledVector(forward,.93);
+   palm.position.y+=.59;palm.position.x+=forward.z*.48;palm.position.z-=forward.x*.48;
+   palm.color.set(0xffddb5);palm.intensity=2.76;lampglow.visible=false;
+  }else if(localHero?.lantern&&localHero.root.visible){
+   localHero.lantern.getWorldPosition(palm.position);
+   lampglow.position.copy(palm.position).addScaledVector(forward,-.123);
+   palm.intensity=(1.74+.11*Math.sin(time*8.46))*(world.room?1.12:.9);palm.color.set(vision>.45?0x68fffa:0xffae58);
+   lampglow.material.color.copy(palm.color);lampglow.visible=true;
+  }else {palm.intensity=0;lampglow.visible=false}
+  let idx=0;
+  aim.copy(focus).addScaledVector(forward,2.646);
+  for(const a of world.flares){
+   v.set(a.x,a.y,a.z);
+   a.d=v.distanceToSquared(aim);const off=world.room?.274:.484;
+   // Keep the entire halo on the camera side of the glass, including when
+   // examining the lamp from below. Offset along this lamp's own sightline.
+   a.glowball.position.copy(v).lerp(eye,Math.min(.52,off/Math.max(.05,v.distanceTo(eye))));
+   a.glowball.material.opacity=clamp(eye.distanceTo(v)*.52-.265,0,1)*(world.room?.61:.844)*(.977+.023*Math.sin(time*5.61+idx));
+   idx++;
+  }
+  world.ranked.sort((a,b)=>a.d-b.d);
+  for(let i=0;i<points.length;i++){
+   const l=points[i],a=world.ranked[i];if(!a){l.intensity=0;continue}
+   l.position.set(a.x,a.y-.16,a.z);l.color.set(a.col);l.intensity=a.lum*(world.room?1.17:1.74)*clamp((200-a.d)/80,0,1);
+  }
+  if(force||frame%2===0){
+   const b=world.room?1.5:3.2;
+   sun.target.position.set(Math.round((focus.x+b*forward.x)*5)/5,0,Math.round((focus.z+b*forward.z)*5)/5);
+   sun.position.copy(sun.target.position).add(sunlight);
+  }
+  renderer.shadowMap.needsUpdate=false;
+  const stride=panel||portrait||!adapt?6:2;
+  ground.update(scene,camera,world,time,player,force||frame%stride===1);
+  renderer.shadowMap.needsUpdate=force||frame%stride===0;
+  resolve.draw(scene,camera,vision,time);
+  frame++;force=false;
+  if(adapt&&!panel&&viewport==='auto'&&dt>0&&dt<.19){
+   if(damp)damp--;
+   else{
+    span+=dt;
+    if(++measured===54){
+     const ms=span*1000/measured;
+     let adj=clamp(auto+(ms>29?-78:ms<18.5?54:0),540,937);
+     if(auto!==adj){auto=adj;resize()}
+     measured=0;span=0;
+    }
+   }
+  }
+ }
+ resize();
+ return {renderer,camera,material,scene,draw,resize,add,show,worlds,ground,
+  force(){force=true},get world(){return world},get height(){return lastHeight},
+  setHero(h){hero=h},street(){return worlds.ashgrove||add(buildStreet(material))}};
+}

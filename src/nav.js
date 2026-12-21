@@ -1,0 +1,125 @@
+import {db,has} from './case.js';
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+export const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
+const sq=(a,b,c,d)=>(a-c)**2+(b-d)**2;
+export const reach=(p,a)=>Math.hypot(p.x-a.x,p.z-a.z);
+const heights={exit:1.75,lamp_bridge:2.55,seal:.44,rules:1.61,medkit:1.31,cot:.86};
+const reachById={marlowe:3.26,holt:3.15,barnaby:3.16,exit:2.08,lamp_bridge:2.33,seal:2.12,rules:2.48,medkit:1.95,cot:1.92};
+export function places(map){
+ const d=db.maps[map],scale=map==='revier'?1.3:2;
+ return [...d.npcs,...d.interactables].map(a=>{
+  const [u,v]=a.tile;
+  return {...a,npc:!!db.np[a.id],x:u*scale,z:v*scale,h:heights[a.id]??1.965,r:reachById[a.id]||2.26};
+ });
+}
+export function solids(map,extra=[]){
+ const blocks=extra.slice();
+ if(map==='revier'){
+  const rows=db.maps.revier.rows;
+  for(let j=0;j<rows.length;j++)for(let i=0;i<rows[j].length;i++){
+   const k=rows[j][i],h={I:9,H:4,B:3.6,T:1.02,E:8}[k];
+   if(h)blocks.push([(i-.5)*1.3,(j-.5)*1.3,(i+.5)*1.3,(j+.5)*1.3,h]);
+  }
+  blocks.push([1,1.16,37,2.035,9]);
+ }
+ for(let a of places(map))if(a.npc)blocks.push([a.x-.194,a.z-.194,a.x+.194,a.z+.194,1.69,a.id]);
+ return blocks;
+}
+export function nearby(state,world,p,vision,yaw,priority=null){
+ let best,score=1e3;
+ for(let a of world.places){
+  if(a.hidden&&!vision&&!has(state,a.clue))continue;
+  const d=reach(p,a);if(d>a.r)continue;
+  if(a.id==='exit'&&!world.room&&p.x>1.61&&Math.sin(yaw)>.2)continue;
+  const look=d>.07?(Math.sin(yaw)*(a.x-p.x)+Math.cos(yaw)*(a.z-p.z))/d:1;
+  let rank=d*.60+(1-look)*.33;
+  if(a.id===priority)rank-=2.2;
+  if(a.id==='seal'&&vision&&!has(state,a.clue))rank-=2;
+  if(a.clue&&has(state,a.clue))rank+=.8;
+  if(a.id==='barnaby'&&p.z<13)continue;
+  if(rank<score){score=rank;best=a}
+ }
+ return best;
+}
+export class Walk{
+ constructor(solids,room){
+  this.room=room;this.solids=solids;this.bounds=room?[1.02,2.35,36.57,18.271]:[.022,6.39,57.22,31.61];
+  this.bins=new Map();
+  for(let q of solids){
+   const [x,z,r,b]=q;
+   for(let i=Math.floor((x-1)*.5);i<=Math.floor((r+1)*.5);i++)for(let j=Math.floor((z-1)*.5);j<=Math.floor((b+1)*.5);j++){
+    const id=i+128*j;if(!this.bins.has(id))this.bins.set(id,[]);this.bins.get(id).push(q);
+   }
+  }
+ }
+ valid(x,z,rad=.295){
+  const [a,b,c,d]=this.bounds;
+  if(x<a||z<b||x>c||z>d)return false;
+  if(!this.room&&z>15.91&&z<24.277&&(x<36.26||x>41.731))return false;
+  if(!this.room&&z>23.65&&x<24.07)return false;
+  const bin=this.bins.get(Math.floor(x*.5)+128*Math.floor(z*.5));
+  if(bin)for(let [l,t,r,b] of bin){
+   if(sq(x,z,clamp(x,l,r),clamp(z,t,b))<rad*rad)return false;
+  }
+  return true;
+ }
+ move(p,dx,dz){
+  const steps=Math.ceil(Math.hypot(dx,dz)/.095);
+  for(let i=0;i<steps;i++){
+   if(this.valid(p.x+dx/steps,p.z))p.x+=dx/steps;
+   if(this.valid(p.x,p.z+dz/steps))p.z+=dz/steps;
+  }
+ }
+ // Analytic ray / expanded-box intersection for the camera spring arm.
+ ray(x,y,z,dx,dy,dz,ignore=null,r=.126){
+  let limit=1;
+  for(let [a,b,c,d,h,id] of this.solids){
+   if((ignore&&id===ignore)||h+r<Math.min(y,y+dy)||a-r>Math.max(x,x+dx)||b-r>Math.max(z,z+dz)||c+r<Math.min(x,x+dx)||d+r<Math.min(z,z+dz))continue;
+   const nearX=((dx>0?a-r:c+r)-x)/(dx||-1e-8),nearZ=((dz>0?b-r:d+r)-z)/(dz||-1e-8);
+   const farX=((dx>0?c+r:a-r)-x)/(dx||-1e-8),farZ=((dz>0?d+r:b-r)-z)/(dz||-1e-8);
+   const near=Math.max(nearX,nearZ,dy<0?(h+r-y)/dy:0,0),far=Math.min(farX,farZ,dy>0?(h+r-y)/dy:1);
+   if(near<limit&&near<=far&&far>=0)limit=near;
+  }
+  return limit;
+ }
+ clear(x,z,a,b,r=.334){
+  const n=Math.max(Math.ceil(Math.hypot(a-x,b-z)/.105),1);
+  for(let i=1;i<=n;i++)if(!this.valid(x+(a-x)*i/n,z+(b-z)*i/n,r))return false;
+  return true;
+ }
+ route(p,goal){
+  // Optional assisted walking uses the exact same colliders as manual input.
+  if(reach(p,goal)<goal.r-.09)return [];
+  const step=.265,width=512,offset=256;
+  const id=(i,j)=>i+offset+(j+offset)*width;
+  const open=[],seen=new Set(),cost=new Map();
+  const offer=n=>{
+   const k=id(n.i,n.j);if(seen.has(k)||(cost.get(k)??Infinity)<=n.g)return;
+   if(Math.abs(n.i)>255||Math.abs(n.j)>255)return;
+   cost.set(k,n.g);n.d=reach(n,goal);n.f=n.d+n.g;
+   let a=0,b=open.length;
+   while(a<b){const m=a+b>>1;if(open[m].f>n.f)a=m+1;else b=m}
+   open.splice(a,0,n);
+  };
+  offer({x:p.x,z:p.z,i:0,j:0,g:0});
+  let end,best=Infinity;
+  for(let iter=0;open.length&&iter<24000;iter++){
+   const node=open.pop(),k=id(node.i,node.j);if(seen.has(k))continue;
+   seen.add(k);
+   if(node.d<goal.r-.105&&node.d<best){end=node;best=node.d}
+   if(node.d<Math.min(goal.r-.27,goal.npc||goal.id==='seal'?1.67:1.129))break;
+   if(end&&node.f>end.f+2)break;
+   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+    if(i===0&&j===0||seen.has(id(node.i+i,node.j+j)))continue;
+    const x=node.x+step*i,z=node.z+step*j;
+    if(!this.valid(x,z,.337))continue;
+    if(i&&j&&!this.valid((x+node.x)*.5,(z+node.z)*.5,.341))continue;
+    offer({i:node.i+i,j:node.j+j,g:node.g+Math.hypot(i,j)*step,prev:node,x,z});
+   }
+  }
+  if(!end)return null;
+  let route=[];
+  while(end.prev){route.push({x:end.x,z:end.z});let test=end.prev;while(test.prev&&this.clear(test.prev.x,test.prev.z,end.x,end.z))test=test.prev;end=test}
+  return route.reverse();
+ }
+}

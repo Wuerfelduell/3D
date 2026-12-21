@@ -1,0 +1,120 @@
+import {choose,tr,db,facts,sources,nextStep,certain} from './case.js';
+import {icon,crest} from './icons.js';
+import atlas from '../data/Kettlegate.png';
+const roman=['I','II','III','IV','V','VI'];
+const keys=(a,b,extra='')=>'<span class="guide '+extra+'"><kbd>'+a+'</kbd>'+b+'</span>';
+const time=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const button=(act,body,cls='',attrs='')=>'<button type="button" class="'+cls+'" data-act="'+act+'" '+attrs+'>'+body+'</button>';
+const primary=(act,label)=>button(act,label,'primary');
+const round=(act,glyph,label)=>button(act,icon(glyph),'round','title="'+label+'" aria-label="'+label+'"');
+const rule='<div class="separator"></div>';
+const cap=s=>'<div class="label">'+s+'</div>';
+const prose=s=>'<div class="prose '+(s.length>435?'compact':'')+'">'+s+'</div>';
+const next=(act,label)=>button(act,label+icon('arrow'),'action');
+const pane=(type,body,wide=false)=>'<section class="wash '+type+' fade'+(wide?'':' center')+'"><article class="interactive rise">'+body+'</article></section>';
+export function paint(g){
+ const s=g.s,lang=g.lang,t=(a,b)=>choose(lang,a,b),l=s=>tr(lang,s);
+ const en=lang==='en',resume=t('Fortsetzen','Continue'),start=t('Neues Spiel','New game'),menu=t('Hauptmenü','Main menu'),more=t('Weiter','Continue'),close=t('Schließen','Close'),hint=t('Hinweis','Hint'),talk=t('Sprechen','Talk'),caseTitle=t('Die erloschene Laterne','The extinguished lamp'),notebook=t('Notizbuch','Notebook'),fall=t('Fall I','Case I'),objective=nextStep(s,lang),spirit=t('Geistsicht','Spirit Sight'),approach=t('Zum Ziel','Follow lead'),play=g.mode==='play',home=g.mode==='title';
+ const sound=g.audio.enabled;
+ g.tools.innerHTML=home||play?
+  (home?button('lang',(en?'<span>DE</span><i>/</i><b>EN</b>':'<b>DE</b><i>/</i><span>EN</span>'),'round lang','title="Deutsch / English" aria-label="Deutsch / English"'):'')+
+  round('sound',sound?'volume':'mute',sound?t('Ton ausschalten','Mute'):t('Ton einschalten','Unmute'))+
+  round('full','full',t('Vollbild','Full screen'))+round('pause','settings',t('Einstellungen','Settings')):'';
+ g.tools.hidden=g.paused;
+ g.hud.hidden=!play;g.ui.innerHTML='';
+ g.modal.hidden=!g.paused;g.duelNode.hidden=g.mode!=='duel';
+ document.body.dataset.mode=g.mode;document.body.dataset.location=g.mode==='duel'?'yard':home?'ashgrove':s.map;
+ document.body.dataset.dialogue=g.mode==='talk'?g.convo.ref:'';
+ document.body.dataset.goal=objective.target||'';
+ document.body.dataset.clues=s.clues.length;document.body.dataset.links=s.links.length;
+ document.documentElement.lang=lang;
+ const html=content=>g.ui.innerHTML=content;
+ switch(g.mode){
+  case 'title':{
+   const saves=g.saved;
+   html('<section class="wash title fade"><div class="mast rise">'+crest()+'<h1>Nebelakten</h1><div class="subtitle">Kettlegate</div></div>'+
+     '<div class="actions rise">'+cap(fall)+'<h3>'+caseTitle+'</h3>'+
+     (saves?primary('continue',resume)+button('new',icon('note')+start,'action pale'):primary('new',start))+
+     '</div><div class="edge">'+button('help',icon('hint')+t('Steuerung','Controls'),'action pale')+'</div><div class="corner">'+t('Spielprobe','Playtest')+'  ·  01</div></section>');break;
+  }
+  case 'confirm':html(pane('paper-note',cap(fall)+'<h2>'+start+'</h2>'+prose(t('Damit ersetzt du den Spielstand dieser 3D-Spielprobe.','This will replace your save for the 3D playtest.'))+primary('start',start)+button('cancel',t('Zurück','Back'),'action pale')));break;
+  case 'intro':{
+   const paragraphs=l(db.start.intro_fall).split('\n\n');
+   html('<section class="wash intro fade"><article class="interactive rise">'+cap(fall+' &nbsp;·&nbsp; '+caseTitle)+'<h2>'+l(db.start.intro_title)+'</h2>'+prose(paragraphs[g.page])+next('advance',g.page===2?t('Zu Marlowe','Meet Marlowe'):more)+'</article>'+button('skip',keys('Esc',t('Überspringen','Skip')),'skip')+'</section>');break;
+  }
+  case 'talk':{
+   const {id,key,node,text,choices,found}=g.convo,npc=db.np[id];
+   let body=l(text);
+   if(node.hint)body+='\n\n'+objective.hint;
+   if(node.rank){const rank=db.ranks.filter(o=>s.honor>=o.min).at(-1);body+='\n\n'+l(rank.name)+'  ·  '+s.honor+'\n'+l(rank.text)}
+   let items=choices.map((o,i)=>button('reply-'+i,'<span>'+l(o.text)+'</span><kbd>'+(i+1)+'</kbd>','choice'+(g.cursor===i?' selected':''),'data-next="'+(o.next||'end')+'"')).join('');
+   if(!items)items=next('reply-0',more);
+   const loot=found.map(k=>'<div class="loot">'+icon('book')+l(db.clues[k].name)+'</div>').join('');
+   html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+cap(l(npc.role))+'<h2>'+l(npc.name)+'</h2>'+rule+prose(body)+loot+'<div class="choices">'+items+'</div><div class="footnote">'+keys('↑ ↓',t('Auswählen','Choose'))+keys('E',t('Antworten','Reply'))+'</div></div></section>');break;
+  }
+  case 'travel':{
+   const outgoing=s.map==='revier',dest=outgoing?'ashgrove':'revier',label=l(db.maps[dest].name);
+   function pin(k,x,y){return '<button class="pin '+(k===dest?'dest':'')+'" data-act="'+(k===dest?'depart':'close')+'" style="left:'+x+'%;top:'+y+'%"><i class="pin-dot"></i><span class="tag">'+l(db.maps[k].name)+'</span></button>'}
+   html('<section class="wash travel fade center"><article class="interactive rise">'+cap(t('Stadtkarte','City map'))+'<h2>Kettlegate</h2><div class="map"><img src="'+atlas+'" alt="Kettlegate">'+pin('revier',40,48.88)+pin('ashgrove',55.83,72.59)+'</div>'+primary('depart',t('Nach ','Go to ')+label)+button('close',keys('Esc',t('Bleiben','Stay')),'action pale')+'</article></section>');break;
+  }
+  case 'play':{
+   const guards=objective.target==='book'?keys('J',notebook):objective.target==='seal'&&!g.vision?keys('Q',spirit):keys('G',approach);
+   g.hud.innerHTML='<div class="top-left">'+crest()+'<div class="status"><header>'+t('Ermittler','Investigator')+'<span>'+t('Ruf','Standing')+' '+s.honor+'</span></header><div class="meter"><i style="width:'+s.hp/40*100+'%"></i></div><div class="meter soul"><i id="soul"></i></div></div></div>'+
+    button('hint',cap(fall+' &nbsp; · &nbsp; '+caseTitle)+objective.text,'objective','title="'+hint+'"')+
+    button('go','<b></b><i></i>','mark','id="mark" hidden')+button('act','','interact','id="interact" hidden')+
+    '<div class="bottombar">'+button('walkhint',keys('WASD',t('Gehen','Move')),'hide-narrow guide')+button('camerahint',keys('↔',t('Kamera','Camera')),'hide-narrow guide')+
+    button('vision',keys('Q',spirit),'guide q')+button('journal',keys('J',notebook),'guide')+button('go',keys('G',approach),'guide')+button('hint',keys('H',hint),'guide hide-narrow')+'</div>';
+   g.meter=g.hud.querySelector('#soul');g.interact=g.hud.querySelector('#interact');g.mark=g.hud.querySelector('#mark');g.lastName=null;
+   g.mark.title=approach;g.interact.title=t('Untersuchen oder ansprechen','Inspect or talk');
+   g.hud.classList.toggle('seer',g.vision);
+   break;
+  }
+  case 'read':{
+   const spot=g.reading,a=spot.clue?db.clues[spot.clue]:spot;
+   const content=cap(spot.clue?l(a.source):l(db.maps[s.map].name))+'<h2>'+l(a.name||a.title)+'</h2>'+rule+prose(l(a.text))+
+     (spot.clue?'<div class="loot">'+icon('book')+t('Im Notizbuch vermerkt','Recorded in your notebook')+'</div>':'')+primary('close',more);
+   if(spot.clue)html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+content+'</div></section>');else html(pane('paper-note',content));break;
+  }
+  case 'journal':{
+   const list=facts(s),sel=list[g.cursor],empty=!list.length;
+   const helper=g.pin?t('Wähle jetzt den zweiten Fakt.','Now choose the second fact.'):list.length<2?t('Sammle Hinweise in der Welt und in Gesprächen.','Collect clues in the streets and in conversations.'):t('Wähle zwei Fakten, die zusammengehören.','Pick two facts that might be connected.');
+   const rows=list.map((id,i)=>{
+    const count=sources(s,id).length;
+    return button('fact-'+id,'<div class="roman">'+roman[i]+'</div><div class="itemtext">'+l(db.facts[id].text)+'<small>'+(count===1?t('1 Quelle · Vermutung','1 source · Suspected'):t('2 Quellen · Wahrscheinlich','2 sources · Likely'))+'</small></div>'+icon(g.pin===id?'check':'link'),'fact'+(g.cursor===i?' selected':'')+(g.pin===id?' marked':''),'data-fact="'+id+'"');
+   }).join('');
+   const links=s.links.map(id=>{
+    const d=db.deductions.find(a=>a.id===id);
+    return button('link-'+id,icon('link')+'<span>'+l(d.name)+'<small>'+ (certain(s,id)?t('Gesichert','Confirmed'):t('Weitere Quelle nötig','Needs corroboration'))+'</small></span>','linkrow');
+   }).join('');
+   const items=empty?prose(l(db.quests.case_01.summary)):sources(s,sel).map(k=>{
+    const clue=db.clues[k];return '<div class="source">'+cap(l(clue.source))+'<h3>'+l(clue.name)+'</h3>'+prose(l(clue.text))+'</div>';
+   }).join('');
+   const pinName=g.pin===sel?t('Auswahl aufheben','Clear selection'):g.pin?t('Fakten verbinden','Connect facts'):t('Fakt auswählen','Select fact');
+   html('<section class="wash journal interactive fade"><header><div><span class="caps">'+fall+' · '+caseTitle+'</span><h2>'+notebook+'</h2></div><span class="counter">'+s.clues.length+' '+(s.clues.length===1?t('Hinweis','Clue'):t('Hinweise','Clues'))+' &nbsp; · &nbsp; '+s.links.length+' '+(s.links.length===1?t('Schluss','Deduction'):t('Schlüsse','Deductions'))+'</span>'+round('close','close',close)+'</header><div class="pages"><section class="facts">'+cap(t('Fakten','Facts'))+(empty?'<p style="margin-top:1rem">'+helper+'</p>':rows)+
+   (links?'<div class="links">'+cap(t('Schlüsse','Deductions'))+links+'</div>':'')+'</section><section class="leaf">'+items+
+   (empty?'':button('fact-'+sel,icon('link')+pinName,'action'))+'<div class="links">'+cap(t('Nächster Schritt','Next step'))+'<p>'+objective.text+'</p></div></section></div><footer><span>'+helper+'</span>'+button('hint',keys('H',hint),'action')+button('close',keys('J',close),'action')+'</footer></section>');
+   g.ui.querySelector('.fact.selected')?.scrollIntoView({block:'nearest'});break;
+  }
+  case 'link':{
+   const d=g.link;
+   html(pane('paper-note',crest()+cap(t('Schlussfolgerung','Deduction'))+'<h2>'+l(d.name)+'</h2>'+prose(l(d.text))+'<div class="loot" style="justify-content:center">'+icon('link')+(g.gained?t('Ansehen +2','Standing +2'):t('Im Notizbuch','In your notebook'))+'</div>'+primary('close',more)));break;
+  }
+  case 'result':{
+   html(pane('result',crest()+cap(t('Ende der Spielprobe','End of the playtest'))+'<h2>'+t('Die Spur nach St. Ebba','The trail to St. Ebba')+'</h2>'+
+    prose(t('Das Siegel gehört zum Chor von St. Ebba. Und die Frau, die nach Elias’ Silberschlüssel fragte, nannte sich Vey.\n\nDoch wo ist der Lampenanzünder?','The seal belongs to the choir of St Ebba. And the woman who asked about Elias’s silver key called herself Vey.\n\nBut where is the lamplighter?'))+
+    '<div class="stats">'+[[s.clues.length,t('Hinweise','Clues')],[s.links.length,t('Schlüsse','Deductions')],[time(s.seconds),t('Spielzeit','Time')]].map(([v,n])=>'<div><b>'+v+'</b><small>'+n+'</small></div>').join('')+'</div>'+
+    primary('explore',t('Weiter erkunden','Keep exploring'))+button('title',menu,'action pale')));break;
+  }
+ }
+ if(g.paused){
+  const setting=(act,name,value)=>'<div class="lineup">'+name+button(act,value+' &nbsp;›','action')+'</div>';
+  const labels={auto:t('Automatisch','Automatic'),high:t('Hoch','High'),medium:t('Mittel','Medium'),low:t('Flüssig','Performance')};
+  const controls=[['WASD',t('Bewegen','Move')],['Shift',t('Laufen','Sprint')],['E',t('Interagieren','Interact')],['↑↓←→',t('Kamera','Camera')],['Q',spirit],['J',notebook],['G',approach],['H',hint]];
+  g.modal.innerHTML=pane('pause','<div class="lineup"><h2>'+(home?t('Einstellungen','Settings'):t('Pause','Paused'))+'</h2>'+round('resume','close',close)+'</div>'+
+    '<div class="controls">'+controls.map(q=>keys(...q)).join('')+'</div><p class="subtle">'+t('Zieh mit der Maus, um dich umzusehen. Mit dem Mausrad änderst du den Abstand.','Drag to look around. Scroll to adjust the camera distance.')+'</p>'+
+    '<div class="settings">'+(g.mode==='duel'?'':setting('lang','Sprache / Language',en?'English':'Deutsch'))+setting('quality',t('Grafik','Graphics'),labels[g.quality])+setting('sound',t('Ton','Sound'),sound?t('Ein','On'):t('Aus','Off'))+setting('full',t('Vollbild','Full screen'),document.fullscreenElement?t('Verlassen','Exit'):t('Öffnen','Enter'))+'</div>'+
+    (home?'':'<p class="subtle">'+(g.storageOK?t('Dein Fortschritt wird lokal gespeichert.','Progress is saved on this device.'):t('Speichern ist in diesem Browser gesperrt.','Local saving is unavailable in this browser.'))+'</p>')+
+    primary('resume',home?t('Zurück','Back'):resume)+(home?'':button('title',menu,'action pale')));
+ }
+}
+export {keys};

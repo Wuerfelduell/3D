@@ -1,0 +1,214 @@
+import * as T from 'three';
+export const {PI,sin,cos,sqrt,abs,min,max,exp,atan2,acos,pow}=Math;
+export const tau=PI*2, mix=(x,y,t)=>x+(y-x)*t, clamp=(x,a=0,b=1)=>max(a,min(b,x));
+export function ramp(a,b,x){const t=clamp((x-a)/(b-a));return t*t*(3-2*t)}
+export const vec=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
+const colors=new Map();
+export function shade(c,m=1,rough=.79,metal=0,surface=0,emit=0){
+  if(typeof c==='object')return {...c,r:c.r*m,g:c.g*m,b:c.b*m};
+  let rgb=colors.get(c);
+  if(!rgb){colors.set(c,rgb=new T.Color(c));}
+  return {r:rgb.r*m,g:rgb.g*m,b:rgb.b*m,rough,metal,surface,emit};
+}
+export const brass=shade(0xe4b365,1.04,.34,.72,1);
+export const gilt=shade(0xffdb8a,1.26,.27,.68,1);
+export const bronze=shade(0x87512a,.95,.42,.55,1);
+export const iron=shade(0x586371,1,.29,.69,1);
+export const pewter=shade(0xc5c7be,1,.31,.7,1);
+export const coal=shade(0x1d1b20,.85,.58,.02,1);
+export const leather=(color,t=1)=>shade(color,t,.52,.06,1);
+export const cloth=(color,t=1)=>shade(color,t,.84,0,2);
+export const tweed=(color,t=1)=>shade(color,t,.91,0,3);
+export const bulb=(color,t=2)=>shade(color,1,.35,.03,0,t);
+let material;
+function costume(){
+ if(material)return material;
+ // Red channel controls worn leather, green controls twill, blue controls
+ // herringbone stitches. Surface weights stay fixed on each moving bone.
+ const N=256, bytes=new Uint8Array(N*N*4);
+ let seed=762374;
+ const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const noise=Float32Array.from({length:N*N},random);
+ const get=(x,y)=>noise[(x&255)+256*(y&255)];
+ const smooth=(x,y)=>{
+   const a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b;
+   return mix(mix(get(a,b),get(a+1,b),u),mix(get(a,b+1),get(a+1,b+1),u),v);
+ };
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+   const k=4*(y*N+x),r=get(x,y);
+   const p=smooth(x/4,y/4),stain=smooth(x/16,y/16);
+   const u=abs((x%24)-12);
+   const dent=pow(max(0,1-abs(p-.38)*12),.9);
+   bytes[k]=255*clamp(.24+r*.28+p*.26+stain*.14-dent*.29);
+   bytes[k+1]=255*clamp(.28+r*.39+.15*sin(tau*(x-y)/4)+.09*sin(tau*y/4)+.04*p);
+   bytes[k+2]=255*clamp(.23+r*.31+.16*sin(tau*(u+y)/6)+.19*(x%24<12?1:0)+.07*sin(tau*y/3)+.09*p);
+   bytes[k+3]=255*r;
+ }
+ const pattern=new T.DataTexture(bytes,N,N);
+ pattern.wrapS=pattern.wrapT=T.RepeatWrapping;
+ pattern.generateMipmaps=true;pattern.minFilter=T.LinearMipMapLinearFilter;pattern.magFilter=T.LinearFilter;
+ pattern.needsUpdate=true;
+ material=new T.MeshStandardMaterial({vertexColors:true,metalness:0,roughness:.7,envMapIntensity:1.04});
+ material.name='Kettlegate · wool, brass & oilskin';
+ material.onBeforeCompile=shader=>{
+   shader.uniforms.castFibre={value:pattern};
+   shader.vertexShader='attribute vec4 tailoring; varying vec4 vTrim; varying vec2 vWeave;\n'+shader.vertexShader
+    .replace('#include <begin_vertex>','#include <begin_vertex>\n vTrim=tailoring; vWeave=uv;');
+   shader.fragmentShader='uniform sampler2D castFibre; varying vec4 vTrim; varying vec2 vWeave;\n'+shader.fragmentShader
+    .replace('#include <color_fragment>',`#include <color_fragment>
+      vec4 texel=texture2D(castFibre,vWeave);
+      float wear=(vTrim.z<.5?0.:(vTrim.z<1.5?(texel.r-.54)*.59:(vTrim.z<2.5?(texel.g-.5)*.49:(texel.b-.52)*.91)));
+      diffuseColor.rgb*=1.+wear;
+      totalEmissiveRadiance+=diffuseColor.rgb*vTrim.w;
+    `)
+    .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vTrim.x-.21*wear,.17,.98);')
+    .replace('#include <metalnessmap_fragment>','float metalnessFactor=vTrim.y;')
+    .replace('#include <opaque_fragment>',`
+       float nap=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
+       outgoingLight+=diffuseColor.rgb*nap*(.04+smoothstep(1.3,1.8,vTrim.z)*.46);
+       #include <opaque_fragment>
+    `);
+ };
+ return material;
+}
+
+// Indexed strips form closed volumes, with hand-placed cuffs, seams and creases.
+// All parts bind into one draw call. Ordinarily a vertex follows one bone.
+export class Cutter{
+ constructor(){
+   this.bones=[];this.pos=[];this.colors=[];this.trim=[];this.uv=[];this.indices=[];
+   this.skin=[];this.weights=[];this.origins=[];this.active=0;this.joint(null,0,0,0,'root');
+ }
+ joint(parent,x,y,z,name=''){
+   const bone=new T.Bone();bone.name=name;
+   if(parent) parent.add(bone);
+   const o=parent?this.origins[parent.index]:[0,0,0];
+   this.origins.push([x,y,z]);bone.position.set(x-o[0],y-o[1],z-o[2]);bone.index=this.bones.length;
+   this.bones.push(bone);
+   return bone;
+ }
+ // Coordinates of all shapes use the initial T-pose's space.
+ bind(bone){this.active=bone.index;return this}
+ v(point,c,uv){
+   const [x,y,z,tint=1,other=0,h=0]=point;
+   const i=this.pos.length/3, a=typeof c==='object'?c:shade(c);
+   this.pos.push(x,y,z);
+   this.colors.push(a.r*tint,a.g*tint,a.b*tint);
+   this.trim.push(a.rough,a.metal,a.surface,a.emit);
+   this.uv.push(...(uv||[(x+.55*z)*3.25,(y-.35*z)*3.25]));
+   this.skin.push(this.active,other,0,0);this.weights.push(1-h,h,0,0);
+   return i;
+ }
+ face(a,b,c,t,flip=false){
+   const ia=this.v(a,t),ib=this.v(b,t),ic=this.v(c,t);
+   this.indices.push(ia,flip?ic:ib,flip?ib:ic);
+ }
+ quad(a,b,c,d,t,flip=false){
+   const ia=this.v(a,t),ib=this.v(b,t),ic=this.v(c,t),id=this.v(d,t);
+   if(flip)this.indices.push(ia,ic,ib,ic,ia,id);
+   else this.indices.push(ia,ib,ic,ic,id,ia);
+ }
+ // Lofts are specified bottom to top. Positive angle moves +Z towards +X.
+ grid(m,n,make,t,closed=true,flip=false){
+   let prev;
+   for(let j=0;j<=m;j++){
+     let row=[];
+     for(let i=0;i<(closed?n:n+1);i++){
+       const point=make(j,i,i/n,j/m);
+       const color=typeof t==='function'?t(j,i,i/n,j/m):t;
+       row.push(this.v(point,color));
+     }
+     if(j) for(let i=0;i<n;i++){
+       let k=closed?(i+1)%n:i+1;
+       if(flip)this.indices.push(prev[i],row[k],prev[k],row[k],prev[i],row[i]);
+       else this.indices.push(prev[i],prev[k],row[k],row[k],row[i],prev[i]);
+     }
+     prev=row;
+   }
+ }
+ // [height, x-radius, z-radius, z center, x center, occlusion]
+ body(rows,t,n=12,warp=null,cap=true){
+   const xy=(j,i,u)=>{
+     const [y,rx,rz,z=0,x=0,l=1]=rows[j], s=sin(tau*u),c=cos(tau*u);
+     const p=[x+rx*s,y,z+rz*c,l];
+     return warp?warp(p,s,c,j,i,u):p;
+   };
+   this.grid(rows.length-1,n,xy,t);
+   if(cap)for(const j of [0,rows.length-1]){
+     const [y,rx,rz,z=0,x=0,l=1]=rows[j];
+     const c=typeof t==='function'?t(j,0,0,0):t;
+     const o=this.v([x,y,z,l*(j?1:.6)],c);
+     const p=Array.from({length:n},(_,i)=>this.v(xy(j,i,i/n),c));
+     for(let i=0;i<n;i++){
+       let k=(i+1)%n;this.indices.push(o,j?p[i]:p[k],j?p[k]:p[i]);
+     }
+   }
+ }
+ ball(x,y,z,rx,ry,rz,t,n=10,m=6,warp){
+   const rows=[];
+   for(let j=0;j<=m;j++){
+     const a=PI*j/m-PI/2,b=max(.002,cos(a));
+     rows.push([y+ry*sin(a),rx*b,rz*b,z,x,.91+.09*sin(a)]);
+   }
+   this.body(rows,t,n,warp,false);
+ }
+ // Tubes with a parallel-transport frame. Each point can override the radius.
+ pipe(points,r,t,n=6,cap=true){
+   let basis;
+   const rings=points.map((p,j)=>{
+      const [x,y,z,w=r,l=1]=p;
+      const dir=vec(...points[min(points.length-1,j+1)]).sub(vec(...points[max(0,j-1)])).normalize();
+      if(!basis||abs(dir.dot(basis))>.99)basis=abs(dir.z)>.94?vec(1,0,0):vec(0,0,1);
+      const b=vec().crossVectors(dir,basis).normalize();
+      basis=vec().crossVectors(b,dir).normalize();
+      return Array.from({length:n},(_,i)=>{
+        const u=cos(tau*i/n)*w,v=sin(tau*i/n)*w;
+        return [x+u*basis.x+v*b.x,y+u*basis.y+v*b.y,z+u*basis.z+v*b.z,l];
+      });
+   });
+   this.grid(points.length-1,n,(j,i)=>rings[j][i],t);
+   if(cap)for(const j of [0,points.length-1]){
+     const c=typeof t==='function'?t(j,0):t;
+     const p=rings[j].map(r=>this.v(r,c));
+     for(let i=1;i<n-1;i++)this.indices.push(p[0],j?p[i]:p[i+1],j?p[i+1]:p[i]);
+   }
+ }
+ band(x,y,z,rx,rz,h,t,n=12,warp=null){
+   this.body([[y-h/2,rx,rz,z,x],[y+h/2,rx,rz,z,x]],t,n,warp,false);
+ }
+ block(x,y,z,w,h,d,t){
+   const a=w/2,b=h/2,c=d/2;
+   for(let s of [-1,1]){
+     this.quad([x-a,y-b,z+c*s],[x+a,y-b,z+c*s],[x+a,y+b,z+c*s],[x-a,y+b,z+c*s],t,s<0);
+     this.quad([x+a*s,y-b,z+c],[x+a*s,y-b,z-c],[x+a*s,y+b,z-c],[x+a*s,y+b,z+c],t,s<0);
+     this.quad([x-a,y+b*s,z-c],[x-a,y+b*s,z+c],[x+a,y+b*s,z+c],[x+a,y+b*s,z-c],t,s<0);
+   }
+ }
+ // Coat lapels, carved leather trim and braiding.
+ braid(path,h,t,normal=[0,0,1]){
+   const n=vec(...normal);
+   const rings=path.map((p,j)=>{
+     const axis=vec(...path[min(path.length-1,j+1)]).sub(vec(...path[max(0,j-1)])).normalize();
+     const w=p[3]??h;
+     const across=vec().crossVectors(axis,n).normalize().multiplyScalar(w);
+     const o=vec(...p);
+     return [o.clone().sub(across).toArray(),o.clone().addScaledVector(n,w*.27).toArray(),o.clone().add(across).toArray()];
+   });
+   this.grid(path.length-1,2,(j,i)=>rings[j][i],t,false);
+ }
+ finish(){
+   const geo=new T.BufferGeometry();
+   for(const [k,a,n] of [['position',this.pos,3],['color',this.colors,3],['uv',this.uv,2],['tailoring',this.trim,4],['skinWeight',this.weights,4]]){
+     geo.setAttribute(k,new T.Float32BufferAttribute(a,n));
+   }
+   geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(this.skin,4));
+   geo.setIndex(this.indices);geo.computeVertexNormals();
+   const mesh=new T.SkinnedMesh(geo,costume());
+   const skeleton=new T.Skeleton(this.bones);
+   mesh.add(this.bones[0]);mesh.bind(skeleton);
+   // Conservative volume for lunges, staff tips and coat tails.
+   mesh.boundingSphere=new T.Sphere(vec(0,.98,0),2.16);
+   mesh.castShadow=mesh.receiveShadow=true;
+   return mesh;
+ }
+}

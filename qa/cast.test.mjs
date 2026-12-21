@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import {createActor} from '../src/cast.js';
+
+const ids=['player','holt','marlowe','pimm','greta','pip','rook','barnaby'];
+const full=['idle','talk','walk','run','ready','heavy','parry','attack','lunge','hurt','heal','down','dodge','inspect','victory'];
+const vec=()=>new T.Vector3();
+for(const id of ids)test('Articulated actor · '+id,()=>{
+ const actor=createActor(id);
+ const mesh=actor.root.children.find(child=>child.isSkinnedMesh);
+ assert.ok(mesh);
+ const geo=mesh.geometry;
+ assert.equal(actor.root.children.length,1);
+ for(const a of Object.values(geo.attributes)){
+   assert.equal(a.count,geo.attributes.position.count);
+   assert.ok(a.array.every(Number.isFinite));
+ }
+ assert.ok(geo.index.array.every(v=>v>=0&&v<geo.attributes.position.count));
+ assert.ok(geo.attributes.skinIndex.array.every(v=>v<mesh.skeleton.bones.length));
+ for(let k=0;k<geo.attributes.skinWeight.count;k++){
+   const w=geo.attributes.skinWeight;
+   assert.ok(Math.abs(w.getX(k)+w.getY(k)-1)<1e-5);
+ }
+ const pose=(action,progress,variant=0)=>{
+   actor.update(0,{time:3.71+progress,action,progress,stride:progress*6.28,variant,look:.27});
+   actor.root.updateMatrixWorld(true);
+   mesh.skeleton.update();
+   assert.ok(mesh.skeleton.boneMatrices.every(Number.isFinite),action+' produced a non-finite joint');
+ };
+ pose('idle',0);
+ const box=new T.Box3().setFromObject(actor.root,true);
+ assert.ok(box.min.y>-.025&&box.min.y<.03,id+' feet at '+box.min.y);
+ assert.ok(box.max.y>1.3&&box.max.y<2.1);
+ if(id==='player'){
+   assert.ok(actor.lantern);
+   const p=actor.lantern.getWorldPosition(vec());
+   assert.ok(p.y>.7&&p.y<1.12&&p.x>.26);
+ }
+ if(id==='player'||id==='holt'){
+   for(const action of ['attack','heavy','lunge']){
+    for(const variant of [0,1]){
+      pose(action,.58,variant);
+      const tip=actor.weaponTip.getWorldPosition(vec());
+      const grip=actor.weapon.getWorldPosition(vec());
+      assert.ok(tip.z>1.23&&tip.z<1.79,id+' '+action+' reach '+tip.z);
+      assert.ok(tip.y>1.03&&tip.y<1.56);
+      assert.ok(Math.abs(tip.x)<.22);
+      assert.ok(tip.distanceTo(grip)>.69);
+    }
+   }
+ }
+ for(const action of full)for(let k=0;k<=6;k++)pose(action,k/6,k%2);
+ actor.dispose();
+});
