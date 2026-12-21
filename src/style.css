@@ -20,7 +20,7 @@ small,.caps,.label,.counter{font-size:.697rem;text-transform:uppercase;letter-sp
 #world{touch-action:none;display:block}
 #world.dragging{cursor:grabbing}
 #glass,#ui,#hud,#veil,.wash{pointer-events:none}
-#ui button,#ui .interactive,#hud button,#tools button{pointer-events:auto}
+#ui button,#ui .interactive,#modal .interactive,#hud button,#tools button{pointer-events:auto}
 #glass{background:radial-gradient(ellipse at 50% 43%,transparent 40%,#03060726 74%,#06090e87 100%);transition:background .38s}
 #hud{background:linear-gradient(to bottom,#01050a94,transparent 16%,transparent 78%,#04070dc4);text-shadow:0 2px 5px #000,0 1px 3px #000}
 .center,#boot{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}

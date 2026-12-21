@@ -16,7 +16,7 @@ const mode=async(m,ref=null)=>{
  log(m,ref||'');
 };
 const key=async k=>{await p.keyboard.press(k);await p.waitForTimeout(68)};
-const click=async cmd=>p.locator('[data-act="'+cmd+'"]').first().click();
+const click=async cmd=>p.locator('[data-act="'+cmd+'"]:visible').first().click();
 const say=async next=>p.locator('[data-next="'+next+'"]').first().click();
 const snap=async (name,delay=407)=>{
  if(quick)return;
