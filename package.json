@@ -1,0 +1,20 @@
+{
+  "name": "nebelakten-3d",
+  "version": "1.0.0",
+  "description": "Nebelakten | Kettlegate in 3D",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test qa/*.test.mjs",
+    "check": "node qa/play.mjs",
+    "import": "node tools/import.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/eb-garamond": "^5.3.1",
+    "esbuild": "^0.25.11",
+    "playwright": "^1.66.1",
+    "three": "^0.180.0"
+  },
+  "private": true
+}
