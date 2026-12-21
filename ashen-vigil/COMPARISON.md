@@ -43,4 +43,17 @@ All on the target laptop, Intel UHD 620.
 - Ashen Vigil at 896x504 while other programs used the laptop: about 24 ms per frame for the version of 2026-12-21, 23 to 35 ms for the version of 2026-12-22. Too noisy to say which is faster.
 - Nebelakten 3D, from its own performance file: 60 fps at 570 lines, about 39 fps at 810 lines.
 
-The two games have not been timed under the same conditions yet, so these numbers do not rank them.
+### Both games one after the other
+
+2026-12-22, 00:50, same browser tab, Intel UHD 620. Other programs were loading the laptop heavily, so compare the rows with each other and do not read them as playing speed. Median of 60 frames, each one waited for on the graphics chip.
+
+| Game and scene | Picture | Median | Triangles per frame | Draw calls |
+| --- | --- | --- | --- | --- |
+| Nebelakten 3D, Ashgrove Lane, low | 1013x570 | 33 ms | 590,000 | 127 |
+| Nebelakten 3D, Ashgrove Lane, medium | 1280x720 | 37 ms | 650,000 | 174 |
+| Ashen Vigil, boss fight with the new fighters | 896x504 | 32 ms | 113,000 | 34 |
+| Ashen Vigil, boss fight with the new fighters | 1152x648 | 38 ms | 113,000 | 34 |
+
+Nebelakten 3D draws about 23% more pixels and almost six times the triangles in the same time. Triangles and draw calls are therefore not our limit, the cost per pixel is. That points to the materials and the number of lights, points 1 and 2 above. It also means the arena can have far more modelled detail than it has now.
+
+This was one run per setting, so repeat it when the laptop is idle.

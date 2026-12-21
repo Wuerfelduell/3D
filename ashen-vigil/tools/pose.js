@@ -9,6 +9,6 @@
   game.player.hp = 1e6;
   for (let t = 0; t < at; t += 1 / 60) { game.update(1 / 60); }
   game.player.hp = 74; game.world.hurt = 0; game.hud();
-  game.world.render(1 / 60);
+  game.world.render(0);
   return [game.boss.state, game.boss.t, game.world.renderer.info.render.triangles];
 })()

@@ -160,7 +160,7 @@ class Game {
     this.camera(real);
     w.focus.lerpVectors(p.pos, b.pos, 0.4);
     // In front of the chest, so the glow lights the floor and the knight more than the boss's own cape.
-    w.bossLight.position.set(b.pos.x + Math.sin(b.yaw) * 1.9, 1.1, b.pos.z + Math.cos(b.yaw) * 1.9); w.bossLight.intensity = b.glow * 3.2;
+    w.bossLight.position.set(b.pos.x + Math.sin(b.yaw) * 1.9, 1.1, b.pos.z + Math.cos(b.yaw) * 1.9); w.bossLight.intensity = b.glow * 2.2;
     w.flash.intensity *= Math.exp(-14 * real);
     w.hurt = Math.max(p.hp > 0 && p.hp < 30 ? 0.28 : 0, w.hurt - real * 1.6);
     w.fade = Math.max(0, w.fade - real * 0.8);

@@ -36,13 +36,13 @@ export class Fighter {
       if (!o.isMesh) return;
       for (const m of [].concat(o.material)) {
         if (!m.isMeshStandardMaterial || m.userData.rim) continue;
-        m.userData.rim = true; m.envMapIntensity = 1.1;
+        m.userData.rim = true; m.envMapIntensity = 0.95;
         m.onBeforeCompile = (s) => {
           s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
             vec3 rn=inverseTransformDirection(normal,viewMatrix);
             float edge=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6);
             float sunny=clamp(dot(rn,vec3(-.64,.3,-.71))*.6+.5,0.,1.);
-            outgoingLight+=edge*mix(vec3(.10,.15,.22),vec3(.85,.52,.24),sunny)*(.35+.65*clamp(rn.y+.6,0.,1.))*(diffuseColor.rgb*.8+.22);
+            outgoingLight+=edge*mix(vec3(.10,.15,.22),vec3(.85,.52,.24),sunny)*(.35+.65*clamp(rn.y+.6,0.,1.))*(diffuseColor.rgb*.5+.08);
             #include <opaque_fragment>`);
         };
         m.customProgramCacheKey = () => 'fighter';
