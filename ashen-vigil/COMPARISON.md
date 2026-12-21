@@ -1,0 +1,46 @@
+# Ashen Vigil and Nebelakten 3D compared
+
+Written 2026-12-22 from the code on `main` (Nebelakten 3D, repository root) and this folder. The owner's verdict: Nebelakten 3D is far ahead in assets and performance, Ashen Vigil has the better fight because the enemy is fair.
+
+## Why Nebelakten 3D is cheap to draw
+
+Read from the code, not yet timed one by one.
+
+| Topic | Nebelakten 3D | Ashen Vigil |
+| --- | --- | --- |
+| Buildings | Merged into a few buffers with vertex colours and one shared brick texture (`src/carve.js`) | 13.5 MB model with colour, normal and roughness textures |
+| Lighting model | `MeshPhongMaterial` for walls and floor (`carve.js`, `surface.js`) | `MeshStandardMaterial` everywhere, which costs more per pixel |
+| Lamps | 3 point lights moved to the nearest lamps plus the hero's lantern (`view.js`). All other lamps are glow sprites | 4 fire lights, a boss light and a flash light, all always on |
+| Characters | One draw call each: metal, roughness, cloth type and glow are stored per vertex, one small generated pattern gives wool, twill and leather (`cast-mesh.js`) | Several materials with baked textures |
+| Contact shadows | Painted once into a map of the floor (`aoMap` in `surface.js`), plus a soft spot under the hero | Shadow map only |
+| Shadow and mirror | Take turns, one per frame. Every 6th frame in menus | Take turns since 2026-12-22 |
+| Shadow map | 1536 | 2048 |
+| Mirror size | 0.35 to 0.6 of the picture height | 0.42 |
+| Picture height | Adapts between 540 and 937, or fixed at 570, 810 or 1080 | Adapts between 0.45 and 1 of the window |
+
+## Why its assets look better
+
+- Every figure is made of closed shapes with cuffs, seams, lapels and creases, instead of smooth tubes and spheres.
+- Colour separates the parts: brass, iron, leather, twill and tweed each have their own roughness and pattern, and cloth has a soft light edge.
+- Faces are modelled (`cast-faces.js`) and clothes differ per person (`cast-outfit.js`).
+- Pale fog and strong silhouettes give depth without extra geometry.
+
+## What to take over, in this order
+
+1. Arena walls and floor to Phong or a similarly cheap material, merged by material.
+2. Fire lights: keep the two nearest as real lights, show the rest as glow sprites.
+3. Painted contact shadows on the floor.
+4. Knight and boss with per-vertex material values and generated cloth, leather and metal patterns, in one draw call each. Keep bone names, clip names, clip lengths and `hits.json`, or the fight changes.
+5. Shadow map 1536.
+
+Leave `src/combat.js` timings and damage alone.
+
+## Measurements so far
+
+All on the target laptop, Intel UHD 620.
+
+- Ashen Vigil, version of 2026-12-21, real full-screen window: 50 fps at 1037x583, 52 fps at 883x497. This was before the final models.
+- Ashen Vigil at 896x504 while other programs used the laptop: about 24 ms per frame for the version of 2026-12-21, 23 to 35 ms for the version of 2026-12-22. Too noisy to say which is faster.
+- Nebelakten 3D, from its own performance file: 60 fps at 570 lines, about 39 fps at 810 lines.
+
+The two games have not been timed under the same conditions yet, so these numbers do not rank them.

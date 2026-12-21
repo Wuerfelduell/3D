@@ -1,0 +1,7 @@
+src/__pycache__/
+src/v1/
+src/work/*
+!src/work/*_base.png
+!src/work/*_orm.png
+!src/work/*_normal.png
+!src/work/*_uv.npy

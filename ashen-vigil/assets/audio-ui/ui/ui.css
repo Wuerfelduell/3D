@@ -1,0 +1,119 @@
+/* Only transform and opacity are animated. Text uses fonts that ship with Windows. */
+.gui{--bone:#e6dcc6;--gold:#b89a62;--dim:#8d8371;--blood:#8f1a17;--ink:#070607;
+  position:absolute;inset:0;overflow:hidden;pointer-events:none;user-select:none;color:var(--bone);
+  font-family:"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;font-size:clamp(13px,1.85vh,22px)}
+.gui *{box-sizing:border-box}
+.gui svg{display:block;overflow:visible}
+.gui .layer{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s .6s}
+.gui .layer.on{opacity:1;visibility:visible;transition:opacity .6s}
+
+.gui .layer.swap{transition:none}
+
+/* bars */
+.gui .hud{transition-duration:.5s}
+.gui .vitals{position:absolute;left:3.2vw;top:4.2vh;width:min(27vw,520px)}
+.gui .bar{position:relative;height:1.35em;padding:2px;background:#0b090a;border:1px solid #6e5c3b;
+  box-shadow:0 0 0 1px #000,0 2px 8px #000a,inset 0 0 0 1px #000}
+.gui .bar::before,.gui .bar::after{content:"";position:absolute;top:50%;width:.72em;height:.72em;margin-top:-.36em;
+  background:linear-gradient(135deg,#d8bd85,#5c4926);border:1px solid #000;transform:rotate(45deg);z-index:2}
+.gui .bar::before{left:-.4em}.gui .bar::after{right:-.4em}
+.gui .track{position:relative;height:100%;overflow:hidden;background:linear-gradient(#050405,#1a1516)}
+.gui .fill,.gui .ghost{position:absolute;inset:0;transform-origin:0 50%}
+.gui .ghost{background:#c9a24e;transition:transform .55s cubic-bezier(.4,0,.6,1) .55s}
+.gui .ghost.snap{transition:none}
+.gui .hp .fill{background:linear-gradient(#d0433a,#9a211c 38%,#5d0f0e);transition:transform .12s ease-out}
+.gui .sp{width:82%;height:1.05em;margin-top:.55em}
+.gui .sp .fill{background:linear-gradient(#93ad6b,#5c7a3f 40%,#33491f)}
+.gui .sp .flash{position:absolute;inset:0;background:#c8402f;opacity:0}
+.gui .sp.empty .flash{animation:g-flash .5s}
+.gui .low{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 58%,#5a0a0899 100%)}
+.gui .low.on{animation:g-pulse 1.5s ease-in-out infinite}
+
+.gui .flask{position:absolute;left:3.2vw;bottom:5vh;display:flex;align-items:flex-end;gap:.7em}
+.gui .flask .slot{width:4.6em;height:5.6em;padding:.55em;border:1px solid #6e5c3b;background:linear-gradient(#141011e6,#050405e6);box-shadow:0 0 0 1px #000}
+.gui .flask svg{width:100%;height:100%}
+.gui .flask b{font-size:1.7em;line-height:1;font-weight:400;text-shadow:0 1px 3px #000,0 0 2px #000}
+.gui .flask kbd,.gui .keys kbd{font:inherit;color:var(--gold)}
+.gui .flask small{display:block;color:var(--dim);text-shadow:0 1px 2px #000}
+.gui .flask.none .liquid{opacity:0}.gui .flask.none b{color:#8e4a40}
+
+.gui .boss{position:absolute;left:50%;bottom:9.5vh;width:min(58vw,1120px);transform:translate(-50%,14px);opacity:0;transition:opacity .9s,transform .9s}
+.gui .boss.on{opacity:1;transform:translate(-50%,0)}
+.gui .boss .name{margin:0 0 .35em .5em;font-size:1.3em;letter-spacing:.06em;text-shadow:0 1px 3px #000,0 0 2px #000}
+.gui .boss .bar{height:1.4em}
+.gui .boss .notch{position:absolute;left:50%;top:0;bottom:0;width:1px;background:#0009}
+
+.gui .lock{position:absolute;left:0;top:0;width:0;height:0;opacity:0;transition:opacity .15s}
+.gui .lock.on{opacity:1}
+.gui .lock svg{position:absolute;left:-17px;top:-17px;width:34px;height:34px;animation:g-spin 9s linear infinite}
+.gui .toast{position:absolute;left:50%;bottom:22vh;padding:.55em 3.5em;transform:translate(-50%,8px);opacity:0;transition:opacity .3s,transform .3s;white-space:nowrap;
+  background:linear-gradient(90deg,transparent,#060506d9 22%,#060506d9 78%,transparent)}
+.gui .toast.on{opacity:1;transform:translate(-50%,0)}
+
+.gui .hints{position:absolute;left:0;right:0;bottom:2.6vh;display:none;justify-content:center;gap:1.7em;font-size:min(.92em,1.12vw);color:#c5bba6;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 3px #000}
+.gui .hints.on{display:flex}
+.gui .hints kbd{font:inherit;color:var(--gold);margin-right:.45em}
+.gui .announce{position:absolute;left:50%;top:25vh;transform:translate(-50%,0);opacity:0;white-space:nowrap;font-size:3em;letter-spacing:.08em;color:#f3dfae;text-shadow:0 2px 3px #000,0 0 5px #000}
+.gui .announce[data-kind=crit]{color:#e2574a}
+.gui .announce[data-kind=parry]{color:#fff6e0}
+
+/* menus */
+.gui .menu button{pointer-events:auto;position:relative;display:block;margin:.1em auto;padding:.42em 3.4em;border:0;background:none;color:#b8ad98;
+  font:inherit;font-size:1.35em;letter-spacing:.1em;cursor:pointer;outline:0;text-shadow:0 1px 4px #000}
+.gui .menu button::before{content:"";position:absolute;inset:0;opacity:0;transform:scaleX(.6);transition:opacity .18s,transform .18s;
+  background:linear-gradient(90deg,transparent,#b89a6240 30%,#b89a6240 70%,transparent);border-top:1px solid;border-bottom:1px solid;
+  border-image:linear-gradient(90deg,transparent,#b89a62,transparent) 1}
+.gui .menu button.sel{color:#fff4da}.gui .menu button.sel::before{opacity:1;transform:none}
+.gui .menu button:disabled{pointer-events:none}
+
+.gui .title{pointer-events:none;background:linear-gradient(#050406b3,#05040633 34%,#05040640 55%,#050406f2),radial-gradient(ellipse at 50% 38%,transparent 25%,#040305d9 95%)}
+.gui .title.on{pointer-events:auto}
+.gui .title .head{position:absolute;left:0;right:0;top:15vh;text-align:center}
+.gui .title .crest{width:19vh;height:19vh;margin:0 auto 1.5vh}
+.gui .title h1{margin:0;font-weight:400;font-size:min(12.5vh,9vw);line-height:1;letter-spacing:.13em;text-indent:.13em;
+  background:linear-gradient(#fff6e0 12%,#cdb98e 50%,#6f5a35 88%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gui .rule{width:min(56vw,760px);height:14px;margin:2vh auto 0}
+.gui .title .acts{position:absolute;left:0;right:0;top:61vh}
+.gui .keys{display:grid;grid-template-columns:repeat(5,auto);justify-content:center;gap:.35em 2.4em;color:#a79c87}
+.gui .title .keys{position:absolute;left:0;right:0;bottom:5vh}
+.gui .keys kbd{margin-right:.6em}
+.gui .ember{position:absolute;bottom:-2vh;width:4px;height:4px;border-radius:50%;background:#ffb257;opacity:0}
+.gui .on .ember{animation:g-ember var(--d) linear var(--w) infinite}
+
+.gui .pause{background:#050406c7;transition-duration:.2s}
+.gui .pause.on{pointer-events:auto;transition-duration:.2s}
+.gui .pause .box{position:absolute;left:50%;top:50%;width:min(88vw,860px);transform:translate(-50%,-50%);text-align:center}
+.gui .pause h2{margin:0;font-weight:400;font-size:3em;letter-spacing:.12em;text-indent:.12em}
+.gui .pause .acts{margin:3.5vh 0 5vh}
+.gui .pause .keys{grid-template-columns:repeat(2,auto);text-align:left;gap:.45em 5em}
+
+.gui .rows{margin:3vh auto 2vh;width:min(100%,40em)}
+.gui .menu .row{pointer-events:auto;position:relative;display:grid;grid-template-columns:1fr 1.4em 9.5em 1.4em;align-items:center;width:100%;margin:0;padding:.5em 1.4em;
+  font-size:1.12em;letter-spacing:.03em;color:#b8ad98;text-align:center;cursor:pointer}
+.gui .menu label.row{grid-template-columns:1fr 9.3em 3em}
+.gui .row span{text-align:left}
+.gui .row output{color:var(--bone)}
+.gui label.row output{text-align:right;font-variant-numeric:tabular-nums}
+.gui .row i{font-style:normal;color:var(--gold)}
+.gui label.row:has(.sel){color:#fff4da;background:linear-gradient(90deg,transparent,#b89a6240 30%,#b89a6240 70%,transparent)}
+.gui input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:1.4em;margin:0;background:none;outline:0;cursor:pointer}
+.gui input[type=range]::-webkit-slider-runnable-track{height:5px;border:1px solid #000;background:linear-gradient(90deg,#b89a62 var(--v),#3a3128 var(--v))}
+.gui input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:.8em;height:.8em;margin-top:calc(1.5px - .4em);background:#e2c992;border:1px solid #000;transform:rotate(45deg)}
+
+.gui .end{background:#04030499;transition:opacity .35s,visibility 0s .35s}
+.gui .end.on{pointer-events:auto;transition:opacity 1.4s}
+.gui .end .band{position:absolute;left:0;right:0;top:50%;height:27vh;margin-top:-15vh;background:linear-gradient(transparent,#020102e6 26%,#020102e6 74%,transparent)}
+.gui .end .word{position:absolute;left:0;right:0;top:50%;margin-top:-8.5vh;text-align:center;font-size:min(13vh,9vw);line-height:1;letter-spacing:.12em;text-indent:.12em;white-space:nowrap}
+.gui .end.on .word{animation:g-word 5s cubic-bezier(.1,.6,.3,1) both}
+.gui .death .word{color:#a3201b}
+.gui .death .word:lang(de){font-size:min(10.5vh,6.6vw)}
+.gui .victory .word{color:#e2c37d;font-size:min(11vh,7.4vw)}
+.gui .end .acts{position:absolute;left:0;right:0;top:69vh;opacity:0;transition:opacity .7s}
+.gui .end .acts.ready{opacity:1}
+
+@keyframes g-word{from{opacity:0;transform:scale(.88)}30%{opacity:1}to{opacity:1;transform:scale(1)}}
+@keyframes g-flash{20%{opacity:.75}to{opacity:0}}
+@keyframes g-pulse{0%,to{opacity:.45}50%{opacity:1}}
+@keyframes g-spin{to{transform:rotate(360deg)}}
+@keyframes g-ember{0%{opacity:0;transform:none}12%{opacity:.9}70%{opacity:.5}to{opacity:0;transform:translate(var(--x),-88vh) scale(.3)}}
+@media (prefers-reduced-motion:reduce){.gui .ember,.gui .lock svg,.gui .low.on{animation:none}.gui .low.on{opacity:.7}}

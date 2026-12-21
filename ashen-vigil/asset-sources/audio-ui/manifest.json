@@ -1,0 +1,463 @@
+{
+ "musicBpm": 92,
+ "ui": {
+  "module": "ui/ui.js",
+  "css": "ui/ui.css"
+ },
+ "sounds": {
+  "arena_loop": {
+   "kind": "ambience",
+   "files": [
+    "audio/ambience/arena_loop.ogg"
+   ],
+   "volume": 0.4,
+   "loop": true,
+   "positional": false,
+   "seconds": 60.0,
+   "use": "Wind, embers and distant bells, under everything"
+  },
+  "boss_phase1": {
+   "kind": "music",
+   "files": [
+    "audio/music/boss_phase1.ogg"
+   ],
+   "volume": 0.5,
+   "loop": true,
+   "positional": false,
+   "seconds": 83.478,
+   "use": "Fight, phase one"
+  },
+  "boss_phase2": {
+   "kind": "music",
+   "files": [
+    "audio/music/boss_phase2.ogg"
+   ],
+   "volume": 0.4,
+   "loop": true,
+   "positional": false,
+   "seconds": 83.478,
+   "use": "Fight, phase two. Same tempo, length and harmony as phase one: start both together and crossfade over 1.5 s"
+  },
+  "title_theme": {
+   "kind": "music",
+   "files": [
+    "audio/music/title_theme.ogg"
+   ],
+   "volume": 0.5,
+   "loop": true,
+   "positional": false,
+   "seconds": 64.0,
+   "use": "Title screen"
+  },
+  "backstep": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/backstep_1.ogg",
+    "audio/sfx/backstep_2.ogg"
+   ],
+   "volume": 0.45,
+   "loop": false,
+   "positional": false,
+   "seconds": 0.4,
+   "use": "Roll with no direction"
+  },
+  "block": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/block_1.ogg",
+    "audio/sfx/block_2.ogg",
+    "audio/sfx/block_3.ogg"
+   ],
+   "volume": 0.8,
+   "loop": false,
+   "positional": false,
+   "seconds": 1.7,
+   "use": "Player blocks a hit"
+  },
+  "boss_death": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/boss_death.ogg"
+   ],
+   "volume": 1,
+   "loop": false,
+   "positional": true,
+   "seconds": 8.0,
+   "use": "Boss dies. Body falls 3.1 s in"
+  },
+  "boss_grunt": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/boss_grunt_1.ogg",
+    "audio/sfx/boss_grunt_2.ogg",
+    "audio/sfx/boss_grunt_3.ogg",
+    "audio/sfx/boss_grunt_4.ogg"
+   ],
+   "volume": 0.7,
+   "loop": false,
+   "positional": true,
+   "seconds": 1.845,
+   "use": "Boss effort, with an attack"
+  },
+  "boss_roar": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/boss_roar_1.ogg",
+    "audio/sfx/boss_roar_2.ogg"
+   ],
+   "volume": 0.9,
+   "loop": false,
+   "positional": true,
+   "seconds": 5.205,
+   "use": "Boss intro"
+  },
+  "boss_step": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/boss_step_1.ogg",
+    "audio/sfx/boss_step_2.ogg",
+    "audio/sfx/boss_step_3.ogg",
+    "audio/sfx/boss_step_4.ogg"
+   ],
+   "volume": 0.7,
+   "loop": false,
+   "positional": true,
+   "seconds": 2.4,
+   "use": "Boss foot plants. Shake the camera slightly"
+  },
+  "boss_swing": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/boss_swing_1.ogg",
+    "audio/sfx/boss_swing_2.ogg",
+    "audio/sfx/boss_swing_3.ogg"
+   ],
+   "volume": 0.75,
+   "loop": false,
+   "positional": true,
+   "seconds": 1.85,
+   "use": "Boss attack, start of each damaging window"
+  },
+  "boss_windup": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/boss_windup.ogg"
+   ],
+   "volume": 0.6,
+   "loop": false,
+   "positional": true,
+   "seconds": 3.2,
+   "use": "Rising charge before a big attack. Peak is 1.4 s in"
+  },
+  "ember_burst": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/ember_burst_1.ogg",
+    "audio/sfx/ember_burst_2.ogg"
+   ],
+   "volume": 0.7,
+   "loop": false,
+   "positional": true,
+   "seconds": 3.3,
+   "use": "Fire burst for phase two attacks"
+  },
+  "estus_drink": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/estus_drink.ogg"
+   ],
+   "volume": 0.6,
+   "loop": false,
+   "positional": false,
+   "seconds": 3.7,
+   "use": "Flask. Healing chime is 0.6 s in"
+  },
+  "fire_loop": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/fire_loop.ogg"
+   ],
+   "volume": 0.35,
+   "loop": true,
+   "positional": true,
+   "seconds": 8.0,
+   "use": "Loop at each LIGHT_fire empty"
+  },
+  "fog_gate": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/fog_gate.ogg"
+   ],
+   "volume": 0.6,
+   "loop": false,
+   "positional": false,
+   "seconds": 5.4,
+   "use": "Optional arena entry"
+  },
+  "footstep": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/footstep_1.ogg",
+    "audio/sfx/footstep_2.ogg",
+    "audio/sfx/footstep_3.ogg",
+    "audio/sfx/footstep_4.ogg",
+    "audio/sfx/footstep_5.ogg",
+    "audio/sfx/footstep_6.ogg"
+   ],
+   "volume": 0.3,
+   "loop": false,
+   "positional": false,
+   "seconds": 0.3,
+   "use": "Player foot plants. Pick at random"
+  },
+  "guard_break": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/guard_break.ogg"
+   ],
+   "volume": 0.9,
+   "loop": false,
+   "positional": false,
+   "seconds": 3.2,
+   "use": "Player guard broken"
+  },
+  "hit_boss_armor": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/hit_boss_armor_1.ogg",
+    "audio/sfx/hit_boss_armor_2.ogg",
+    "audio/sfx/hit_boss_armor_3.ogg",
+    "audio/sfx/hit_boss_armor_4.ogg"
+   ],
+   "volume": 0.8,
+   "loop": false,
+   "positional": true,
+   "seconds": 1.7,
+   "use": "Player light attack lands on the boss"
+  },
+  "hit_flesh": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/hit_flesh_1.ogg",
+    "audio/sfx/hit_flesh_2.ogg",
+    "audio/sfx/hit_flesh_3.ogg",
+    "audio/sfx/hit_flesh_4.ogg"
+   ],
+   "volume": 0.7,
+   "loop": false,
+   "positional": true,
+   "seconds": 0.45,
+   "use": "Alternative unarmoured hit"
+  },
+  "hit_heavy": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/hit_heavy_1.ogg",
+    "audio/sfx/hit_heavy_2.ogg"
+   ],
+   "volume": 0.9,
+   "loop": false,
+   "positional": true,
+   "seconds": 1.5,
+   "use": "Player heavy attack lands on the boss"
+  },
+  "lock_on": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/lock_on.ogg"
+   ],
+   "volume": 0.5,
+   "loop": false,
+   "positional": false,
+   "seconds": 0.2,
+   "use": "Lock on toggled"
+  },
+  "no_stamina": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/no_stamina.ogg"
+   ],
+   "volume": 0.5,
+   "loop": false,
+   "positional": false,
+   "seconds": 0.7,
+   "use": "Action refused, stamina empty"
+  },
+  "parry": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/parry_1.ogg",
+    "audio/sfx/parry_2.ogg"
+   ],
+   "volume": 0.9,
+   "loop": false,
+   "positional": false,
+   "seconds": 3.7,
+   "use": "Perfect block, if the game has one"
+  },
+  "phase2_roar": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/phase2_roar.ogg"
+   ],
+   "volume": 1,
+   "loop": false,
+   "positional": true,
+   "seconds": 8.0,
+   "use": "Phase two starts. Roar begins 0.5 s in"
+  },
+  "player_hurt": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/player_hurt_1.ogg",
+    "audio/sfx/player_hurt_2.ogg",
+    "audio/sfx/player_hurt_3.ogg"
+   ],
+   "volume": 0.8,
+   "loop": false,
+   "positional": false,
+   "seconds": 0.6,
+   "use": "Boss attack lands on the player"
+  },
+  "riposte": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/riposte.ogg"
+   ],
+   "volume": 1,
+   "loop": false,
+   "positional": true,
+   "seconds": 2.9,
+   "use": "Critical hit on a staggered boss. Impact is 0.2 s in"
+  },
+  "roll": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/roll_1.ogg",
+    "audio/sfx/roll_2.ogg",
+    "audio/sfx/roll_3.ogg"
+   ],
+   "volume": 0.5,
+   "loop": false,
+   "positional": false,
+   "seconds": 0.7,
+   "use": "Player roll"
+  },
+  "slam_impact": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/slam_impact_1.ogg",
+    "audio/sfx/slam_impact_2.ogg"
+   ],
+   "volume": 1,
+   "loop": false,
+   "positional": true,
+   "seconds": 5.2,
+   "use": "attack_slam and attack_leap hit the ground"
+  },
+  "stagger": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/stagger.ogg"
+   ],
+   "volume": 0.9,
+   "loop": false,
+   "positional": true,
+   "seconds": 2.4,
+   "use": "Boss staggered. Knee lands 0.75 s in"
+  },
+  "swing": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/swing_1.ogg",
+    "audio/sfx/swing_2.ogg",
+    "audio/sfx/swing_3.ogg",
+    "audio/sfx/swing_4.ogg"
+   ],
+   "volume": 0.5,
+   "loop": false,
+   "positional": false,
+   "seconds": 0.34,
+   "use": "Player light attack, start of the damaging window"
+  },
+  "swing_heavy": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/swing_heavy_1.ogg",
+    "audio/sfx/swing_heavy_2.ogg",
+    "audio/sfx/swing_heavy_3.ogg"
+   ],
+   "volume": 0.6,
+   "loop": false,
+   "positional": false,
+   "seconds": 0.58,
+   "use": "Player heavy attack"
+  },
+  "sword_draw": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/sword_draw.ogg"
+   ],
+   "volume": 0.6,
+   "loop": false,
+   "positional": false,
+   "seconds": 2.3,
+   "use": "Player enters the arena"
+  },
+  "ui_back": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/ui_back.ogg"
+   ],
+   "volume": 0.5,
+   "loop": false,
+   "positional": false,
+   "seconds": 1.5,
+   "use": "Close pause with Esc"
+  },
+  "ui_confirm": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/ui_confirm.ogg"
+   ],
+   "volume": 0.6,
+   "loop": false,
+   "positional": false,
+   "seconds": 3.8,
+   "use": "ui-sound event"
+  },
+  "ui_move": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/ui_move.ogg"
+   ],
+   "volume": 0.4,
+   "loop": false,
+   "positional": false,
+   "seconds": 0.12,
+   "use": "ui-sound event"
+  },
+  "victory": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/victory.ogg"
+   ],
+   "volume": 0.9,
+   "loop": false,
+   "positional": false,
+   "seconds": 12.5,
+   "use": "With showVictory. Fade the music over 1 s"
+  },
+  "you_died": {
+   "kind": "sfx",
+   "files": [
+    "audio/sfx/you_died.ogg"
+   ],
+   "volume": 0.9,
+   "loop": false,
+   "positional": false,
+   "seconds": 10.5,
+   "use": "With showDeath. Fade the music over 0.5 s"
+  }
+ }
+}

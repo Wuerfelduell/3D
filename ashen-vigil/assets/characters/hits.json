@@ -1,0 +1,75 @@
+{
+ "boss": {
+  "attack_slash": [
+   [
+    0.85,
+    1.1
+   ]
+  ],
+  "attack_combo": [
+   [
+    0.6,
+    0.8
+   ],
+   [
+    1.3,
+    1.5
+   ],
+   [
+    2.2,
+    2.5
+   ]
+  ],
+  "attack_thrust": [
+   [
+    0.82,
+    1.12
+   ]
+  ],
+  "attack_slam": [
+   [
+    1.14,
+    1.34
+   ]
+  ],
+  "attack_leap": [
+   [
+    1.2,
+    1.42
+   ]
+  ]
+ },
+ "knight": {
+  "attack_1": [
+   [
+    0.3,
+    0.5
+   ]
+  ],
+  "attack_2": [
+   [
+    0.3,
+    0.5
+   ]
+  ],
+  "attack_heavy": [
+   [
+    0.62,
+    0.82
+   ]
+  ]
+ },
+ "ground_speed_mps": {
+  "knight": {
+   "walk": 1.43,
+   "run": 4.39,
+   "strafe_left": 1.15,
+   "strafe_right": 1.15,
+   "walk_back": 1.17
+  },
+  "boss": {
+   "walk": 1.63,
+   "strafe": 1.29
+  }
+ }
+}

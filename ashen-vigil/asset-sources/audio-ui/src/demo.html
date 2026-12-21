@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Interface preview</title>
+<style>html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 45%,#5b6470,#1c2026 60%,#0b0c0f)}#root{position:fixed;inset:0}</style><div id="root"></div>
+<script type="module">
+import { GameUI } from '../ui/ui.js';
+const ui = window.ui = new GameUI(document.getElementById('root'), { assetBase: '../', onSettings: s => { window.saved = s; } });
+window.log = [];
+document.getElementById('root').addEventListener('ui-sound', e => { log.push(e.detail); new Audio(`../audio/sfx/${e.detail}.ogg`).play().catch(() => {}); });
+window.fight = () => { ui.hideTitle(); ui.setFlasks(5); ui.showBoss('Vargoth, the Cinder Warden'); };
+ui.showTitle(() => { log.push('start'); fight(); });
+</script>
