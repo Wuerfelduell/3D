@@ -1,4 +1,4 @@
-// Fixed views of the places of case 4 and of the Veys' house, and the load they cause.
+// Fixed views of the places of case 4 to 6 that have their own files, and the load they cause.
 // node qa/places4.mjs <folder> [view or place ...]     bundles the sources itself, no build needed
 import {build} from 'esbuild';
 import {existsSync,mkdirSync} from 'node:fs';
@@ -12,9 +12,10 @@ const views={
  n_in:['nordtor',[5,1.75,12.6],[30,4.6,10]],n_theater:['nordtor',[17,1.75,17.6],[15,3.4,5]],n_tower:['nordtor',[32,1.75,20],[34,7,5]],n_gate:['nordtor',[42,1.75,13.6],[56,3.2,13]],n_back:['nordtor',[50,1.75,12],[20,3,13]],n_hole:['nordtor',[37.6,1.75,16.6],[41.4,.6,19.8]],n_south:['nordtor',[24,1.75,9],[26,2.4,26]],n_cat:['nordtor',[14.6,1.7,23.6],[14,1.1,26.1]],n_high:['nordtor',[4,13,27],[32,3,8]],
  g_in:['gaskanaele',[4,1.75,7],[24,1.7,8]],g_hall:['gaskanaele',[17,1.75,11.6],[23,1.7,3]],g_east:['gaskanaele',[27,1.75,8.4],[41,1.5,7.4]],g_back:['gaskanaele',[28,1.75,6],[8,1.7,8]],g_clean:['gaskanaele',[18,1.75,8],[23,1.6,3],{gas:0,valve:1}],
  s_in:['sternwarte',[11,1.75,17.4],[11,2.8,8]],s_desk:['sternwarte',[9.4,1.75,10.6],[4.6,1.4,4.6]],s_back:['sternwarte',[7,1.75,5],[13,2,18]],s_dome:['sternwarte',[13.4,1.5,16.4],[9.6,5.6,6]],
- v_in:['haus_vey',[7.2,1.75,13.6],[8,1.5,4]],v_west:['haus_vey',[11,1.75,8],[3.4,1.2,10.4]],v_north:['haus_vey',[7.4,1.7,8.8],[10.4,1.3,3]],v_piano:['haus_vey',[8.4,1.7,9.2],[4,1,13.6]],v_door:['haus_vey',[10,1.75,10],[20,1.4,9]],v_child:['haus_vey',[15,1.75,13.6],[20.4,1.2,4]],v_ring:['haus_vey',[15,1.75,7.2],[22,1.3,14]],v_toys:['haus_vey',[17.4,1.7,8.2],[14.6,1.2,3.4]]
+ v_in:['haus_vey',[7.2,1.75,13.6],[8,1.5,4]],v_west:['haus_vey',[11,1.75,8],[3.4,1.2,10.4]],v_north:['haus_vey',[7.4,1.7,8.8],[10.4,1.3,3]],v_piano:['haus_vey',[8.4,1.7,9.2],[4,1,13.6]],v_door:['haus_vey',[10,1.75,10],[20,1.4,9]],v_child:['haus_vey',[15,1.75,13.6],[20.4,1.2,4]],v_ring:['haus_vey',[15,1.75,7.2],[22,1.3,14]],v_toys:['haus_vey',[17.4,1.7,8.2],[14.6,1.2,3.4]],
+ b_in:['ballsaal',[17,1.9,18.2],[16,2.7,3]],b_table:['ballsaal',[12.4,1.7,9.6],[16,1.4,3.6]],b_west:['ballsaal',[13,1.8,13],[2,2.2,8.6]],b_east:['ballsaal',[20,1.8,14.4],[31,2,6.4]],b_desk:['ballsaal',[27.8,1.75,8],[28.8,1.7,3]],b_door:['ballsaal',[14.6,1.8,7.2],[17.6,2.2,19]],b_up:['ballsaal',[19.6,1.6,14.2],[17,4.6,10.6]]
 };
-const files={theater:['theater','buildTheater'],uhrturm:['clocktower','buildClocktower'],nordtor:['nordtor','buildNordtor'],gaskanaele:['gasworks','buildGasworks'],sternwarte:['observatory','buildObservatory'],haus_vey:['house-vey','buildHouse']};
+const files={theater:['theater','buildTheater'],uhrturm:['clocktower','buildClocktower'],nordtor:['nordtor','buildNordtor'],gaskanaele:['gasworks','buildGasworks'],sternwarte:['observatory','buildObservatory'],haus_vey:['house-vey','buildHouse'],ballsaal:['ballroom','buildBallroom'],atelier:['studio','buildStudio']};
 const have=Object.entries(files).filter(([,[f]])=>existsSync('src/'+f+'.js'));
 const {outputFiles:[{text}]}=await build({stdin:{resolveDir:process.cwd(),contents:`
 import * as T from 'three';import {createView} from './src/view.js';${have.map(([,[f,b]])=>`import {${b}} from './src/${f}.js';`).join('')}
