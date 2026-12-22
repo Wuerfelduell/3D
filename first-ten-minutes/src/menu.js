@@ -40,6 +40,10 @@ export function paint(g){
  document.body.dataset.clues=s.clues.length;document.body.dataset.links=s.links.length;
  document.documentElement.lang=lang;
  const html=content=>g.ui.innerHTML=content;
+ const finds=list=>{
+  const each=list.map(k=>(pictures[k]?'<img class="exhibit" src="'+pictures[k]+'" alt="">':'')+'<div class="loot">'+icon('book')+l(db.clues[k].name)+'</div>');
+  return each.length>1?'<div class="finds">'+each.map(o=>'<figure>'+o+'</figure>').join('')+'</div>':each.join('');
+ };
  const stats=()=>'<div class="stats">'+[[s.clues.length,t('Hinweise','Clues')],[s.links.length,t('Schlüsse','Deductions')],[s.honor,t('Ansehen','Standing')],[time(s.seconds),t('Spielzeit','Time')]].map(([v,n])=>'<div><b>'+v+'</b><small>'+n+'</small></div>').join('')+'</div>';
  switch(g.mode){
   case 'title':{
@@ -62,7 +66,7 @@ export function paint(g){
    if(node.rank){const rank=db.ranks.filter(o=>s.honor>=o.min).at(-1);body+='\n\n'+l(rank.name)+'  ·  '+s.honor+'\n'+l(rank.text)}
    let items=choices.map((o,i)=>button('reply-'+i,'<span>'+l(o.text)+'</span><kbd>'+(i+1)+'</kbd>','choice'+(g.cursor===i?' selected':''),'data-next="'+(o.next||'end')+'"')).join('');
    if(!items)items=next('reply-0',more);
-   const loot=found.map(k=>(pictures[k]?'<img class="exhibit" src="'+pictures[k]+'" alt="">':'')+'<div class="loot">'+icon('book')+l(db.clues[k].name)+'</div>').join('');
+   const loot=finds(found);
    html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+cap(l(npc.role))+'<h2>'+l(npc.name)+'</h2>'+rule+prose(body)+loot+'<div class="choices">'+items+'</div><div class="footnote">'+keys('↑ ↓',t('Auswählen','Choose'))+keys('E',t('Antworten','Reply'))+'</div></div></section>');break;
   }
   case 'travel':{
@@ -83,7 +87,7 @@ export function paint(g){
    break;
   }
   case 'read':{
-   const spot=g.reading,a=spot.clue?db.clues[spot.clue]:spot,gained=(spot.found||[]).map(k=>(pictures[k]?'<img class="exhibit" src="'+pictures[k]+'" alt="">':'')+'<div class="loot">'+icon('book')+l(db.clues[k].name)+'</div>').join('');
+   const spot=g.reading,a=spot.clue?db.clues[spot.clue]:spot,gained=finds(spot.found||[]);
    const content=cap(spot.clue?l(a.source):l(db.maps[s.map].name))+'<h2>'+l(a.name||a.title)+'</h2>'+rule+prose(l(a.text))+
      (spot.clue?'<div class="loot">'+icon('book')+t('Im Notizbuch vermerkt','Recorded in your notebook')+'</div>':gained)+(spot.note?'<p class="subtle">'+l(spot.note)+'</p>':'')+primary('close',more);
    if(spot.clue||['crane_note','hymns','playbill','clockface','wall','shards','scope','charts','toys','tin'].includes(spot.id)||spot.found?.length||spot.lock&&spot.note==='')html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+content+'</div></section>');else html(pane('paper-note',content));break;
@@ -148,9 +152,10 @@ export function paint(g){
      (s.flags.includes('from_03')?'':stats())+primary('explore',t('Weiter mit Fall III','Continue with Case III'))+button('title',menu,'action pale')));break;
    }
    const good=s.ending==='c1_good';
-   html(pane('result',crest()+cap(t('Ende von Fall I','End of Case I'))+'<h2>'+l(db.quests.case_02.title)+'</h2>'+
+   const direct=s.flags.includes('from_02');
+   html(pane('result',crest()+cap(direct?t('Fall II','Case II'):t('Ende von Fall I','End of Case I'))+'<h2>'+l(db.quests.case_02.title)+'</h2>'+
     prose(l(db.quests.case_02.summary)+'\n\n'+t('Die Spur führt zur Ruine von St. Ebba.','The trail leads to the ruins of St. Ebba.')+(good?'':'\n\n'+t('Elias hätte überleben können. Ein neues Spiel gibt dir noch eine Chance.','Elias could have survived. A new game gives you another chance.')))+
-    stats()+primary('explore',t('Weiter mit Fall II','Continue with Case II'))+button('title',menu,'action pale')));break;
+    (direct?'':stats())+primary('explore',t('Weiter mit Fall II','Continue with Case II'))+button('title',menu,'action pale')));break;
   }
  }
  if(g.paused){

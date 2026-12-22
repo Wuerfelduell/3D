@@ -212,7 +212,7 @@ export class Stage{
   const w=this.setup(id);
   this.view.show(w);this.view.scene.add(this.hero.root);this.hero.root.visible=true;
   this.at.set(x,0,z);this.yaw=yaw;this.pitch=w.room?.18:.139;this.hero.root.rotation.y=yaw;
-  this.snap=snap;this.settle();this.route=null;this.shot='';this.vision=0;
+  this.snap=snap;this.settle();this.route=this.peek=this.peeked=this.near=null;this.shot='';this.vision=0;
   if(!w.walk.valid(x,z)){
    for(let r=.08;r<2;r+=.12)for(let k=0;k<16;k++){
     const u=x+r*sin(k*PI/8),v=z+r*cos(k*PI/8);if(w.walk.valid(u,v)){this.at.set(u,0,v);return}
@@ -220,20 +220,33 @@ export class Stage{
   }
  }
  point(id){return this.active?.places?.find(p=>p.id===id)}
- prompt(s,seer,target){return nearby(s,this.active,this.at,seer,this.yaw,target)}
+ prompt(s,seer,target){return this.near=nearby(s,this.active,this.at,seer,this.yaw,target)}
  assist(id){
   const a=this.point(id);if(!a)return false;
   const pts=this.active.walk.route(this.at,a);if(!pts)return false;
   this.route={a,pts};return true;
  }
+ // Standing before someone, the view swings a little aside, so that he is not hidden behind the hero's back.
+ aside(a,ease=3.6){
+  const p=this.at,to=Math.atan2(a.x-p.x,a.z-p.z),range=this.active.room?3.364:3.766;let best=-9;
+  for(const turn of [.46,-.66]){
+   const b=to+turn,free=this.active.walk.ray(p.x,1.22,p.z,-sin(b)*range,.6,-cos(b)*range,null,.165),score=min(free,.85)-(turn<0?.12:0);
+   if(score>best){best=score;this.peek=b}
+  }
+  this.peeked=a.id;this.ease=ease;
+ }
  rotate(dx,dy){
-  this.route=null;this.looked=this.clock;this.yaw-=dx*.0046;this.pitch=clamp(this.pitch+dy*.004,-.51,1.006);
+  this.route=this.peek=null;this.looked=this.clock;this.yaw-=dx*.0046;this.pitch=clamp(this.pitch+dy*.004,-.51,1.006);
  }
  step(dt,keys){
   const p=this.at,walk=this.active.walk,room=this.active.room;
   let f=+keys.has('KeyW')-keys.has('KeyS'),s=+keys.has('KeyD')-keys.has('KeyA');
   const turn=+keys.has('ArrowLeft')-keys.has('ArrowRight'),tilt=+keys.has('ArrowDown')-keys.has('ArrowUp');
-  if(f||s||turn||tilt)this.route=null;
+  if(f||s||turn||tilt)this.route=this.peek=null;
+  if(f||s||this.route)this.halt=this.clock;
+  if(this.near?.id!==this.peeked&&!this.route&&this.peek==null)this.peeked=null;
+  if(this.near?.npc&&!this.peeked&&this.peek==null&&this.clock-(this.halt||0)>.45&&this.clock-this.looked>1.1&&abs(delta(this.yaw,Math.atan2(this.near.x-p.x,this.near.z-p.z)))<.32)this.aside(this.near,2);
+  if(this.peek!=null)this.yaw+=delta(this.yaw,this.peek)*(1-Math.exp(-this.ease*dt));
   this.turning=smooth(this.turning,turn*2.54,13,dt);this.tilting=smooth(this.tilting,tilt*1.21,13,dt);
   // Walking sideways, the view swings round by itself unless the player is looking about.
   const swing=s&&f>=0&&!turn&&this.clock-this.looked>1.1?-s*.62:0;this.swing=smooth(this.swing||0,swing,3,dt);
@@ -252,8 +265,7 @@ export class Stage{
     this.pitch=smooth(this.pitch,.169,5,dt);
    }else{
     arrival=a;this.route=null;speed=0;
-    this.pace.set(0,0,0);this.yaw+=delta(this.yaw,Math.atan2(a.x-p.x,a.z-p.z));
-    this.hero.root.rotation.y=this.want=this.yaw;this.spin=this.cruise=0;
+    this.pace.set(0,0,0);this.want=Math.atan2(a.x-p.x,a.z-p.z);this.spin=this.cruise=0;this.aside(a);
    }
   }
   const len=hypot(dx,dz)||1,ox=p.x,oz=p.z,rot=this.hero.root.rotation;

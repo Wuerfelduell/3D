@@ -1,4 +1,4 @@
-.fight{position:absolute;inset:0;pointer-events:none;text-shadow:0 1px 3px #000}
+.fight{position:absolute;inset:0;pointer-events:none;text-shadow:0 1px 3px #000,0 0 .5em #000;background:linear-gradient(to top,#04070ddb,#04070da8 9%,#04070d52 17%,transparent 25%)}
 .ft-red{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,#5c1310b0 100%)}
 .ft-me{position:absolute;left:2.55vw;top:3.16vh;display:flex;gap:.5rem;align-items:center}
 .ft-me .crest{width:3.94rem;height:3.94rem}.ft-me>div{width:15rem}

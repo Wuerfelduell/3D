@@ -108,7 +108,7 @@ class Game{
  title(){
   if(this.bout)this.disposeFight();
   this.paused=this.vision=false;this.s=newCase();this.view.resize(this.quality,true);
-  this.stage.set('ashgrove',34.464,13.644,1.314);this.show('title');
+  this.stage.set('ashgrove',34.464,13.644,1.314);this.stage.cast(this.s);this.show('title');
  }
  start(fresh,wish=''){
   this.audio.play('bell');
@@ -321,7 +321,7 @@ class Game{
  }
  spirit(){
   if(!this.vision&&this.s.nerves<10){this.popup(this.t('Lass deine Nerven kurz zur Ruhe kommen.','Let your nerves settle for a moment.'),'eye');return}
-  this.vision=!this.vision;this.hud.classList.toggle('seer',this.vision);
+  this.vision=!this.vision;this.hud.classList.toggle('seer',this.vision);$('#toast').classList.remove('show');
   this.audio.play(this.vision?'spirit':'off');
   if(this.vision&&!this.s.flags.includes('spiritHint')){
    flag(this.s,'spiritHint');this.popup(this.t('Geistsicht kostet Nerven. Q beendet sie.','Spirit Sight drains composure. Press Q to release it.'),'eye',2880);
