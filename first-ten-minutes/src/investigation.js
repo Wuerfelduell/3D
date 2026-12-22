@@ -31,7 +31,7 @@ const endings={c1_good:[[47.3,1.55,28.9],[48.2,1.18,32],44],c1_half:[[46.1,1.62,
  c3_perfect:[[20.1,1.5,10.4],[20.2,.98,4.9],42],c3_good:[[20.1,1.5,10.4],[20.2,.98,4.9],42],c3_holt:[[26.3,1.62,13.6],[28.75,1.36,11.5],40]};
 // Before and after a fight: the foe waits, or you come to again.
 const gates={hound:[[53.9,1.72,12.9],[62,1.3,10.2],48],warden:[[14.7,1.85,18.6],[12.7,1.35,10.4],50],wardenlost:[[31.1,1.72,14.9],[35.3,1.05,9.9],48],
- zealots:[[17.4,1.75,16.4],[14.7,1.35,10.4],48],zealotswon:[[17.8,1.7,13.4],[12.4,1.3,6.6],46],rook:[[14.9,1.62,10.3],[12.2,1.36,6.7],42],rookwon:[[11.6,1.62,9.2],[8.6,.86,5.8],44],
+ zealots:[[17.4,1.75,17.4],[17.4,1.3,11.4],48],zealotswon:[[5,1.5,17.2],[7.76,1.2,13.03],52],rook:[[14.9,1.62,10.3],[12.2,1.36,6.7],42],rookwon:[[11.6,1.62,9.2],[8.6,.86,5.8],44],
  zealotslost:[[30.7,1.3,11.4],[27.7,1.5,9.9],46],rooklost:[[30.7,1.3,11.4],[27.7,1.5,9.9],46]};
 // Where the drowned docker rises at the end of the pier, and how you see him.
 const risen=[21.1,.1,26.7],pier=[[20.1,1.62,22.7],[20.0,1.05,26.9],42];
@@ -167,7 +167,7 @@ export class Stage{
    this.pair.forEach(({root},i)=>{const [x,z]=(down?choirKneels:choirStands)[i];root.position.set(x,0,z);root.rotation.y=down?(i?-1:1)*1.25:0;root.visible=!over});
    away[down?'add':'delete']('choir');away[down&&!over?'delete':'add']('kneeling');
    [a.x,a.z]=beaten?rookSits:plans.warehouse.at.rook_final;a.pose=beaten?'sit':undefined;rook.root.position.set(a.x,0,a.z);if(beaten)away.add('rook_final');
-   this.out=over?-9:null;hall.gone=over;this.late.root.visible=false;
+   this.out=over?-9:keep==='vey'?this.out??null:null;hall.gone=over;this.late.root.visible=false;
   }
   const crypt=this.view.worlds.crypt;if(crypt?.ready)crypt.walk.away[s.flags.includes('warden_defeated')?'add':'delete']('warden');
  }
@@ -302,7 +302,7 @@ export class Stage{
   this.pair.forEach((a,i)=>{if(a.root.visible)a.update(step,{time:t+i*1.7,speed:0,stride:0,vision:0,look:0,talk:false,action:mode==='hound'?'ready':'idle',pose:down?'kneel':mode==='hound'?undefined:'sing',progress:.5,variant:0})});
   if(this.late.root.visible)this.late.update(step,{time:t,speed:0,stride:0,vision:0,look:-.3,talk:false,action:'idle',progress:.5,variant:0});
   const out=this.out!=null&&this.clock>=this.out;
-  this.flame=this.snap?+!out:smooth(this.flame,+!out,out?16:3,dt);w.candles?.(this.flame);this.view.dim=.16+.84*this.flame;
+  this.flame=this.snap?+!out:smooth(this.flame,+!out,out?16:3,dt);w.candles?.(this.flame);this.view.dim=.1+.9*this.flame;
   this.glow=smooth(this.glow??1,out?0:down?.55:.85+.15*sin(t*1.3),1.4,dt);w.eye?.(this.glow);
   if(out&&this.out>0&&this.clock>this.out+.7){this.actors.vey.root.visible=false;w.gone=true}
  }
@@ -345,7 +345,7 @@ export class Stage{
    const [e,a,f]=endings[focusId]||endings.c1_half;eye.set(e[0]+drift,e[1],e[2]);aim.set(...a);fov=f;
   }else if(gate){
    const drift=calm?0:.12*sin(t*.3);
-   const [e,a,f]=gates[focusId+(w.id==='ebba'||w.id==='docks'?'lost':mode==='won'?'won':'')]||gates[focusId]||gates.hound;eye.set(e[0]+drift,e[1],e[2]);aim.set(...a);fov=f;
+   const [e,a,f]=gates[focusId+(w.id==='ebba'||w.id==='docks'?'lost':mode==='won'?'won':'')]||gates[focusId]||gates.hound;eye.set(e[0]+drift,e[1],e[2]);aim.set(...a);fov=f;hideHero=w.id==='docks';
    if(w.id==='crypt'){
     // Over the shoulder, from whichever side of the grave the hero came.
     const o=this.warden.root.position,d=hypot(o.x-p.x,o.z-p.z)||1,x=(o.x-p.x)/d,z=(o.z-p.z)/d;

@@ -25,7 +25,7 @@ const names=Object.keys(scenes).filter(n=>!only.length||only.some(o=>o===n||o.st
 p.on('pageerror',e=>console.error(String(e.stack).slice(0,900)));p.on('console',e=>{if(e.type()==='error')console.error(e.text().slice(0,900))});
 await p.goto(pathToFileURL(resolve('Nebelakten-3D.html')).href);await p.waitForFunction(()=>document.querySelector('#boot').hidden);
 await p.evaluate(()=>{const g=nebelakten;g.loop=()=>{};g.quality='medium';g.view.resize('medium',false);window.g=g;
- window.play=(sec,dt=1/60)=>{for(let t=0;t<sec;t+=dt){g.clock+=dt;g.tick(dt);if(g.mode!=='fight'&&!g.busy)g.stage.frame(dt,g.clock,g.s,g.mode,g.focus,g.vision,true)}};
+ window.play=(sec,dt=g.mode==='fight'?1/60:1/12)=>{for(let t=0;t<sec;t+=dt){g.clock+=dt;g.tick(dt);if(g.mode!=='fight'&&!g.busy)g.stage.frame(dt,g.clock,g.s,g.mode,g.focus,g.vision,true)}};
  window.shoot=()=>{g.view.force();for(let i=0;i<(g.mode==='fight'?2:1);i++){g.clock+=1/60;if(g.mode==='fight')g.tick(1/60);g.draw(1/60)}}});
 for(const n of names){
  const [map,at,flags,run,sec=.6]=scenes[n];
@@ -34,7 +34,7 @@ for(const n of names){
   g.s.flags.push(...flags);g.s.quests.case_03='active';g.arrive(map,at);if(run)(0,eval)('{const g=nebelakten;'+run+'}');while(g.busy)await new Promise(r=>setTimeout(r,20));play(sec);
  },{map,at,flags,run,sec});
  const shot=async name=>{await p.evaluate(()=>shoot());await p.screenshot({path:dir+'/'+name+'.jpg',quality:88,animations:'disabled'})};
- if(!n.startsWith('fight-')){await shot(n);console.log(n);continue}
+ if(!n.startsWith('fight-')){const a=Date.now();await shot(n);console.log(n,Date.now()-a);continue}
  // The fight by itself, with a hero who only keeps his distance: one picture per moment given as fight-rook:service@.5
  const moments=only.filter(o=>o.startsWith(n+':')).map(o=>o.split(':')[1]);
  await p.evaluate(()=>play(2.4));await shot(n+'-start');
