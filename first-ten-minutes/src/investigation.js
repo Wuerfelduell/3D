@@ -281,7 +281,7 @@ export class Stage{
   }
   // Interview composition reserves the right side for the text column.
   const wide=innerWidth/innerHeight>1.16,small=(a.figure||id)==='kit',low=a.pose==='sit';this.talkFov=wide?31:53;
-  eye.set(...bestView);if(wide)eye.y=low?1.34:small?1.42:1.56;if(low)eye.y=min(eye.y,1.4);const side=wide?.262:0;
+  eye.set(...bestView);if(wide)eye.y=low?1.34:small?1.42:1.56;if(low)eye.y=min(eye.y,1.4);const side=wide?id==='price_docks'?.4:.262:0;
   this.gazeGoal.set(a.x+cos(choice)*side,!wide?(low?.86:1.021):low?1:small?1.16:1.38,a.z-sin(choice)*side);
   a.interview=choice;
  }
