@@ -6,6 +6,7 @@ import {canvas,masonry,rnd,clamp} from './carve.js';
 import {buildStreet} from './street.js';
 import {dawn} from './dawn.js';
 import {lightfield} from './lightfield.js';
+import {outline,nearest,see} from './thrift.js';
 
 // The colours of each place. Blue hour outside, lamplight and one cold window
 // wall inside. lamps and up shape the baked lamplight, air the fog.
@@ -17,6 +18,7 @@ const moods={
 };
 // Thin additive halos turn red in tone mapping unless they are paler than the flame.
 const pale=new T.Color(0xffd9a0);
+const wax=new T.Color(0xfff0d8);
 const v=new T.Vector3(),forward=new T.Vector3(),aim=new T.Vector3();
 function haloTexture(){
  return canvas(192,192,c=>{
@@ -83,7 +85,7 @@ export function createView(canvasNode){
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.09;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(51,1,.047,193);
- scene.fog=new T.FogExp2(0x899698,.021);
+ see(camera);scene.fog=new T.FogExp2(0x899698,.021);
  const noise=grain(),sky=makeSky(scene,renderer,noise),resolve=makeResolve(renderer),material=masonry(noise),ground=surfaces(renderer,noise),field=lightfield(),flare=haloTexture();
  const sun=new T.DirectionalLight(0xffdaaa,3.54);
  sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.normalBias=.023;sun.shadow.bias=-.0002;
@@ -94,19 +96,19 @@ export function createView(canvasNode){
  scene.add(sun,sun.target,hemi,...points,palm,lampglow);
  const sunlight=new T.Vector3(35,21,6);
  const worlds={},capacity={high:1080,medium:810,low:570};
- let world,hero,base=moods.ashgrove,force=true,viewport='auto',panel=true,frame=0,lastHeight=0,auto=720;
+ let world,hero,base=moods.ashgrove,force=true,viewport='auto',panel=true,frame=0,lastHeight=0,auto=720,lean=false,slow=0;
  let measured=0,span=0,damp=0;
  function add(w){
   if(!w.root)throw Error('World missing root');
   worlds[w.id]=w;
   w.flares=(w.lamps||[]).map(([x,y,z,lum,col])=>{
-   const spread=w.room?2.06:4.6;
+   const spread=(w.room?2.06:4.6)*clamp(Math.sqrt((lum??4)/4),.35,1);
    const glowball=glow(flare,col===0x76dcff?col:new T.Color(col||0xffb565).lerp(pale,.35),spread,w.room?.56:.71);
    w.root.add(glowball);
    return {x,y,z,lum:lum??4,col:col??0xffb565,glowball,d:0};
   });
   w.ranked=w.flares.slice();
-  field.adopt(w.root);w.air=atmosphere(w,noise);if(w.id==='ashgrove')w.dawn=dawn(w,noise);ground.add(w);
+  field.adopt(w.root);w.air=atmosphere(w,noise);if(w.id==='ashgrove')w.dawn=dawn(w,noise);ground.add(w);w.depths=outline(w.root);
   return w;
  }
  function tone(m){
@@ -134,9 +136,9 @@ export function createView(canvasNode){
   const ratio=innerWidth/innerHeight,max=capacity[mode]||(isTitle?902:auto);
   camera.aspect=ratio;camera.updateProjectionMatrix();
   const h=Math.round(Math.min(innerHeight*devicePixelRatio,max,Math.sqrt(max*max*1.86/ratio))),w=Math.round(h*ratio);
-  const ms=mode==='high'||(isTitle&&mode!=='low');
+  const ms=mode==='high'||(isTitle&&mode!=='low');lean=mode==='low'||mode==='auto'&&slow>1;resolve.lean(lean&&!isTitle);
   renderer.setSize(w,h,false);resolve.resize(w,h,ms);
-  let mul=mode==='low'?.35:ms?.596:.456;
+  let mul=lean?.35:ms?.596:.456;
   ground.resize(w*mul,h*mul);force=true;lastHeight=h;
   measured=0;span=0;damp=24;
  }
@@ -147,16 +149,20 @@ export function createView(canvasNode){
   world.update?.(dt,time);world.air(time);world.dawn?.(time);sky.material.uniforms.dawn.value=time;
   if(portrait){
    palm.position.copy(camera.position).addScaledVector(forward,.93);
-   palm.position.y+=.26;palm.position.x+=forward.z*.85;palm.position.z-=forward.x*.85;
-   palm.color.set(0xffcf9c);palm.intensity=5.6;palm.distance=5;lampglow.visible=false;
+   palm.position.y+=.34;palm.position.x+=forward.z*1.25;palm.position.z-=forward.x*1.25;
+   palm.color.set(0xffcf9c);palm.intensity=7.4;palm.distance=5;lampglow.visible=false;
   }else if(localHero?.lantern&&localHero.root.visible){
    localHero.lantern.getWorldPosition(palm.position);
    lampglow.position.copy(palm.position).addScaledVector(forward,-.123);
-   palm.intensity=(1.74+.11*Math.sin(time*8.46))*(world.room?1.12:.9);palm.color.set(vision>.45?0x68fffa:0xffae58);
+   // The flame lights the coat from an arm's length, not from inside the cloth.
+   v.set(palm.position.x-player.x,0,palm.position.z-player.z);palm.position.addScaledVector(v.normalize(),.34);
+   palm.intensity=(1.74+.11*Math.sin(time*8.46))*(world.room?1.12:.9);palm.color.set(vision>.45?0x68fffa:0xffc68a);
    if(api.blaze){palm.intensity+=api.blaze*26;palm.color.set(0xffe2b0)}
    palm.distance=3.05+api.blaze*8;lampglow.scale.setScalar(.86+api.blaze*2.6);
-   lampglow.material.color.copy(palm.color).lerp(pale,.5);lampglow.visible=true;
+   lampglow.material.color.copy(palm.color).lerp(pale,.5).lerp(wax,.45);lampglow.visible=true;
   }else {palm.intensity=0;lampglow.visible=false}
+  // Faces need shape more than light: less from all sides in a talk.
+  field.u.fieldTone.value.z=(base.fill??1)*(portrait?.25:1);hemi.intensity=base.hemi[2]*(portrait?.62:1);
   let idx=0;
   aim.copy(focus).addScaledVector(forward,2.646);
   for(const a of world.flares){
@@ -169,10 +175,11 @@ export function createView(canvasNode){
    a.glowball.material.opacity=(a.col===0x76dcff?.34:1)*clamp(eye.distanceTo(v)*.52-.265,0,1)*(world.room?.61:.844)*(.977+.023*Math.sin(time*5.61+idx));
    idx++;
   }
+  if(force||frame%4===0)nearest(world.depths,eye);
   world.ranked.sort((a,b)=>a.d-b.d);
   for(let i=0;i<points.length;i++){
    const l=points[i],a=world.ranked[i];if(!a){l.intensity=0;continue}
-   l.position.set(a.x,a.y-.16,a.z);l.color.set(a.col);l.intensity=a.lum*(a.col===0x76dcff?.5:1)*(world.room?1.05:base.lamp)*clamp((200-a.d)/80,0,1);
+   l.position.set(a.x,a.y-.16,a.z);l.color.set(a.col);l.intensity=a.lum*(a.col===0x76dcff?.5:1)*(world.room?1.05:base.lamp)*(portrait?.38:1)*clamp((200-a.d)/80,0,1);
   }
   if(force||frame%2===0){
    const b=world.room?1.5:3.2;
@@ -180,7 +187,7 @@ export function createView(canvasNode){
    sun.position.copy(sun.target.position).add(sunlight);
   }
   renderer.shadowMap.needsUpdate=false;
-  const stride=panel||portrait||!adapt?6:2;
+  const stride=panel||portrait||!adapt?6:lean?3:2;
   ground.update(scene,camera,world,time,player,force||frame%stride===1);
   renderer.shadowMap.needsUpdate=force||frame%stride===0;
   resolve.draw(scene,camera,vision,time);
@@ -192,7 +199,9 @@ export function createView(canvasNode){
     if(++measured===54){
      const ms=span*1000/measured;
      let adj=clamp(auto+(ms>29?-78:ms<18.5?54:0),540,937);
-     if(auto!==adj){auto=adj;resize()}
+     // Still slow at the smallest size: drop the wide glow and refresh reflections less often.
+     const was=slow;if(ms>29&&auto===540)slow=2;
+     if(auto!==adj||was!==slow){auto=adj;resize()}
      measured=0;span=0;
     }
    }

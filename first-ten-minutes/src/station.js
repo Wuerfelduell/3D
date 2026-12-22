@@ -4,8 +4,10 @@ import * as T from 'three';
 import {makeShop} from './station-craft.js';
 import {lightShop} from './station-light.js';
 import {seed} from './station-etching.js';
+import {quietLife} from './life.js';
+import {grain} from './sky.js';
 
-export function buildStation(){
+export function buildStation(noise=grain()){
   const root=new T.Group();root.name='Kettlegate • police station';
   const blocks=[],lamps=[],s=1.30,rnd=seed(372811),PI=Math.PI;
   const {region,cast,push,pop,panel,box,face,flat,disc,arch,cyl,frustum,oval,pipe,beam,finalize}=makeShop(root);
@@ -824,6 +826,47 @@ export function buildStation(){
   beam([0,.214,.169],[0,.044,.169],.026,.028,ink);beam([0,.214,.183],[.198,.319,.183],.022,.03,ink);
   frame(0,-.339,.119,.361,.463,.022,.024,bronze);box(0,-.29,.129,.026,.29,.031,brass);disc(0,-.416,.165,.091,gold,12);pop();
   contact(cellX,15.435,1.075,8.66,.86);contact(4.884,cellZ,10.899,2.55,.91);
+  // Everyday life of the watch: a stove by the door, helmets, tea and papers.
+  region('daily-life',true);
+  const life=[],sx=21.75,sz=18.02;
+  box(sx,.03,sz-.08,1.05,.06,1.1,bronze);
+  for(const i of [-1,1])for(const j of [-1,1])cyl(sx+i*.22,.15,sz+j*.2,.035,.2,gun,6);
+  frustum(sx,.36,sz,.27,.34,.26,gun,14);cyl(sx,.72,sz,.34,.46,iron,14);frustum(sx,1.03,sz,.36,.22,.16,gun,14);cyl(sx,1.13,sz,.25,.04,iron,14);
+  for(const y of [.5,.94])cyl(sx,y,sz,.355,.03,brass,14);
+  cyl(sx,3.6,sz+.1,.085,4.9,gun,10);for(const y of [1.9,3.4,5.1])cyl(sx,y,sz+.1,.1,.05,bronze,10);
+  push(sx,.7,sz-.33,PI);box(0,0,0,.33,.29,.05,gun);frame(0,0,.03,.33,.29,.03,.03,bronze);face(0,0,.031,.25,.2,[0xff7a2a,'plain',.1,2.6]);
+  for(let i=0;i<5;i++)box((i-2)*.055,0,.04,.014,.2,.02,gun);pop();
+  lamp(sx,.62,sz-.62,2.1,0xff8436);pool(sx,sz-1.05,1.9,1.5,.5,.026,0xff7a2c);contact(sx,sz,1.5,1.4);block(sx,sz+.1,.8,.8,1.2);
+  // Kettle on the plate.
+  frustum(sx+.03,1.23,sz-.03,.12,.09,.16,copper,12);oval(sx+.03,1.32,sz-.03,.03,.02,.03,brass,6,4);
+  pipe([sx+.13,1.21,sz-.03],[sx+.24,1.31,sz-.03],.018,copper,6);arch(sx+.03,1.32,sz-.03,.1,.014,.014,gun,8,0,PI);
+  life.push([0,sx+.25,1.33,sz-.03,.42,.42,0x8e9aa2]);
+  // Scuttle, split logs, and the station cat asleep in a basket.
+  frustum(sx+.72,.19,sz+.12,.13,.2,.34,gun,10);for(let i=0;i<7;i++)oval(sx+.72+(rnd()-.5)*.22,.36+rnd()*.05,sz+.12+(rnd()-.5)*.22,.06,.05,.06,ink,6,4);
+  const fur=[0x6f665e,'lime',.03],furD=[0x453f3b,'lime',.03];
+  push(sx+1.36,0,sz+.05,.4);frustum(0,.07,0,.25,.33,.14,woodL,14);cyl(0,.13,0,.28,.03,maroon,14);
+  oval(-.02,.19,0,.2,.095,.165,fur,12,6);oval(.12,.21,.1,.075,.065,.07,fur,9,5);for(const d of [-1,1])frustum(.12+d*.035,.285,.1,.024,.002,.05,furD,4);
+  for(let i=0;i<8;i++){const a=.5+i*.33,b=a+.33;pipe([-.2*Math.cos(a),.17,.17*Math.sin(a)],[-.2*Math.cos(b),.17,.17*Math.sin(b)],.027,i%2?fur:furD,6)}
+  pop();block(sx+1.05,sz+.1,1.4,.62,.4);contact(sx+1.36,sz+.05,1,.9);
+  // Baton rack and helmet shelf on the other side of the door.
+  push(16.32,0,south,PI);
+  box(0,2.62,.36,1.46,.05,.34,oak);for(const d of [-1,1])box(d*.6,2.5,.3,.05,.2,.24,oakDark);
+  for(let i=0;i<4;i++){
+    const x=(i-1.5)*.35;frustum(x,2.665,.37,.155,.125,.04,ink,12);frustum(x,2.76,.37,.125,.1,.15,[0x18222f,'lime',.2],12);
+    oval(x,2.835,.37,.1,.06,.1,[0x18222f,'lime',.2],10,5);oval(x,2.905,.37,.017,.025,.017,brass,6,4);emblem(x,2.75,.485,.055,brass);
+  }
+  box(0,2.24,.3,1.5,.12,.06,oakDark);
+  for(let i=0;i<6;i++){const x=(i-2.5)*.23;pipe([x,2.27,.36],[x,2.15,.36],.02,brass,6);cyl(x,1.9,.36,.026,.5,oak,7);cyl(x,2.1,.36,.03,.13,ink,7)}
+  pop();
+  // Tea, a pipe and loose papers on the desks.
+  function mug(x,y,z,steam){
+    cyl(x,y+.045,z,.04,.09,ivory,10);cyl(x,y+.088,z,.034,.008,[0x5a3218,'plain',.4],10);arch(x+.045,y+.045,z,.026,.01,.01,ivory,6,0,PI*2);cyl(x,y+.005,z,.068,.01,ivory,12);
+    if(steam)life.push([0,x,y+.09,z,.22,.24,0x8b979f]);
+  }
+  mug(27.9,.843,4.82,true);mug(28.1,.938,13.1,true);mug(15.35,.853,9.2,true);mug(27.95,.846,16.75,false);
+  for(const [x,z,t,k] of [[20.4,9.2,.7,0],[20.9,8.75,-.3,1],[13.3,12.2,.2,0],[25.1,7.3,1.1,1],[30.9,10.9,-.8,0],[12.1,5.1,.5,1],[17.5,14.9,2.1,0]]){push(x,.02,z,t);flat(0,0,0,.24,.33,k?script:paper);pop()}
+  // Worn runner between the door and the desks.
+  rug(21.1,6.25,3.5,2.35,.02,.72);
   // Exit-side welcome rug and the constabulary crest.
   region('foyer');
   rug(mid,16.681,4.709,2.976,.013,.78);
@@ -833,9 +876,9 @@ export function buildStation(){
   }
 
   root.userData.stationTriangles=finalize(lamps,windows);
-  const drift=finish();
+  const drift=finish(),alive=quietLife(root,life,noise);
   function update(dt,time=0){
-    drift(time);
+    drift(time);alive(time);
     const seconds=6*3600+12*60+44+time;
     for(const {hand,i} of hands){
       hand.rotation.z=-2*PI*(i===2?Math.floor(seconds):seconds)/[43200,3600,60][i]

@@ -103,7 +103,7 @@ export function sign(group,text,x,y,z,w,h,ang=0,sub='',bg='#142328',tilt=0){
 export function hangSigns(group){
  const S=1024,todo=[...group.userData.signs||[]].sort((a,b)=>b.w-a.w),sheets=[];
  for(const s of todo){
-  const W=s.w>2?764:Math.min(252,Math.round(s.w*230)),H=Math.round(W*s.h/s.w),k=s.w>2?0:1;
+  const W=s.w>2?764:s.bg==='paper'?160:Math.min(252,Math.round(s.w*230)),H=Math.round(W*s.h/s.w),k=s.w>2?0:1;
   let p=sheets.find(p=>p.y[k]+H+4<=S);if(!p)sheets.push(p={y:[0,0],list:[]});
   p.list.push([s,k?770:2,p.y[k]+2,W,H]);p.y[k]+=H+6;
  }
@@ -124,7 +124,19 @@ export function hangSigns(group){
  }
  group.userData.signs=[];
 }
+// Printed notices, pasted on and rained on.
+function paintBill(c,W,H,text,sub){
+ const r=rnd(text.length*31+sub.length),lines=sub.split('|');
+ c.fillStyle='#a5977a';c.fillRect(0,0,W,H);c.strokeStyle='#3a332b';c.lineWidth=2;c.strokeRect(7,7,W-14,H-14);
+ c.fillStyle='#29231f';c.textAlign='center';c.textBaseline='middle';c.font='bold '+Math.floor(H*.13)+'px Georgia, serif';
+ const words=text.split('|');words.forEach((t,i)=>c.fillText(t,W/2,H*(.15+i*.14),W-24));
+ c.fillRect(W*.2,H*(.13+words.length*.14),W*.6,2);c.font=Math.floor(H*.062)+'px Georgia, serif';
+ lines.forEach((t,i)=>c.fillText(t,W/2,H*(.24+words.length*.14+i*.095),W-30));
+ for(let i=0;i<26;i++){c.fillStyle=r()<.5?'rgba(52,42,30,.16)':'rgba(210,196,160,.12)';c.fillRect(r()*W,0,1+r()*7,H*r())}
+ c.fillStyle='#544a3d';c.beginPath();c.moveTo(W,H);c.lineTo(W-W*.2,H);c.lineTo(W,H-H*.12);c.fill();
+}
 function paintSign(c,W,H,{text,sub,bg}){
+ if(bg==='paper')return paintBill(c,W,H,text,sub);
  const r=rnd(text.length*97+text.charCodeAt(0)),e=Math.max(4,H*.05);
  c.beginPath();c.rect(0,0,W,H);c.clip();
  c.fillStyle=bg;c.fillRect(0,0,W,H);

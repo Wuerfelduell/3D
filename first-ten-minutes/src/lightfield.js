@@ -60,7 +60,7 @@ export function lightfield(){
       mistHue+=lfHue*lfAt.r*airShape.w*exp(-pow(max(0.,lfSpot.y-2.6)*.3,2.));
       // Deep in the fog a lit window fades together with its wall.
       float lfPeak=max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b));
-      gl_FragColor.rgb*=mix(1.,min(1.,.22/max(.001,lfPeak)),smoothstep(.8,.97,air));
+      gl_FragColor.rgb*=mix(1.,min(1.,.12/max(.001,lfPeak)),smoothstep(.62,.9,air));
       gl_FragColor.rgb=mix(gl_FragColor.rgb,mistHue,air);
      #endif`);
   };

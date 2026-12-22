@@ -179,7 +179,7 @@ function hang(g,x,kind){
  for(const d of [-.17,.17])g.rod([x,y,z+d],[x,y-.2,z+d],.009,iron,.6,4);
  const c=y-.56,at=fn=>g.at(x,c,z,PI/2,fn);
  if(kind==='pawn'){for(const [u,v] of [[-.21,.13],[.21,.13],[0,-.2]])g.ball(x,c+v,z+u,.165,gild,.9,12);g.rod([x,c+.33,z-.22],[x,c+.33,z+.22],.018,brass,.9,5);return}
- at(()=>{
+ g.sway((a,b)=>[Math.max(0,y-.2-b)*.12,x*2.1],()=>at(()=>{
   if(kind==='cog'){
    g.ring(0,0,0,.27,.045,brass,.85,18);g.ring(0,0,0,.1,.035,brass,.85,10);
    for(let i=0;i<10;i++){const a=i*TAU/10,s=Math.sin(a),k=Math.cos(a);g.rod([.27*s,.27*k,0],[.38*s,.38*k,0],.042,brass,.85,4);if(i%2)g.rod([.1*s,.1*k,0],[.26*s,.26*k,0],.022,brass,.8,4)}
@@ -188,7 +188,7 @@ function hang(g,x,kind){
   else if(kind==='hat'){g.post(0,-.24,0,.37,.035,0x16181d,.3,16);g.post(0,-.21,0,.2,.45,0x16181d,.3,14,.225);g.post(0,-.18,0,.206,.07,0x6d2530,.2,14)}
   else if(kind==='flask')g.turn(0,-.34,0,[[0,0],[0,.25],[.06,.28],[.3,.09],[.52,.075],[.56,.11],[.6,.11],[.6,0]],0x3f7a62,.9,12);
   else{for(const d of [-1,1])g.rotate(d*.16,0,0,0,0,d*.1,()=>{g.box(0,0,0,.33,.5,.05,0x5d2a22,-2);g.box(-d*.01,0,.03,.29,.44,.03,0xb9a884)})}
- });
+ }));
 }
 function ivy(g,x,h,w,seed){
  const r=rnd(7731+seed*53),greens=[0x35573f,0x416a45,0x2b4a42,0x50693f,0x5c5236];
@@ -198,10 +198,10 @@ function ivy(g,x,h,w,seed){
   const t=Math.pow(r(),1.35),y=.12+t*h,clump=Math.sin(y*1.9+seed)*.5+.5,wide=w*(.13+.27*clump)*(1.15-t*.75);
   const u=x+Math.sin(y*.9+seed*2)*w*.17+(r()-.5+(r()-.5)*.6)*wide,s=.1+r()*.08,deep=r(),c=tint(greens[Math.floor(r()*5)],.55+deep*1.05);
   // Two halves folded along the rib, hanging from the stalk.
-  g.rotate(u,y,(y<4?.56:.12)+deep*.17,-.3-r()*.55,(r()-.5)*1.5,PI+(r()-.5)*1.5,()=>{
+  g.sway(()=>[.012+.02*deep,u*3.+y],()=>g.rotate(u,y,(y<4?.56:.12)+deep*.17,-.3-r()*.55,(r()-.5)*1.5,PI+(r()-.5)*1.5,()=>{
    g.rect([0,-s*.7,.02],[s*.95,-s*.35,-.015],[s*.42,s*.25,-.01],[0,s*1.15,.02],c,.05);
    g.rect([0,-s*.7,.02],[0,s*1.15,.02],[-s*.42,s*.25,-.01],[-s*.95,-s*.35,-.015],c,.05);
-  });
+  }));
  }
 }
 function pipes(g,x,h){

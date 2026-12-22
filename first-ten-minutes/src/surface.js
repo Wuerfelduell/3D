@@ -144,8 +144,11 @@ export function surfaces(renderer,noise){
       // Damp stone draws every light out into a long streak, standing water keeps it clear.
       float reach=mix(.058,.009,smoothstep(.72,1.,wet))*(.7+.6*flag.a);
       vec2 a=vec2(.0012,reach*.3),b=vec2(-.0016,reach);
-      echo=(texture2D(mirrorTex,at+a).rgb+texture2D(mirrorTex,at-a).rgb)*.33;
-      echo+=(texture2D(mirrorTex,at+b).rgb+texture2D(mirrorTex,at-b).rgb)*.17;
+      if(distance(cameraPosition,floorP)>17.)echo=(textureLod(mirrorTex,at+a*1.4,0.).rgb+textureLod(mirrorTex,at-a*1.4,0.).rgb)*.5;
+      else{
+       echo=(textureLod(mirrorTex,at+a,0.).rgb+textureLod(mirrorTex,at-a,0.).rgb)*.33;
+       echo+=(textureLod(mirrorTex,at+b,0.).rgb+textureLod(mirrorTex,at-b,0.).rgb)*.17;
+      }
      #else
       echo=texture2D(mirrorTex,at).rgb*.44;
       echo+=(texture2D(mirrorTex,at+blur).rgb+texture2D(mirrorTex,at-blur).rgb)*.28;
@@ -155,7 +158,7 @@ export function surfaces(renderer,noise){
    };
    for(let [a,b,c,d,y=0] of regions){
     const floor=new T.Mesh(new T.PlaneGeometry(c-a,d-b),m);
-    floor.position.set((a+c)*.5,y,(b+d)*.5);floor.rotation.x=-Math.PI*.5;floor.receiveShadow=true;group.add(floor);
+    floor.position.set((a+c)*.5,y,(b+d)*.5);floor.rotation.x=-Math.PI*.5;floor.receiveShadow=true;floor.renderOrder=1;group.add(floor);
    }
   }
   if(world.room)patch('wood',[[-3,-4,43,26]]);

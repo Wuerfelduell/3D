@@ -13,32 +13,28 @@ Look at these in `Wuerfelduell/Nebelakten` (read only, never change it):
 
 In short: blue hour just before dawn, with a thin ember band low in the sky. Shadows blue to teal (`#141a2c`, `#1d3040`, `#2c4a4c`), lamplight amber (`#ffb45a`, `#e08a35`), wood and leather brown (`#4a2f20`, `#6b4428`), and little else. The cold blue lamp at the bridge, Greta's flowers, brass and Spirit Sight are the only strong accents. Everything is old, damp and used.
 
-## Weakest spots now
+## Second round
 
-See the `before` set from `node qa/shots.mjs before`.
+The first round (relight, new lane, station, people and hound) is merged at 9c6d0f3. The old list of weak spots is done. Now:
 
-1. Light: a big pale sun and white fog flatten the street. The lamps do not matter. The street is brown and grey instead of blue and amber.
-2. Windows: hundreds of identical flat cream panels. The black skyline cut-out in every shop window reads as an error.
-3. Façades and distance: plain dark boxes, no ivy, pipes, stains, steps or varied height. The far end is an empty wall.
-4. Cobbles: one even pattern everywhere, no puddles, gutters, moss or wear.
-5. Boxes: crates and market stalls look like new blocks. Rails and gold ornaments repeat too cleanly.
-6. Faces: pasted-on eyes and mouth, no neck shadow, stiff hair, mitten hands. Greta, Kit, Price and Halloway look like dolls in the talk view, which is where players look longest.
-7. Clothes: tube sleeves with a hard shoulder joint, flat jackets, all the same cut and very saturated blue. The hero does not match the key art: long brown greatcoat, collar up, scarf, green flat cap.
-8. Portrait match: Price has a big moustache. Greta wears a headscarf, a brown shawl and a basket. Kit has a cap that is too big, freckles, a coat far too large. Halloway is thin and balding with round glasses and a brown waistcoat. Holt is a stout, pale man with a white moustache, not blue-haired and dark. Marlowe has short grey hair, a high dark collar and a file under her arm.
-9. Halloway stands inside a crate in the talk view. Fix it by moving the crate, not him.
-10. Hound: good silhouette, but thin legs, few matted strands and nothing of the fog in its body.
+- **Light and integration**: faces in talks, lit windows behind the hound's fog, cheaper drawing for the Intel UHD 620, the weakest pictures that remain.
+- **Places**: more detail and life in the lane, the yard and the station.
+- **Figures**: smoother movement when walking, talking and fighting.
+- **Clues**: Codex's 17 models from `codex/fall1-beweisstuecke` (`props-codex/`), checked, reworked and placed in the game.
 
 ## Who owns which file
 
 | Owner | Files |
 | --- | --- |
-| **Light and integration** (`claude/project-thread-sf8u9q`) | `sky.js view.js resolve.js dawn.js fight-fx.js fight*.js investigation.js main.js menu.js style.css nav.js case.js audio.js samples.js index.html build.mjs`, `createMist` in `hound.js`, all of `qa/` that exists already |
-| **Places** | `carve.js street.js terrace.js iron.js yard.js evidence.js frost.js surface.js station.js station-craft.js station-etching.js station-light.js` |
-| **Figures** | `cast.js cast-mesh.js cast-outfit.js cast-faces.js`, `createHound` in `hound.js` |
+| **Light and integration** (`claude/project-thread-sf8u9q`) | `sky.js view.js lightfield.js resolve.js surface.js dawn.js fight-fx.js fight*.js main.js menu.js style.css nav.js case.js audio.js samples.js index.html build.mjs`, `createMist` in `hound.js`, all of `qa/` that exists already |
+| **Places** (`claude/project-thread-28cejp`) | `carve.js relief.js street.js terrace.js iron.js yard.js frost.js station.js station-craft.js station-etching.js station-light.js` |
+| **Figures** (`claude/project-thread-waagin`) | `cast.js cast-mesh.js cast-outfit.js cast-heads.js`, `createHound` in `hound.js` |
+| **Clues** (own branch) | `props-codex/ evidence.js`, the close-up views in `investigation.js` |
 
-- Work from commit 067b3eb on your own branch, only in your files. New files are fine. Need something in someone else's file? Write it in your report and it gets done at integration.
-- Never commit `Nebelakten-3D.html` on the two other branches. It is built at integration.
-- Push early and often. I merge both branches here.
+- Work from commit 9c6d0f3 or later on your own branch, only in your files. New files are fine. Need something in someone else's file? Write it in your report and it gets done at integration.
+- `surface.js` moved to Light for this round, because the cobbles are the most expensive surface in the game.
+- Never commit `Nebelakten-3D.html` on the other branches. It is built at integration.
+- Push early and often. I merge the branches here.
 
 ## Interfaces that must not change
 
@@ -50,9 +46,9 @@ See the `before` set from `node qa/shots.mjs before`.
 
 ## Limits for the Intel UHD 620
 
-Measured now, averaged per frame with shadows and reflections: street 786k triangles in 176 draw calls, hound fight 368k in 83, Holt 144k in 30.
+Measured at 9c6d0f3, averaged per frame with shadows and reflections: street 698k triangles in 172 draw calls, hound fight 327k in 84, Holt 152k in 31. Speed on the chip itself has not been measured.
 
-- Street: at most 750k and 180 calls, so new detail has to be paid for with something nobody sees. Station: no more than now.
+- Street with everything merged: at most 750k and 180 calls. Places may add 30k triangles and 3 calls, clues 15k and 3 calls. Station: at most 160k triangles.
 - One draw call per figure. At most 16k triangles for a talking figure, 14k for the hound.
 - At most 6 more textures of 1024 in all of the places. None larger. Figures: one shared 1024 atlas at most.
 - No new full-screen passes, no transparent layers that cover much of the screen, no new shadow lights. Detail belongs in vertex colours, in textures and in the existing shaders.
@@ -61,7 +57,7 @@ Measured now, averaged per frame with shadows and reflections: street 786k trian
 ## Before you say it is ready
 
 1. `npm test`, then `npm run build`.
-2. `node qa/shots.mjs before` on 067b3eb (copy the script), `node qa/shots.mjs after` on yours, then `node qa/shots.mjs compare before after`. Look at the pairs at full size.
+2. `node qa/shots.mjs before` on 9c6d0f3, `node qa/shots.mjs after` on yours, then `node qa/shots.mjs compare before after`. Look at the pairs at full size.
 3. `node qa/controls.mjs` prints triangles and draw calls.
 4. Report the commit, what changed, the numbers, and what you need from the other files.
 

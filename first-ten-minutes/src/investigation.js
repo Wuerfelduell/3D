@@ -196,8 +196,9 @@ export class Stage{
    if(score>best){best=score;bestView=[a.x+ex*t,1.585,a.z+ez*t];choice=b}
   }
   // Interview composition reserves the right side for the text column.
-  eye.set(...bestView);let side=innerWidth/innerHeight>1.16?.315:0;
-  this.gazeGoal.set(a.x+cos(choice)*side,innerWidth/innerHeight>1.16?1.325:1.021,a.z-sin(choice)*side);
+  const wide=innerWidth/innerHeight>1.16;this.talkFov=wide?31:53;
+  eye.set(...bestView);if(wide)eye.y=id==='kit'?1.42:1.56;const side=wide?.262:0;
+  this.gazeGoal.set(a.x+cos(choice)*side,!wide?1.021:id==='kit'?1.16:1.38,a.z-sin(choice)*side);
   a.interview=choice;
  }
  frame(dt,t,s,mode,focusId,vision,calm=false){
@@ -221,7 +222,7 @@ export class Stage{
    eye.set(16.196+shift,1.67,9.808);aim.set(26.76,1.653,4.732);fov=49;
   }else if(talking){
    if(change||this.snap)this.dialogueShot(focusId);
-   fov=innerWidth/innerHeight>1.16?37.6:53;hideHero=true;
+   fov=this.talkFov;hideHero=true;
   }else if(ending){
    const drift=calm?0:.13*sin(t*.21);hideHero=true;
    const [e,a,f]=endings[focusId]||endings.c1_half;eye.set(e[0]+drift,e[1],e[2]);aim.set(...a);fov=f;

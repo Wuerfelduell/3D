@@ -20,7 +20,7 @@ const views={
  title:{title:true},lane:walk('ashgrove',4.5,10.4,1.5),flowers:walk('ashgrove',16.5,10.2,1.75),bridge:walk('ashgrove',34,13,1.1),canal:walk('ashgrove',38.5,20,2.6),
  east:walk('ashgrove',50,11,1.5),south:walk('ashgrove',40,27,1.45),pawnshop:walk('ashgrove',45.6,28.8,.75),
  greta:talk('ashgrove','greta',20,11),kit:talk('ashgrove','kit',50.5,11.2),price:talk('ashgrove','price',29.4,28.4),halloway:talk('ashgrove','halloway',47.7,29.2),
- station:walk('revier',20.8,9.5,2.6),office:walk('revier',24,8.2,3.6),marlowe:talk('revier','marlowe',27.3,6.4),holt:talk('revier','holt',28.6,13.6),
+ station:walk('revier',20.8,9.5,2.6),office:walk('revier',24,8.2,3.6),marlowe:talk('revier','marlowe',27.3,6.4),holt:talk('revier','holt',28.6,13.6),pimm:talk('revier','pimm',12,8),barnaby:talk('revier','barnaby',10,14),
  yard:fight('holt',1.2,'swing'),hound:fight('hound',2.6,''),pounce:fight('hound',2.6,'pounce')
 };
 const wanted=list?list.split(','):Object.keys(views),errors=[];

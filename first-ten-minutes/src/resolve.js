@@ -2,13 +2,13 @@ import * as T from 'three';
 
 export function makeResolve(renderer){
   const sceneMap=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
-  const u={vision:{value:0}, time:{value:0}, world:{value:sceneMap.texture},px:{value:new T.Vector2()}};
+  const u={vision:{value:0},lean:{value:0}, time:{value:0}, world:{value:sceneMap.texture},px:{value:new T.Vector2()}};
   const pass=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     uniforms:u,depthWrite:false,depthTest:false,
     vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
     fragmentShader:`
     varying vec2 v;
-    uniform sampler2D world; uniform float vision,time;
+    uniform sampler2D world; uniform float vision,time,lean;
     uniform vec2 px;
     float intensity(vec3 col){float x=dot(col,vec3(.29,.57,.14));return x/(x+.35);}
     void main(){
@@ -28,10 +28,16 @@ export function makeResolve(renderer){
       float vignette=dot(uv,uv);
       // Glow from the small copies of the picture, no extra pass needed.
       vec2 q=px*22.;vec3 soft=vec3(0.),wide=vec3(0.);
+      if(lean>.5)soft=wide=(min(textureLod(world,v+q*vec2(1.,.6),5.2).rgb,6.)+min(textureLod(world,v-q*vec2(1.,.6),5.2).rgb,6.))*2.;
+      else{
       soft+=min(textureLod(world,v+q*vec2(.38,.92),4.).rgb,6.)+min(textureLod(world,v+q*vec2(-.92,.38),4.).rgb,6.)+min(textureLod(world,v+q*vec2(-.38,-.92),4.).rgb,6.)+min(textureLod(world,v+q*vec2(.92,-.38),4.).rgb,6.);
       q*=3.6;
       wide+=min(textureLod(world,v+q*vec2(.7,.7),5.6).rgb,6.)+min(textureLod(world,v+q*vec2(-.7,.7),5.6).rgb,6.)+min(textureLod(world,v+q*vec2(-.7,-.7),5.6).rgb,6.)+min(textureLod(world,v+q*vec2(.7,-.7),5.6).rgb,6.);
-      vec3 bloom=max(soft*.25-.42,0.)*.2+max(wide*.25-.2,0.)*.16;
+      }
+      // The threshold works on brightness. Cut per colour, only red would be left at the rim.
+      soft*=.25;wide*=.25;
+      float s0=max(soft.r,max(soft.g,soft.b)),w0=max(wide.r,max(wide.g,wide.b));
+      vec3 bloom=mix(vec3(s0),soft,.8)*max(0.,1.-.42/max(.01,s0))*.15+mix(vec3(w0),wide,.8)*max(0.,1.-.2/max(.01,w0))*.13;
       col+=bloom*vec3(1.05,.93,.82);
       // Blue in the shadows, amber in the light.
       float tone=intensity(col);
@@ -54,6 +60,7 @@ export function makeResolve(renderer){
   pass.frustumCulled=false;
   const screen=new T.Camera();
   return {
+    lean(on){u.lean.value=on?1:0},
     resize(w,h,quality){
       const samples=quality?4:0;
       if(samples!==sceneMap.samples){
