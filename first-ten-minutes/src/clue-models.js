@@ -6,7 +6,7 @@ const {sin,cos,abs,max,min,sign}=Math;
 const ease=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k;
 const blend=(a,b,k)=>color(a).clone().lerp(color(b),k);
 const along=(rows,x)=>{let i=1;while(i<rows.length-1&&x>rows[i][0])i++;const [a,p]=rows[i-1],[b,q]=rows[i];return mix(p,q,ease(a,b,x))};
-const brass=0xb87a2c,bright=0xe0a648,tarnish=0x6d5228;
+const brass=0xbd8a3c,bright=0xe6b458,tarnish=0x6d5228;
 
 // Elias' pole: oak, a long engraved sleeve and the big brass hook, bent shut.
 export function pole(g){
@@ -16,12 +16,12 @@ export function pole(g){
  g.tube([[-1.33,.034,0],[-1.1,.035,.003],[-.86,.036,.006]],(t,a)=>.036+.0035*abs(sin(t*30+a*.5)),{steps:30,sides:9,cell:'sleeve',hue:0x3a241a,finish:.62});
  const collar=(x,r,w,hue=brass)=>g.rotate(x,.036,0,0,0,-PI/2,()=>g.turn(0,-w/2,0,[[0,r*.8],[.004,r],[w-.004,r],[w,r*.8]],hue,2.72,12));
  for(const x of [-1.355,-.85,-.2,.44])collar(x,.041,.034);collar(-.17,.036,.016,bright);collar(.47,.036,.016,bright);
- g.tube([[.66,.036,0],[.85,.037,0],[1.06,.039,0],[1.2,.043,-.004]],t=>.037-.005*t,{steps:8,sides:12,cell:'brass',hue:0xc08434,finish:2.7});
+ g.tube([[.66,.036,0],[.85,.037,0],[1.06,.039,0],[1.2,.043,-.004]],t=>.037-.005*t,{steps:8,sides:12,cell:'brass',hue:0xc4923f,finish:2.7});
  for(const [x,r] of [[.66,.047],[.7,.042],[.98,.044],[1.05,.042],[1.19,.041]])collar(x,r,.026,x===.7?bright:brass);
  for(let i=0;i<11;i++)g.box(.75+i*.02,.0735,0,.005,.002,i%5?.018:.032,tarnish,2.3);
  for(const x of [.68,.68,1.02,1.12])for(const z of [-1,1])g.ball(x,.062,z*.026,.007,bright,2.85,6);
  const hook=[[1.2,.043,-.004],[1.32,.05,-.035],[1.45,.062,-.105],[1.575,.076,-.09],[1.635,.084,.02],[1.6,.08,.13],[1.49,.066,.175],[1.375,.052,.15],[1.325,.046,.085],[1.262,.044,.088],[1.215,.036,.13]];
- g.tube(hook,t=>.0245-.0065*ease(.72,1,t)+.003*ease(0,.1,.1-t),{steps:44,sides:10,cell:'brass',hue:(u,v)=>blend(0xd0933a,0x7a5220,.4*ease(.2,.45,v)*(1-ease(.45,.6,v))+.25*(.5+.5*cos(u*TAU))),finish:(u,v)=>2.74+.1*sin(v*30)});
+ g.tube(hook,t=>.0245-.0065*ease(.72,1,t)+.003*ease(0,.1,.1-t),{steps:44,sides:10,cell:'brass',hue:(u,v)=>blend(0xd3a045,0x7a5826,.4*ease(.2,.45,v)*(1-ease(.45,.6,v))+.25*(.5+.5*cos(u*TAU))),finish:(u,v)=>2.74+.1*sin(v*30)});
  g.ball(...hook.at(-1),.021,brass,2.8,8);
  for(const i of [2,4,6,8]){const [x,y,z]=hook[i];g.ball(x,y+.021,z,.0065,0x3a2e1c,2.4,6)}
  // Water still hanging from the metal.
