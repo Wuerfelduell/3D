@@ -150,7 +150,7 @@ export function clock(g,x,y,z,r,lit=true,subtle=false){
  g.ball(x,y,z+r*.24,.097*r,brass,.9,8);
 }
 export function crate(g,x,y,z,s=.85,turn=0){
- const r=rnd(Math.round(x*131+z*57+y*13)+4000),old=tint(0x6e5a47,.75+r()*.5);
+ const r=rnd(Math.round(x*131+z*57+y*13)+4000),old=tint(0x8a7058,.75+r()*.5);
  g.at(x,y,z,turn,()=>{
   g.box(0,s/2,0,s*.97,s*.97,s*.97,0x211a15);
   for(let k=0;k<4;k++)g.at(0,0,0,k*PI*.5,()=>{

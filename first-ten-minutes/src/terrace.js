@@ -170,7 +170,7 @@ export function frontage(g,group,x,z,ang,w,idx,full=true,custom=null){
 // Shop emblems on iron brackets, ivy and pipework, as in the original street.
 // Which painted shop floor belongs to which name.
 const FLOOR=[0,1,2,3,0,1,4,2,1,1,3,5];
-const EMBLEMS={1:'bell',3:'hat',5:'cog',6:'watch',7:'book',9:'flask'},GREEN={0:-1,2:-1,4:1,7:-1,10:1,23:-1,26:-1,28:-1};
+const EMBLEMS={1:'bell',3:'hat',5:'cog',6:'watch',7:'book',9:'flask'},GREEN={0:-1,2:-1,4:1,7:-1,10:1,23:-1,25:1};
 function hang(g,x,kind){
  const y=4.62,z=1.25;
  g.rod([x,y,.1],[x,y,1.75],.028,iron,.7,6);g.box(x,y-.1,.12,.09,.62,.06,iron,.7);
@@ -191,13 +191,17 @@ function hang(g,x,kind){
  });
 }
 function ivy(g,x,h,w,seed){
- const r=rnd(7731+seed*53),greens=[0x3f6a4b,0x4f8056,0x33594a,0x678c52,0x7a6f45];
+ const r=rnd(7731+seed*53),greens=[0x35573f,0x416a45,0x2b4a42,0x50693f,0x5c5236];
  for(let j=0;j<4;j++){let p=[x+(r()-.5)*.3,0,.56];for(let k=1;k<6;k++){const q=[x+(r()-.5)*w*.62*(.3+k*.14),h*k/6,h*k/6<4?.56:.16];g.rod(p,q,.022-.003*k,0x2b231c,0,4);p=q}}
  // Thick at the foot, then in clumps, thinning out towards the top.
- for(let i=0;i<620;i++){
-  const t=Math.pow(r(),1.35),y=.12+t*h,clump=Math.sin(y*1.9+seed)*.5+.5,wide=w*(.17+.3*clump)*(1.15-t*.75);
-  const u=x+Math.sin(y*.9+seed*2)*w*.17+(r()-.5+(r()-.5)*.6)*wide,s=.13+r()*.13;
-  g.rotate(u,y,(y<4?.6:.16)+r()*.17,-.35-r()*.5,(r()-.5)*1.3,r()*TAU,()=>g.rect([-s*.62,-s*.35,0],[0,-s,.02],[s*.62,-s*.35,0],[0,s,.03],tint(greens[Math.floor(r()*5)],.8+r()*1.1),.43));
+ for(let i=0;i<760;i++){
+  const t=Math.pow(r(),1.35),y=.12+t*h,clump=Math.sin(y*1.9+seed)*.5+.5,wide=w*(.13+.27*clump)*(1.15-t*.75);
+  const u=x+Math.sin(y*.9+seed*2)*w*.17+(r()-.5+(r()-.5)*.6)*wide,s=.1+r()*.08,deep=r(),c=tint(greens[Math.floor(r()*5)],.55+deep*1.05);
+  // Two halves folded along the rib, hanging from the stalk.
+  g.rotate(u,y,(y<4?.56:.12)+deep*.17,-.3-r()*.55,(r()-.5)*1.5,PI+(r()-.5)*1.5,()=>{
+   g.rect([0,-s*.7,.02],[s*.95,-s*.35,-.015],[s*.42,s*.25,-.01],[0,s*1.15,.02],c,.05);
+   g.rect([0,-s*.7,.02],[0,s*1.15,.02],[-s*.42,s*.25,-.01],[-s*.95,-s*.35,-.015],c,.05);
+  });
  }
 }
 function pipes(g,x,h){
@@ -240,7 +244,7 @@ export function horizon(root,material,seed=421){
    g.rect(b,B,S,t,slate);g.rect(A,a,t,S,slate);
    const u=(r()<.5?-1:1)*w*.27,top=h+p*.9;
    g.box(u,top,0,w*.16,p*1.1,w*.16,c);for(const k of [-1,1])g.post(u+k*w*.04,top+p*.55,0,w*.028,.5+r()*.6,0x4a3631,0,5);
-   for(let k=0;k<12;k++)if(r()<.3)g.box((k%4-1.5)*w*.22,h*(.95-Math.floor(k/4)*.17),d/2+.02,.5,.95,.04,0xc9772c,1.25+r()*.5);
+   for(let k=0;k<12;k++)if(r()<.3)g.box((k%4-1.5)*w*.22,h*(.95-Math.floor(k/4)*.17),d/2+.02,.5,.95,.04,0x8a4f1e,1.15+r()*.3);
   });
  }
  for(let side of [-1,1])for(let j=0;j<20;j++)house(-20+j*7+r()*4,20+side*(29+13*r()),6+5*r(),10+r()*9,7+r()*5,side>0?PI:0,0x343a42);
@@ -252,7 +256,7 @@ export function horizon(root,material,seed=421){
  for(const [x,z] of [[124,18],[-56,14]]){
   g.box(x,8,z,15,16,15,0x434b56);g.post(x,16,z,6.4,5,0x4d5661,0,18);
   for(let i=0;i<12;i++)g.post(x+6.3*Math.sin(i*TAU/12),16,z+6.3*Math.cos(i*TAU/12),.4,5,0x5a626b,0,5);
-  g.turn(x,21,z,[[0,6.9],[.5,6.7],[2.6,6],[4.6,4.4],[6,2.3],[6.5,1.2],[8.6,1.1],[9,1.5],[10.4,.15],[13,.05]],0x3a4a52,0,18);
+  g.turn(x,21,z,[[0,0],[0,6.9],[.5,6.7],[2.6,6],[4.6,4.4],[6,2.3],[6.5,1.2],[8.6,1.1],[9,1.5],[10.4,.15],[13,.05]],0x3a4a52,0,18);
  }
  g.make(material,root,false);
 }

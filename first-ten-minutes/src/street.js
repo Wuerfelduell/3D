@@ -16,9 +16,9 @@ function flowers(g,x,z,seed){
   const leaf=i%2?0x476634:0x708343;
   g.rod([x+s*.084,.428,z+c*.084],[x+s*.275,b*.866,z+c*.275],.034,leaf,0,4,.002);
   const col=tint(ink,.7+random()*.78);
-  g.ball(u,b,v,.063,col,.03,6,.067,.052);
-  if(i<11)for(let k=0;k<4;k++)g.ball(u+Math.cos(k*1.57)*.042,b+.041,v+Math.sin(k*1.57)*.042,.035,col,0,5,.041);
-  g.ball(u,b+.076,v,.024,0xefaf44,.18,4);
+  g.ball(u,b,v,.063,col,.03,5,.067,.052);
+  if(i<9)for(let k=0;k<3;k++)g.ball(u+Math.cos(k*2.09)*.042,b+.041,v+Math.sin(k*2.09)*.042,.04,col,0,4,.045);
+  if(i<11)g.ball(u,b+.076,v,.024,0xefaf44,.18,4);
  }
 }
 function florist(g){
@@ -124,16 +124,16 @@ function policeBox(g,root,x,z){
 function carriage(g,x,z,angle){
  g.at(x,0,z,angle,()=>{
   for(let s of [-1,1])for(let u of [-1,1]){
-   g.ring(u*.891,.59,s*.783,.545,.063,0x51331f,.056,24);
+   g.ring(u*.891,.59,s*.783,.545,.063,0x86654a,.056,24);
    g.ring(u*.891,.59,s*.783,.605,.031,iron,.65,24);
-   for(let j=0;j<12;j++)g.rod([u*.891,.59,s*.783],[u*.891+.536*Math.cos(j*PI/6),.59+.536*Math.sin(j*PI/6),s*.783],.024,0x764929);
+   for(let j=0;j<12;j++)g.rod([u*.891,.59,s*.783],[u*.891+.536*Math.cos(j*PI/6),.59+.536*Math.sin(j*PI/6),s*.783],.024,0xa07a55);
    g.rod([u*.891,.59,0],[u*.891,.59,s*.861],.072,iron,.73,8);g.ball(u*.891,.59,s*.875,.085,brass,.89);
   }
-  g.box(0,.738,0,3.06,.262,1.336,0x482d1e,-2);
+  g.box(0,.738,0,3.06,.262,1.336,0x7b5a42,-2);
   for(let k of [-1,1]){
-   g.box(2.453,.581,k*.457,2.836,.102,.107,0x503822,-2);
-   for(let j=0;j<3;j++)g.box(0,1.01+j*.18,k*.642,3.06,.142,.08,0x764a2b,-2);
-   for(let u of [-1.416,-.47,.47,1.416])g.box(u,1.182,k*.711,.074,.813,.07,0x4e301e,-2);
+   g.box(2.453,.581,k*.457,2.836,.102,.107,0x7d5c42,-2);
+   for(let j=0;j<3;j++)g.box(0,1.01+j*.18,k*.642,3.06,.142,.08,0xa67c58,-2);
+   for(let u of [-1.416,-.47,.47,1.416])g.box(u,1.182,k*.711,.074,.813,.07,0x8d6b4e,-2);
   }
   crate(g,-.84,.858,0,.986);barrel(g,.25,.866,0);barrel(g,1.07,.866,0);
  });

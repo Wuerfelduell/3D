@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {Carve,PI,TAU,rnd,tint,canvas,quad} from './carve.js';
 import {lamp,rail,iron,dark,brass,gild,granite,sign,hangSigns,clock,crate,barrel} from './iron.js';
+import {ROOMS,SHOPS} from './relief.js';
 import {frontage,bellTower,horizon} from './terrace.js';
 export function buildYard(material){
  const root=new T.Group(),lamps=[],blocks=[];
@@ -13,7 +14,7 @@ export function buildYard(material){
   for(let k=0;k<3;k++){
    let x1=x+(k-1)*2.56;
    g.box(x1,2.46,-8.932,1.876,3.533,.23,iron);
-   g.box(x1,2.46,-8.78,1.64,3.348,.147,k%2?0xa27743:0xce935c,1.97);
+   g.pane(x1,2.46,-8.7,1.64,3.348,SHOPS+(k*5+side+3)%ROOMS,tint(0xffffff,k%2?.7:1));
    for(let j=0;j<7;j++)g.box(x1,1.11+j*.451,-8.652,1.68,.041,.046,iron);
    for(let j=0;j<3;j++)g.box(x1+(j-1)*.434,2.46,-8.652,.043,3.36,.046,iron);
    g.box(x1,.78,-8.731,2.086,.278,.542,stone);
