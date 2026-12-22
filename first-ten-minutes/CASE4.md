@@ -160,4 +160,4 @@ Not timed on the Intel UHD 620.
 
 All parts are in: places, people, clues and sound. The four endings pass in automatic play (`node qa/play.mjs fourth [mask|early|smash]`), all four cases in a row too (`node qa/play.mjs saga`). `node qa/case4-scenes.mjs <folder> [scene ...]` sets up every talk, gate, fight moment and ending in the real page (build first), `node qa/camera.mjs [fight]` measures how the camera copes with walls. The built HTML is committed by the lead thread only.
 
-Decided here, not in the original: the actor's fight takes place on the stage and Felix slips into his box meanwhile; what the opponents leave behind are bandages, because our fights use no herbs; Finn is only a witness; the clock tower's guard stays where its spring gave way.
+Decided here, not in the original: the actor's fight takes place on the stage and Felix slips into his box meanwhile; what the opponents leave behind are bandages, because our fights use no herbs; the slaughterhouse with its false trail to Finn is left out, so he is only a witness; the clock tower's guard stays where its spring gave way.
