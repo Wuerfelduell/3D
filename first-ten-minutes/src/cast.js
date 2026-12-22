@@ -102,9 +102,9 @@ const open=[.3,1.13,.33],talks={
  hester:[{hands:[[0,[.4,1.24,.36],[.25,-.8,.5],.4]],tilt:.12},{hands:[[0,[.33,.95,.3],[.1,-1,.35],0]],tilt:-.13,up:.4},{hands:[[1,[.42,1.3,.3],[.3,-.75,.5],.3]],tilt:.08,s:1}],
  hester_awake:[{hands:[[0,[.24,1.16,.36],[0,-1,.1],0]],slant:.3,tilt:.08},{hands:[[-1,[.24,1.2,.36],[0,-1,.1],0]],up:.6,s:-1},{hands:[[0,[.3,1.02,.24],[0,-1,.1],0]],up:.3,tilt:-.07}],
  // Case 3. Miriam conducts what she says, Tobias has one hand on his rope.
- fenwick:[{hands:[[-1,[.045,1.615,.225],[-.45,.85,-.2],0]],slant:-.3,tilt:.04,s:-1},{hands:[[-1,[.3,1.12,.33],[.25,.12,1],1.25]],up:.7,s:-1},{hands:[[-1,[.16,1.29,.36],[-.15,.55,.8],0]],slant:-.5,s:-1}],
+ fenwick:[{hands:[[-1,[.075,1.5,.235],[-.5,.8,-.12],0]],slant:-.3,tilt:.04,s:-1},{hands:[[-1,[.3,1.12,.33],[.25,.12,1],1.25]],up:.7,s:-1},{hands:[[-1,[.16,1.29,.36],[-.15,.55,.8],0]],slant:-.5,s:-1}],
  miriam:[{hands:[[-1,[.3,1.22,.4],[.12,.35,1],.5]],up:.4,smile:.3,s:-1},{hands:[[-1,[.45,1.33,.27],[.7,.45,.55],.3]],up:.7,tilt:-.07,s:-1},{hands:[[-1,[.12,1.17,.39],[-.55,.2,.85],.6]],slant:.5,tilt:.08,s:-1}],
- tobias:[{hands:[[1,[.34,1.12,.34],[.3,.08,1],1.2]],up:.5,s:1},{hands:[[1,[.42,1.26,.33],[.6,.2,.75],.2]],slant:-.5,s:1},{hands:[[1,[.1,1.545,.215],[-.55,.78,-.15],0]],slant:.7,tilt:-.08,s:1}],
+ tobias:[{hands:[[1,[.34,1.12,.34],[.3,.08,1],1.2]],up:.5,s:1},{hands:[[1,[.42,1.26,.33],[.6,.2,.75],.2]],slant:-.5,s:1},{hands:[[1,[.115,1.475,.235],[-.6,.72,-.1],0]],slant:.7,tilt:-.08,s:1}],
  nate:[{hands:[[-1,[.3,1.16,.34],[.2,.15,1],1.3]],up:.8,slant:.5,s:-1},{hands:[[0,[.2,1.24,.32],[-.1,.5,.85],1.2]],up:.6,slant:.6},{hands:[[1,[.34,1.0,.36],[.25,-.35,.9],0]],slant:.4,tilt:.07,s:1}],
  rook_bare:[{hands:[[1,[.27,1.12,.35],[.1,-.25,.95],.4]],slant:.5,up:.4,s:1},{hands:[[1,[.08,1.19,.27],[-.65,.1,.45],.6]],slant:.9,tilt:.08,s:1},{hands:[[1,[.38,1.06,.3],[.45,-.35,.8],.3]],up:.7,s:1}],
  price_lamp:[{hands:[[-1,[.2,1.3,.38],[-.1,.35,1],0]],slant:-.6,s:-1},{hands:[[-1,[.4,1.17,.34],[.5,.12,.9],.9]],up:.5,s:-1},{hands:[[-1,[.1,1.5,.23],[-.6,.72,-.2],0]],slant:-.2,tilt:.05,s:-1}],
@@ -214,7 +214,7 @@ function rig(c,p,b,mesh,id){
   }
   return foot;
  }
- const grips=[Q(),Q(),Q()],elbowOut=vec(.8,-.8,.3),palm=Q(),freeAt=vec(),footing=createFooting(2),homes=[{x:0,z:0,yaw:0},{x:0,z:0,yaw:0}],soles=b.sides.map(()=>({x:0,y:0,z:0,pitch:0,yaw:0,lift:0}));
+ const grips=[Q(),Q(),Q()],elbowOut=vec(.8,-.8,.3),palm=Q(),wrists=[Q(),Q()],freeAt=vec(),footing=createFooting(2),homes=[{x:0,z:0,yaw:0},{x:0,z:0,yaw:0}],soles=b.sides.map(()=>({x:0,y:0,z:0,pitch:0,yaw:0,lift:0}));
  const [SX,SZ]=[mesh.scale.x,mesh.scale.z];
  let walking=0,strode=false,loose=0,lastFall=0;
  // A change of action starts from the pose on screen and lets go of it quickly.
@@ -523,6 +523,10 @@ function rig(c,p,b,mesh,id){
        dest.lerp(f,k);dest.z+=.07*sin(k*PI);dest.x+=s*.05*sin(k*PI);
        aq.setFromUnitVectors(down,f.set(s*fingers[0],fingers[1],fingers[2]).normalize());
        bq.setFromAxisAngle(down,s*(roll+.12*small*sin(t*4)));aq.multiply(bq);armQ.slerp(aq,k);
+     }
+     if(p.dock&&!p.armed){
+       // A wrist turns with the arm, never quicker than its owner could.
+       const w=wrists[s<0?0:1];if(delta&&w.known){w.rotateTowards(armQ,delta*9);armQ.copy(w)}else{w.copy(armQ);w.known=true}
      }
      const bent=p.id==='price'&&own&&!(p.lamp&&s>0)?1-.75*(mine?show:0):0;
      // Overhead the elbow points outward, so the arm never snaps over.
