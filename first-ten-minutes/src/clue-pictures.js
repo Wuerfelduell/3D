@@ -22,5 +22,17 @@ import hester_diary from '../data/clues/hester_diary.webp';
 import fire_report from '../data/clues/fire_report.webp';
 import church_plan from '../data/clues/church_plan.webp';
 import choir_members from '../data/clues/choir_members.webp';
+import cell_sigil from '../data/clues/cell_sigil.webp';
+import ash_boots from '../data/clues/ash_boots.webp';
+import duty_roster from '../data/clues/duty_roster.webp';
+import planted_note from '../data/clues/planted_note.webp';
+import pimm_ledger from '../data/clues/pimm_ledger.webp';
+import rook_locker from '../data/clues/rook_locker.webp';
+import fenwick_fibres from '../data/clues/fenwick_fibres.webp';
+import bell_missing from '../data/clues/bell_missing.webp';
+import police_report_barnaby from '../data/clues/police_report_barnaby.webp';
+import halloway_candles from '../data/clues/halloway_candles.webp';
+import halloway_oil from '../data/clues/halloway_oil.webp';
 export const pictures={frosted_lamp,wax_seal,dropped_pole,wall_scratches,footprints,wet_coat,gin_bottle,kit_coins,pawn_ledger,lamp_logbook,
- open_grave,moll_shovel,vey_payment,hymn_sheet,cold_draft,anselm_book,medallion,music_box,box_engraving,hester_diary,fire_report,church_plan,choir_members};
+ open_grave,moll_shovel,vey_payment,hymn_sheet,cold_draft,anselm_book,medallion,music_box,box_engraving,hester_diary,fire_report,church_plan,choir_members,
+ cell_sigil,ash_boots,duty_roster,planted_note,pimm_ledger,rook_locker,fenwick_fibres,bell_missing,police_report_barnaby,halloway_candles,halloway_oil};

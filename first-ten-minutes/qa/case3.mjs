@@ -27,7 +27,7 @@ window.snap=([map,eye,to,o={}])=>{
  const w=stage.setup(map),c=view.camera,p=new T.Vector3(to[0],0,to[2]),s=newCase(),t=o.t||3;s.map=map;s.flags.push(...o.set||[]);s.clues.push(...o.clues||[]);Object.assign(s.items,o.items);Object.assign(s.quests,o.quests);
  view.show(w);w.door?.(o.door??0);w.eye?.(o.eye??1);w.candles?.(o.candles??1);stage.cast(s);stage.hero.root.visible=false;c.fov=o.fov||52;view.resize('high',false);c.position.set(...eye);c.lookAt(...to);
  const draw=(d,t)=>{for(const a of w.npcs)a.actor.update(d,{time:t+a.x,action:'idle',pose:a.id==='hester_awake'?'sit':undefined,speed:0,look:0,stride:0});w.traces?.(s,o.sight||0,t,d,o.reading);view.draw(d,t,p,o.sight||0,null,false,false)};
- for(let i=0;i<4;i++)draw(.016,t+i/60);
+ w.traces?.(s,o.sight||0,t,2,o.reading);for(let i=0;i<4;i++)draw(.016,t+i/60);
  view.force();view.renderer.info.reset();draw(.016,t+.1);const {triangles,calls}=view.renderer.info.render;return {triangles,calls}};
 `},bundle:true,write:false,loader:{'.woff2':'dataurl','.webp':'dataurl'}});
 const names=Object.keys(views).filter(n=>!only.length||only.includes(n)),b=await launch(),stats={};

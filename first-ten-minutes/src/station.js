@@ -677,7 +677,7 @@ export function buildStation(noise=grain()){
     if(style!==3){
       ledger(.015,h+.036,-.018,3.01);
       inkwell(.426,h+.036,-.052);
-      fileStack(w*.353,h+.026,d*.158,3,.087);
+      fileStack(w*.353,h+.026,key==='report'?-.33:d*.158,3,.087);
       flat(-.482,h+.039,.126,.241,.287,script)
     }
     if(style===3){
