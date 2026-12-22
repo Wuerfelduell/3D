@@ -1,6 +1,7 @@
 // Real-time combat with the rules of Ashen Vigil: every blow is announced, the
 // enemy commits before it lands, and dodging, blocking and parrying are honest.
 // No rendering in here, so the tests can play whole fights.
+import {cryptRing} from './plans.js';
 export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const turn=(from,to,max)=>from+clamp(wrap(to-from),-max,max);
@@ -15,7 +16,8 @@ export const swings={
 // The mat in the yard, and the quay beyond the barrier at the east end.
 export const arenas={
  holt:{arena:{x:0,z:0,r:5.4},start:[-1.9,.2,1.9,-.2]},
- hound:{arena:{x0:61.7,z0:7.4,x1:82.2,z1:15.1},start:[63.2,11.2,71,10.8]}
+ hound:{arena:{x0:61.7,z0:7.4,x1:82.2,z1:15.1},start:[63.2,11.2,71,10.8]},
+ warden:{arena:{...cryptRing},start:[13,16.6,13,11.4]}
 };
 export const foes={
  // Sergeant Holt teaches. He holds back and never knocks anyone out.
@@ -29,6 +31,14 @@ export const foes={
   pounce:{damage:24,hits:[[1,1.2]],end:1.95,reach:2.2,arc:.75,lunge:7,range:[2.8,9],weight:3,lead:.4,heavy:true},
   snap:{damage:12,hits:[[.65,.76],[.98,1.09],[1.32,1.45]],end:2.15,reach:2.55,arc:.85,lunge:1.1,range:[0,3.6],weight:3},
   lurk:{damage:29,hits:[[1.86,2.04]],end:2.8,reach:2.45,arc:.7,lunge:4.6,range:[0,9],weight:1.5,lead:.36,heavy:true,vanish:[.25,.86]}
+ }},
+ // The Ashen Warden, again with the attacks of the original. While the music
+ // box plays he forms anew once. Salt breaks him open for a moment.
+ warden:{hp:1180,radius:.55,poise:150,speed:2,near:2.7,rest:[.5,1.15],howls:true,reform:.72,salt:95,moves:{
+  claw:{damage:22,hits:[[1,1.16]],end:1.9,reach:2.45,arc:.95,lunge:2,range:[0,4.4],weight:3},
+  chorus:{damage:12,hits:[[.9,1],[1.2,1.3],[1.5,1.6],[1.8,1.9]],end:2.7,reach:3.2,arc:4,lunge:0,range:[0,3.3],weight:2},
+  delay:{damage:33,hits:[[2,2.18]],end:3.1,reach:2.5,arc:.72,lunge:3.6,range:[0,6.5],weight:2,lead:.4,heavy:true},
+  double:{damage:16,hits:[[.9,1.05],[1.6,1.76]],end:2.45,reach:2.4,arc:.95,lunge:1.5,range:[0,3.8],weight:2.5}
  }}
 };
 export class Bout{
@@ -38,7 +48,7 @@ export class Bout{
   this.p={x:start[0],z:start[1],vx:0,vz:0,yaw:0,hp:MAX,stamina:MAX,nerve:MAX,state:'move',t:0,rest:0,speed:0,buffer:'',age:9,lamp:0};
   this.f={x:start[2],z:start[3],vx:0,vz:0,yaw:0,hp:this.def.hp,max:this.def.hp,poise:0,state:'stalk',t:0,wait:1.3,side:1,phase:1,hit:0,struck:false,last:'',flinch:0,speed:0,air:0,hidden:false,r0:this.def.radius};
   this.p.yaw=heading(this.p,this.f);this.f.yaw=heading(this.f,this.p);
-  if(kind==='hound'){this.f.state='howl';this.f.intro=true}
+  if(this.def.howls){this.f.state='howl';this.f.intro=true}
  }
  get move(){return this.def.moves[this.f.state]}
  get pace(){return this.f.phase===2?1.14:1}
@@ -57,6 +67,10 @@ export class Bout{
    if((this.items.verband||0)<1){this.event('empty');return false}
    if(p.hp>=MAX&&this.lesson!==4){this.event('healthy');return false}
    this.go(p,'heal');this.event('bandage');return true;
+  }
+  if(this.def.salt&&this.take('lamp')){
+   if((this.items.bannsalz||0)<1){this.event('nosalt');return false}
+   this.items.bannsalz--;this.go(p,'lamp');this.event('throw');return true;
   }
   if(this.take('lamp')){
    if(p.nerve<34){this.event('nerveless');return false}
@@ -107,9 +121,11 @@ export class Bout{
   }else if(p.state==='lamp'){
    p.yaw=turn(p.yaw,to,9*dt);
    if(!p.landed&&p.t>.24){
-    p.landed=true;p.lamp=.7;
+    p.landed=true;p.lamp=this.def.salt?0:.7;
     const inView=flat(p,f)<7&&Math.abs(wrap(to-p.yaw))<.8&&!f.hidden;
-    if(this.kind==='hound'&&inView&&!['howl','stagger','down'].includes(f.state)){this.go(f,'blind');f.blind=this.lore?1.7:.75;this.event('blind')}else this.event('glare');
+    if(this.def.salt){
+     if(inView&&!['howl','down'].includes(f.state)){this.event('salt');this.harm(this.def.salt);if(!this.over&&f.state!=='howl'){this.go(f,'blind');f.blind=1.6}}else this.event('spilt');
+    }else if(this.kind==='hound'&&inView&&!['howl','stagger','down'].includes(f.state)){this.go(f,'blind');f.blind=this.lore?1.7:.75;this.event('blind')}else this.event('glare');
    }
    if(p.t>=.72)this.go(p,'move');
   }else if(p.state==='hurt'){
@@ -122,14 +138,24 @@ export class Bout{
  strike(s){
   const f=this.f,open=f.state==='stagger'||f.state==='blind';
   if(f.state==='howl'){this.event('wasted');return}
-  const crit=f.state==='stagger',damage=Math.round(s.damage*(crit?1.6:1)*(.94+this.random()*.12));
+  const crit=f.state==='stagger',damage=Math.round(s.damage*(crit?1.6:1)*(this.def.reform&&this.lore?1.12:1)*(.94+this.random()*.12));
+  this.event('hit',{damage,heavy:s===swings.heavy,crit,open});
+  if(!this.harm(damage))return;
+  if(this.lesson===0&&++this.count>=3)this.advance();else if(this.lesson===3&&s===swings.heavy)this.advance();
+  this.stagger(s.poise);
+ }
+ // Takes health and says whether the foe simply fights on.
+ harm(damage){
+  const f=this.f;
   // Holt stays on his feet until every lesson is done.
   f.hp=Math.max(this.lesson>=0&&this.lesson<5?this.def.hp*.55:0,f.hp-damage);f.flinch=1;
-  this.event('hit',{damage,heavy:s===swings.heavy,crit,open});
-  if(this.lesson===0&&++this.count>=3)this.advance();else if(this.lesson===3&&s===swings.heavy)this.advance();
-  if(f.hp<=0){f.hidden=false;this.go(f,'down');this.over='won';this.event('won');return}
-  if(this.def.howls&&f.phase===1&&f.hp<f.max*.5){f.phase=2;f.poise=0;f.air=0;this.go(f,'howl');this.event('phase');return}
-  this.stagger(s.poise);
+  if(f.hp<=0){f.hidden=false;this.go(f,'down');this.over='won';this.event('won');return false}
+  if(this.def.howls&&f.phase===1&&f.hp<f.max*.5){
+   f.phase=2;f.poise=0;f.air=0;this.go(f,'howl');
+   if(this.def.reform&&!this.lore){f.hp=f.max*this.def.reform;this.event('reform')}else this.event('phase');
+   return false;
+  }
+  return true;
  }
  stagger(n){
   const f=this.f;if(['stagger','howl','down'].includes(f.state))return;

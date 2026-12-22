@@ -3,11 +3,12 @@ import {Bout,arenas,swings,clamp,wrap,heading,flat} from './fight-rules.js';
 import {lights} from './fight-fx.js';
 import {createHound,createMist} from './hound.js';
 import {bank} from './samples.js';
+import {choir,extras} from './voices.js';
 import {fightHud} from './fight-hud.js';
 import {Walk} from './nav.js';
 const mix=(a,b,t)=>a+(b-a)*t,ramp=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 // Where the camera may stand: inside the walls, never behind the barrier.
-const room={holt:{x0:-8.8,x1:8.8,z0:-7.6,z1:8.8},hound:{x0:58.4,x1:84.4,z0:6.6,z1:19}};
+const room={holt:{x0:-8.8,x1:8.8,z0:-7.6,z1:8.8},hound:{x0:58.4,x1:84.4,z0:6.6,z1:19},warden:{x0:4.8,x1:21.2,z0:3.6,z1:18.7}};
 // Tall things in the yard that the camera must not look through: the two
 // leather bags, the training dummies and the lamp posts.
 const props=new Walk([[-8.2,.2,-6.6,1,3.1],[6.35,-2.95,7.95,-2.15,3.1],...[-1,1].flatMap(s=>[[s*5.75-1.65,-6.45,s*5.75+1.65,-5.35,2.3],[s*3.76-.15,-7.3,s*3.76+.15,-6.95,4],[s*8.22-.15,2.3,s*8.22+.15,2.65,4]])],true);
@@ -16,17 +17,17 @@ function swingPose([a,z],end,t,from=0){
  return t<a?.52*clamp((t-from)/(a-from),0,1):t<z?.52+.16*(t-a)/(z-a):.68+.32*clamp((t-z)/(end-z),0,1);
 }
 let shared;
-export function createFight({kind,root,view,world,hero,holt,noise,lang,items,lore,audio,pressed,finish,lost}){
+export function createFight({kind,root,view,world,hero,holt,rival=null,ash=null,noise,lang,items,lore,audio,pressed,finish,lost}){
  const {scene,camera}=view,set=arenas[kind],shots=room[kind],calm=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
- const hound=kind==='hound'?createHound():null,foe=hound||holt;
- const kept=[hero.root,holt.root].map(n=>[n,n.position.clone(),n.quaternion.clone()]);
+ const hound=kind==='hound'?createHound():null,warden=kind==='warden'?rival:null,foe=hound||warden||holt;
+ const kept=[hero.root,holt.root,...(warden?[warden.root]:[])].map(n=>[n,n.position.clone(),n.quaternion.clone()]);
  const bank_=shared??=bank(audio);bank_.warm();
  if(hound){scene.add(hound.root);view.mood(1)}
- const fx=lights(scene,hero,foe),mist=hound?createMist(scene,noise):null;
+ const voice=choir(audio),extra=extras(audio),fx=lights(scene,hero,foe,warden?[.16,.62,.55]:undefined),mist=hound?createMist(scene,noise):null;
  const bout=new Bout({kind,arena:set.arena,start:set.start,items,lore,event:onEvent});
  const hud=fightHud(root,bout,lang,cmd=>press(cmd));
  const p=bout.p,f=bout.f,eye=new T.Vector3(),aim=new T.Vector3(),goal=new T.Vector3(),look=new T.Vector3(),at=new T.Vector3();
- let yaw=heading(p,f),stop=0,shake=0,stride=0,foeStride=0,clock=0,ended=0,done=false,snap=true,near=5,flash=0,swing=0,wide=0;
+ let yaw=heading(p,f),stop=0,shake=0,stride=0,foeStride=0,beat=-1,clock=0,ended=0,done=false,snap=true,near=5,flash=0,swing=0,wide=0;
  const say=(k,extra)=>hud.say(k,extra);
  function onEvent(id,v){
   const s=bank_;
@@ -40,11 +41,16 @@ export function createFight({kind,root,view,world,hero,holt,noise,lang,items,lor
    case 'bandage':audio.play('paper');break;
    case 'lamp':audio.play('spirit');break;
    case 'glare':flash=.6;break;
+   case 'throw':extra.throw();break;
+   case 'nosalt':say('nosalt');break;
+   case 'spilt':say('spilt');break;
+   case 'salt':say('salt');voice.sing(74,.9,.16,{slide:-9,crowd:4});voice.hiss(1,.2);ash?.burst(at.set(f.x,1.3,f.z),46,1.5);shake=Math.max(shake,.25);break;
    case 'blind':flash=1;say(lore?'blindlore':'blind');s.growl(.7,150,84,.34);mist?.burst(at.set(f.x,.7,f.z),12,1.2);break;
    case 'hit':
     fx.burst('impact',v.heavy?1.6:1);stop=v.heavy||v.crit?.11:.055;shake=Math.max(shake,v.heavy?.3:.14);
     s.play('hit_flesh');if(v.heavy)s.play('hit_heavy');if(v.crit)s.play('riposte');
     if(hound){mist.burst(at.set(f.x,.9,f.z),v.heavy?9:5,.95);if(Math.random()<.45)s.growl(.32,190,95,.2)}
+    if(warden){ash?.burst(at.set(f.x,1.3,f.z),v.heavy?26:15,.95);voice.hiss(.4,.1);if(Math.random()<.4)voice.sing(62,.4,.06,{slide:-4,crowd:2})}
     if(v.crit)say('crit');break;
    case 'wasted':say('wasted');break;
    case 'stagger':s.play('stagger');say('stagger');shake=Math.max(shake,.25);break;
@@ -53,14 +59,27 @@ export function createFight({kind,root,view,world,hero,holt,noise,lang,items,lor
    case 'broken':s.play('guard_break');fx.burst('hurt');shake=.45;say('broken');break;
    case 'hurt':s.play('hit_flesh');s.play('player_hurt');fx.burst('hurt',1.2);stop=.07;shake=v.heavy?.55:.34;hud.wound();break;
    case 'windup':
+    // Each attack has its own sound, so it can be told by ear as well.
+    if(warden){
+     const m=bout.def.moves[v],on=m.hits.map(([a])=>Math.max(0,a/bout.pace-.1));
+     if(v==='chorus'){voice.chord([50,57,62,65],on[0]+.1,.11,{rise:.7});for(const [i,a] of on.entries())voice.chord([62,65,69,74].map(n=>n-i),.34,.2,{delay:a,rise:.03})}
+     else if(v==='delay'){voice.sing(38,on[0],.17,{mouth:'oo',rise:.9});voice.sing(50,.42,.16,{delay:on[0]-.36,slide:7,rise:.2});voice.thud(.55,on[0]+.09)}
+     else if(v==='double'){voice.sing(57,on[0],.12,{slide:3,rise:.4});voice.sing(64,on[1]-on[0],.12,{delay:on[0],slide:-3,rise:.12});for(const a of on)s.play('swing_heavy',a)}
+     else{voice.sing(50,on[0],.13,{slide:5,rise:.5});s.play('swing_heavy',on[0])}
+     break;
+    }
     if(hound)s.growl(v==='lurk'?1.5:.8,v==='pounce'?92:70,v==='pounce'?120:62,.34);else s.play('swing',bout.def.moves[v].hits[0][0]-.12);
     if(hound){const m=bout.def.moves[v];for(const [a] of m.hits)s.growl(.26,170,92,.28,Math.max(0,a/bout.pace-.1))}
     break;
    case 'vanish':mist.burst(at.set(f.x,.6,f.z),26,1.8);say('vanish');break;
    case 'return':mist.burst(at.set(f.x,.6,f.z),14,1.4);s.growl(.95,66,104,.42);break;
-   case 'phase':s.howl(.3);s.music(true);say('phase');shake=.4;mist.burst(at.set(f.x,.7,f.z),30,2);break;
+   case 'phase':
+    s.music(true);say(warden?'rage':'phase');shake=.4;
+    if(warden){voice.chord([62,63,69,74],1.7,.24,{rise:.3});ash?.burst(at.set(f.x,1.2,f.z),60,1.8)}else{s.howl(.3);mist.burst(at.set(f.x,.7,f.z),30,2)}
+    break;
+   case 'reform':say('reform');shake=.45;voice.hiss(1.2,.24);voice.chord([50,57,62,69],1.5,.2,{delay:.6,rise:.8});ash?.burst(at.set(f.x,1,f.z),70,1.7);break;
    case 'lesson':audio.play('link');hud.lesson(v);break;
-   case 'won':s.music(false);s.play('victory',.5);stop=.16;if(hound){mist.burst(at.set(f.x,.6,f.z),40,2.1);s.growl(1.6,120,38,.35)}break;
+   case 'won':s.music(false);s.play('victory',.5);stop=.16;if(hound){mist.burst(at.set(f.x,.6,f.z),40,2.1);s.growl(1.6,120,38,.35)}if(warden){voice.chord([62,65,69],2.6,.2,{slide:-12,rise:.1});voice.hiss(2.4,.22,.4);ash?.burst(at.set(f.x,1.2,f.z),80,1.9)}break;
    case 'lost':s.music(false);audio.play('bell');break;
   }
  }
@@ -96,6 +115,7 @@ export function createFight({kind,root,view,world,hero,holt,noise,lang,items,lor
   const v=f.speed;foeStride+=v*dt*(hound?(v>4?2.5:3.6):4.4);
   foe.root.position.set(f.x,.006+(hound?f.air:0),f.z);foe.root.rotation.y=f.yaw;
   const m=bout.move;
+  if(warden){poseWarden(dt,time,m);return}
   if(hound){
    let kindOf='',wind=0,strike=0;
    if(m){
@@ -117,20 +137,43 @@ export function createFight({kind,root,view,world,hero,holt,noise,lang,items,lor
   const along=(f.vx*Math.sin(f.yaw)+f.vz*Math.cos(f.yaw))>=-.2?1:-1;
   holt.update(dt,{time,speed:clamp(v/4.2,0,1),stride:foeStride*along,talk:false,look:0,vision:0,action,progress,variant});
  }
+ // He gathers the whole announcement, then strikes in 0.12 s, exactly at the blow.
+ function poseWarden(dt,time,m){
+  let o={},rate=f.phase===2?16:8;
+  if(m){
+   const i=Math.min(f.hit,m.hits.length-1),[a,z]=m.hits[i],from=i?m.hits[i-1][1]:0,lead=.09;
+   const wind=f.hit>=m.hits.length?1-ramp(m.hits.at(-1)[1],m.end-.15,f.t):i?ramp(from,Math.max(from+.12,a-lead-.05),f.t):Math.min(1,f.t/(a-lead));
+   let strike=ramp(a-lead,a-lead+.12,f.t)*(1-ramp(z,z+.2,f.t));if(i&&f.t<from+.18)strike=Math.max(strike,1-ramp(from,from+.18,f.t));
+   o={kind:f.state,wind,strike,beat:i};
+   if(f.state==='chorus'&&f.t>a-lead&&f.t<z&&beat!==i){beat=i;ash?.wave(at.set(f.x,0,f.z),m.reach);shake=Math.max(shake,.1)}
+   if(f.state==='delay'&&strike>.9&&beat!==9){beat=9;ash?.burst(at.set(f.x+Math.sin(f.yaw)*1.7,.2,f.z+Math.cos(f.yaw)*1.7),20,1.1);shake=Math.max(shake,.22)}
+  }else beat=-1;
+  if(f.state==='howl'){
+   rate=24;
+   if(f.intro)o={kind:'rise',wind:.34+.66*ramp(.1,1.9,f.t)};
+   else if(lore)o={kind:'chorus',wind:ramp(0,.5,f.t)*(1-ramp(1.5,1.9,f.t))};
+   else o=f.t<.7?{kind:'down',wind:ramp(0,.6,f.t),ash:.85*ramp(.05,.7,f.t)}:{kind:'rise',wind:ramp(.7,1.85,f.t)};
+  }else if(f.state==='stagger')o={kind:'stagger',wind:ramp(0,.2,f.t)*(1-ramp(1.7,2.15,f.t))};
+  else if(f.state==='blind')o={kind:'stagger',wind:ramp(0,.15,f.t)*(1-ramp(f.blind-.4,f.blind,f.t)),hurt:.5+.5*Math.sin(f.t*19)};
+  else if(f.state==='down'){o={kind:'down',wind:ramp(0,1,f.t),ash:ramp(.8,3,f.t)};rate=f.t<3?22:0}
+  warden.root.rotation.y=f.yaw;
+  warden.update(dt,{hurt:f.flinch*(m?.3:.85),...o,speed:f.speed,stride:foeStride,time,look:clamp(wrap(heading(f,p)-f.yaw),-.8,.8),rage:f.phase===2?1:0});
+  ash?.update(dt,at.set(f.x,0,f.z),rate);
+ }
  function film(dt){
   const d=flat(p,f),over=bout.over,rate=f.state==='lurk'?6.5:mix(2.6,5,clamp((d-1.4)/1.2,0,1));
   // The view gathers speed and slows down again, so quick side steps never jerk it.
   if(snap){yaw=heading(p,f);swing=0}else{swing=mix(swing,wrap(heading(p,f)-yaw)*rate,1-Math.exp(-dt*16));yaw+=swing*dt}
   wide=mix(wide,!calm&&p.run?1.6:0,snap?1:1-Math.exp(-dt*6));
   near=mix(near,over==='won'?3.4:clamp(3.35+d*.13,3.55,4.6),snap?1:1-Math.exp(-dt*3));
-  const s=Math.sin(yaw),c=Math.cos(yaw),side=mix(1.62,1.05,clamp((d-2)/6,0,1)),high=hound?2.42:2.34;
+  const s=Math.sin(yaw),c=Math.cos(yaw),side=mix(1.62,1.05,clamp((d-2)/6,0,1)),high=hound||warden?2.42:2.34;
   at.set(p.x,1.5,p.z);
   goal.set(p.x-s*near-c*side,high,p.z-c*near+s*side);
   goal.x=clamp(goal.x,shots.x0,shots.x1);goal.z=clamp(goal.z,shots.z0,shots.z1);
-  const q=look.copy(goal).sub(at),free=(hound?world.walk:props).ray(at.x,at.y,at.z,q.x,q.y,q.z,null,.2);
-  goal.copy(at).addScaledVector(q,Math.max(.22,free));if(!hound)goal.y+=(1-free)*.9;
+  const q=look.copy(goal).sub(at),free=(hound||warden?world.walk:props).ray(at.x,at.y,at.z,q.x,q.y,q.z,null,.2);
+  goal.copy(at).addScaledVector(q,Math.max(.22,free));if(!hound)goal.y+=(1-free)*(warden?.35:.9);
   const w=clamp(.5-d*.012,.34,.5);
-  look.set(mix(p.x,f.x,w)-c*.3,(hound?.92:1.06)+f.air*.25,mix(p.z,f.z,w)+s*.3);
+  look.set(mix(p.x,f.x,w)-c*.3,(hound?.92:warden?1.12:1.06)+f.air*.25,mix(p.z,f.z,w)+s*.3);
   const k=snap?1:1-Math.exp(-dt*10);eye.lerp(goal,k);aim.lerp(look,snap?1:1-Math.exp(-dt*9));
   shake*=Math.exp(-dt*9);const j=calm?0:shake*.13;
   camera.position.set(eye.x+Math.sin(clock*91)*j,eye.y+Math.cos(clock*77)*j,eye.z+Math.sin(clock*63)*j);
@@ -141,18 +184,19 @@ export function createFight({kind,root,view,world,hero,holt,noise,lang,items,lor
   clock+=dt;let step=dt;
   if(stop>0){stop-=dt;step=dt*.06}
   // Small fixed steps keep hit windows the same on slow and fast computers.
-  let left=step;while(left>1e-5){const h=Math.min(left,1/90);if(!bout.over||bout.over==='won'&&f.t<4||bout.over==='lost')bout.tick(h,bout.over?{x:0,z:0}:input());left-=h}
+  let left=step;while(left>1e-5){const h=Math.min(left,1/90);if(!bout.over||bout.over==='won'&&f.t<4.6||bout.over==='lost')bout.tick(h,bout.over?{x:0,z:0}:input());left-=h}
   posePlayer(step,time);poseFoe(step,time);film(dt);
   flash=Math.max(0,flash-dt*2.2);view.blaze=flash;
   const s=swings[p.state],m=bout.move;
   fx.update(step,!!s&&p.t>s.hit[0]-.12&&p.t<s.hit[1]+.06,!!m&&!f.hidden&&m.hits.some(([a,z])=>f.t>a-.12&&f.t<z+.06));
   mist?.update(step,at.set(f.x,0,f.z),f.state==='down'?(f.t<2.4?26:0):f.hidden?20:f.phase===2?17:8);
   hud.frame(dt,yaw);
-  if(hound&&!bank_.on&&!bout.over&&bout.time>1.9&&!f.intro){bank_.on=true;bank_.music(true)}
+  if((hound||warden)&&!bank_.on&&!bout.over&&bout.time>1.9&&!f.intro){bank_.on=true;bank_.music(true)}
   if(hound&&f.intro&&!bank_.cry){bank_.cry=true;bank_.play('hound_far');bank_.howl(.24)}
+  if(warden&&f.intro&&!bank_.cry){bank_.cry=true;voice.chord([50,57,62],2.1,.2,{rise:1.2});voice.hiss(1.8,.2);ash?.burst(at.set(f.x,.4,f.z),40,1.4)}
   if(bout.over){
    ended+=dt;
-   if(bout.over==='won'&&ended>(hound?4:3)){done=true;finish(bout)}
+   if(bout.over==='won'&&ended>(warden?4.6:hound?4:3)){done=true;finish(bout)}
    if(bout.over==='lost'&&ended>2.3){done=true;lost(bout)}
   }
  }

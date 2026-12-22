@@ -1,8 +1,11 @@
-import {choose,tr,db,facts,sources,nextStep,certain} from './case.js';
+import {choose,tr,db,facts,sources,nextStep,certain,refuted} from './case.js';
+import {chapter,destinations} from './case2.js';
 import {icon,crest} from './icons.js';
 import atlas from '../data/Kettlegate.png';
 import {pictures} from './clue-pictures.js';
 const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'];
+// Where the places lie on the city map, in percent.
+const spots={revier:[40,48.88],ashgrove:[55.83,72.59],ebba:[67,43]};
 const keys=(a,b,extra='')=>'<span class="guide '+extra+'"><kbd>'+a+'</kbd>'+b+'</span>';
 const time=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const button=(act,body,cls='',attrs='')=>'<button type="button" class="'+cls+'" data-act="'+act+'" '+attrs+'>'+body+'</button>';
@@ -15,7 +18,8 @@ const next=(act,label)=>button(act,label+icon('arrow'),'action');
 const pane=(type,body,wide=false)=>'<section class="wash '+type+' fade'+(wide?'':' center')+'"><article class="interactive rise">'+body+'</article></section>';
 export function paint(g){
  const s=g.s,lang=g.lang,t=(a,b)=>choose(lang,a,b),l=s=>tr(lang,s);
- const en=lang==='en',resume=t('Fortsetzen','Continue'),start=t('Neues Spiel','New game'),menu=t('Hauptmenü','Main menu'),more=t('Weiter','Continue'),close=t('Schließen','Close'),hint=t('Hinweis','Hint'),talk=t('Sprechen','Talk'),caseTitle=t('Die erloschene Laterne','The extinguished lamp'),notebook=t('Notizbuch','Notebook'),fall=t('Fall I','Case I'),objective=nextStep(s,lang),spirit=t('Geistsicht','Spirit Sight'),approach=t('Zum Ziel','Follow lead'),play=g.mode==='play',home=g.mode==='title';
+ const shown=g.mode==='title'&&g.saved?g.saved:s,part=g.mode==='result'?g.closing:g.mode==='ending'?(g.end.case==='case_02'?2:1):chapter(shown),titles={1:t('Die erloschene Laterne','The extinguished lamp'),2:t('Asche von St. Ebba','The Ashes of St. Ebba')};
+ const en=lang==='en',resume=t('Fortsetzen','Continue'),start=t('Neues Spiel','New game'),menu=t('Hauptmenü','Main menu'),more=t('Weiter','Continue'),close=t('Schließen','Close'),hint=t('Hinweis','Hint'),talk=t('Sprechen','Talk'),caseTitle=titles[part],notebook=t('Notizbuch','Notebook'),fall=part===2?t('Fall II','Case II'):t('Fall I','Case I'),objective=nextStep(s,lang),spirit=t('Geistsicht','Spirit Sight'),approach=t('Zum Ziel','Follow lead'),play=g.mode==='play',home=g.mode==='title';
  const sound=g.audio.enabled;
  g.tools.innerHTML=home||play?
   (home?button('lang',(en?'<span>DE</span><i>/</i><b>EN</b>':'<b>DE</b><i>/</i><span>EN</span>'),'round lang','title="Deutsch / English" aria-label="Deutsch / English"'):'')+
@@ -24,27 +28,29 @@ export function paint(g){
  g.tools.hidden=g.paused;
  g.hud.hidden=!play;g.ui.innerHTML='';
  g.modal.hidden=!g.paused;g.fightNode.hidden=g.mode!=='fight';
- document.body.dataset.mode=g.mode;document.body.dataset.location=g.mode==='fight'?(g.kind==='hound'?'ashgrove':'yard'):home?'ashgrove':s.map;
+ document.body.dataset.mode=g.mode;document.body.dataset.location=g.mode==='fight'?({hound:'ashgrove',warden:'crypt'}[g.kind]||'yard'):home?'ashgrove':s.map;
  document.body.dataset.dialogue=g.mode==='talk'?g.convo.ref:'';
  document.body.dataset.goal=objective.target||'';
  document.body.dataset.clues=s.clues.length;document.body.dataset.links=s.links.length;
  document.documentElement.lang=lang;
  const html=content=>g.ui.innerHTML=content;
+ const stats=()=>'<div class="stats">'+[[s.clues.length,t('Hinweise','Clues')],[s.links.length,t('Schlüsse','Deductions')],[s.honor,t('Ansehen','Standing')],[time(s.seconds),t('Spielzeit','Time')]].map(([v,n])=>'<div><b>'+v+'</b><small>'+n+'</small></div>').join('')+'</div>';
  switch(g.mode){
   case 'title':{
    const saves=g.saved;
    html('<section class="wash title fade"><div class="mast rise">'+crest()+'<h1>Nebelakten</h1><div class="subtitle">Kettlegate</div></div>'+
      '<div class="actions rise">'+cap(fall)+'<h3>'+caseTitle+'</h3>'+
      (saves?primary('continue',resume)+button('new',icon('note')+start,'action pale'):primary('new',start))+
-     '</div><div class="edge">'+button('help',icon('hint')+t('Steuerung','Controls'),'action pale')+'</div><div class="corner">'+t('Die ersten zehn Minuten','The first ten minutes')+'</div></section>');break;
+     (saves&&chapter(saves)===2&&!saves.finish?'':button('second',icon('arrow')+t('Direkt zu Fall II: ','Straight to Case II: ')+titles[2],'action pale'))+
+     '</div><div class="edge">'+button('help',icon('hint')+t('Steuerung','Controls'),'action pale')+'</div><div class="corner">'+t('Fall I und II','Cases I and II')+'</div></section>');break;
   }
-  case 'confirm':html(pane('paper-note',cap(fall)+'<h2>'+start+'</h2>'+prose(t('Damit ersetzt du den Spielstand dieser 3D-Fassung.','This will replace your save for this 3D version.'))+primary('start',start)+button('cancel',t('Zurück','Back'),'action pale')));break;
+  case 'confirm':html(pane('paper-note',cap(g.wish==='second'?t('Fall II','Case II')+' &nbsp;·&nbsp; '+titles[2]:t('Fall I','Case I')+' &nbsp;·&nbsp; '+titles[1])+'<h2>'+start+'</h2>'+prose(t('Damit ersetzt du den Spielstand dieser 3D-Fassung.','This will replace your save for this 3D version.'))+primary('start',start)+button('cancel',t('Zurück','Back'),'action pale')));break;
   case 'intro':{
    const paragraphs=l(db.start.intro_fall).split('\n\n');
    html('<section class="wash intro fade"><article class="interactive rise">'+cap(fall+' &nbsp;·&nbsp; '+caseTitle)+'<h2>'+l(db.start.intro_title)+'</h2>'+prose(paragraphs[g.page])+next('advance',g.page===2?t('Zu Marlowe','Meet Marlowe'):more)+'</article>'+button('skip',keys('Esc',t('Überspringen','Skip')),'skip')+'</section>');break;
   }
   case 'talk':{
-   const {id,key,node,text,choices,found}=g.convo,npc=db.np[id];
+   const {id,key,node,text,choices,found}=g.convo,npc=db.np[id]||{name:'Spieldose',role:db.maps.crypt.name};
    let body=l(text);
    if(node.hint)body+='\n\n'+objective.hint;
    if(node.rank){const rank=db.ranks.filter(o=>s.honor>=o.min).at(-1);body+='\n\n'+l(rank.name)+'  ·  '+s.honor+'\n'+l(rank.text)}
@@ -54,12 +60,12 @@ export function paint(g){
    html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+cap(l(npc.role))+'<h2>'+l(npc.name)+'</h2>'+rule+prose(body)+loot+'<div class="choices">'+items+'</div><div class="footnote">'+keys('↑ ↓',t('Auswählen','Choose'))+keys('E',t('Antworten','Reply'))+'</div></div></section>');break;
   }
   case 'travel':{
-   const outgoing=s.map==='revier',dest=outgoing?'ashgrove':'revier',label=l(db.maps[dest].name);
-   function pin(k,x,y){return '<button class="pin '+(k===dest?'dest':'')+'" data-act="'+(k===dest?'depart':'close')+'" style="left:'+x+'%;top:'+y+'%"><i class="pin-dot"></i><span class="tag">'+l(db.maps[k].name)+'</span></button>'}
-   html('<section class="wash travel fade center"><article class="interactive rise">'+cap(t('Stadtkarte','City map'))+'<h2>Kettlegate</h2><div class="map"><img src="'+atlas+'" alt="Kettlegate">'+pin('revier',40,48.88)+pin('ashgrove',55.83,72.59)+'</div>'+primary('depart',t('Nach ','Go to ')+label)+button('close',keys('Esc',t('Bleiben','Stay')),'action pale')+'</article></section>');break;
+   const dest=g.course,open=destinations(s),label=k=>t('Nach ','Go to ')+l(db.maps[k].name);
+   const pin=k=>'<button class="pin '+(k===dest?'dest ':'')+k+'" data-act="'+(open.includes(k)?'to-'+k:'close')+'" style="left:'+spots[k][0]+'%;top:'+spots[k][1]+'%"><i class="pin-dot"></i><span class="tag">'+l(db.maps[k].name)+'</span></button>';
+   html('<section class="wash travel fade center"><article class="interactive rise">'+cap(t('Stadtkarte','City map'))+'<h2>Kettlegate</h2><div class="map"><img src="'+atlas+'" alt="Kettlegate">'+['revier','ebba','ashgrove'].filter(k=>k===s.map||open.includes(k)).map(pin).join('')+'</div>'+primary('depart',label(dest))+open.filter(k=>k!==dest).map(k=>button('to-'+k,label(k),'action pale')).join('')+button('close',keys('Esc',t('Bleiben','Stay')),'action pale')+'</article></section>');break;
   }
   case 'play':{
-   const guards=objective.target==='book'?keys('J',notebook):['seal','prints'].includes(objective.target)&&!g.vision?keys('Q',spirit):keys('G',approach);
+   const guards=objective.target==='book'?keys('J',notebook):['seal','prints','draft'].includes(objective.target)&&!g.vision?keys('Q',spirit):keys('G',approach);
    g.hud.innerHTML='<div class="top-left">'+crest()+'<div class="status"><header>'+t('Ermittler','Investigator')+'<span>'+t('Ruf','Standing')+' '+s.honor+'</span></header><div class="meter"><i style="width:'+s.hp/40*100+'%"></i></div><div class="meter soul"><i id="soul"></i></div></div></div>'+
     button('hint',cap(fall+' &nbsp; · &nbsp; '+caseTitle)+objective.text,'objective','title="'+hint+'"')+
     button('go','<b></b><i></i>','mark','id="mark" hidden')+button('act','','interact','id="interact" hidden')+
@@ -71,23 +77,23 @@ export function paint(g){
    break;
   }
   case 'read':{
-   const spot=g.reading,a=spot.clue?db.clues[spot.clue]:spot;
+   const spot=g.reading,a=spot.clue?db.clues[spot.clue]:spot,gained=(spot.found||[]).map(k=>(pictures[k]?'<img class="exhibit" src="'+pictures[k]+'" alt="">':'')+'<div class="loot">'+icon('book')+l(db.clues[k].name)+'</div>').join('');
    const content=cap(spot.clue?l(a.source):l(db.maps[s.map].name))+'<h2>'+l(a.name||a.title)+'</h2>'+rule+prose(l(a.text))+
-     (spot.clue?'<div class="loot">'+icon('book')+t('Im Notizbuch vermerkt','Recorded in your notebook')+'</div>':'')+primary('close',more);
-   if(spot.clue)html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+content+'</div></section>');else html(pane('paper-note',content));break;
+     (spot.clue?'<div class="loot">'+icon('book')+t('Im Notizbuch vermerkt','Recorded in your notebook')+'</div>':gained)+(spot.note?'<p class="subtle">'+l(spot.note)+'</p>':'')+primary('close',more);
+   if(spot.clue||spot.found?.length||spot.lock&&spot.note==='')html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+content+'</div></section>');else html(pane('paper-note',content));break;
   }
   case 'journal':{
    const list=facts(s),sel=list[g.cursor],empty=!list.length;
    const helper=g.pin?t('Wähle jetzt den zweiten Fakt.','Now choose the second fact.'):list.length<2?t('Sammle Hinweise in der Welt und in Gesprächen.','Collect clues in the streets and in conversations.'):t('Wähle zwei Fakten, die zusammengehören.','Pick two facts that might be connected.');
    const rows=list.map((id,i)=>{
     const count=sources(s,id).length;
-    return button('fact-'+id,'<div class="roman">'+roman[i]+'</div><div class="itemtext">'+l(db.facts[id].text)+'<small>'+(count===1?t('1 Quelle · Vermutung','1 source · Suspected'):t('2 Quellen · Wahrscheinlich','2 sources · Likely'))+'</small></div>'+icon(g.pin===id?'check':'link'),'fact'+(g.cursor===i?' selected':'')+(g.pin===id?' marked':''),'data-fact="'+id+'"');
+    return button('fact-'+id,'<div class="roman">'+(roman[i]||i+1)+'</div><div class="itemtext">'+l(db.facts[id].text)+'<small>'+(refuted(s,id)?t('Widerlegt','Refuted'):count===1?t('1 Quelle · Vermutung','1 source · Suspected'):t('2 Quellen · Wahrscheinlich','2 sources · Likely'))+'</small></div>'+icon(g.pin===id?'check':'link'),'fact'+(g.cursor===i?' selected':'')+(g.pin===id?' marked':'')+(refuted(s,id)?' refuted':''),'data-fact="'+id+'"');
    }).join('');
-   const links=s.links.map(id=>{
+   const links=s.links.filter(id=>(db.deductions.find(a=>a.id===id).case==='case_02')===(part===2)).map(id=>{
     const d=db.deductions.find(a=>a.id===id);
     return button('link-'+id,icon('link')+'<span>'+l(d.name)+'<small>'+ (certain(s,id)?t('Gesichert','Confirmed'):t('Weitere Quelle nötig','Needs corroboration'))+'</small></span>','linkrow');
    }).join('');
-   const items=empty?prose(l(db.quests.case_01.summary)):sources(s,sel).map(k=>{
+   const items=empty?prose(l(db.quests[part===2?'case_02':'case_01'].summary)):sources(s,sel).map(k=>{
     const clue=db.clues[k];return '<div class="source">'+(pictures[k]?'<img class="exhibit" src="'+pictures[k]+'" alt="">':'')+cap(l(clue.source))+'<h3>'+l(clue.name)+'</h3>'+prose(l(clue.text))+'</div>';
    }).join('');
    const pinName=g.pin===sel?t('Auswahl aufheben','Clear selection'):g.pin?t('Fakten verbinden','Connect facts'):t('Fakt auswählen','Select fact');
@@ -98,12 +104,12 @@ export function paint(g){
   }
   case 'link':{
    const d=g.link;
-   html(pane('paper-note',crest()+cap(t('Schlussfolgerung','Deduction'))+'<h2>'+l(d.name)+'</h2>'+prose(l(d.text))+'<div class="loot" style="justify-content:center">'+icon('link')+(g.gained?t('Ansehen +2','Standing +2'):t('Im Notizbuch','In your notebook'))+'</div>'+primary('close',more)));break;
+   html(pane('paper-note',crest()+cap(t('Schlussfolgerung','Deduction'))+'<h2>'+l(d.name)+'</h2>'+prose(l(d.text))+'<div class="loot" style="justify-content:center">'+icon('link')+(g.gained?((d.honor??2)?t('Ansehen +2','Standing +2'):t('Neuer Schluss','New deduction')):t('Im Notizbuch','In your notebook'))+'</div>'+primary('close',more)));break;
   }
   case 'hound':case 'lost':case 'won':{
-   const e=db.encounters.fog_hound,won=g.mode==='won',lost=g.mode==='lost',note=s.flags.includes('hound_lore')?l(e.weak_text):t('Du weißt noch nicht, was ihn schwächt. Kit am Ostende kennt das Ding.','You do not know its weakness yet. Kit at the east end has seen the thing.');
-   html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+cap(t('Das Heulen am Kanal','The howling by the canal'))+'<h2>'+l(e.name)+'</h2>'+rule+prose(l(won?e.win_text:lost?e.lose_text:e.intro)+(won?'':'\n\n'+note))+
-    (won?'<div class="loot">'+icon('check')+t('Ansehen +5 · Bannsalz','Standing +5 · Warding salt')+'</div>'+primary('advance',more):primary(lost?'retry':'fight',lost?t('Noch einmal','Try again'):t('Kämpfen','Fight'))+button('explore',lost?t('Später wiederkommen','Come back later'):t('Noch nicht','Not yet'),'action pale'))+
+   const warden=g.rival==='warden',e=db.encounters[warden?'ash_warden':'fog_hound'],won=g.mode==='won',lost=g.mode==='lost',note=warden?(s.flags.includes('box_destroyed')?l(e.weak_text):t('Auf dem Altar spielt noch die Spieldose. Solange sie klingt, setzt er sich wieder zusammen.','The music box is still playing on the altar. While it sings, he will form anew.')):s.flags.includes('hound_lore')?l(e.weak_text):t('Du weißt noch nicht, was ihn schwächt. Kit am Ostende kennt das Ding.','You do not know its weakness yet. Kit at the east end has seen the thing.');
+   html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+cap(warden?l(db.maps.crypt.name):t('Das Heulen am Kanal','The howling by the canal'))+'<h2>'+l(e.name)+'</h2>'+rule+prose(l(won?e.win_text:lost?e.lose_text:e.intro)+(won?'':'\n\n'+note))+
+    (won?'<div class="loot">'+icon('check')+(warden?t('Ansehen +4','Standing +4'):t('Ansehen +5 · Bannsalz','Standing +5 · Warding salt'))+'</div>'+primary('advance',more):primary(lost?'retry':'fight',lost?t('Noch einmal','Try again'):t('Kämpfen','Fight'))+button('explore',lost?t('Später wiederkommen','Come back later'):t('Noch nicht','Not yet'),'action pale'))+
     '</div></section>');break;
   }
   case 'ending':{
@@ -111,17 +117,22 @@ export function paint(g){
    html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+cap(fall+' &nbsp;·&nbsp; '+caseTitle)+'<h2>'+l(end.title)+'</h2>'+rule+prose(l(end.text))+'<div class="loot">'+icon('note')+t('Ansehen ','Standing ')+(h>0?'+':'−')+Math.abs(h)+'</div>'+primary('advance',more)+'</div></section>');break;
   }
   case 'result':{
+   if(part===2){
+    const saved=s.flags.includes('hester_saved');
+    html(pane('result',crest()+cap(t('Ende von Fall II','End of Case II'))+'<h2>'+l(db.quests.case_03.title)+'</h2>'+
+     prose(l(db.quests.case_03.summary)+'\n\n'+t('Dr. Fenwick, der Maulwurf und der Chor am Hafen warten im nächsten Teil.','Dr. Fenwick, the mole and the choir at the docks are waiting in the next part.')+(s.ending2==='c2_perfect'?'':'\n\n'+(saved?t('Vey hat die Spieldose noch. Du hättest sie zerstören können.','Vey still has the music box. You could have destroyed it.'):t('Hester hätte gerettet werden können. „Direkt zu Fall II“ im Hauptmenü gibt dir noch eine Chance.','Hester could have been saved. “Straight to Case II” in the main menu gives you another chance.'))))+
+     stats()+primary('explore',t('Weiter erkunden','Keep exploring'))+button('title',menu,'action pale')));break;
+   }
    const good=s.ending==='c1_good';
    html(pane('result',crest()+cap(t('Ende von Fall I','End of Case I'))+'<h2>'+l(db.quests.case_02.title)+'</h2>'+
-    prose(l(db.quests.case_02.summary)+'\n\n'+t('Die Spur führt zur Ruine von St. Ebba. Dort geht es im nächsten Teil weiter.','The trail leads to the ruins of St Ebba. The next part continues there.')+(good?'':'\n\n'+t('Elias hätte überleben können. Ein neues Spiel gibt dir noch eine Chance.','Elias could have survived. A new game gives you another chance.')))+
-    '<div class="stats">'+[[s.clues.length,t('Hinweise','Clues')],[s.links.length,t('Schlüsse','Deductions')],[s.honor,t('Ansehen','Standing')],[time(s.seconds),t('Spielzeit','Time')]].map(([v,n])=>'<div><b>'+v+'</b><small>'+n+'</small></div>').join('')+'</div>'+
-    primary('explore',t('Weiter erkunden','Keep exploring'))+button('title',menu,'action pale')));break;
+    prose(l(db.quests.case_02.summary)+'\n\n'+t('Die Spur führt zur Ruine von St. Ebba.','The trail leads to the ruins of St. Ebba.')+(good?'':'\n\n'+t('Elias hätte überleben können. Ein neues Spiel gibt dir noch eine Chance.','Elias could have survived. A new game gives you another chance.')))+
+    stats()+primary('explore',t('Weiter mit Fall II','Continue with Case II'))+button('title',menu,'action pale')));break;
   }
  }
  if(g.paused){
   const setting=(act,name,value)=>'<div class="lineup">'+name+button(act,value+' &nbsp;›','action')+'</div>';
   const labels={auto:t('Automatisch','Automatic'),high:t('Hoch','High'),medium:t('Mittel','Medium'),low:t('Flüssig','Performance')};
-  const controls=g.mode==='fight'?[['WASD',t('Bewegen','Move')],['Shift',t('Laufen','Sprint')],['E',t('Schlag, auch linke Maustaste','Strike, or left mouse button')],['R',t('Schwerer Schlag','Heavy blow')],[t('Leertaste','Space'),t('Ausweichen','Dodge')],['F',t('Blocken und parieren, auch rechte Maustaste','Block and parry, or right mouse button')],['I',t('Verband','Bandage')],['Q',t('Laterne','Lantern')]]:[['WASD',t('Bewegen','Move')],['Shift',t('Laufen','Sprint')],['E',t('Interagieren','Interact')],['↑↓←→',t('Kamera','Camera')],['Q',spirit],['J',notebook],['G',approach],['H',hint]];
+  const controls=g.mode==='fight'?[['WASD',t('Bewegen','Move')],['Shift',t('Laufen','Sprint')],['E',t('Schlag, auch linke Maustaste','Strike, or left mouse button')],['R',t('Schwerer Schlag','Heavy blow')],[t('Leertaste','Space'),t('Ausweichen','Dodge')],['F',t('Blocken und parieren, auch rechte Maustaste','Block and parry, or right mouse button')],['I',t('Verband','Bandage')],['Q',g.kind==='warden'?t('Bannsalz werfen','Throw warding salt'):t('Laterne','Lantern')]]:[['WASD',t('Bewegen','Move')],['Shift',t('Laufen','Sprint')],['E',t('Interagieren','Interact')],['↑↓←→',t('Kamera','Camera')],['Q',spirit],['J',notebook],['G',approach],['H',hint]];
   g.modal.innerHTML=pane('pause','<div class="lineup"><h2>'+(home?t('Einstellungen','Settings'):t('Pause','Paused'))+'</h2>'+round('resume','close',close)+'</div>'+
     '<div class="controls">'+controls.map(q=>keys(...q)).join('')+'</div><p class="subtle">'+(g.mode==='fight'?t('Der Gegner holt sichtbar aus. Weich aus, kurz bevor der Schlag landet, und schlag danach zu.','Every blow is announced. Dodge just before it lands, then strike back.'):t('Zieh mit der Maus, um dich umzusehen. Mit dem Mausrad änderst du den Abstand.','Drag to look around. Scroll to adjust the camera distance.'))+'</p>'+
     '<div class="settings">'+(g.mode==='fight'?'':setting('lang','Sprache / Language',en?'English':'Deutsch'))+setting('quality',t('Grafik','Graphics'),labels[g.quality])+setting('sound',t('Ton','Sound'),sound?t('Ein','On'):t('Aus','Off'))+setting('full',t('Vollbild','Full screen'),document.fullscreenElement?t('Verlassen','Exit'):t('Öffnen','Enter'))+'</div>'+

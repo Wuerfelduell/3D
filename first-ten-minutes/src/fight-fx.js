@@ -53,11 +53,11 @@ function makeTrail(group,actor,shade) {
   };
 }
 
-export function lights(scene,player,holt) {
+export function lights(scene,player,holt,wake=[.71,.96,1.16]) {
   const group=new T.Group();
   scene.add(group);
   const playerTrail=makeTrail(group,player,[1.55,1.04,.46]);
-  const holtTrail=makeTrail(group,holt,[.71,.96,1.16]);
+  const holtTrail=makeTrail(group,holt,wake);
   const limit=164, pool=Array.from({length:limit},()=>({p:new Vector3(),v:new Vector3(),ttl:0}));
   let start=0;
   const geom=new BufferGeometry(),pos=attr(limit,3),color=attr(limit,4),radius=attr(limit,1);

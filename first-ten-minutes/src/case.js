@@ -1,15 +1,18 @@
 import db from '../data/case.json' with {type:'json'};
 import translations from '../data/en.json' with {type:'json'};
+import {chapter,secondStep} from './case2.js';
 export {db};
 export function tr(lang,value){return lang==='en'?(translations[value]||value):value}
 export const choose=(lang,de,en)=>lang==='en'?en:de;
 export function newCase(){
- return {version:3,map:'revier',stage:'intro',location:[20.8,7.8],yaw:2.08,flags:['einstieg_fall'],clues:[],links:[],quests:Object.fromEntries(db.start.quests.map(q=>[q,'active'])),ending:null,falls:0,seen:{},hp:40,nerves:100,honor:15,items:{...db.start.items},seconds:0,finish:false};
+ return {version:3,map:'revier',stage:'intro',location:[20.8,7.8],yaw:2.08,flags:['einstieg_fall'],clues:[],links:[],quests:Object.fromEntries(db.start.quests.map(q=>[q,'active'])),ending:null,ending2:null,falls:0,seen:{},hp:40,nerves:100,honor:15,items:{...db.start.items},seconds:0,finish:false};
 }
 export function flag(s,key){if(!s.flags.includes(key))s.flags.push(key)}
 export const has=(s,key)=>s.clues.includes(key);
 export function sources(s,id){return s.clues.filter(k=>db.clues[k]?.fact===id)}
-export const facts=s=>[...new Set(s.clues.map(k=>db.clues[k].fact))];
+// The notebook only shows the case you are working on.
+export const facts=s=>[...new Set(s.clues.map(k=>db.clues[k].fact))].filter(f=>(db.facts[f].case==='case_02')===(chapter(s)===2));
+export function refuted(s,id){const f=db.facts[id];return !!f.refuted_by?.some(k=>has(s,k))||!!f.refuted_if_likely?.some(k=>sources(s,k).length>=2)}
 export function evidence(s,id){
  if(!db.clues[id]||has(s,id))return false;
  s.clues.push(id);return true;
@@ -31,7 +34,7 @@ export function meets(s,v){
  if(!v)return true;
  const all=(list,fn)=>!list||list.every(fn),none=(list,fn)=>!list||!list.some(fn),flagged=x=>s.flags.includes(x);
  return all(v.requires_flags,flagged)&&none(v.hide_if_flags,flagged)&&
- all(v.requires_clues,x=>has(s,x))&&none(v.hide_if_clues,x=>has(s,x))&&
+ all(v.requires_clues,x=>has(s,x))&&all(v.requires_facts,x=>sources(s,x).length>0)&&none(v.hide_if_conclusions,x=>linked(s,x))&&none(v.hide_if_clues,x=>has(s,x))&&
  (!v.requires_any_clues||v.requires_any_clues.some(x=>has(s,x)))&&
  all(v.requires_likely,x=>sources(s,x).length>=2)&&all(v.requires_suspected,x=>sources(s,x).length===1)&&
  all(v.requires_conclusions,x=>linked(s,x))&&all(v.requires_certain,x=>certain(s,x))&&
@@ -41,6 +44,7 @@ export function meets(s,v){
 }
 // Shared by dialogue nodes, fights and the endings of the case.
 export function consequences(s,o){
+ for(const k of o.gives_clues||[])evidence(s,k);
  for(const f of o.sets_flags||[])flag(s,f);
  for(const q of o.start_quests||[])s.quests[q]??='active';
  for(const q of o.complete_quests||[])if(s.quests[q]!=='done'){
@@ -52,8 +56,8 @@ export function consequences(s,o){
  s.honor=Math.max(0,s.honor+(o.honor||0));
 }
 export function conclude(s,id){
- const end=db.endings[id];
- if(!s.ending){s.ending=id;consequences(s,end)}
+ const end=db.endings[id],slot=end.case==='case_02'?'ending2':'ending';
+ if(!s[slot]){s[slot]=id;consequences(s,end)}
  return end;
 }
 export function nodeId(s,key){
@@ -71,8 +75,8 @@ export function talk(s,id,requested,previous=[]){
  }
  previous.push(ref);
  // Rewards of a conversation are paid once, even if it can be repeated.
- consequences(s,s.seen[ref]?{...node,honor:0,gives_items:null}:node);s.seen[ref]=true;
  const found=(node.gives_clues||[]).filter(k=>evidence(s,k));
+ consequences(s,s.seen[ref]?{...node,honor:0,gives_items:null}:node);s.seen[ref]=true;
  const choices=(node.choices||[]).filter(o=>meets(s,o));
  return {id,key,ref,node,choices,found,text};
 }
@@ -85,8 +89,10 @@ export function checkpoint(s){
 export function loadCase(json){
  try{
   const c=JSON.parse(json);
-  if(c?.version!==3||!['ashgrove','revier'].includes(c.map)||!Array.isArray(c.location)||c.location.length!==2||!c.location.every(Number.isFinite)||!Number.isFinite(c.yaw))return;
-  if(!['intro','brief','free','training','after'].includes(c.stage)||!Array.isArray(c.flags)||!c.clues.every(x=>db.clues[x])||!c.links.every(x=>db.deductions.some(d=>d.id===x))||!Number.isFinite(c.seconds)||!c.items||!c.seen||!c.quests||c.ending&&!db.endings[c.ending])return;
+  if(c?.version!==3||!['ashgrove','revier','ebba','crypt'].includes(c.map)||!Array.isArray(c.location)||c.location.length!==2||!c.location.every(Number.isFinite)||!Number.isFinite(c.yaw))return;
+  if(!['intro','brief','free','training','after','report'].includes(c.stage)||!Array.isArray(c.flags)||!c.clues.every(x=>db.clues[x])||!c.links.every(x=>db.deductions.some(d=>d.id===x))||!Number.isFinite(c.seconds)||!c.items||!c.seen||!c.quests||c.ending&&!db.endings[c.ending]||c.ending2&&!db.endings[c.ending2])return;
+  // Saves from before the second case ended after the report. They go on with it.
+  c.ending2??=null;if(c.finish&&!c.flags.includes('closed_02_talk'))c.finish=false;
   return c;
  }catch{return}
 }
@@ -94,10 +100,10 @@ export function loadCase(json){
 // original case asks for proof.
 export function nextStep(s,lang='de'){
  const t=(de,en)=>choose(lang,de,en),have=k=>has(s,k),done=k=>s.flags.includes(k),go=(target,text,hint)=>({target,text,hint});
- if(s.finish)return go(null,t('Erkunde Kettlegate','Explore Kettlegate'),t('Der erste Fall ist abgeschlossen.','The first case is closed.'));
+ if(s.finish)return go(null,t('Erkunde Kettlegate','Explore Kettlegate'),t('Beide Fälle sind abgeschlossen.','Both cases are closed.'));
  if(!done('briefed_01'))return go('marlowe',t('Sprich mit Marlowe','Talk to Marlowe'),t('Sie wartet im Büro hinten rechts.','Her desk is at the back on the right.'));
  if(done('case_01_closed')){
-  if(done('briefed_02'))return go('finish','','');
+  if(done('briefed_02'))return done('chapter_02')?secondStep(s,lang):go('finish','','');
   if(s.map==='ashgrove')return go('exit',t('Kehr ins Revier zurück','Return to the station'),t('Inspektorin Marlowe erwartet deinen Bericht. Die Stadtkarte öffnest du am Westende der Straße.','Inspector Marlowe expects your report. Open the city map at the west end of the street.'));
   return go('marlowe',t('Berichte Marlowe','Report to Marlowe'),t('Sie wartet im Büro hinten rechts.','Her desk is at the back on the right.'));
  }

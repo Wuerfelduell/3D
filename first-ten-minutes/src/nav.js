@@ -27,6 +27,8 @@ export function solids(map,extra=[]){
   }
   blocks.push([1,1.16,37,2.035,9]);
  }
+ // The warden keeps you at a distance, but he is no wall for the camera.
+ if(map==='crypt'){const [x,z]=plans.crypt.at.warden;blocks.push([x-2.4,z-2.4,x+2.4,z+2.4,.05,'warden'])}
  for(let a of places(map))if(a.npc)blocks.push([a.x-.194,a.z-.194,a.x+.194,a.z+.194,1.69,a.id]);
  return blocks;
 }

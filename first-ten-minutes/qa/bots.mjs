@@ -11,7 +11,7 @@ export const skills={
 export function play(kind,skill,{seed=1,lore=true,items={verband:3},limit=400,obey=false}={}){
  const r=rnd(seed),how=skills[skill],log=[];
  const b=new Bout({kind,...arenas[kind],items:{...items},lore,random:r,event:(k,v)=>log.push([k,v,b?.time])});
- let plan=null,seen='',wait=0,block=0;
+ const items_=b.items;let plan=null,seen='',wait=0,block=0,fled='',away=false;
  while(!b.over&&b.time<limit){
   const {p,f}=b,d=flat(p,f),m=b.move,to=heading(p,f),dt=1/60;let x=0,z=0,run=false;wait-=dt;block-=dt;
   const id=m?f.state+f.hit+f.last:'';
@@ -27,13 +27,17 @@ export function play(kind,skill,{seed=1,lore=true,items={verband:3},limit=400,ob
   if(p.hp<45&&b.items.verband>0&&!threatened&&d<4&&skill!=='masher'){x=-Math.sin(to);z=-Math.cos(to);run=true}
   if(kind==='hound'&&how.lamp&&p.nerve>40&&d<5&&!f.hidden&&!threatened&&r()<how.lamp*dt)b.press('lamp');
   if(threatened&&f.t>m.hits[f.hit][0]-.5&&!how.greed){x=z=0}
+  // The choir strikes all around: get out of its reach, unless you only mash.
+  if(threatened&&m.arc>3&&how.miss<1&&(fled===seen?away:(fled=seen,away=r()>how.miss))){x=-Math.sin(to);z=-Math.cos(to);run=true}
+  if(kind==='warden'&&how.lamp&&items_.bannsalz>0&&d<4&&!threatened&&f.state!=='blind'&&f.state!=='stagger'&&r()<how.lamp*dt)b.press('lamp');
   b.tick(dt,{x,z,run,block:block>0});
   if(!Number.isFinite(p.x+f.x+p.hp+f.hp))throw Error('not finite');
  }
  return {won:b.over==='won',time:b.time,hp:b.p.hp,foe:b.f.hp/b.f.max,log,bout:b};
 }
+// node qa/bots.mjs [hound|warden] prints how often each of them wins.
 if(process.argv[1]?.endsWith('bots.mjs'))for(const lore of [true,false])for(const k of Object.keys(skills)){
- const n=300,a=Array.from({length:n},(_,i)=>play('hound',k,{seed:i+1,lore})),w=a.filter(o=>o.won);
+ const kind=process.argv[2]||'hound',n=300,a=Array.from({length:n},(_,i)=>play(kind,k,{seed:i+1,lore,items:kind==='warden'?{verband:3,bannsalz:3}:{verband:3}})),w=a.filter(o=>o.won);
  const mean=(l,f)=>l.length?(l.reduce((s,o)=>s+f(o),0)/l.length).toFixed(1):'-';
  console.log(lore?'lore':'none',k.padEnd(9),'won',(w.length/n*100).toFixed(0)+'%','time',mean(w,o=>o.time),'hp',mean(w,o=>o.hp),'foe left on loss',mean(a.filter(o=>!o.won),o=>o.foe*100));
 }

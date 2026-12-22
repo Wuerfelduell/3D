@@ -21,3 +21,21 @@ test('Standing still kills, and nothing hits without a visible wind-up',()=>{
  assert.equal(b.over,'lost');let last=-9;
  for(const [k,t] of seen){if(k==='windup')last=t;if(k==='hurt')assert(t-last>.5,'blow after '+(t-last))}
 });
+const warden=(skill,o={})=>{let n=0;for(let i=1;i<=120;i++)n+=play('warden',skill,{seed:i,items:{verband:3,bannsalz:3},...o}).won;return n/120};
+test('The warden is honest: mashing loses, paying attention wins',()=>{
+ assert(warden('masher')<.3);
+ const beginner=warden('beginner');assert(beginner>.45&&beginner<.85,'beginner '+beginner);
+ assert(warden('normal')>.88);assert(warden('good')>.94);
+ // Without any help he is hard, but never hopeless.
+ const bare=warden('normal',{lore:false,items:{verband:1,bannsalz:0}});assert(bare>.35,'bare '+bare);
+});
+test('Smashing the music box first makes the warden easier',()=>{
+ assert(warden('beginner')>warden('beginner',{lore:false})+.08);
+ const heard=o=>play('warden','good',{seed:3,items:{verband:3,bannsalz:3},...o}).log.map(l=>l[0]);
+ assert(heard({lore:false}).includes('reform'));assert(!heard({lore:true}).includes('reform'));
+});
+test('One step back is enough against the choir',()=>{
+ const b=new Bout({kind:'warden',arena:{x0:0,z0:0,x1:20,z1:20},start:[10,12.2,10,10],lore:true,items:{}});b.f.intro=false;b.go(b.f,'chorus');
+ while(b.f.state==='chorus'){if(b.f.t>.6&&!b.done){b.done=true;b.press('dodge')}b.tick(1/60,{x:0,z:0})}
+ assert.equal(b.p.hp,100);
+});

@@ -11,7 +11,7 @@
 .ft-foe{position:absolute;left:50%;bottom:12.5vh;transform:translateX(-50%);width:min(46rem,64vw);text-align:center}
 .ft-foe header{font-size:1.02rem;letter-spacing:.09em}.ft-foe .ft-bar{height:.62rem}.ft-foe .poise{height:.2rem;border:0;margin-top:.12rem}.ft-foe .poise i{background:#e4c081}
 .ft-say{position:absolute;left:50%;top:19%;transform:translateX(-50%);font:500 1.35rem var(--headline);letter-spacing:.05em;color:#ffe6b5;opacity:0;transition:opacity .16s;text-align:center;width:80%}
-.ft-say.show{opacity:1}.ft-say.parry,.ft-say.dodge,.ft-say.blind,.ft-say.blindlore{color:#a9efe2}.ft-say.broken,.ft-say.tired{color:#f0a184}
+.ft-say.show{opacity:1}.ft-say.parry,.ft-say.dodge,.ft-say.blind,.ft-say.blindlore,.ft-say.salt{color:#a9efe2}.ft-say.broken,.ft-say.tired{color:#f0a184}
 .ft-keys{position:absolute;bottom:3.4vh;left:0;right:0;display:flex;justify-content:center;gap:1.15rem;flex-wrap:wrap}
 .ft-keys button{pointer-events:auto;display:flex;align-items:center;gap:.4rem;font-size:.95rem;padding:.3rem;touch-action:none}
 .ft-keys kbd{font-size:.76rem}.ft-keys em{font-style:normal;color:var(--gold)}

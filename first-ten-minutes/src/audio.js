@@ -43,7 +43,9 @@ export class Sound{
   a.gain.setValueAtTime(.00001,t);a.gain.linearRampToValueAtTime(vol,t+.016);a.gain.exponentialRampToValueAtTime(.00001,t+duration);
   o.connect(b);b.connect(a);a.connect(this.master);o.start(t,Math.random());o.stop(t+duration);
  }
- foot(station,speed){
+ foot(ground,speed){
+  if(ground==='grass'){const f=.9+.2*Math.random();this.brush(420*f,.2,.2*speed,0,.8);this.brush(2600*f,.24,.05*speed,.03,.8);this.tone(74*f,.08*speed,.15,0,'sine',.012,.5);return}
+  const station=ground==='wood';
   const f=.925+.13*Math.random();
   this.brush((station?314:603)*f,.192,.295*speed);this.brush(station?1420:3157,.132,.066*speed,.026);
   this.tone((station?118:89)*f,.109*speed,.162,0,'sine',.009,.42);
@@ -67,7 +69,7 @@ export class Sound{
  }
  step(dt,location,vision,paused){
   if(!this.enabled||!this.ctx||this.ctx.state!=='running')return;
-  const c=this.ctx,t=c.currentTime,ext=location!=='revier';
+  const c=this.ctx,t=c.currentTime,ext=location!=='revier'&&location!=='crypt';
   if(t>(this.soundTick||0)){
    this.soundTick=t+.245;
    this.wind.gain.setTargetAtTime(paused?.026:vision?.127:ext?.12:.057,t,.291);
@@ -83,11 +85,13 @@ export class Sound{
    this.tone(b*3,.033,6.75,.259,'sine',1.043);
   }
   const high=[69,65,67,62,null,null,60,62,69,72,76,null,70,69,67,null];
-  if(high[k%16]&&location!=='yard'){
+  // Where the music box plays, the score leaves the melody to it.
+  if(high[k%16]&&location!=='yard'&&!(this.boxed>.3)){
    const f=note(high[k%16]+(vision?12:0));
    this.tone(f,.034,3.91,.083,'sine',.097);this.tone(f*2.013,.008,1.89,.084);
   }
-  if(!ext){this.brush(1800,.058,.052);this.tone(1323,.011,.094)}
+  if(location==='revier'){this.brush(1800,.058,.052);this.tone(1323,.011,.094)}
+  if(location==='crypt'&&Math.random()<.3){const f=900+700*Math.random();this.tone(f,.02,.16,0,'sine',.003,1.5);this.tone(f*1.02,.009,.14,.23,'sine',.003,1.5)}
   this.next=t+(location==='yard'?.67:1.168);
  }
 }

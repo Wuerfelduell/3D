@@ -7,6 +7,7 @@ import {buildEbba} from './ebba.js';
 import {buildCrypt} from './crypt.js';
 import {plans} from './plans.js';
 import {buildTraces,views} from './evidence2.js';
+import {createWarden,createChoir} from './warden.js';
 import {places,solids,Walk,delta,reach,nearby} from './nav.js';
 import {has,meets} from './case.js';
 import {buildEvidence} from './evidence.js';
@@ -22,9 +23,12 @@ const closeups={
  coat:[[51.5,1.5,30.35],[50.72,1.13,32.42],44],coins:[[27.2,1.11,13.41],[28.32,-0.02,12.10],31],
  ...views
 };
-const endings={c1_good:[[47.3,1.55,28.9],[48.2,1.18,32],44],c1_half:[[46.1,1.62,27.6],[48.6,1.45,33],48],c1_drowned:[[38.2,1.7,10.6],[43.4,2.5,16.8],47]};
-// Until a figure is modelled, someone else stands in.
-const person=id=>{try{return createActor(id)}catch{return createActor('marlowe')}};
+const endings={c1_good:[[47.3,1.55,28.9],[48.2,1.18,32],44],c1_half:[[46.1,1.62,27.6],[48.6,1.45,33],48],c1_drowned:[[38.2,1.7,10.6],[43.4,2.5,16.8],47],
+ c2_perfect:[[37.3,1.62,36.2],[34.1,1.36,32.6],40],c2_good:[[37.3,1.62,36.2],[34.1,1.36,32.6],40],c2_runaway:[[33.5,1.5,24.6],[32.2,1.25,18.6],42],c2_anselm:[[31.2,1.75,16.6],[32.2,1.3,6],48]};
+// Before and after a fight: the foe waits, or you come to again.
+const gates={hound:[[53.9,1.72,12.9],[62,1.3,10.2],48],warden:[[14.7,1.85,18.6],[12.7,1.35,10.4],50],wardenlost:[[34.6,1.75,14.6],[31.6,.35,8.4],48]};
+
+
 const facings={down:0,up:PI,left:-PI/2,right:PI/2};
 function contact(){
  const map=canvas(128,128,c=>{
@@ -106,10 +110,10 @@ export class Stage{
   }else{
    w=view.add(buildYard(view.material));w.ready=true;return w;
   }
-  w.blocks=solids(id,w.blocks);w.walk=new Walk(w.blocks,!!w.room,plans[id]?.bounds);
+  w.blocks=solids(id,w.blocks);w.walk=new Walk(w.blocks,!!w.room,plans[id]?.bounds);w.step=plans[id]?.step;
   w.places=places(id);w.npcs=[];
   for(const a of w.places)if(a.npc){
-   const actor=this.actors[a.id]=person(a.figure||a.id);a.actor=actor;
+   const actor=this.actors[a.id]=createActor(a.figure||a.id);a.actor=actor;
    actor.root.position.set(a.x,0,a.z);
    actor.root.rotation.y=facings[a.facing]||0;a.home=actor.root.rotation.y;
    actor.root.add(contact());w.root.add(actor.root);w.npcs.push(a);
@@ -120,6 +124,13 @@ export class Stage{
    this.elias=createActor('elias');this.elias.root.add(contact());this.elias.root.visible=false;w.root.add(this.elias.root);
   }
   if(plans[id])w.traces=buildTraces(w,view.material);
+  if(id==='crypt'){
+   const [x,z]=plans.crypt.at.warden,h=this.warden=createWarden();h.root.position.set(x,.006,z);w.root.add(h.root);this.choir=createChoir(w.root);view.adopt(w.root);
+  }
+  if(id==='ebba'){
+   // Hester as she wakes again, for the good endings.
+   const h=this.awake=createActor('hester_awake');h.root.add(contact());h.root.position.set(33.4,0,32.5);h.root.visible=false;w.root.add(h.root);view.adopt(h.root);
+  }
   w.ready=true;return w;
  }
  // Who is in the street right now. Nobody vanishes in the middle of a talk.
@@ -128,8 +139,17 @@ export class Stage{
    const here=a.id===keep||meets(s,a.visible_if);a.actor.root.visible=here;
    if(here)w.walk.away.delete(a.id);else w.walk.away.add(a.id);
   }
+  const crypt=this.view.worlds.crypt;if(crypt?.ready)crypt.walk.away[s.flags.includes('warden_defeated')?'add':'delete']('warden');
+ }
+ hide(id){this.actors[id].root.visible=false}
+ // Hester on the steps of the ruin, as Ivy finds her.
+ lost(here){
+  const w=this.view.worlds.ebba;if(!w)return;
+  if(here&&!this.found){const h=this.found=createActor('hester');h.root.add(contact());h.root.position.set(32.1,0,20.4);h.root.rotation.y=.18;w.root.add(h.root);this.view.adopt(h.root)}
+  if(this.found)this.found.root.visible=here;
  }
  set(id,x,z,yaw,snap=true){
+  this.lost(false);
   const w=this.setup(id);
   this.view.show(w);this.view.scene.add(this.hero.root);this.hero.root.visible=true;
   this.at.set(x,0,z);this.yaw=yaw;this.pitch=w.room?.18:.139;this.hero.root.rotation.y=yaw;
@@ -195,7 +215,7 @@ export class Stage{
   // The figure counts its own steps, also the last one of a stop or a turn.
   const foot=Math.floor(this.hero.step/PI);
   if(foot!==this.walkStride&&(moved>.001||this.speed>.01||abs(this.spin)>.3)){
-   this.sound.foot(!!room,this.speed);this.walkStride=foot;
+   this.sound.foot(this.active.step?.(p.x,p.z)||(room?'wood':'stone'),this.speed);this.walkStride=foot;
    this.view.ground.step(p.x,p.z,this.clock);
   }
   return arrival;
@@ -218,15 +238,26 @@ export class Stage{
    if(score>best){best=score;bestView=[a.x+ex*t,1.585,a.z+ez*t];choice=b}
   }
   // Interview composition reserves the right side for the text column.
-  const wide=innerWidth/innerHeight>1.16;this.talkFov=wide?31:53;
-  eye.set(...bestView);if(wide)eye.y=id==='kit'?1.42:1.56;const side=wide?.262:0;
-  this.gazeGoal.set(a.x+cos(choice)*side,!wide?1.021:id==='kit'?1.16:1.38,a.z-sin(choice)*side);
+  const wide=innerWidth/innerHeight>1.16,small=(a.figure||id)==='kit';this.talkFov=wide?31:53;
+  eye.set(...bestView);if(wide)eye.y=small?1.42:1.56;const side=wide?.262:0;
+  this.gazeGoal.set(a.x+cos(choice)*side,!wide?1.021:small?1.16:1.38,a.z-sin(choice)*side);
   a.interview=choice;
+ }
+ // Before the fight he is only half a shape in a whirl of ash. He draws himself
+ // up when someone comes near, and a heap is all that stays of him.
+ haunt(s,dt,t){
+  const h=this.warden,p=this.at,o=h.root.position,down=s.flags.includes('warden_defeated'),box=s.flags.includes('box_destroyed');
+  const d=hypot(p.x-o.x,p.z-o.z),near=clamp((6.5-d)/3,0,1),to=Math.atan2(p.x-o.x,p.z-o.z);dt=this.snap?0:dt;
+  this.risen=down?0:smooth(this.risen??.3,.3+.3*near,2.4,dt);
+  if(!down)h.root.rotation.y+=delta(h.root.rotation.y,near>.05?to:0)*(1-Math.exp(-dt*2));
+  h.update(dt,down?{kind:'down',wind:1,ash:1,time:t}:{kind:'rise',wind:this.risen+.03*sin(t*.9),time:t,look:clamp(delta(h.root.rotation.y,to),-.8,.8)});
+  this.choir.update(dt,o,down?0:9+9*near);
+  this.glow=smooth(this.glow??1,box?.12:down?.6:.85+.15*sin(t*1.7),1.6,dt);this.active.eye?.(this.glow);
  }
  frame(dt,t,s,mode,focusId,vision,calm=false){
   const w=this.active,h=this.hero,p=this.at,isTitle=mode==='title'||mode==='confirm';
-  const inspect=mode==='read'&&!!closeups[focusId],gate=mode==='hound'||mode==='lost'||mode==='won',ending=mode==='ending';
   const talking=mode==='talk'&&this.actors[focusId];
+  const inspect=(mode==='read'||mode==='open'||mode==='talk'&&!talking)&&!!closeups[focusId],gate=mode==='hound'||mode==='lost'||mode==='won',ending=mode==='ending';
   const walk=mode==='play';this.clock=t;
   this.vision=smooth(this.vision,vision?1:0,8.5,dt);
   if(!walk){this.speed=smooth(this.speed,0,26,dt);this.pace.set(0,0,0)}
@@ -250,7 +281,7 @@ export class Stage{
    const [e,a,f]=endings[focusId]||endings.c1_half;eye.set(e[0]+drift,e[1],e[2]);aim.set(...a);fov=f;
   }else if(gate){
    const drift=calm?0:.12*sin(t*.3);
-   eye.set(53.9+drift,1.72,12.9);aim.set(62,1.3,10.2);fov=48;
+   const [e,a,f]=gates[focusId+(w.id==='ebba'?'lost':'')]||gates.hound;eye.set(e[0]+drift,e[1],e[2]);aim.set(...a);fov=f;
   }else if(inspect){
    hideHero=true;
    const [e,a,f]=closeups[focusId];eye.set(...e);aim.set(...a);fov=f;
@@ -274,10 +305,16 @@ export class Stage{
   for(const a of w.npcs){
    const actor=a.actor,rot=actor.root.rotation;
    const speaking=talking&&a.id===focusId;
-   const dy=speaking?a.interview:reach(p,a)<3.15&&a.id!=='barnaby'?Math.atan2(p.x-a.x,p.z-a.z):a.home;
+   const dy=a.static?a.home:speaking?a.interview:reach(p,a)<3.15&&a.id!=='barnaby'?Math.atan2(p.x-a.x,p.z-a.z):a.home;
    rot.y+=delta(rot.y,dy)*(this.snap||speaking&&change?1:1-Math.exp(-dt*4.25));
-   actor.update(this.snap?0:dt,{time:t+a.x*.73,speed:0,stride:0,vision:0,look:speaking?.02*Math.sin(t):!talking&&reach(p,a)<4.4?clamp(delta(rot.y,Math.atan2(p.x-a.x,p.z-a.z)),-.9,.9):0,talk:speaking,action:speaking?'talk':'idle',progress:.5,variant:0});
+   actor.update(this.snap?0:dt,{time:t+a.x*.73,speed:0,stride:0,vision:0,look:speaking||a.static?.02*Math.sin(t):!talking&&reach(p,a)<4.4?clamp(delta(rot.y,Math.atan2(p.x-a.x,p.z-a.z)),-.9,.9):0,talk:speaking,action:speaking?'talk':'idle',progress:.5,variant:0});
   }
+  if(this.awake&&w.id==='ebba'){
+   const h=this.awake,ivy=this.actors.ivy.root,here=h.root.visible=ending&&(focusId==='c2_good'||focusId==='c2_perfect');
+   if(here){h.root.rotation.y=.9;ivy.rotation.y=-.55;h.update(this.snap?0:dt,{time:t,speed:0,stride:0,vision:0,look:.25+.1*sin(t*.5),talk:false,action:'idle',progress:.5,variant:0})}
+  }
+  if(w.id==='crypt')this.haunt(s,dt,t);
+  if(this.found?.root.visible)this.found.update(this.snap?0:dt,{time:t,speed:0,stride:0,vision:0,look:.04*sin(t*.5),talk:true,action:'talk',progress:.5,variant:0});
   const saved=ending&&focusId==='c1_good';
   w.traces?.(s,this.vision,t,this.snap?0:dt);
   if(w.id==='ashgrove'){
@@ -297,6 +334,6 @@ export class Stage{
   if(change||this.snap)this.view.force();
   this.snap=false;
   if(w.id==='ashgrove')this.glyph(t,this.vision,has(s,'wax_seal'),cam);
-  this.view.draw(dt,t,ending?v.set(this.aim.x,0,this.aim.z):talking||inspect?v.set(this.point(focusId).x,0,this.point(focusId).z):p,this.vision,this.hero,!!talking||ending||inspect&&!['lamp_bridge','seal'].includes(focusId),walk);
+  this.view.draw(dt,t,ending?v.set(this.aim.x,0,this.aim.z):talking||inspect?v.set(this.point(focusId).x,0,this.point(focusId).z):p,this.vision,this.hero,!!talking||ending&&!['c2_runaway','c2_anselm'].includes(focusId)||inspect&&!['lamp_bridge','seal'].includes(focusId),walk);
  }
 }
