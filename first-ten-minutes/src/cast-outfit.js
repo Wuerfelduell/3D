@@ -57,7 +57,16 @@ Object.assign(sets,{
  // Case 5, see cast-bells.js. duet: fights with both hands, by key poses.
 Object.assign(sets,{
  miriam_bell:{...sets.miriam,dock:'miriam_bell',face:'miriam',wig:'hester',cut:'jacket',coat:0x474f3f,accent:0x5b6450,vest:0x3a2c2c,scarf:0xcfc6ac,bell:true,sides:26},
- chorwaechter:{dock:'habit',cut:'habit',coat:0xa3a598,accent:0xa58a5c,mantle:0x7b5d3e,pants:0x37322c,hair:0x4d4138,beard:0x6f665a,skin:0xcf9f7c,hat:0x6a4d33,stature:1.0,bulk:1.04,old:true,stole:true,armed:true,tool:'bellstick',yields:2,crane:.012,sink:.016,nod:.05}
+ chorwaechter:{dock:'habit',cut:'habit',coat:0xa3a598,accent:0xa58a5c,mantle:0x7b5d3e,pants:0x37322c,hair:0x4d4138,beard:0x6f665a,skin:0xcf9f7c,hat:0x6a4d33,stature:1.0,bulk:1.04,old:true,stole:true,armed:true,tool:'bellstick',yields:2,crane:.012,sink:.016,nod:.05},
+ // crown: bald above the ears. rolled: sleeves turned up to the elbow. washed: the basket holds linen.
+ brannock:{dock:'brannock',cut:'vest',coat:0xa8936c,accent:0xb7a27b,pants:0x352c26,hair:0x6f675c,beard:0x81776a,skin:0xcb8c64,sleeve:0xa8936c,stature:1.04,bulk:1.24,belly:.034,old:true,rolled:true,crown:true,sides:26,crane:.014,sink:.018,nod:.03},
+ oda_vey:{dock:'oda_vey',cut:'dress',coat:0x2c3a4e,accent:0x3a4a60,pants:0x25262e,hair:0x54483f,skin:0xe4bd9c,lips:0x9c5c4e,shawl:0x6a4833,wig:'miriam',stature:.92,lady:true,sides:26,grip:1,crane:.014,sink:.014,nod:.06},
+ lilian_echo:{dock:'lilian_echo',cut:'night',coat:0xa9bcbc,accent:0x8fa9aa,pants:0xa9bcbc,hair:0x3a4a55,skin:0xa8c2c4,lips:0x7a9a9c,wig:'hester',stature:.7,lady:true,kid:true,young:1.16,ghost:true,seated:true,slim:.74,sides:26,grip:2,crane:.004,sink:.006,nod:.05},
+ nachtwaechter:{dock:'nachtwaechter',cut:'great',coat:0x4a4536,accent:0x5c5540,pants:0x26272c,hair:0xc9c7ba,skin:0xd29a74,hat:0x2b3646,scarf:0x7a4632,mantle:0x5a4130,stature:.965,bulk:1.1,old:true,helmet:true,lamp:true,grip:1,sides:26,crane:.018,sink:.018,nod:.04},
+ waescherin:{dock:'waescherin',cut:'dress',coat:0xd6c8a6,accent:0x5a4a3e,pants:0x4c5560,hair:0x5a3a28,skin:0xd9a27c,hat:0xdccfae,sleeve:0xd6c8a6,apron:0x6b4a36,stature:.935,bulk:1.04,lady:true,rolled:true,kerchief:true,washed:true,grip:1,sides:28,crane:.008,sink:.01,nod:.02},
+ kaminkehrer:{dock:'kaminkehrer',cut:'jacket',coat:0x2a2624,accent:0x38322d,pants:0x221f20,vest:0x3f3428,hair:0x5a3826,skin:0x7a5240,hat:0x33312a,scarf:0x7c4a34,stature:.985,bulk:.93,helm:true,sides:28,crane:.008,sink:.01,nod:.0},
+ kind_streuner:{dock:'kind_streuner',cut:'loose',coat:0x47503a,accent:0x556046,pants:0x35302c,vest:0x9a8c70,hair:0x2b2f38,skin:0xdfae88,scarf:0x7a4a32,stature:.73,bulk:1.12,kid:true,young:1.07,grip:1,sides:28,crane:.008,sink:.014,nod:.03},
+ kuenstler:{dock:'kuenstler',cut:'loose',coat:0xb39a72,accent:0xbfa780,pants:0x37322f,vest:0x5a4034,hair:0x5a3a26,beard:0x5f3f2a,skin:0xdaa880,hat:0x33506c,scarf:0x6a4030,stature:.99,bulk:.96,helm:true,grip:2,sides:28,crane:.012,sink:.012,nod:.04}
 });
 
 export const flesh=(p,k)=>{const q=shade(p.skin,k,.62,0,4);return {...q,g:q.g*.9,b:q.b*.78}};
@@ -207,8 +216,8 @@ function gown(c,p,b){
  c.grid(9,44,(j,i,u)=>{const [y,rx,rz,l=1]=hem[j],a=u*tau,f=1-j/9,w=(sin(a*11+.3*j)+.5*sin(a*17-j*.2))*f**.7;
   return [rx*sin(a)*(1+.032*w),y+.006*w*f,(rz*(1+.05*w))*cos(a)-.014*f-.004,l*(.95+.17*w),b.tails[0].index,.9*f]},j=>j===2&&p.id!=='ivy'?p.edge:p.breeches);
  // Apron or walking braid.
- if(p.id==='greta'){
-  const apron=cloth(0x9b9079);
+ if(p.apron||p.id==='greta'){
+  const apron=cloth(p.apron||0x9b9079);
   c.grid(6,12,(j,i,u)=>{const h=j/6,a=(u-.5)*mix(1.75,1.25,h),y=mix(.27,1.05,h),r=mix(.293,.14,h**1.15),q=mix(.262,.108,h**1.1),w=sin(a*13+1)*(1-h);
    return [r*sin(a)*(1+.02*w),y+.01*sin(a*9)*(1-h),(q+.012+.012*w)*cos(a)-.012*(1-h),(j?1:.75)*(.94+.16*w),b.tails[0].index,.8*(1-h)]},apron,false,false);
   c.quad([.05,.62,.222],[.1,.61,.2],[.096,.68,.193],[.048,.69,.21],cloth(0x6d6a45));
@@ -230,7 +239,7 @@ function trousers(c,p,b){
 }
 
 export function sleeve(c,p,b,l){
- const s=l.s,x=s*.232,t=p.sleeve?cloth(p.sleeve):p.outer,roll=p.id==='holt';
+ const s=l.s,x=s*.232,t=p.sleeve?cloth(p.sleeve):p.outer,roll=p.rolled||p.id==='holt';
  const w=p.cut==='great'?1.1:p.cut==='loose'?1.17:p.sleeve?(p.belly?1.12:p.slight?.93:1.08):p.lady?.8:p.belly?1.08:.98;
  const rows=[[1.49,.001,.001],[1.485,.032,.032],[1.471,.05,.05],[1.446,.06,.064],[1.41,.065,.0735],[1.365,.068,.0775],[1.31,.0655,.0725],[1.25,.064,.069],[1.2,.0615,.066],[1.165,.0605,.064],[1.13,.06,.063],[1.095,.059,.062],[1.05,.0575,.061],[1,.0555,.058],[.95,.053,.055],[.915,.0525,.054],[.89,.0535,.055],[.884,.045,.046],[.899,.001,.001]];
  c.bind(l.arm);const last=roll?13:rows.length-1;
@@ -245,7 +254,7 @@ export function sleeve(c,p,b,l){
  if(roll){
   c.body([[.868,.029,.027,.003,x],[.92,.035,.034,.003,x],[.97,.044,.044,.002,x],[1.02,.05,.05,0,x]],skin,12);
   for(let k=0;k<3;k++)c.body([[.985+k*.014,.06,.062,0,x,.6],[.99+k*.014,.066,.067,0,x],[1.001+k*.014,.066,.068,0,x],[1.006+k*.014,.061,.063,0,x,.8]],shade(t,.94+.05*k),14);
-  c.bind(l.arm);for(let k=0;k<3;k++)if(s<0||true)for(const q of [-1,1])c.braid([0,.5,1].map(e=>{const a=s*PI/2+q*e*.62;return [x+.086*w*.94*sin(a),1.345-k*.022+e*.022,.093*w*.9*cos(a)]}),.0055,cloth(0x2f4b66),[s,0,0]);
+  c.bind(l.arm);if(!p.rolled)for(let k=0;k<3;k++)if(s<0||true)for(const q of [-1,1])c.braid([0,.5,1].map(e=>{const a=s*PI/2+q*e*.62;return [x+.086*w*.94*sin(a),1.345-k*.022+e*.022,.093*w*.9*cos(a)]}),.0055,cloth(0x2f4b66),[s,0,0]);
  }else{
   if(p.cut==='great'||p.cut==='loose'){
    // Wide turned cuff with two buttons.
@@ -326,7 +335,7 @@ function great(c,p,b,g){
  strap(c,g,[[.16,1.5,.014],[.12,1.45,.021],[.13,1.39,.023],[.1,1.35,.02]],shade(scarf,.8),.017,.005,8);
 }
 
-function star(c,g,a,y,r=.02,o=.012){
+export function star(c,g,a,y,r=.02,o=.012){
  const q=g.at(a,y,o),N=vec(sin(a),0,cos(a)),X=vec(cos(a),0,-sin(a)),pt=(e,k,h)=>[q[0]+X.x*sin(e)*k+N.x*h,q[1]+cos(e)*k*1.08,q[2]+X.z*sin(e)*k+N.z*h];
  for(let i=0;i<12;i++){const e=i*PI/6,k=i%2?r*.8:r*1.3;c.face(pt(e,k,0),pt(e-PI/12,r*.55,.002),[...pt(e,r*.1,.006),.9],i%2?brass:gilt);c.face(pt(e+PI/12,r*.55,.002),pt(e,k,0),[...pt(e,r*.1,.006),1.15],i%2?brass:gilt)}
  c.ball(...pt(0,0,.004),r*.4,r*.42,r*.22,bronze,8,5);
@@ -361,20 +370,21 @@ export function shawl(c,p,b,g){
  c.grid(8,38,(j,i,u)=>at(j,u*tau),(j,i)=>j===7?dark:wool,true,true);
  // Fringe, a stitched green patch and the overlap in front.
  for(let i=0;i<44;i++){const a=i/44*tau,q=at(8,a),r=at(8,a+.05);c.face(q,r,[(q[0]+r[0])/2,q[1]-.032,(q[2]+r[2])/2,.8,q[4],q[5]],dark,true);c.face(q,r,[(q[0]+r[0])/2,q[1]-.032,(q[2]+r[2])/2,.8,q[4],q[5]],dark)}
- const patch=cloth(0x5f6844);c.grid(3,3,(j,i)=>{const q=at(3.4+j*.75,-.98+i*.12,.004);return q},patch,false,true);
+ if(p.id!=='oda_vey'){const patch=cloth(0x5f6844);c.grid(3,3,(j,i)=>{const q=at(3.4+j*.75,-.98+i*.12,.004);return q},patch,false,true)}
  c.grid(7,3,(j,i)=>{const h=j/7,a=mix(.36,-.42,h)+ (i/3-.5)*.22,q=at(mix(0,8,h),a,.006+.006*sin(PI*i/3));return q},shade(wool,1.08),false,true);
  const q=g.at(.06,1.35,.045);c.ball(...q,.011,.011,.005,brass,9,5);c.ball(q[0],q[1],q[2]+.004,.006,.006,.004,shade(0x8e2d29,1.2,.3),7,4);
  // White collar
- c.grid(3,22,(j,i,u)=>{const a=u*tau,r=[.05,.0535,.063,.077][j],y=[1.5,1.54,1.541,1.514][j];return [r*sin(a),y-.02*max(0,cos(a)),r*cos(a),[.6,.95,1.05,.9][j]]},silk,true,true);
+ if(p.id!=='oda_vey')c.grid(3,22,(j,i,u)=>{const a=u*tau,r=[.05,.0535,.063,.077][j],y=[1.5,1.54,1.541,1.514][j];return [r*sin(a),y-.02*max(0,cos(a)),r*cos(a),[.6,.95,1.05,.9][j]]},silk,true,true);
 }
 
-function basket(c,b){
+export function basket(c,b,washing){
  c.bind(b.sides[1].hand);
  const x=.232,z=.05,cane=leather(0x8a6238),dark=leather(0x5b3c22);
  c.grid(6,24,(j,i,u)=>{const a=u*tau,h=j/6,r=mix(.098,.142,h**.7)+(i%2^j%2?.0035:-.0015);return [x+r*sin(a),.6+.118*h,z+r*.74*cos(a),(i%2^j%2?1.12:.66)*(j?1:.6)]},cane);
  c.grid(1,14,(j,i,u)=>[x+.13*j*sin(u*tau),.697,z+.096*j*cos(u*tau),.4],dark,true,true);
  for(const e of [0,1])c.pipe(Array.from({length:19},(_,i)=>{const a=i/18*tau;return [x+.145*sin(a),.718+.006*sin(a*12+e*PI),z+.108*cos(a)+.004*cos(a*12+e*PI)]}),.0062,e?cane:dark,4,false);
  c.pipe(Array.from({length:15},(_,i)=>{const a=PI*i/14;return [x+.138*cos(a),.715+.135*sin(a),z-.03*sin(a)]}),.0075,cane,6);
+ if(washing){washing(x,z);return}
  const leaf=cloth(0x3f5636),leaf2=cloth(0x5a6c42),tones=[0xb8434a,0x8a2a3e,0xe9d9a8,0xa8659f,0xe6a58c,0xc94f4b,0xd9b04a,0xb8434a,0xe9d9a8,0x8f5fa0,0xc94f4b];
  for(let i=0;i<14;i++){const a=i*2.4,r=.045+.085*sqrt(i/14),X=x+r*sin(a),Z=z+r*.76*cos(a),y=.725+.02*sin(i*3);
   c.quad([x+r*.4*sin(a),.71,z+r*.3*cos(a)],[X+.02*cos(a),y,Z-.02*sin(a)],[x+(r+.055)*sin(a),y+.012,z+(r+.05)*.76*cos(a),1.2],[X-.02*cos(a),y,Z+.02*sin(a)],i%2?leaf:leaf2);
@@ -491,7 +501,7 @@ export function over(p,t,a,o=0){
  return [s*(q[1]+wide+o),mix(q[2]+(k<0?.02*(1-ramp(1,4,t)):0),q[0],s*s),k*((k>0?q[3]:q[4])+o)];
 }
 // Long wool scarf: three rough turns and two tails.
-function muffler(c,p,b,g){
+export function muffler(c,p,b,g){
  const wool=tweed(p.scarf);c.bind(b.chest);
  for(let k=-1;k<3;k++)c.pipe(Array.from({length:19},(_,i)=>{const a=tau*i/18+k,r=k<0?.084-.016*max(0,-cos(a)):.066+.009*sin(k*2+.6)+.004*sin(a*3+k);return [r*1.12*sin(a),1.496+.0215*k-(k<0?.034*max(-.4,cos(a)):.024*max(0,cos(a)))+.006*sin(a+k*2),(r+.004)*cos(a)-.002,.0185+.0035*sin(a*4+k*2),.82+.2*sin(a*5+k)]}),.018,shade(wool,.84+.12*k),7,false);
  strap(c,g,[[.1,1.485,.02],[.16,1.43,.03],[.1,1.34,.034],[.13,1.22,.033]],wool,.022,.007,12);
@@ -658,7 +668,7 @@ function nightsleeve(c,p,b,l){
  c.grid(arm.length-1,12,(j,i,u)=>{const a=u*tau,[y,rx,rz]=arm[j];return [x+rx*sin(a),y,rz*cos(a)+(y<.9?.012:.004)*ramp(1.05,.85,y),1-.1*exp(-(((y-1.145)/.02)**2))*max(0,-cos(a)),l.elbow.index,1-ramp(1.09,1.19,y)]},skin,true,true);
  hand(c,p,l,s,x);
 }
-function barefoot(c,p,l,s,x){
+export function barefoot(c,p,l,s,x){
  const skin=flesh(p,.86),rose={...skin,g:skin.g*.88,b:skin.b*.86},grime=shade(0x4a3f36,.7,.9,0,4);
  c.bind(l.knee);c.body([[.075,.0305,.036,-.004,x],[.1,.033,.0385,-.004,x],[.13,.0285,.034,-.006,x],[.18,.03,.036,-.008,x],[.25,.042,.047,-.012,x],[.32,.048,.054,-.014,x]],skin,12);
  for(const e of [-1,1])c.ball(x+e*.0315,.1,-.002,.008,.011,.011,shade(skin,1.02),7,4);

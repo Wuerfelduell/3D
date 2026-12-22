@@ -91,7 +91,7 @@ export function bibapron(c,p,b,g,hide,{medical=true}={}){
  // The lower half follows both thighs.
  c.bind(b.waist);const legs=b.sides.map(l=>l.thigh.index);
  const low=(j,u,o=0)=>{const w=j/7,a=(u-.5)*2*mix(.95,1.12,w),x=mix(.172,.262,w)*sin(a),fold=(sin(a*7+1)+.5*sin(a*12))*.006*w,push=.96*ramp(.05,.42,w),k=.5+.5*clamp(x/.09,-1,1);
-  return [x,mix(1.06,.44,w)+.008*sin(a*5)*w,(mix(.155,.222,w)+fold+o)*cos(a)**.7,1+fold*22-(j===0?.15:0),legs[1],push*k,legs[0],push*(1-k)]};
+  return [x,mix(1.06,.44,w)+.008*sin(a*5)*w,(mix(.155,.222,w)+fold+o)*cos(a)**.7+(p.belly||0)*(1-w)**2,1+fold*22-(j===0?.15:0),legs[1],push*k,legs[0],push*(1-k)]};
  c.grid(7,16,(j,i,u)=>low(j,u),hide,false,true);c.grid(4,8,(j,i,u)=>{const q=low(j*7/4,u,-.006);q[3]=.55;return q},hide,false,false);
  c.pipe([...Array.from({length:8},(_,j)=>low(j,0)),...Array.from({length:9},(_,i)=>low(7,(i+1)/9)),...Array.from({length:7},(_,j)=>low(6-j,1))].map(q=>[q[0],q[1],q[2],.0034,1,...q.slice(4)]),.0034,edge,4,false);
  c.grid(2,28,(j,i,u)=>{const q=g.at(u*tau,1.04+j*.013,[.021,.0265,.021][j]);q.push([.7,1,.75][j]);return q},nut);

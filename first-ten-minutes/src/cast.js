@@ -89,6 +89,7 @@ const temper={player:{slant:-.2},holt:{slant:-.5,smile:.25},marlowe:{slant:-.45,
  ivy:{slant:.6,up:.15,smile:-.15},anselm:{slant:.65,smile:-.35,stoop:2.6},moll:{slant:-.3,smile:-.5,stoop:1.5,nerves:.5},agnes:{slant:.9,up:-.1,smile:-.1,stoop:6.4},hester:{slant:.3,up:.3},hester_awake:{slant:.95,up:.3,smile:-.2,stoop:1.2},
  fenwick:{slant:-.35,up:.1,smile:-.15,stoop:2.2},miriam:{slant:.35,up:.25,smile:.55},tobias:{slant:.55,smile:-.5,stoop:1.2},nate:{slant:1.2,up:.5,smile:-.6,stoop:3,nerves:.6},zealot_a:{slant:-.2,smile:-.3},zealot_b:{slant:.2,up:.3,smile:.1},rook_bare:{slant:.9,up:.1,smile:-.3},hester_bed:{slant:.95,up:.1,smile:-.1,stoop:2},
  souffleur:{slant:.8,up:.35,smile:-.2,nerves:.8,stoop:1.6},diva:{slant:-.1,up:.3,smile:-.15},maskenmacher:{slant:.1,smile:-.1,stoop:.4},uhrmacherin:{slant:-.2,up:.2,smile:.6,stoop:2.4},crabb:{slant:.25,up:.6,smile:.2,nerves:.4},lehrling:{slant:.3,up:.6,smile:.4},turmwaechter:{slant:.7,smile:-.4,stoop:3.4},gaswerker:{slant:.3,up:.2,smile:.1,stoop:1.2},astronom:{slant:-.2,up:.4,smile:-.25,stoop:2,nerves:.3},
+ brannock:{slant:-.35,smile:-.2,stoop:1.4},oda_vey:{slant:1.1,up:.3,smile:-.35,stoop:1.6},lilian_echo:{slant:.45,up:.45,smile:.15},nachtwaechter:{slant:.4,up:.2,smile:.1,stoop:2.4},waescherin:{slant:.4,up:.2,smile:.1},kaminkehrer:{slant:.1,up:.6,smile:.7},kind_streuner:{slant:-.3,up:.2,smile:-.1,nerves:.4},kuenstler:{slant:.8,up:.2,smile:-.3,stoop:1.2},
  halloway:{slant:.75,up:.2,smile:-.5,nerves:1,stoop:1.6},elias:{slant:.8,smile:-.4,stoop:1.6},rook:{up:.2,smile:.2},pimm:{up:.4,smile:.4},barnaby:{slant:.4,stoop:1},pip:{up:.4,smile:.6}};
 for(const m of Object.values(temper))m.stoop??=0;
 // Gestures while talking. A hand: side (0 both), place, finger direction, turn.
@@ -108,6 +109,15 @@ const open=[.3,1.13,.33],talks={
  hester_awake:[{hands:[[0,[.24,1.16,.36],[0,-1,.1],0]],slant:.3,tilt:.08},{hands:[[-1,[.24,1.2,.36],[0,-1,.1],0]],up:.6,s:-1},{hands:[[0,[.3,1.02,.24],[0,-1,.1],0]],up:.3,tilt:-.07}],
  // Case 3. Miriam conducts what she says, Tobias has one hand on his rope.
  fenwick:[{hands:[[-1,[.075,1.5,.235],[-.5,.8,-.12],0]],slant:-.3,tilt:.04,s:-1},{hands:[[-1,[.3,1.12,.33],[.25,.12,1],1.25]],up:.7,s:-1},{hands:[[-1,[.16,1.29,.36],[-.15,.55,.8],0]],slant:-.5,s:-1}],
+ // Case 5. Lilian only turns the crank, Oda never lets go of her handkerchief.
+ lilian_echo:[{hands:[[-1,[.03,.97,.34],[-.65,-.35,.6],.5]],up:.7,tilt:.07,s:-1},{hands:[[-1,[.08,.93,.36],[-.65,-.35,.6],.5]],slant:.5,tilt:-.08,s:-1},{hands:[[-1,[.05,.985,.32],[-.65,-.35,.6],.5]],up:.5,smile:.4,s:-1}],
+ oda_vey:[{hands:[[1,[.04,1.46,.24],[-.5,.8,-.1],.6]],slant:.8,tilt:.07,s:1},{hands:[[-1,[.28,1.13,.32],[.2,.1,1],1.2]],up:.6,slant:.5,s:-1},{hands:[[-1,[.08,1.33,.25],[-.7,.6,0],1.4]],slant:.7,tilt:-.06,s:-1}],
+ brannock:[{hands:[[-1,[.2,1.26,.38],[-.1,.3,1],0]],slant:-.6,s:-1},{hands:[[0,[.3,1.12,.33],[.3,.1,1],1.2]],up:.7},{hands:[[1,[.12,1.45,.25],[-.5,.8,-.1],.2]],slant:.4,tilt:.05,s:1}],
+ nachtwaechter:[{hands:[[-1,[.1,1.46,.25],[-.55,.75,-.1],0]],up:.4,tilt:.05,s:-1},{hands:[[-1,[.38,1.17,.34],[.45,.15,.9],.9]],up:.6,s:-1},{hands:[[1,[.33,1.42,.4],[.12,.6,.78],.2]],up:.8,s:1}],
+ waescherin:[{hands:[[-1,[.24,1.0,.2],[-.8,-.4,-.1],.8]],up:.5,s:-1},{hands:[[-1,[.3,1.15,.34],[.25,.15,1],1.2]],up:.8,s:-1},{hands:[[-1,[.14,1.45,.24],[-.5,.8,-.1],.3]],slant:.6,tilt:.07,s:-1}],
+ kaminkehrer:[{hands:[[-1,[.24,1.52,.33],[.0,.95,.2],0]],up:.9,smile:.5,s:-1},{hands:[[0,[.3,1.14,.33],[.35,.2,1],1.2]],up:.7,smile:.4},{hands:[[1,[.14,1.4,.25],[-.6,.7,0],.6]],slant:.3,tilt:-.06,s:1}],
+ kind_streuner:[{hands:[[-1,[.36,1.2,.32],[.35,.3,.9],1.1]],up:.7,s:-1},{hands:[[1,[.2,1.36,.34],[-.05,.98,.2],.3]],slant:-.6,s:1},{hands:[[-1,[.1,1.5,.23],[-.6,.72,-.1],0]],slant:.2,tilt:.08,s:-1}],
+ kuenstler:[{hands:[[-1,[.24,1.34,.4],[-.05,.75,.6],.2]],slant:-.3,up:.4,s:-1},{hands:[[-1,[.36,1.2,.34],[.25,.6,.75],.8]],up:.8,s:-1},{hands:[[-1,[.1,1.42,.27],[-.4,.85,.1],.3]],slant:.7,tilt:.06,s:-1}],
  miriam:[{hands:[[-1,[.3,1.22,.4],[.12,.35,1],.5]],up:.4,smile:.3,s:-1},{hands:[[-1,[.45,1.33,.27],[.7,.45,.55],.3]],up:.7,tilt:-.07,s:-1},{hands:[[-1,[.12,1.17,.39],[-.55,.2,.85],.6]],slant:.5,tilt:.08,s:-1}],
  tobias:[{hands:[[1,[.34,1.12,.34],[.3,.08,1],1.2]],up:.5,s:1},{hands:[[1,[.42,1.26,.33],[.6,.2,.75],.2]],slant:-.5,s:1},{hands:[[1,[.115,1.475,.235],[-.6,.72,-.1],0]],slant:.7,tilt:-.08,s:1}],
  nate:[{hands:[[-1,[.3,1.16,.34],[.2,.15,1],1.3]],up:.8,slant:.5,s:-1},{hands:[[0,[.2,1.24,.32],[-.1,.5,.85],1.2]],up:.6,slant:.6},{hands:[[1,[.34,1.0,.36],[.25,-.35,.9],0]],slant:.4,tilt:.07,s:1}],
@@ -129,6 +139,11 @@ const open=[.3,1.13,.33],talks={
 // Where free hands rest while standing: place, finger direction, turn, by side.
 const rests={
  fenwick:{1:[[.125,1.205,.215],[-.5,.72,-.12],.35]},
+ lilian_echo:{1:[[.075,.885,.33],[-.7,-.2,.6],.9],[-1]:[[.06,.95,.33],[-.65,-.35,.6],.5]},
+ oda_vey:{1:[[.03,1.2,.25],[-.85,.35,.05],1.3],[-1]:[[.0,1.17,.262],[-.85,.3,.05],1.3]},
+ nachtwaechter:{1:[[.27,1.3,.37],[.08,.5,.85],.2],[-1]:[[.13,1.09,.27],[-.6,-.1,.5],.8]},
+ kind_streuner:{1:[[.16,1.2,.3],[-.12,.95,.3],.3]},
+ kuenstler:{1:[[.075,1.17,.235],[-.96,.14,-.06],1.45],[-1]:[[.2,1.16,.32],[-.15,.72,.6],.3]},
  miriam:{1:[[.075,1.17,.235],[-.96,.14,-.06],1.45]},
  tobias:{[-1]:[[.17,1.33,.215],[-.42,.84,-.14],-.4]},
  nate:{1:[[-.02,1.165,.215],[-.94,.22,-.12],1.45],[-1]:[[-.03,1.265,.205],[-.9,.36,-.12],1.45]},
@@ -223,7 +238,7 @@ function rig(c,p,b,mesh,id,name=id){
  xform.add(mesh);
  const shoulder=(p.bulk??1)*(p.lady?.815:p.kid?.797:.896);
  mesh.scale.set(shoulder*p.stature,p.stature,p.stature);
- const factor=p.warden?1.014:p.kid?1.148:p.lady?1.057:1.074;
+ const factor=(p.warden?1.014:p.kid?1.148:p.lady?1.057:1.074)*(p.young||1);
  b.head.position.y+=p.lady?-.006:p.kid?-.012:p.belly?-.008:.0;
  b.head.scale.set(factor/shoulder,factor,factor);
  const lantern=p.hero||p.lamp?new T.Object3D():null;
