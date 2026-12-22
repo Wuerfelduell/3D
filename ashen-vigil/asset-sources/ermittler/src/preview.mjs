@@ -28,7 +28,7 @@ try{
     const floor=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshStandardMaterial({color:0x6d675e}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;s.add(floor);
     const f=model==='ermittler'?await loadErmittler():await loadFighter(`/assets/characters/${model}.glb`,model);s.add(f.root);
     shots.forEach(([clip,t,angle],i)=>{
-      f.play(clip,{fade:0,restart:true});f.mixer.setTime(0);f.mixer.update(f.duration(clip)*Math.min(t,.9999));s.updateMatrixWorld(true);
+      f.mixer.stopAllAction();f.current=null;f.play(clip,{fade:0});f.mixer.update(f.duration(clip)*Math.min(t,.9999));s.updateMatrixWorld(true);
       const cam=new T.PerspectiveCamera(32,W/H,.1,60),a=angle*Math.PI/180,d=4.6/zoom;
       cam.position.set(Math.sin(a)*d,+centre+.4/zoom,Math.cos(a)*d);cam.lookAt(0,+centre,0);
       const x=i%cols*W,y=(rows-1-Math.floor(i/cols))*H;r.setViewport(x,y,W,H);r.setScissor(x,y,W,H);r.render(s,cam);
