@@ -220,16 +220,18 @@ def floor():
         g=grid(P); gu=grid(U); f=np.cross(g[:,1]-g[:,0],g[:,2]-g[:,0])[:,1]<0; g[f]=g[f][:,::-1]; gu[f]=gu[f][:,::-1]
         add('floor',g,gu,(1,1,1),closed=False)
 def band(P,w,seed,col=(.42,.29,.12),gaps=.07):
-    """Metal strip along a line on the floor: dark groove, bevelled edge, worn and missing pieces."""
+    """Metal strip along a line on the floor: dark groove, bevelled edge, worn and missing pieces.
+    Each corner also stores its line for arena-look.js: offset from the middle (x,z), half the full width, average colour."""
     r=np.random.default_rng(seed); P=np.array(P,float); d=np.gradient(P,axis=0); d/=np.linalg.norm(d,axis=1)[:,None]; n=np.stack([-d[:,1],d[:,0]],-1); off=np.array([-.5*w-.035,-.5*w,-.3*w,.3*w,.5*w,.5*w+.035]); Y=[.002,.003,.007,.007,.003,.002]
     G=np.stack([np.column_stack([P[:,0]+o*n[:,0],np.full(len(P),y),P[:,1]+o*n[:,1]]) for o,y in zip(off,Y)]); wear=np.interp(np.arange(len(P)-1),np.arange(0,len(P)+3,3),r.uniform(.25,1,len(np.arange(0,len(P)+3,3))))
+    H=.5*w+.035; g_=np.array([.040,.038,.036]); S_=np.stack([np.column_stack([o*n,np.full(len(P),H)]) for o in off])
     for i in range(len(P)-1):
         if r.random()<gaps: continue
         for j in range(5):
-            q=G[[j,j+1,j+1,j],[i,i,i+1,i+1]]; t=np.array([q[[0,1,2]],q[[0,2,3]]])
-            if np.cross(t[0,1]-t[0,0],t[0,2]-t[0,0])[1]<0: t=t[:,::-1]
-            if j in(0,4): add('plain',t,col=(.040,.038,.036),closed=False)
-            else: add('metal',t,col=np.array(col)*wear[i]*(.6 if j!=2 else 1),closed=False,smooth=5)
+            q=G[[j,j+1,j+1,j],[i,i,i+1,i+1]]; t=np.array([q[[0,1,2]],q[[0,2,3]]]); mean=(g_*.07+np.array(col)*wear[i]*.84*w)/(2*H); e=np.column_stack([S_[[j,j+1,j+1,j],[i,i,i+1,i+1]],np.tile(mean,(4,1))]); e=np.array([e[[0,1,2]],e[[0,2,3]]])
+            if np.cross(t[0,1]-t[0,0],t[0,2]-t[0,0])[1]<0: t=t[:,::-1]; e=e[:,::-1]
+            if j in(0,4): add('plain',t,col=g_,closed=False,thin=e)
+            else: add('metal',t,col=np.array(col)*wear[i]*(.6 if j!=2 else 1),closed=False,smooth=5,thin=e)
 def inlay():
     for q,(r0,w) in enumerate(((4.0,.10),(4.26,.06),(2.0,.06),(12.0,.09))):
         a=np.linspace(0,2*np.pi,int(30+r0*8)+1); band(np.stack([r0*np.sin(a),-r0*np.cos(a)],-1),w,q)

@@ -6,11 +6,12 @@ import light
 S_=importlib.import_module(NAME)
 S_.scene(); FIRES=S_.FIRES
 M,TR,UV,COL,N=finish(); print('tris',len(TR),{str(m):int((M==m).sum()) for m in np.unique(M)},'%.1fs'%(time.time()-t0))
+import geo; E=np.concatenate([np.zeros((len(p[1]),3,6)) if e is None else e for p,e in zip(geo.PIECES,geo.THIN)])
 near=np.linalg.norm(TR[...,[0,2]].mean(1),axis=1)<45; occ=surf_points(TR[near],.125,np.random.default_rng(1)); print('samples',len(occ))
 # drop faces no camera inside the ring can see; keep those that cast moon shadows inside it
 cam=np.array([(q*np.sin(a),y,q*np.cos(a)) for q in(0,8,14,18,21) for a in np.linspace(0,2*np.pi,25)[:-1] for y in(-10,-2,1,4,10)]); fn=np.cross(TR[:,1]-TR[:,0],TR[:,2]-TR[:,0]); ce=TR.mean(1)
 seen=(fn@cam.T).max(1)-(fn*ce).sum(1)>0; md=np.array([-12,18,-14.]); caster=(fn@md<0)&(np.linalg.norm(ce[:,[0,2]],axis=1)<22.6)&(M!='ember')&~((M=='metal')&(ce[:,1]<3))&~((ce[:,1]<1.6)&(np.linalg.norm(ce[:,[0,2]],axis=1)>20.5))
-keep=seen|caster|np.isin(M,['plain','glass','floor']); print('hidden faces removed',int((~keep).sum())); M,TR,UV,COL,N=M[keep],TR[keep],UV[keep],COL[keep],N[keep]; near=near[keep]; print('tris',len(TR))
+keep=seen|caster|np.isin(M,['plain','glass','floor']); print('hidden faces removed',int((~keep).sum())); M,TR,UV,COL,N=M[keep],TR[keep],UV[keep],COL[keep],N[keep]; E=E[keep]; near=near[keep]; print('tris',len(TR))
 rad_=np.linalg.norm(TR[...,[0,2]],axis=-1); bad=(rad_.min(1)<18)&(TR[...,1].max(1)>.02)&(M!='floor'); print('inside fight circle:',int(bad.sum()),'lowest y there %.2f'%(TR[bad][...,1].max(1).min() if bad.any() else 0),'nearest r %.2f'%(rad_[bad].min() if bad.any() else 18))
 assert len(TR)<=190000,'over budget'
 # ---------- occlusion ----------
@@ -31,11 +32,11 @@ if NAME=='ruins': c[M=='glass']=(.50,.23,.045)
 look=np.array([LOOK[m] for m in M],float); UV/=np.array([SIZE.get(m,1.) for m in M])[:,None,None]
 G=GLB(); G.j['materials']=[dict(name=n,pbrMetallicRoughness=dict(metallicFactor=0,roughnessFactor=.8)) for n in('floor','arena')]
 ctr=TR.mean(1); ang=(np.degrees(np.arctan2(ctr[:,0],-ctr[:,2]))+360)%360; sector=(((ang+22.5)%360)//45).astype(int); far_=np.linalg.norm(ctr[:,[0,2]],axis=1)>30; nm=['N','NE','E','SE','S','SW','W','NW']; nv=0;cnt=0
-def put(name,m,k):
+def put(name,m,k,thin=None):
     global nv,cnt
-    if k.sum(): nv+=G.mesh(name,m,TR[k],N[k],UV[k],c[k],shade[k],look[k]); cnt+=1
+    if k.sum(): nv+=G.mesh(name,m,TR[k],N[k],UV[k],c[k],shade[k],look[k],thin); cnt+=1
 fl=M=='floor'; put('Floor',0,fl); put('Background',1,far_&~fl)
-low=(ctr[:,1]<.02)&~fl&~far_; put('Inlay',1,low)
+low=(ctr[:,1]<.02)&~fl&~far_; put('Inlay',1,low,E[low])
 for q in range(8): put('Arena_'+nm[q],1,(sector==q)&~far_&~fl&~low)
 for i,p in enumerate(FIRES): G.node(name=f"{getattr(S_,'FIRE_NAME','LIGHT_fire')}_{i+1:02d}",translation=[float(round(v,3)) for v in p])
 G.write(os.path.join(OUT,'arena.glb'))

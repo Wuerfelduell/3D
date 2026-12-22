@@ -18,6 +18,7 @@ Rebuild: `python src/textures.py tiles`, then `python src/build.py ruins` or `sc
 - `src/build.py` bakes and exports, `src/light.py` works out the fixed light, `src/geo.py` has the shapes, and each arena is one file (`src/ruins.py`, `src/schwellenring.py`) with `scene()`.
 - Faces that no camera inside the ring can see are removed, so views from outside show gaps.
 - `build.py` stops above 190,000 triangles, and nothing may stand inside the 18 m circle.
+- Rails and inlays (`band()` in `src/ruins.py`) store their middle line, width and average colour in `_SIDE` and `_MEAN`. `arena-look.js` uses that to keep them at least 2 pixels wide and in one colour from far away, or they break into dots.
 - `arena-look.js` only adds the first two point lights of the scene per pixel. These must be the ones that move (`bossLight`, `flash`).
 
 ## How the game uses it

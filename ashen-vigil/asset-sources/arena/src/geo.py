@@ -1,5 +1,6 @@
 """Small mesh kit: primitives -> triangle soup, smoothing, ambient occlusion, GLB writer."""
 import numpy as np, json, struct, os
+THIN=[]     # per piece: None, or line data per corner (see band() in ruins.py)
 PIECES=[]   # (mat, tris[N,3,3], uv[N,3,2], col[N,3], smooth_cos)
 FRAME=[np.eye(4)]
 class at:
@@ -15,7 +16,7 @@ def polar(deg,r,y=0): a=np.radians(deg); return T(r*np.sin(a),y,-r*np.cos(a))@R(
 def boxuv(t):
     n=np.abs(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0])); k=n.argmax(1)[:,None,None]
     return np.where(k==2,np.stack([t[...,0],-t[...,1]],-1),np.where(k==0,np.stack([t[...,2],-t[...,1]],-1),t[...,[0,2]]))
-def add(mat,t,uv=None,col=(1,1,1),smooth=50,closed=True,nrm=None):
+def add(mat,t,uv=None,col=(1,1,1),smooth=50,closed=True,nrm=None,thin=None):
     t=np.asarray(t,float).reshape(-1,3,3)
     ar=np.linalg.norm(np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]),axis=1); k=ar>1e-7; t=t[k]
     nrm=None if nrm is None else np.asarray(nrm)[k]
@@ -27,6 +28,7 @@ def add(mat,t,uv=None,col=(1,1,1),smooth=50,closed=True,nrm=None):
     if callable(col): col=col(t.mean(1))
     M=FRAME[-1]; t=t@M[:3,:3].T+M[:3,3]
     if np.linalg.det(M[:3,:3])<0: t=t[:,::-1]; uv=uv[:,::-1]
+    THIN.append(None if thin is None else thin[k])
     PIECES.append((mat,t,uv,np.broadcast_to(np.asarray(col,float),(len(t),3)),np.cos(np.radians(smooth)),None if nrm is None else (lambda q:q/np.linalg.norm(q,axis=-1,keepdims=True))(nrm@np.linalg.inv(M[:3,:3]))))
 def grid(P,UV=None):
     a,b,c,d=P[:-1,:-1],P[1:,:-1],P[1:,1:],P[:-1,1:]; k=P.shape[-1]
@@ -195,14 +197,15 @@ class GLB:
         if mm: d['min']=a.min(0).tolist(); d['max']=a.max(0).tolist()
         s.j['accessors'].append(d); return len(s.j['accessors'])-1
     def node(s,**k): s.j['nodes'].append(k); s.j['scenes'][0]['nodes'].append(len(s.j['nodes'])-1)
-    def mesh(s,name,mat,t,n,uv,col,ao=None,look=None):
+    def mesh(s,name,mat,t,n,uv,col,ao=None,look=None,thin=None):
         """col: rgb per corner, ao: sky visibility per corner (stored as colour alpha), look: layer, gloss, metal, glow per triangle."""
         k=len(t)*3; ao=np.ones(k) if ao is None else ao.reshape(-1); look=np.zeros((len(t),4)) if look is None else look
-        V=np.concatenate([np.round(t.reshape(-1,3),4),np.round(n.reshape(-1,3),2),np.round(uv.reshape(-1,2),4),np.round(np.clip(col.reshape(-1,3),0,1)**.5*255),np.round(np.clip(ao,0,1)*255)[:,None],np.repeat(look,3,0)],1).astype(np.float32)
+        V=np.concatenate([np.round(t.reshape(-1,3),4),np.round(n.reshape(-1,3),2),np.round(uv.reshape(-1,2),4),np.round(np.clip(col.reshape(-1,3),0,1)**.5*255),np.round(np.clip(ao,0,1)*255)[:,None],np.repeat(look,3,0)]+([] if thin is None else [np.round(thin.reshape(-1,6),4)]),1).astype(np.float32)
         u,idx=np.unique(V,axis=0,return_inverse=True); idx=idx.ravel().astype(np.uint32); u=u.astype(np.float32)
         nn=u[:,3:6]/np.linalg.norm(u[:,3:6],axis=1)[:,None]
         a=dict(POSITION=s.acc(u[:,:3],5126,'VEC3',34962,mm=True),NORMAL=s.acc(nn.astype(np.float32),5126,'VEC3',34962),TEXCOORD_0=s.acc(u[:,6:8].copy(),5126,'VEC2',34962))
         a['COLOR_0']=s.acc(u[:,8:12].astype(np.uint8),5121,'VEC4',34962,norm=True); a['_LOOK']=s.acc(u[:,12:16].astype(np.uint8),5121,'VEC4',34962,norm=True)
+        if thin is not None: a['_SIDE']=s.acc(u[:,16:19].copy(),5126,'VEC3',34962); a['_MEAN']=s.acc(u[:,19:22].copy(),5126,'VEC3',34962)
         ix=idx.astype(np.uint16) if len(u)<65535 else idx
         s.j['meshes'].append(dict(name=name,primitives=[dict(attributes=a,indices=s.acc(ix,5123 if ix.dtype==np.uint16 else 5125,'SCALAR',34963),material=mat)])); s.node(name=name,mesh=len(s.j['meshes'])-1); return len(u)
     def write(s,path):

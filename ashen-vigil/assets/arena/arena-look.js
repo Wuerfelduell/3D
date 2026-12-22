@@ -63,11 +63,30 @@ function patch(mat, key, look, uniforms, n, edit) {
   return mat;
 }
 
-function stoneMaterial(look, uniforms, n) {
+// Rails and inlays lie in the floor and are thinner than a pixel from far away, which breaks them into dots.
+// Here such a line never gets thinner than `THIN` pixels. Instead it fades from its average colour into the stone.
+const THIN = 2;
+const inlayVertex = (look) => /* glsl */`
+  if(_side.z>0.){
+    vec2 side=_side.xy,dir=length(side)>1e-5?normalize(side):vec2(1.,0.);
+    vec3 mid=vec3(position.x-side.x,.007,position.z-side.y);mat4 toScreen=projectionMatrix*modelViewMatrix;
+    vec4 c=toScreen*vec4(mid,1.),e=toScreen*vec4(mid+vec3(dir.x,0.,dir.y)*_side.z,1.),l=toScreen*vec4(mid+vec3(-dir.y,0.,dir.x)*.1,1.);
+    if(min(c.w,min(e.w,l.w))>.3){
+      vec2 a=(e.xy/e.w-c.xy/c.w)*screen,b=normalize((l.xy/l.w-c.xy/c.w)*screen+1e-6);
+      float wide=2.*abs(a.x*b.y-a.y*b.x),cover=min(wide/${THIN.toFixed(2)},1.),far=1.-smoothstep(${(THIN * 2.5).toFixed(2)},${(THIN * 5.5).toFixed(2)},wide); // the dark grooves are only a quarter of the width
+      transformed=mix(transformed,mid+vec3(side.x,0.,side.y)/max(cover,.06),far);
+      vec3 flatColor=mix(${vec(look.stone[0].map((v, i) => (v + look.stone[1][i]) * 0.45))},_mean,cover);
+      vColor.rgb=mix(vColor.rgb,sqrt(flatColor),far);vLook.xy*=mix(1.,cover,far);
+      vNormal=mix(vNormal,normalMatrix*vec3(0.,1.,0.),far);
+    }
+  }`;
+
+function stoneMaterial(look, uniforms, n, inlay = false) {
   const mat = new THREE.MeshPhongMaterial({ specular: 0xffffff, shininess: 30, vertexColors: true });
-  return patch(mat, 'arena-stone', look, uniforms, n, (s) => {
+  return patch(mat, inlay ? 'arena-inlay' : 'arena-stone', look, uniforms, n, (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 _look;varying vec3 vTile;varying vec3 vLook;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTile=vec3(uv,floor(_look.x*255.+.5));vLook=_look.yzw;');
+    if (inlay) s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 _side,_mean;uniform vec2 screen;').replace('vLook=_look.yzw;', `vLook=_look.yzw;${inlayVertex(look)}`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform mediump sampler3D tFire;varying vec3 vTile;varying vec3 vLook;')
       .replace('#include <color_fragment>', `
@@ -157,6 +176,11 @@ export async function dressArena(model, { name = 'ruins', base = './assets/arena
   model.traverse((o) => {
     if (!o.isMesh) return;
     if (/^floor/i.test(o.name)) { floor = o; o.material = floorMat; } else o.material = stone;
+    if (/^inlay/i.test(o.name) && o.geometry.attributes._side) {
+      const screen = { value: new THREE.Vector2(1, 1) }, view = new THREE.Vector4();
+      o.material = stoneMaterial(look, { ...uniforms, screen }, movingLights, true);
+      o.onBeforeRender = (r) => { r.getCurrentViewport(view); screen.value.set(view.z / 2, view.w / 2); };
+    }
     o.receiveShadow = true; o.castShadow = !/^(floor|background|inlay)/i.test(o.name);
   });
   // The fires flicker together: strength 1 is the average.
