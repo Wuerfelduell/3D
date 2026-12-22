@@ -8,6 +8,8 @@ Case 2 “Asche von St. Ebba” follows straight on: Marlowe’s new file, the c
 
 Case 3 “Der Chor singt woanders” comes next: someone in the station sings with the choir. Dr. Fenwick, Hester awake, lockers and boots, back to the lane and to St. Ebba, a name to give to Marlowe, and then the raid on warehouse 7 at the canal docks: two singers at once, Constable Rook, and Miriam Vey. Three endings, and an older saved game carries on here too. Plan and interfaces: CASE3.md.
 
+Case 4 “Die gestohlenen Stimmen” is the next one: Madame Varenne has lost her voice and the clock at the north gate strikes three wrong notes at 3:33. The square at the north gate, the Lumen Theatre, the old gas main, the clock tower and the observatory; eight people, a masked actor, a ghost of gas, a clockwork guard and the prompter Felix; four endings. Plan, fights and load: CASE4.md.
+
 ## Where things come from
 
 - Texts, clues, deductions, endings and maps: `Wuerfelduell/Nebelakten`, read by `tools/import.mjs` and never changed there.
@@ -48,7 +50,7 @@ Every enemy blow is announced. The enemy commits before it lands, so dodging lat
 
 `npm ci`, then `npm run build`.
 
-- `npm test`: case logic of all three cases along the shown guidance to every ending, old saved games, walkable paths, and hundreds of simulated fights with players of different skill (`node qa/bots.mjs hound`, `warden`, `zealots` or `rook` prints the win rates).
-- `npm run check`: plays the page from start to finish and tries real keys and mouse buttons. `node qa/play.mjs en drowned` and `node qa/play.mjs half` run the other endings, `node qa/play.mjs both` goes through both cases, `node qa/play.mjs second [runaway|anselm|good]` plays case 2 from the title, `node qa/play.mjs third [holt|bell]` case 3, `node qa/play.mjs saga` all three. `quick` leaves out the pictures.
-- `node qa/case2.mjs <folder>` (St. Ebba and the crypt, with their load), `node qa/case3.mjs <folder>` (docks, warehouse and their clues), `node qa/case3-scenes.mjs <folder> [scene]` (every talk, fight and ending of case 3), `node qa/fight-look.mjs hound`, `node qa/closeups.mjs`, `node qa/cast-preview.mjs`: pictures to look at.
+- `npm test`: case logic of all four cases along the shown guidance to every ending, old saved games, walkable paths, and hundreds of simulated fights with players of different skill (`node qa/bots.mjs hound`, `warden`, `zealots`, `rook`, `masked`, `gasgeist`, `clockguard` or `felix` prints the win rates).
+- `npm run check`: plays the page from start to finish and tries real keys and mouse buttons. `node qa/play.mjs en drowned` and `node qa/play.mjs half` run the other endings, `node qa/play.mjs both` goes through both cases, `node qa/play.mjs second [runaway|anselm|good]` plays case 2 from the title, `node qa/play.mjs third [holt|bell]` case 3, `node qa/play.mjs fourth [mask|early|smash]` case 4, `node qa/play.mjs saga` all four. `quick` leaves out the pictures.
+- `node qa/case2.mjs <folder>` (St. Ebba and the crypt, with their load), `node qa/case3.mjs <folder>` (docks, warehouse and their clues), `node qa/case3-scenes.mjs <folder> [scene]` (every talk, fight and ending of case 3), `node qa/case4-scenes.mjs <folder> [scene]` (the same for case 4), `node qa/case4-load.mjs` (what case 4 draws), `node qa/camera.mjs [fight]` (the camera at every wall), `node qa/fight-look.mjs hound`, `node qa/closeups.mjs`, `node qa/cast-preview.mjs`: pictures to look at.
 - Set `CHROME_PATH` if Chrome is not installed in the usual place.

@@ -60,8 +60,7 @@ export function cast(stage,s,keep){
  }
  if(w.uhrturm?.ready){
   const g=stage.guard,[x,z]=plans4.uhrturm.at.clockguard;g.root.visible=true;
-  // He stays where the spring gave way.
-  if(!done('clockwork_stopped')){g.root.position.set(x,.006,z);g.root.rotation.y=1.5}
+  g.root.position.set(x,.006,z);g.root.rotation.y=1.5;
   block(w.uhrturm,'clockguard',!done('clockwork_stopped')||stage.halted);
   const a=stage.singer,waits=stands(w.uhrturm,'felix'),beaten=done('felix_beaten')&&!done('case_04_closed'),[u,v]=plans4.uhrturm.at.felix;
   a.root.visible=waits||beaten;block(w.uhrturm,'felix',waits);
@@ -110,6 +109,10 @@ export function frame(stage,dt,t,s,mode,focus,vision){
 // What moves around a fight: nobody else stands in the way.
 export function around(stage,kind,dt,t,s){
  const {away}=stage.active.walk;if(!rivals4[kind])return;away.add(kind);stage.active.traces?.(s,0,t,dt,null);
+ for(const r of stage.rivals[kind])r.root.visible=true;
+ // Against Felix the brass man stands at the wall. Felix himself waits elsewhere while it still walks.
+ if(kind==='clockguard')stage.singer.root.visible=false;
+ if(kind==='felix'){stage.guard.root.position.set(5.35,.006,12.2);away.add('clockguard')}
  if(kind==='felix')stage.guard.update(dt,{kind:'down',wind:1,ash:1,time:0,speed:0,stride:0,look:0,key:0});
  if(kind==='clockguard'||kind==='felix')stage.halted=true;
  // The prompter has slipped into his box. He would stand in the middle of it.
