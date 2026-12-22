@@ -31,22 +31,22 @@ export function lightfield(){
    before?.call(m,s,r);if(s.fragmentShader.includes('sampler2D field'))return;
    Object.assign(s.uniforms,u);
    s.vertexShader='varying vec3 vRay;\n'+s.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\n vRay=mvPosition.xyz*mat3(viewMatrix);');
-   s.fragmentShader='varying vec3 vRay;uniform sampler2D field;uniform vec4 fieldBox,fieldTone,airShape;uniform vec3 airLow,airEast;vec4 lampAt;vec3 lampHue;\n'+(m.isMeshStandardMaterial?'#define FIGURE\n':'')+s.fragmentShader
+   s.fragmentShader='varying vec3 vRay;uniform sampler2D field;uniform vec4 fieldBox,fieldTone,airShape;uniform vec3 airLow,airEast;vec4 lfAt;vec3 lfHue;\n'+(m.isMeshStandardMaterial?'#define FIGURE\n':'')+s.fragmentShader
     .replace('#include <lights_fragment_begin>',`
-     vec3 spot=cameraPosition+vRay;
-     lampAt=texture2D(field,(spot.xz-fieldBox.xy)*fieldBox.zw);
-     lampHue=mix(vec3(1.,.53,.2),vec3(.27,.68,1.),lampAt.a);
+     vec3 lfSpot=cameraPosition+vRay;
+     lfAt=texture2D(field,(lfSpot.xz-fieldBox.xy)*fieldBox.zw);
+     lfHue=mix(vec3(1.,.53,.2),vec3(.27,.68,1.),lfAt.a);
      #include <lights_fragment_begin>`)
     .replace('#include <lights_fragment_end>',`
-     vec3 up=normal*mat3(viewMatrix);
-     float reachUp=fieldTone.y>0.?exp(-pow(max(0.,abs(spot.y-2.1)-.6)/fieldTone.y,2.)):1.;
-     float facing=clamp(.3+.62*dot(up.xz,lampAt.yz)+.3*up.y,0.,1.);
-     reflectedLight.indirectDiffuse+=lampHue*(lampAt.r*facing*reachUp*fieldTone.x)*BRDF_Lambert(diffuseColor.rgb);
+     vec3 lfUp=normal*mat3(viewMatrix);
+     float lfReach=fieldTone.y>0.?exp(-pow(max(0.,abs(lfSpot.y-2.1)-.6)/fieldTone.y,2.)):1.;
+     float lfFacing=clamp(.3+.62*dot(lfUp.xz,lfAt.yz)+.3*lfUp.y,0.,1.);
+     reflectedLight.indirectDiffuse+=lfHue*(lfAt.r*lfFacing*lfReach*fieldTone.x)*BRDF_Lambert(diffuseColor.rgb);
      #ifdef FIGURE
       // People stay readable: cold sky light along the edges, a little fill.
-      float rimAt=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6);
-      reflectedLight.indirectDiffuse+=(vec3(.34,.47,.68)*rimAt*(.55+.45*up.y)*fieldTone.w+vec3(.19,.2,.23)*fieldTone.z)*diffuseColor.rgb;
-      reflectedLight.indirectSpecular+=(vec3(.2,.3,.46)+lampHue*lampAt.r*max(0.,dot(up.xz,lampAt.yz)))*rimAt*.3*fieldTone.w;
+      float lfRim=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6);
+      reflectedLight.indirectDiffuse+=(vec3(.34,.47,.68)*lfRim*(.55+.45*lfUp.y)*fieldTone.w+vec3(.19,.2,.23)*fieldTone.z)*diffuseColor.rgb;
+      reflectedLight.indirectSpecular+=(vec3(.2,.3,.46)+lfHue*lfAt.r*max(0.,dot(lfUp.xz,lfAt.yz)))*lfRim*.3*fieldTone.w;
      #endif
      #include <lights_fragment_end>`)
     .replace('#include <fog_fragment>',`
@@ -55,9 +55,9 @@ export function lightfield(){
       float thick=fogDensity*(airShape.x+(1.-airShape.x)*exp(-max(0.,mid)*airShape.y));
       float air=1.-exp(-thick*thick*reachFog*reachFog);
       float east=max(0.,vRay.x/max(.01,reachFog));
-      vec3 mistHue=mix(fogColor,airLow,exp(-max(0.,spot.y)*.42));
+      vec3 mistHue=mix(fogColor,airLow,exp(-max(0.,lfSpot.y)*.42));
       mistHue=mix(mistHue,airEast,min(1.,pow(east,5.)*airShape.z*exp(-abs(vRay.y/reachFog-.02)*13.)));
-      mistHue+=lampHue*lampAt.r*airShape.w*exp(-pow(max(0.,spot.y-2.6)*.3,2.));
+      mistHue+=lfHue*lfAt.r*airShape.w*exp(-pow(max(0.,lfSpot.y-2.6)*.3,2.));
       gl_FragColor.rgb=mix(gl_FragColor.rgb,mistHue,air);
      #endif`);
   };

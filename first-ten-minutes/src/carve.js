@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {courses,interiors,SHOPS} from './relief.js';
 export const PI=Math.PI, TAU=PI*2, clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 export const rnd=seed=>()=> (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296;
 const colors=new Map();
@@ -24,7 +25,8 @@ export function quad(group,texture,x,y,z,w,h,ang=0,glow=false){
  m.receiveShadow=true;group.add(m);return m;
 }
 // Static details are written straight into the district's buffers. 'finish'
-// is the surface type: 0 matte, 1 brass, 2+ internal light, -1 brick.
+// is the surface type: 0 matte, 1 brass, 2 to 9 internal light, -1 brick,
+// -2 weathered timber along the longer side, 10+ a window with a room behind it.
 const V=new T.Vector3(),N=new T.Vector3(),Q=new T.Quaternion(),Y=new T.Vector3(0,1,0),E=new T.Euler();
 export class Carve{
  constructor(){this.pos=[];this.norm=[];this.colors=[];this.uv=[];this.finish=[];this.indices=[];this.m=new T.Matrix4();this.normal=new T.Matrix3()}
@@ -57,6 +59,10 @@ export class Carve{
   this.rect(b,l,v,f,cc,k,d,h,ao);this.rect(g,a,e,u,cc,k,d,h,ao);
   this.rect(e,f,v,u,cc,k,w,d);this.rect(g,l,b,a,cc,k,w,d);
   return i;
+ }
+ // One sheet of glass facing +z. 'room' is a cell of the painted interiors.
+ pane(x,y,z,w,h,room,light){
+  const a=w/2,b=h/2;this.rect([x-a,y-b,z],[x+a,y-b,z],[x+a,y+b,z],[x-a,y+b,z],light,10+room);
  }
  // Turned timber, cast iron, finials and glass. Each row is [height,radius,depth?,shade?].
  turn(x,y,z,rows,c,k=0,sides=12,shift=0){
@@ -105,30 +111,61 @@ export class Carve{
  }
 }
 export function masonry(noise){
- const map=canvas(768,768,(c,w,h)=>{
-  const random=rnd(367);c.fillStyle='#575757';c.fillRect(0,0,w,h);
-  for(let j=0;j<20;j++)for(let i=-1;i<10;i++){
-   const x=(i+j%2*.5)*w/10,y=j*h/20,b=161+Math.floor(random()*84);
-   c.fillStyle='rgb('+[b,b*.996,b*.97]+')';c.beginPath();c.roundRect(x+1.5,y+1.5,w/10-3,h/20-3,3);c.fill();
-   c.fillStyle='rgba(255,255,255,.32)';c.fillRect(x+4,y+h/20-4,w/10-8,3);
-   c.fillStyle='rgba(15,10,3,.36)';c.fillRect(x+3,y,w/10-6,3);
-   for(let n=0;n<36;n++){c.fillStyle='rgba(35,13,9,'+random()*.15+')';c.fillRect(x+random()*65,y+random()*36,random()*12,random()*5)}
-  }
- },true);
+ const brick=courses(512,{rows:16,cols:6,seed:367,round:3.4,edge:4.4,joint:1.4,uneven:.09,rough:.8,slope:82}),rooms=interiors();
  const m=new T.MeshPhongMaterial({vertexColors:true,shininess:38,specular:0x656568});
  m.onBeforeCompile=s=>{
-  s.uniforms.brickMap={value:map};s.uniforms.patina={value:noise};
+  s.uniforms.brickMap={value:brick};s.uniforms.patina={value:noise};s.uniforms.rooms={value:rooms};
   s.vertexShader='attribute float finish; varying vec3 vSurface, vReal;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vSurface=vec3(uv,finish);vReal=(modelMatrix*vec4(position,1.)).xyz;');
-  s.fragmentShader='varying vec3 vSurface, vReal;uniform sampler2D patina,brickMap;\n'+s.fragmentShader
+  s.fragmentShader='varying vec3 vSurface, vReal;uniform sampler2D patina,brickMap,rooms;\n'+s.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
-    float f=vSurface.z;
-    vec2 p=vReal.xy+vReal.z*vec2(.73,.38);
-    float n=texture2D(patina,p*.035).r;
-    float weather=.89+.18*n+.09*texture2D(patina,p*.23).r;
-    if(f<-.5){weather*=texture2D(brickMap,vSurface.xy*.345).r;weather*=.84+.26*texture2D(patina,p*.007).g;}
-    diffuseColor.rgb*=weather;`)
-   .replace('#include <specularmap_fragment>','#include <specularmap_fragment>\n specularStrength*=mix(.065,.95,clamp(f,0.,1.));')
-   .replace('#include <opaque_fragment>',`if(f>1.1){outgoingLight=diffuseColor.rgb*f+outgoingLight*.1;}
+    float f=vSurface.z,pane=0.,damp=0.;
+    vec2 slope=vec2(0.),q=vSurface.xy;
+    vec3 room=vec3(0.);
+    if(f>9.5){
+     // The room sits behind the glass, so it slides against the frame.
+     pane=1.;
+     float k=floor(f-9.5);vec2 size=vec2(.5,.203125),base;
+     if(k<${SHOPS-.5})base=vec2(mod(k,2.),floor(k*.5))*size;
+     else{k-=${SHOPS}.;size=vec2(.125,.1953125);base=vec2(mod(k,8.),floor(k*.125))*size+vec2(0.,.609375);}
+     vec3 ray=vReal-cameraPosition;
+     vec2 shift=vec2(ray.x*sign(-ray.z),-ray.y)/max(.3,abs(ray.z));
+     vec2 at=vec2(q.x,1.-q.y)*.74+.13+clamp(shift*vec2(k<5.5&&size.x>.3?.05:.13,.09),-.115,.115);
+     float dirt=texture2D(patina,vReal.xy*.021).r;
+     room=texture2D(rooms,base+at*size).rgb*(.72+.5*dirt);
+    }else{
+     vec2 p=vReal.xy+vReal.z*vec2(.73,.38);
+     float n=texture2D(patina,p*.035).r;
+     float run=texture2D(patina,vec2(p.x*.043,vReal.y*.0021)).g;
+     float weather=.89+.18*n+.09*texture2D(patina,p*.23).r;
+     float grime=1.;
+     if(f<-1.5){
+      vec2 g=q.x>q.y?q.yx:q;
+      float grain=texture2D(patina,vec2(g.x*.36,g.y*.012)+vReal.zx*.013).r,knot=texture2D(patina,vec2(g.x*.11,g.y*.021)+vReal.xz*.0071).b;
+      weather*=.5+.62*grain+.24*knot;
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.4)))*vec3(.86,.97,1.),.34*knot);
+     }else if(f<-.5){
+      vec4 b=texture2D(brickMap,q*.345);slope=b.rg-.5;
+      float body=smoothstep(.02,.4,b.b);
+      diffuseColor.rgb*=mix(vec3(.63,.79,1.02),vec3(1.22,.98,.8),b.a);
+      diffuseColor.rgb=mix(vec3(.052,.056,.064),diffuseColor.rgb*(.36+1.05*b.b),body);
+      grime=.52+.48*smoothstep(.2,.62,run*.6+n*.4);
+     }else if(f<.42)grime=.66+.34*smoothstep(.18,.56,run*.7+n*.3);
+     // Rising damp and moss in the lowest metre.
+     damp=(1.-smoothstep(.05,1.5,vReal.y+n*.8-.3))*step(f,.42)*step(-.4,vReal.y);
+     weather*=grime*(1.-.42*damp);
+     diffuseColor.rgb*=weather;
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.026,.047,.03),damp*smoothstep(.5,.72,n)*.6);
+    }`)
+   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+    if(f<-.5&&f>-1.5){vec3 up=viewMatrix[1].xyz;normal=normalize(normal+normalize(cross(up,normal)+vec3(1e-5))*slope.x*1.9+up*slope.y*1.9);}`)
+   .replace('#include <specularmap_fragment>','#include <specularmap_fragment>\n specularStrength*=mix(.065,.95,clamp(f,0.,1.))+damp*.3;')
+   .replace('#include <opaque_fragment>',`if(pane>.5){
+     vec3 view=normalize(vViewPosition);
+     float skin=pow(1.-abs(dot(normal,view)),3.);
+     vec2 tile=floor(q*vec2(6.,4.));float tilt=fract(sin(dot(tile,vec2(12.9,78.2))+f)*437.5);
+     // vColor above one lights the lamp in the room, below it the room is asleep.
+     outgoingLight=room*vec3(.95,1.16,1.12)*vColor*1.95+(vec3(.014,.023,.038)*(.45+tilt*.7+q.y*.5)+vec3(.07,.1,.14)*skin*(.5+tilt))*(1.-.8*min(1.,vColor.r));
+    }else if(f>1.1){outgoingLight=diffuseColor.rgb*f+outgoingLight*.1;}
     else if(f>.45)outgoingLight+=diffuseColor.rgb*.45*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
     #include <opaque_fragment>`);
  };return m;

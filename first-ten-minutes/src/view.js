@@ -10,12 +10,13 @@ import {lightfield} from './lightfield.js';
 // The colours of each place. Blue hour outside, lamplight and one cold window
 // wall inside. lamps and up shape the baked lamplight, air the fog.
 const moods={
- ashgrove:{fog:0x1f3346,low:0x30505a,east:0xb06a3c,density:.026,air:[.4,.13,.55,.5],sun:0x9dbcf0,sunlight:1.45,hemi:[0x7898d0,0x2c2a34,.92],env:.42,lamps:2.9,up:3.1,lamp:1.25,exposure:1.16},
+ ashgrove:{fog:0x1f3346,low:0x30505a,east:0xb06a3c,density:.026,air:[.4,.13,.55,.5],sun:0x9dbcf0,sunlight:1.45,hemi:[0x7898d0,0x2c2a34,1.08],env:.46,lamps:2.9,up:3.1,lamp:1.25,exposure:1.27},
  yard:{fog:0x22344a,low:0x33505c,east:0xa8653c,density:.03,air:[.5,.13,.3,.5],sun:0xa3c0f2,sunlight:1.6,hemi:[0x7898d0,0x34303a,1.05],env:.45,lamps:3.1,up:3.1,lamp:1.3,exposure:1.18},
  revier:{fog:0x3c5058,low:0x4d5a58,east:0x53676a,density:.024,air:[1,.1,0,.1],sun:0xb9d2f5,sunlight:1.75,hemi:[0x9fb6d6,0x5a3f2c,.86],env:.4,lamps:1.5,up:0,lamp:1.2,exposure:1.14},
  hound:{fog:0x1b3138,low:0x35595c,east:0x2c4a4c,density:.047,air:[.62,.12,.1,.55],sun:0x9fc6d8,sunlight:.95,hemi:[0x6f98ac,0x24303a,.95],env:.34,lamps:2.7,up:3,lamp:1.25,exposure:1.2}
 };
-const gloom=new T.Color(0x1b3138),mix=(a,b,k)=>a+(b-a)*k;
+// Thin additive halos turn red in tone mapping unless they are paler than the flame.
+const pale=new T.Color(0xffd9a0);
 const v=new T.Vector3(),forward=new T.Vector3(),aim=new T.Vector3();
 function haloTexture(){
  return canvas(192,192,c=>{
@@ -100,7 +101,7 @@ export function createView(canvasNode){
   worlds[w.id]=w;
   w.flares=(w.lamps||[]).map(([x,y,z,lum,col])=>{
    const spread=w.room?2.06:4.6;
-   const glowball=glow(flare,col||0xffb565,spread,w.room?.56:.71);
+   const glowball=glow(flare,col===0x76dcff?col:new T.Color(col||0xffb565).lerp(pale,.35),spread,w.room?.56:.71);
    w.root.add(glowball);
    return {x,y,z,lum:lum??4,col:col??0xffb565,glowball,d:0};
   });
@@ -153,8 +154,8 @@ export function createView(canvasNode){
    lampglow.position.copy(palm.position).addScaledVector(forward,-.123);
    palm.intensity=(1.74+.11*Math.sin(time*8.46))*(world.room?1.12:.9);palm.color.set(vision>.45?0x68fffa:0xffae58);
    if(api.blaze){palm.intensity+=api.blaze*26;palm.color.set(0xffe2b0)}
-   palm.distance=3.05+api.blaze*8;lampglow.scale.setScalar(1.09+api.blaze*2.6);
-   lampglow.material.color.copy(palm.color);lampglow.visible=true;
+   palm.distance=3.05+api.blaze*8;lampglow.scale.setScalar(.86+api.blaze*2.6);
+   lampglow.material.color.copy(palm.color).lerp(pale,.5);lampglow.visible=true;
   }else {palm.intensity=0;lampglow.visible=false}
   let idx=0;
   aim.copy(focus).addScaledVector(forward,2.646);
