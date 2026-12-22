@@ -175,9 +175,9 @@ export function foes(audio){
   const V=.12,o={crowd:1,size:.97,breath:.1},ding=(d,n=76,v=.05)=>audio.toll(n,v,1.1,Math.max(0,d)),stick=(at,l=-24)=>hit('swing_heavy',l,{delay:Math.max(0,at-.12),rate:1.05});
   return {
    baton(times){fresh();list(times).forEach((at,i)=>{sing(i?55:52,.22,V*1.1,{...o,mouth:'eh',delay:Math.max(0,at-.14),slide:-3,rise:.03});stick(at);ding(at+.02,i?79:76)})},
-   // One note, for as long as he has breath.
-   song(length=2){length=one(length);fresh();sing(57,length,V*1.1,{...o,mouth:'ah',rise:.25,fall:.08,wobble:1.6});sing(64,length,V*.55,{...o,crowd:2,mouth:'oh',rise:.8,fall:.08})},
-   fortissimo(at){at=one(at);fresh();sing(45,at-.1,V*.8,{...o,mouth:'oo',slide:7,rise:at*.7,fall:.04});sing(57,.5,V*1.7,{...o,mouth:'ah',delay:at-.06,slide:-4,rise:.02});stick(at,-21);hit('hit_heavy',-24,{delay:at,rate:.8,echo:1});ding(at,64,.09)},
+   // One note, for as long as he has breath, and then the bell.
+   note(length=2){length=one(length);hit('hit_heavy',-24,{delay:length,rate:.9,echo:1});ding(length,69,.09);fresh();sing(57,length,V*1.1,{...o,mouth:'ah',rise:.25,fall:.08,wobble:1.6});sing(64,length,V*.55,{...o,crowd:2,mouth:'oh',rise:.8,fall:.08})},
+   forte(at){at=one(at);fresh();sing(45,at-.1,V*.8,{...o,mouth:'oo',slide:7,rise:at*.7,fall:.04});sing(57,.5,V*1.7,{...o,mouth:'ah',delay:at-.06,slide:-4,rise:.02});stick(at,-21);hit('hit_heavy',-24,{delay:at,rate:.8,echo:1});ding(at,64,.09)},
    hurt(heavy){cut();sing(heavy?50:53,heavy?.4:.24,V*1.3,{...o,mouth:'eh',slide:-6,rise:.015,rough:.4})},
    stagger(){cut();sing(52,.8,V*1.2,{...o,mouth:'oh',slide:-9,rise:.02,rough:.3});ding(.1,71)},
    phase(){cut();for(const n of [45,52,57])sing(n,2,V*.8,{...o,rise:.7,fall:.2,slide:2})},
@@ -203,7 +203,7 @@ export function foes(audio){
  const angel=()=>body(({fresh,sing,hit,cut})=>{
   const V=.09,grind=(d,l,v=.3)=>{audio.brush(260,l,v,Math.max(0,d),.5);audio.brush(1250,l,v*.35,Math.max(0,d),.7);audio.tone(92,v*.35,l,Math.max(0,d),'sawtooth',l*.5,1.25)},gong=(n,d,v=.1)=>{audio.toll(n,v,3,Math.max(0,d));audio.toll(n+12,v*.8,2.2,Math.max(0,d))},within=(from,l,v=1)=>{for(const n of [50,57,62])sing(n,l,V*v*.8,{crowd:2,mouth:'oo',size:.95,delay:from,rise:l*.8,fall:.06})};
   return {
-   blow(times){fresh();for(const at of list(times)){grind(at-.6,.55);gong(47,at);hit('hit_heavy',-22,{delay:at,rate:.65,echo:1})}},
+   bell(times){fresh();for(const at of list(times)){grind(at-.6,.55);gong(47,at);hit('hit_heavy',-22,{delay:at,rate:.65,echo:1})}},
    echo(times){fresh();for(const at of list(times)){within(Math.max(0,at-.7),.68);gong(52,at,.11);audio.brush(900,1.3,.25,at,.6)}},
    fall(at){at=one(at);fresh();grind(0,at*.5);within(at*.35,at*.62,1.3);audio.brush(420,.5,.4,at-.35,.6);gong(40,at,.12);hit('hit_heavy',-20,{delay:at,rate:.5,echo:1})},
    skin(){cut();grind(0,.8,.4);for(let i=0;i<6;i++)audio.tone(1900-140*i,.035,.4,i*.09,'triangle',.002,1.02);gong(59,.6,.05)},
