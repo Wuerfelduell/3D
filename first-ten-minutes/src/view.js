@@ -148,7 +148,7 @@ export function createView(canvasNode){
   if(portrait){
    palm.position.copy(camera.position).addScaledVector(forward,.93);
    palm.position.y+=.26;palm.position.x+=forward.z*.85;palm.position.z-=forward.x*.85;
-   palm.color.set(0xffcf9c);palm.intensity=7.5;palm.distance=5;lampglow.visible=false;
+   palm.color.set(0xffcf9c);palm.intensity=5.6;palm.distance=5;lampglow.visible=false;
   }else if(localHero?.lantern&&localHero.root.visible){
    localHero.lantern.getWorldPosition(palm.position);
    lampglow.position.copy(palm.position).addScaledVector(forward,-.123);
