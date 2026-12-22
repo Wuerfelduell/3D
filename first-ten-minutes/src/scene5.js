@@ -25,12 +25,12 @@ const wakes=[[26.3,1.65,17.7],[23.4,.9,13],50];
 export const gates={
  guard:[[10.9,1.65,15.8],[9.05,1.35,13.25],42],guardwon:[[11,1.55,15.2],[7.9,.85,12.9],44],guardlost:[[13.4,1.5,17.4],[9.2,1.4,11],50],
  eater:[[15.4,1.6,11.9],[19.16,1.3,10.8],44],eaterwon:[[17.2,1.5,9.9],[21.58,1,6.85],44],eaterlost:[[15.2,1.5,12.4],[19.6,1.2,6.6],50],
- angel:[[14.8,1.6,16.6],[13.96,1.65,11.77],48],angelwon:[[14.4,1.6,15.2],[14.57,1.4,7.27],44],angellost:wakes,
+ angel:[[14.8,1.6,16.6],[13.96,1.65,11.77],48],angelwon:[[14.6,1.95,18.1],[19.04,.45,16.6],46],angellost:wakes,
  miriam:[[14.2,1.6,10.9],[13.5,1.42,7.62],40],miriamwon:[[13.9,1.5,11],[12.8,1,7.24],46],miriamlost:wakes
 };
 export const poses={kind_streuner:'sit'};
 // Where the warder sinks down, and Miriam in front of her bell.
-const kneels=[7.7,12.9,1.1],spent=[11.4,7.7,1.5];
+const wreck=[[18.6,.006,15.9],-1.035],kneels=[7.7,12.9,1.1],spent=[11.4,7.7,1.5];
 const still={speed:0,stride:0,vision:0,look:0,talk:false,action:'idle',progress:.5,variant:0};
 const add=(stage,w,id,at,yaw,shade=true)=>{const a=createActor(id);if(shade)stage.shade(a.root);a.root.position.set(at[0],0,at[1]);a.root.rotation.y=yaw;w.root.add(a.root);a.update(0,{...still,time:0});return a};
 const creature=(stage,w,make,[x,z],yaw)=>{const g=make();g.root.position.set(x,.006,z);g.root.rotation.y=yaw;w.root.add(g.root);g.update(0,{kind:'rise',wind:.4,time:0,speed:0,stride:0,look:0});return g};
@@ -70,6 +70,8 @@ export function cast(stage,s,keep){
  }
  if(w.resonanzkammer?.ready){
   const v=w.resonanzkammer,g=stage.angel,here=stands(v,'angel'),[x,z]=plans5.resonanzkammer.at.angel;g.root.visible=here;block(v,'angel',here);if(here){g.root.position.set(x,.006,z);g.root.rotation.y=0}
+  // Beaten, she stays where she was dragged: in two halves beside the ring.
+  const lies=stage.wreck=done('bronzeengel_defeated');block(v,'wreck',lies);if(lies){g.root.visible=true;g.root.position.set(...wreck[0]);g.root.rotation.y=wreck[1]}
   const a=stage.vey,beaten=done('vey_beaten'),[u,q]=plans5.resonanzkammer.at.miriam;a.root.visible=done('case_05_showdown')&&(!closed||s.ending5==='c5_perfect');block(v,'miriam',a.root.visible&&!beaten);
   beaten?put(a,...spent):put(a,u,q,0);stage.kneeling=beaten;
   if(!stage.told){v.crack?.(closed&&done('case_05_showdown')?1:0);v.fall?.(closed&&s.ending5==='c5_good'?1:0);v.free?.(closed&&s.ending5==='c5_perfect'?1:0)}
@@ -77,7 +79,7 @@ export function cast(stage,s,keep){
 }
 // The last pictures: the bell bursts and lets the voices go, it lies in pieces, or it rings and nobody was there.
 function finish(stage,kind){
- const w=stage.view.worlds.resonanzkammer;stage.told={kind,t:0};stage.cracking=false;stage.angel.root.visible=false;
+ const w=stage.view.worlds.resonanzkammer;stage.told={kind,t:0};stage.cracking=false;stage.angel.root.visible=!!stage.wreck;
  const a=stage.vey;a.root.visible=kind==='perfect';put(a,...spent);stage.kneeling=true;
  w.crack(kind==='rung'?0:1);w.fall?.(kind==='broken'?1:0);w.free?.(0);w.eye(kind==='rung'?1:.15);
 }
@@ -102,7 +104,8 @@ export function frame(stage,dt,t,s,mode,focus,vision){
  if(w.id==='resonanzkammer'){
   const g=stage.angel,o=stage.told;
   if(o&&mode!=='ending'){stage.told=null;w.ring(0);w.eye(.3)}
-  if(g.root.visible){const {k,to}=seen(g,6,3.2);g.root.rotation.y+=turn(g.root.rotation.y,gate||k>.4?to:0)*(1-Math.exp(-step*1.4));g.update(step,{kind:'rise',wind:gate?1:.35+.5*k,time:t,speed:0,stride:0,look:0})}
+  if(stage.wreck)g.update(step,{kind:'down',wind:1,ash:1,time:t,speed:0,stride:0,look:0});
+  else if(g.root.visible){const {k,to}=seen(g,6,3.2);g.root.rotation.y+=turn(g.root.rotation.y,gate||k>.4?to:0)*(1-Math.exp(-step*1.4));g.update(step,{kind:'rise',wind:gate?1:.35+.5*k,time:t,speed:0,stride:0,look:0})}
   const a=stage.vey;if(a.root.visible)a.update(step,{...still,time:t,action:gate&&focus==='miriam'?'ready':'idle',pose:stage.kneeling?'kneel':gate&&focus==='miriam'?undefined:'sing'});
   if(mode==='talk'&&focus==='glocke5'){stage.burst=stage.cracking?(stage.burst||0)+step:0;if(stage.cracking){w.crack(1);w.ring(Math.max(0,.35-stage.burst*.1))}}
   else if(o){

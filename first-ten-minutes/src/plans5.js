@@ -86,6 +86,6 @@ export const foes5={
 };
 // Opponents who stand there before the fight: place, half width, height. And things of this case in older places.
 export const stands5={guard:['giesserei',.35,1.7],eater:['haus_vey',.6,1.4],angel:['resonanzkammer',.65,2.3],miriam:['resonanzkammer',.35,1.7]};
-export const things5={docks:[[50.22,12,50.9,12.6,.46,'nan_crate']],giesserei:[[2.7,9.3,3.6,11.7,.95]],ashgrove:[[35.3,28.9,36.9,29.9,.7,'washing'],[34.93,30.93,35.07,31.07,2,'washing'],[38.93,30.93,39.07,31.07,2,'washing'],[33.5,13.4,34.3,14,1.7,'easel']]};
+export const things5={docks:[[50.22,12,50.9,12.6,.46,'nan_crate']],giesserei:[[2.7,9.3,3.6,11.7,.95]],resonanzkammer:[[17.7,15,19.5,16.8,1.1,'wreck']],ashgrove:[[35.3,28.9,36.9,29.9,.7,'washing'],[34.93,30.93,35.07,31.07,2,'washing'],[38.93,30.93,39.07,31.07,2,'washing'],[33.5,13.4,34.3,14,1.7,'easel']]};
 // Facts of side stories that belong to this case in the notebook.
 export const side5={};

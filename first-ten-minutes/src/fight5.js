@@ -7,12 +7,12 @@ const teal=[.16,.95,.85],deep=[.08,.55,.6],white=[.75,1.15,1.1],amber=[1.05,.72,
 // A held note fills the room around its singer until it is cut off.
 function chant(s,bout,f,k,color){
  const m=bout.def.moves[k],{from,radius}=m.song;let shut=0;
- s.air.field({reach:radius,color,at:()=>{const on=f.state===k&&f.t<m.hits.at(-1)[1];if(!on)shut+=.12;if(shut>1)return null;return [f.x,f.z,0,(.07+.15*ramp(0,from,f.t)+.03*Math.sin(f.t*9))*(1-shut)]}});
+ s.air.field({reach:radius,color,at:()=>{const on=f.state===k&&f.t<m.hits.at(-1)[1];if(!on)shut+=.12;if(shut>1)return null;return [f.x,f.z,0,(.05+.11*ramp(0,from,f.t)+.025*Math.sin(f.t*9))*(1-shut)]}});
 }
 // Rings run over the floor exactly as fast as the rules say.
 function rings(s,bout,color){
  const out=new Set();
- return r=>{if(out.has(r))return;out.add(r);for(const lag of [0,.35])s.air.follow({color,at:()=>{if(!bout.rings.includes(r)&&r.r>=r.max-.05)return null;const q=Math.max(.05,r.r-lag);return [r.x,r.z,0,(lag?.16:.5)*(1-ramp(r.max*.75,r.max,r.r))*(r.done?.55:1),q]}})};
+ return r=>{if(out.has(r))return;out.add(r);for(const lag of [0,.35])s.air.follow({color,at:()=>{if(!bout.rings.includes(r)&&r.r>=r.max-.05)return null;const q=Math.max(.05,r.r-lag);return [r.x,r.z,0,(lag?.3:.85)*(1-ramp(r.max*.75,r.max,r.r))*(r.done?.55:1),q]}})};
 }
 const voiceOf=(ctx,name)=>{const all=ctx.voices.foes(ctx.audio),cry=all[name]();ctx.throats.push(cry);return cry};
 export const styles={
