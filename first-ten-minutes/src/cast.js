@@ -96,7 +96,7 @@ const temper={player:{slant:-.2},holt:{slant:-.5,smile:.25},marlowe:{slant:-.45,
  souffleur:{slant:.8,up:.35,smile:-.2,nerves:.8,stoop:1.6},diva:{slant:-.1,up:.3,smile:-.15},maskenmacher:{slant:.1,smile:-.1,stoop:.4},uhrmacherin:{slant:-.2,up:.2,smile:.6,stoop:2.4},crabb:{slant:.25,up:.6,smile:.2,nerves:.4},lehrling:{slant:.3,up:.6,smile:.4},turmwaechter:{slant:.7,smile:-.4,stoop:3.4},gaswerker:{slant:.3,up:.2,smile:.1,stoop:1.2},astronom:{slant:-.2,up:.4,smile:-.25,stoop:2,nerves:.3},
  brannock:{slant:-.35,smile:-.2,stoop:1.4},oda_vey:{slant:1.1,up:.3,smile:-.35,stoop:1.6},lilian_echo:{slant:.45,up:.45,smile:.15},nachtwaechter:{slant:.4,up:.2,smile:.1,stoop:2.4},waescherin:{slant:.4,up:.2,smile:.1},kaminkehrer:{slant:.1,up:.6,smile:.7},kind_streuner:{slant:-.3,up:.2,smile:-.1,nerves:.4},kuenstler:{slant:.8,up:.2,smile:-.3,stoop:1.2},
  halloway:{slant:.75,up:.2,smile:-.5,nerves:1,stoop:1.6},elias:{slant:.8,smile:-.4,stoop:1.6},rook:{up:.2,smile:.2},pimm:{up:.4,smile:.4},barnaby:{slant:.4,stoop:1},pip:{up:.4,smile:.6}};
-Object.assign(temper,{finch:{slant:.95,up:.4,smile:-.35,nerves:.7,stoop:2},erbe:{slant:.15,up:-.1,smile:-.3},matrose:{slant:-.35,up:.1,smile:-.1,stoop:1.6},sufragette:{slant:-.45,up:.35,smile:.15},rattenfaenger:{slant:.55,up:.3,smile:.3,stoop:2}});
+Object.assign(temper,{finch:{slant:.95,up:.4,smile:-.35,nerves:.7,stoop:2},erbe:{slant:.15,up:-.1,smile:-.3},matrose:{slant:-.35,up:.1,smile:-.1,stoop:1.6},sufragette:{slant:-.2,up:.4,smile:.25},rattenfaenger:{slant:.55,up:.3,smile:.3,stoop:2}});
 for(const m of Object.values(temper))m.stoop??=0;
 // Gestures while talking. A hand: side (0 both), place, finger direction, turn.
 const open=[.3,1.13,.33],talks={
@@ -141,9 +141,9 @@ const open=[.3,1.13,.33],talks={
  gaswerker:[{hands:[[1,[.3,1.14,.34],[.25,.1,1],1.2]],up:.6,s:1},{hands:[[-1,[.2,1.02,.36],[-.1,-.7,.7],0]],slant:-.6,s:-1},{hands:[[-1,[.1,1.4,.27],[-.65,.65,-.05],.9]],slant:.4,tilt:.05,s:-1}],
  astronom:[{hands:[[-1,[.24,1.62,.34],[.0,.95,.3],0]],up:1,s:-1},{hands:[[0,[.3,1.2,.32],[.35,.4,.9],1.2]],up:.6,slant:.3},{hands:[[1,[.09,1.5,.24],[-.5,.8,-.1],0]],slant:-.5,tilt:-.06,s:1}],
  // Case 7. Edmund does not get up for anyone, Jasper shows what he plays.
- finch:[{hands:[[-1,[.03,1.5,.225],[-.45,.85,-.15],.2]],slant:.4,tilt:.06,s:-1},{hands:[[-1,[.31,1.13,.33],[.3,.15,1],1.2]],up:.9,s:-1},{hands:[[-1,[.17,1.33,.36],[-.1,.75,.6],.2]],up:.6,slant:.5,tilt:-.05,s:-1}],
+ finch:[{hands:[[-1,[.105,1.42,.2],[-.6,.76,-.12],.5]],slant:.4,tilt:.06,s:-1},{hands:[[-1,[.31,1.13,.33],[.3,.15,1],1.2]],up:.9,s:-1},{hands:[[-1,[.17,1.33,.36],[-.1,.75,.6],.2]],up:.6,slant:.5,tilt:-.05,s:-1}],
  erbe:[{hands:[[-1,[.44,.98,.34],[.45,.2,.9],1.2]],up:.5,s:-1},{hands:[[-1,[.2,1.02,.42],[.0,.35,.95],.3]],slant:-.6,s:-1},{hands:[[-1,[.4,.9,.36],[.4,-.3,.85],.6]],up:.3,tilt:-.08,smile:.4,s:-1}],
- matrose:[{hands:[[-1,[.24,1.24,.38],[-.05,.35,.95],.2]],slant:-.3,s:-1},{hands:[[1,[.32,1.13,.33],[.3,.1,1],1.2]],up:.6,s:1},{hands:[[1,[.14,1.46,.27],[-.55,.75,-.05],.3]],slant:.3,tilt:-.06,s:1}],
+ matrose:[{hands:[[-1,[.24,1.24,.38],[-.05,.35,.95],.2]],slant:-.3,s:-1},{hands:[[1,[.32,1.13,.33],[.3,.1,1],1.2]],up:.6,s:1},{hands:[[1,[.135,1.415,.235],[-.6,.76,-.1],.5]],slant:.3,tilt:-.06,s:1}],
  sufragette:[{hands:[[-1,[.2,1.3,.42],[.02,.6,.8],.9]],up:.4,slant:-.3,s:-1},{hands:[[-1,[.3,1.54,.3],[.1,.98,.12],.5]],slant:-.7,s:-1},{hands:[[-1,[.38,1.18,.36],[.45,.2,.85],1.1]],up:.8,s:-1}],
  rattenfaenger:[{hands:[[-1,[.015,1.475,.23],[.0,-.6,.8],0],[1,[.05,1.405,.3],[-.75,.5,.2],.6]],up:.6,slant:.3,s:1},{hands:[[1,[.34,1.16,.33],[.35,.2,.95],1.2]],up:.7,smile:.3,s:1},{hands:[[-1,[.3,1.2,.4],[.2,.55,.8],0]],slant:.5,tilt:.07,s:-1}],
  holt:[{hands:[[1,[.3,1.16,.33],[.25,.12,1],1.3]],up:.6,smile:.4,s:1},{hands:[[1,[.19,1.32,.36],[-.1,.5,1],0]],slant:-.4,s:1},{hands:[[1,[.17,1.05,.24],[-.85,-.1,.3],0]],smile:.3,s:1}]
@@ -172,7 +172,7 @@ const rests={
  astronom:{1:[[.15,1.21,.24],[-.8,.4,.0],1.3]},
  finch:{1:[[.075,1.15,.245],[-.96,.14,-.06],1.45],[-1]:[[.03,1.21,.27],[-.75,.55,.05],.9]},
  erbe:{[-1]:[[.35,.725,.23],[-.05,-.3,.95],.35]},
- matrose:{1:[[.2,1.0,.2],[-.6,-.75,.15],.7],[-1]:[[.14,1.1,.29],[-.6,.25,.7],.3]},
+ matrose:{1:[[.262,.99,.165],[-.28,-.93,.12],1.25],[-1]:[[.14,1.1,.29],[-.6,.25,.7],.3]},
  sufragette:{1:[[.075,1.17,.235],[-.96,.14,-.06],1.45],[-1]:[[.25,1.12,.34],[.1,.4,.9],1.1]},
  rattenfaenger:{[-1]:[[.12,1.16,.27],[-.62,.75,.12],.2],1:[[.24,1.02,.17],[-.45,-.85,.2],.5]}
 };

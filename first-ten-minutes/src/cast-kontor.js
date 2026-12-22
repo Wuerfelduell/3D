@@ -1,7 +1,7 @@
 // The people of case 7: Thorne's office, the docks and the lane before the
 // orphanage. Clothes, hair and what they carry follow the original portraits.
 import {PI,sin,cos,tau,abs,max,min,exp,shade,brass,gilt,bronze,iron,pewter,cloth,leather,tweed,mix,ramp,vec} from './cast-mesh.js';
-import {strap,button,strip,wrist,place,count,soil,grain,sleeve,flesh,belt} from './cast-outfit.js';
+import {muffler,strap,button,strip,wrist,place,count,soil,grain,sleeve,flesh,belt} from './cast-outfit.js';
 import {strand,whorl} from './cast-heads.js';
 import {ruffle,shirtcollar,beard,moustache} from './cast-harbour.js';
 import {neckcloth,nest,braces} from './cast-north.js';
@@ -33,8 +33,8 @@ function sling(c,g,front,[x,top,deep],back,color,o,thick,n=26){
  c.grid(n,5,(j,i)=>rings[j][i],color,false,false);
 }
 // Wide lapels of a heavy coat.
-function lapels(c,g,color,{low=1.16,from=.16,wide=.4,o=.012}={}){
- c.bind(c.chest);
+function lapels(c,b,g,color,{low=1.16,from=.16,wide=.4,o=.012}={}){
+ c.bind(b.chest);
  for(const s of [-1,1])c.grid(8,5,(j,i)=>{const h=j/8,t=i/5,notch=j===6?.78:1,q=g.at(s*(from+.4*h**1.1+t*(wide*.45+wide*.62*h)*notch),mix(low,1.502,h)+t*.028*h,o+.017*sin(PI*min(1,t*.95+.14)));q.push([.65,.95,1.02,1.05,1.12,1.22][i]);return q},color,false,s<0);
 }
 // A collar that stands up at the back and rolls over in front.
@@ -90,7 +90,7 @@ function matrose(c,p,b,g){
  arms(c,p,b,[-1,1]);const navy=p.outer,wool=tweed(p.linen);
  // Jersey with a rolled neck, over it the brown scarf his wife knitted.
  for(let k=0;k<3;k++){c.bind(b.chest);c.pipe(Array.from({length:19},(_,i)=>{const a=tau*i/18;return [(.064-.002*k)*sin(a),1.5+.016*k-.016*max(0,cos(a)),(.063-.002*k)*cos(a)-.001,.0105,i%2?1.05:.8]}),.0105,shade(wool,.9+.1*k),5,false)}
- collar(c,navy,{r:1.12,high:1.572,open:.62,lift:.012});c.chest=b.chest;lapels(c,g,p.edge,{low:1.2,from:.2,wide:.5,o:.018});
+ collar(c,navy,{r:1.12,high:1.572,open:.62,lift:.012});lapels(c,b,g,p.edge,{low:1.2,from:.2,wide:.5,o:.018});
  const scarf=tweed(p.scarf);c.bind(b.chest);
  for(let k=0;k<2;k++)c.pipe(Array.from({length:17},(_,i)=>{const a=tau*i/16+k;return [(.073+.006*k)*sin(a),1.496+.022*k-.03*max(0,cos(a)),(.072+.006*k)*cos(a)-.002,.0155+.003*sin(a*4+k),.84+.2*sin(a*5+k)]}),.0155,shade(scarf,.85+.16*k),6,false);
  strap(c,g,[[.05,1.5,.02],[.03,1.41,.027],[-.05,1.3,.027],[-.03,1.2,.025]],scarf,.024,.007,10);strap(c,g,[[-.05,1.5,.017],[-.03,1.41,.022],[.05,1.33,.022]],shade(scarf,.75),.018,.006,7);
@@ -150,7 +150,7 @@ function rosehat(c,p,b){
 // ---- Jasper Reed, rat catcher -------------------------------------------------------
 function rattenfaenger(c,p,b,g){
  arms(c,p,b,[-1,1]);const hide=leather(0x5b3a22),old=leather(0x442a1a);
- neckcloth(c,p,b,g,tweed(p.scarf),{turns:3,r:.065,thick:.0165,ends:.24});collar(c,p.edge,{r:1.2,high:1.565,open:.68,lift:.008});belt(c,p,b,g);
+ muffler(c,p,b,g);collar(c,p.edge,{r:1.2,high:1.565,open:.68,lift:.008});belt(c,p,b,g);
  // Patches in three colours, all sewn by himself.
  c.bind(b.chest);
  for(const [a,y,t,w] of [[-.8,1.2,0x59604a,.11],[.92,1.1,0x6e4632,.12],[2.7,1.2,0x59604a,.13]]){c.grid(3,3,(j,i)=>{const r=g.at(a+i*w,y+j*.034,.0085);r.push(1);return r},tweed(t),false,false);for(let k=0;k<4;k++)c.pipe([g.at(a+k*w,y-.006,.0095),g.at(a+k*w+.02,y+.011,.0095)],.0015,cloth(0xb9a57c),3)}
@@ -164,7 +164,7 @@ function rattenfaenger(c,p,b,g){
  const n=count(c),fur=tweed(0x6b5d50),pink=shade(0xc08a7c,1,.6);
  c.body([[-.03,.022,.022],[0,.0215,.0215],[.022,.0155,.0155],[.04,.0085,.0085],[.047,.004,.004]],fur,9);c.ball(0,.0485,0,.0042,.0036,.0042,pink,6,4);
  for(const s of [-1,1]){c.ball(s*.0165,.004,.0165,.0098,.0098,.0035,pink,7,4);c.ball(s*.0115,.024,.0095,.0033,.0033,.003,shade(0x0d0c10,1,.1,.2),6,4);for(let k=0;k<2;k++)c.pipe([[s*.006,.042,.0],[s*.03,.045+.006*k,.004-.01*k]],.0007,shade(0xd9d2c0),3)}
- place(c,n,[.06,1.315,-.2],[-.95,2.5,0]);
+ place(c,n,[.052,1.303,-.202],[-.8,2.5,0]);
  // Traps' keys and a brass bell at the belt.
  c.bind(b.waist);const q=g.at(-.62,1.0,.035);c.body([[-.07,.024,.024],[-.066,.026,.026],[-.05,.019,.019],[-.026,.015,.015],[-.012,.01,.01],[-.008,.003,.003]].map(([y,r,d])=>[q[1]+y,r,d,q[2],q[0]]),j=>j===1?gilt:brass,11,null,false);c.ball(q[0],q[1]-.07,q[2],.006,.008,.006,iron,6,4);c.pipe([[q[0],q[1]-.008,q[2]],[q[0],q[1]+.03,q[2]-.008]],.003,old,4);
  for(let k=0;k<3;k++){const v=g.at(.72+.13*k,1.02,.03);c.pipe([v,[v[0]+.006,v[1]-.05,v[2]+.008],[v[0]+.012*sin(k*4),v[1]-.12,v[2]+.01],[v[0]+.02*sin(k*3+1),v[1]-.19-.02*k,v[2]+.012]].map((w,i)=>[...w,.0046*(1-.24*i)]),.004,shade(0xa98a78,.9+.1*k,.8),5)}
@@ -176,7 +176,13 @@ function rattenfaenger(c,p,b,g){
 }
 
 export const kontor={finch,erbe,matrose,sufragette,rattenfaenger};
+// Closes the hollow between the neck and the back of the head, which opens up when a head hangs.
+function nape(c,p,b,g){
+ c.bind(b.head);const fore=p.crane||0,sink=p.sink||0,k=p.lady?.86:p.old?.95:1;
+ c.grid(3,14,(j,i,u)=>{const a=mix(1.45,tau-1.45,u),t=j/3,e=ramp(0,.3,min(u,1-u)),n=[.05*k*sin(a),1.552-sink*.65,.05*k*cos(a)-.001+fore*.65],top=[.047*k*sin(a),1.6-sink,.049*k*cos(a)+.001+fore],q=g.at(a,1.622,-.003).map((v,m)=>m<3?mix(top[m],v,e):v);return [...n.map((v,m)=>mix(v,q[m],t**(m===1?1:.8))),mix(.8,.5,t),b.chest.index,.35*(1-t)]},flesh(p,.84),false,false);
+}
 export function kontorwear(c,p,b,f,g){
+ nape(c,p,b,g);
  if(p.dock==='finch')quill(c,b,g);
  if(p.dock==='matrose')pipe(c,b,f,g);
  if(p.dock==='sufragette')rosehat(c,p,b);
@@ -186,7 +192,7 @@ export const kontorWigs={
  // What is left stands off both sides of the head, three hairs are laid across the top.
  finch(o){
   const {rnd,tint,lock}=o;
-  for(let r=0;r<5;r++)for(let i=0;i<17;i++){const a=mix(1.36,tau-1.36,(i+.5*(r%2))/16.5),k=turn(a),side=exp(-(((abs(k)-1.95)/.5)**2)),y=1.752-.026*r-.022*(1-ramp(1.4,2,abs(k))),d=(.12+.3*rnd())*(k<0?-1:1)*(.4+side),q=.009+.026*side*(.55+.8*rnd());
+  for(let r=0;r<5;r++)for(let i=0;i<17;i++){const a=mix(1.36,tau-1.36,(i+.5*(r%2))/16.5),k=turn(a),side=exp(-(((abs(k)-1.95)/.5)**2)),y=1.752-.026*r-.022*(1-ramp(1.4,2,abs(k))),d=(.12+.3*rnd())*(k<0?-1:1)*(.4+side),q=.009+.033*side*(.5+.9*rnd());
    lock([[k,y,.0025],[k+d*.35,y-.004+.012*side,q*.65],[k+d*.8,y-.02+.018*side*rnd(),q],[k+d*1.25,y-.046+.03*side*(rnd()-.3),q*(.9+.7*side*rnd())]],.0125,tint(),.006,5)}
   for(let i=0;i<5;i++){const h=i/4;lock([[-1.5,1.742+.03*h,.003],[-1,1.772+.024*h,.004],[-.2,1.788+.016*h,.004],[.7,1.782+.02*h,.004],[1.2+.2*sin(i*3),1.756+.03*h,.006]],.0021,.95,.0012,9)}
   for(const [a,e] of [[.35,.9],[-.2,-.75],[2.6,2.1]])lock([[a,1.8,.0],[mix(a,e,.4),1.806,.018],[e,1.798,.03]],.003,1,.0014,5);
@@ -195,13 +201,13 @@ export const kontorWigs={
  // Parted in the middle once, then slept on.
  erbe(o){
   const {c,g,base,rnd,tint,lock}=o;whorl(c,g,base,16,.012,.014);
-  for(let r=0;r<3;r++)for(let i=0;i<15;i++){const a=mix(1.02,tau-1.02,(i+.5*(r%2))/14.5),k=turn(a),y=1.796-.042*r,back=abs(k)>1.8,e=back?1.585-.012*rnd():1.672-.03*rnd(),d=.28*(rnd()-.5),q=.021+.01*rnd();
-   lock([[k,y,.006],[k+d*.3,mix(y,e,.3),q],[k+d*.8,mix(y,e,.72),q*.9],[k+d*1.3,e,q*(.6+.7*rnd())]],.0175,tint(),.0085,5)}
+  for(let r=0;r<3;r++)for(let i=0;i<15;i++){const a=mix(1.02,tau-1.02,(i+.5*(r%2))/14.5),k=turn(a),y=1.796-.042*r,back=abs(k)>1.8,e=back?1.562-.018*rnd():1.655-.035*rnd(),d=.28*(rnd()-.5),q=.021+.01*rnd();
+   lock([[k,y,.006],[k+d*.3,mix(y,e,.3),q],[k+d*.9,mix(y,e,.7),q*1.05],[k+d*.5,mix(y,e,.88),q*.8],[k+d*1.4,e,q*(.7+.9*rnd())]],.0168,tint(),.0085,5)}
   for(const s of [-1,1])for(let i=0;i<8;i++){const h=i/7,p0=-.12+s*.03,e=s*mix(.62,1.35,h);lock([[p0,1.76+.045*h,.008],[mix(p0,e,.35),1.792+.012*h,.031+.006*rnd()],[mix(p0,e,.75),1.768+.01*h-.01*rnd(),.034],[e,1.722-.012*(1-h)-.02*rnd(),.022],[e+s*.1,1.694-.02*rnd(),.02+.012*rnd()]],.015,tint()*1.06,.0085,7)}
   // Two strands that always fall into his eyes.
   for(const [a,e,l] of [[-.05,.24,.058],[-.18,-.44,.05],[.04,.4,.04]])lock([[a,1.785,.012],[mix(a,e,.4),1.774,.03],[mix(a,e,.8),1.752-l*.5,.024],[e,1.75-l,.012]],.0095,1.1,.006,6);
   for(let i=0;i<4;i++){const a=-.2+i*.055;lock([[a,1.797,.004],[a+.02,1.782,.014],[a+.06*(i-1),1.76,.018],[a+.12*(i-1),1.738,.008]],.0125,tint(),.006,5)}
-  nest(c,base,rnd,tint,7,.028,.008);
+  nest(c,base,rnd,tint,5,.022,.005);
  },
  matrose(o){
   const {rnd,tint,lock}=o;for(let r=0;r<2;r++)for(let i=0;i<13;i++){const a=mix(1.25,tau-1.25,(i+.5*r)/12.5),k=turn(a),y=1.715-.03*r,d=.24*(rnd()-.5),q=.014+.012*rnd();lock([[k,y,.004],[k+d*.5,y-.024,q],[k+d,y-.055,q],[k+d*1.4,y-.078-.02*rnd(),q*.8]],.0155,tint(),.0075,5)}
@@ -210,7 +216,7 @@ export const kontorWigs={
  // Pinned up in a hurry under the hat.
  sufragette(o){
   const {c,base,rnd,tint,lock}=o;
-  for(const s of [-1,1])for(let r=0;r<2;r++)for(let i=0;i<7;i++){const h=i/6;lock([[s*mix(.12,.8,h),1.757,.004],[s*mix(.55,1.1,h),1.73-.012*r,.009+.004*r],[s*mix(1.05,1.5,h),1.704-.016*r-.012*h,.021],[s*mix(1.75,2.05,h),1.682-.012*r,.02],[s*mix(2.6,2.85,h),1.664-.008*r,.018]],.0145,tint(),.0085,7)}
+  for(const s of [-1,1])for(let r=0;r<2;r++)for(let i=0;i<7;i++){const h=i/6;lock([[s*mix(.12,.8,h),1.757,.004],[s*mix(.55,1.1,h),1.73-.012*r,.009+.004*r],[s*mix(1.05,1.5,h),1.7-.018*r-.012*h,.029-.004*h],[s*mix(1.75,2.05,h),1.68-.014*r,.028],[s*mix(2.6,2.85,h),1.664-.008*r,.018]],.0145,tint(),.0085,7)}
   for(let r=0;r<2;r++)for(let i=0;i<9;i++){const a=PI+(i-4)*.32;lock([[a,1.765-.02*r,.004],[a+(PI-a)*.2,1.735-.02*r,.013],[a+(PI-a)*.55,1.7-.012*r,.02],[a+(PI-a)*.8,1.675,.018]],.0155,tint(),.007,4)}
   for(let i=0;i<9;i++){const a=PI+(i-4)*.27;lock([[a,1.605,.004],[a*.6+PI*.4,1.632,.014],[PI+(i-4)*.05,1.67,.018]],.0145,tint(),.006,4)}
   const y=1.668,z=-.138;for(let i=0;i<14;i++){const a=i*tau/14;strand(c,[[.004,.016],[.026,.026],[.045,.014],[.034,-.014]].map(([r,q],k)=>vec(r*cos(a+k*.55),y+r*.92*sin(a+k*.55),z-q)),.0155,.0085,shade(base,tint()),5,q=>vec(q.x,q.y-y,q.z-z-.01))}
