@@ -74,3 +74,15 @@ The second pair was taken a few minutes later under more load, so compare only w
 ### The Ermittler as hero
 
 2026-12-22, about 01:10, three runs each in turn at 1152x648 with the same frozen pose: the knight took 22.1 to 22.2 ms, the Ermittler 21.6 to 21.8 ms. Twelve simulated fights with fixed random numbers ended the same for both heroes.
+
+### The new arenas
+
+2026-12-22, about 01:20, three runs each in turn at 1152x648, same frozen pose, Ermittler as hero:
+
+| Version | Median |
+| --- | --- |
+| Arena of 2026-12-21 | 17.5 to 17.6 ms |
+| New ruins | 17.3 to 17.8 ms |
+| Schwellenring | 17.5 to 17.7 ms |
+
+As delivered, the new arenas were about 2 ms slower than the old one. Drawing the fighters first, then the arena, the inlays, the floor and the background, and leaving the flat inlays out of the mirror saved that again. Six simulated fights with fixed random numbers ended the same in both arenas, and one full fight in each was played by the bot with every picture drawn, without graphics errors.

@@ -10,9 +10,8 @@ One look, two arenas: `ruins` (the cathedral court, golden evening) and `schwell
 | `<name>/arena.json` | Sizes, fires and camera obstacles, same format as before |
 | `tiles.jpg` | Four tiling surfaces under each other: wall, carved stone, floor, grain. Red and green are the slope, blue the brightness, so one read per pixel is enough |
 | `arena-look.js` | The two materials (stone and floor) for three.js. `dressArena()` puts them on the loaded model |
-| `game.patch` | What has to change in the game to use this. From the repository root: `git apply ashen-vigil/asset-sources/arena/game.patch` |
-| `preview/` | Pictures. `schwellenring-*` and `ruins-low.jpg` are from the game with the patch applied, `arena-*` show the arena of 2026-12-21 |
-| `arena.glb`, `arena.json`, `sky.jpg` | The arena of 2026-12-21, used by the game until the patch is in. Its scripts are in commit 0aeb998 |
+| `preview/` | Pictures. `schwellenring-*` and `ruins-low.jpg` are from the game, `arena-*` show the arena of 2026-12-21 |
+| `arena.glb`, `arena.json`, `sky.jpg` | The arena of 2026-12-21, no longer used by the game, except `sky.jpg`. Its scripts are in commit 0aeb998 |
 
 Rebuild: `python src/textures.py tiles`, then `python src/build.py ruins` or `schwellenring` (about 35 s, `--draft` is faster). Needs numpy and pillow. Only the statue is made in Blender: `blender --background --factory-startup -t 4 --python src/statue_blender.py` writes `src/statue.npz`.
 
@@ -21,18 +20,18 @@ Rebuild: `python src/textures.py tiles`, then `python src/build.py ruins` or `sc
 - `build.py` stops above 190,000 triangles, and nothing may stand inside the 18 m circle.
 - `arena-look.js` only adds the first two point lights of the scene per pixel. These must be the ones that move (`bossLight`, `flash`).
 
-## What the patch does
+## How the game uses it
 
-Written for commit ae69808 of `claude/ashen-vigil`.
+In `src/world.js`, since 2026-12-22.
 
-- `ARENA` at the top of `world.js` picks the arena. `MOOD` holds its light, haze and second phase. It is set to `ruins`, change it to `schwellenring` for the new place.
+- `ARENA` at the top of `world.js` picks the arena. `MOOD` holds its light, haze and second phase. It is `ruins` unless the address has `?arena=schwellenring`.
 - `dressArena()` replaces the Lambert switch, the floor material and `#contactPrint` for the arena. The fighters keep `lightByFire`.
 - `LIGHT_gas_*` empties mark the middle of the lamp glass, 2.94 m up. They get a soft amber glow instead of an open flame.
 - The Schwellenring sky has a moon behind violet clouds. Winding tower, chimneys, station and viaduct are in the model, so the painted towers are left out.
 
 ## Cost
 
-Drawn without a graphics chip (SwiftShader, 4 cores), so only the comparison counts. Milliseconds per million pixels of the main picture, median of 12, old and new in turns, commit ae69808 with the old arena against the patch with the Schwellenring:
+Drawn without a graphics chip (SwiftShader, 4 cores), so only the comparison counts. Milliseconds per million pixels of the main picture, median of 12, old and new in turns, commit ae69808 with the old arena against the new version with the Schwellenring:
 
 | View | Before | After |
 | --- | --- | --- |
@@ -41,4 +40,4 @@ Drawn without a graphics chip (SwiftShader, 4 cores), so only the comparison cou
 | South | 172 | 127 |
 | Low over the floor | 237 | 183 |
 
-Triangles for a whole frame with shadow and mirror rose from about 340,000 to about 410,000. Timing on the Intel UHD 620 is still open.
+Triangles for a whole frame with shadow and mirror rose from about 340,000 to about 410,000. Timing on the Intel UHD 620 is in `COMPARISON.md`.
