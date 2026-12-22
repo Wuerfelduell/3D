@@ -3,7 +3,8 @@
 import {db,choose,has,sources,certain,newCase} from './case.js';
 import {arrivals4,doors4,side4} from './plans4.js';
 import {arrivals5,doors5,side5} from './plans5.js';
-export const lastCase=5;
+// Counts up by itself as soon as Marlowe has the next file.
+export const lastCase=db.dialogues.marlowe.nodes.brief_05?5:4;
 export const chapter=s=>{for(let n=lastCase;n>1;n--)if(s.flags.includes('briefed_0'+n))return n;return 1};
 // Cases are numbered from 1. The first ending is s.ending, the second s.ending2, and so on.
 export const caseNumber=id=>+(/^case_0(\d)$/.exec(id)?.[1]||0);

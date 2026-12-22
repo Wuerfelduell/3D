@@ -9,7 +9,7 @@ export const skills={
  good:{miss:.04,greed:.12,jitter:.035,lamp:.7,parry:.5}
 };
 // What a careful investigator carries at that point of the story.
-export const kits={hound:{verband:3},warden:{verband:3,bannsalz:3},zealots:{verband:5,tonikum:1},rook:{verband:3,tonikum:1},gasgeist:{verband:3},guard:{verband:3},masked:{verband:3},felix:{verband:4,tonikum:1}};
+export const kits={hound:{verband:3},warden:{verband:3,bannsalz:3},zealots:{verband:5,tonikum:1},rook:{verband:3,tonikum:1},gasgeist:{verband:3},clockguard:{verband:3},masked:{verband:3},felix:{verband:4,tonikum:1}};
 export function play(kind,skill,{seed=1,lore=true,items={verband:3},limit=400,obey=false}={}){
  const r=rnd(seed),how=skills[skill],log=[];
  const b=new Bout({kind,...arenas[kind],items:{...items},lore,random:r,event:(k,v)=>log.push([k,v,b?.time])});
@@ -32,7 +32,7 @@ export function play(kind,skill,{seed=1,lore=true,items={verband:3},limit=400,ob
   // Gas burns while it gathers. The careful ones step back first.
   if(kind==='gasgeist'&&how.lamp&&p.nerve>36&&threatened&&m.fuel&&d>(how.miss<.2?2.4:1)&&d<6&&m.hits[f.hit][0]-f.t>.35&&r()<how.lamp*dt*2)b.press('lamp');
   // Around the back of the clockwork guard while it jams.
-  if(kind==='guard'&&(f.state==='open'||f.state==='stagger')&&how.miss<.2&&lore&&d<2.6&&Math.abs(wrap(heading(f,p)-f.yaw))<1.9){const s=wrap(heading(f,p)-f.yaw)<0?-1:1;x=Math.cos(to)*-s*.9+Math.sin(to)*.35;z=-Math.sin(to)*-s*.9+Math.cos(to)*.35;run=true}
+  if(kind==='clockguard'&&(f.state==='open'||f.state==='stagger')&&how.miss<.2&&lore&&d<2.6&&Math.abs(wrap(heading(f,p)-f.yaw))<1.9){const s=wrap(heading(f,p)-f.yaw)<0?-1:1;x=Math.cos(to)*-s*.9+Math.sin(to)*.35;z=-Math.sin(to)*-s*.9+Math.cos(to)*.35;run=true}
   if(threatened&&f.t>m.hits[f.hit][0]-.5&&!how.greed){x=z=0}
   // The choir strikes all around: get out of its reach, unless you only mash.
   if(threatened&&m.arc>3&&how.miss<1&&(fled===seen?away:(fled=seen,away=r()>how.miss))){x=-Math.sin(to);z=-Math.cos(to);run=true}

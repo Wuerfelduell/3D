@@ -126,7 +126,7 @@ test('An old save from the end of the second case goes on with the third',()=>{
 test('An old save from the end of the third case goes on with the fourth',()=>{
  // As the version with three cases left it: finished, and no fourth case begun.
  const s=thirdCase();s.flags.push('briefed_03','chapter_03','case_03_raid','case_03_closed','rook_arrested','epilogue3_seen');s.quests.case_03='done';s.ending3='c3_good';s.finish=true;for(const k of ['ending4','ending5'])delete s[k];
- const old=loadCase(JSON.stringify(s));assert.equal(old.finish,false);assert.equal(nextStep(old).target,'marlowe');assert.equal(old.ending5,null);
+ const old=loadCase(JSON.stringify(s));assert.equal(old.finish,false);assert.equal(nextStep(old).target,'marlowe');assert.equal(old['ending'+lastCase],null);
  assert.equal(talk(old,'marlowe').key,'brief_04');assert.equal(nextStep(old).target,'finish');
 });
 test('Every place of the second and third case can be reached on foot',async()=>{

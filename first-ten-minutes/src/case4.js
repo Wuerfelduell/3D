@@ -2,7 +2,7 @@
 // everything can be done earlier or skipped, except where the original asks
 // for proof.
 import {db,choose,has,sources,certain} from './case.js';
-import {partOf,partOfLink} from './case2.js';
+import {partOf,partOfLink,lastCase} from './case2.js';
 import {thirdCase} from './case3.js';
 // The evening after a well solved third case, for starting here directly.
 export function fourthCase(){
@@ -41,6 +41,7 @@ export function fourthStep(s,lang='de'){
  };
  const starling=()=>at('sternwarte','astronom',t('Bring Starling seine Splitter','Bring Starling his shards'),t('Er wartet unter der Kuppel neben dem Teleskop.','He is waiting under the dome beside the telescope.'));
  if(done('case_04_closed')){
+  if(done('epilogue4_seen')&&lastCase===4)return go('finish','','');
   if(s.items.sternsplitter>0&&active('starglass')&&!done('epilogue4_seen'))return starling();
   return done('epilogue4_seen')?at('revier','marlowe',t('Sprich mit Marlowe','Talk to Marlowe'),t('Sie hat eine neue Akte vor sich.','She has a new file in front of her.')):at('revier','marlowe',t('Berichte Marlowe','Report to Marlowe'),t('Sie wartet im Büro hinten rechts.','Her desk is at the back on the right.'));
  }
@@ -76,7 +77,7 @@ export function fourthStep(s,lang='de'){
  if(!have('hettie_gears')||!have('hettie_alibi')&&sources(s,'mask_maker').length===1||!s.quests.clockwork)return at('uhrturm','uhrmacherin',t('Sprich mit der Uhrmacherin Hettie','Talk to Hettie the clockmaker'),t('Ihre Werkbank steht in der Südwestecke. Frag nach dem Schlagwerk, nach Pell und nach dem Lärm in der Nacht.','Her bench is in the south-west corner. Ask about the chimes, about Pell, and about the noise at night.'));
  if(!have('tower_vial'))return at('uhrturm','vial',t('Sieh zwischen den Zahnrädern nach','Look between the gears'),t('Links vom Zifferblatt glimmt etwas im Räderwerk.','To the left of the dial, something glimmers in the works.'));
  if(active('clockwork')){
-  if(!done('clockwork_stopped'))return at('uhrturm','guard',t('Halt den Uhrwerkwächter an','Stop the clockwork guard'),t('Der Aufzugschlüssel sitzt im Rücken. Nach jedem Schlag stockt das Werk.','The winding key is in his back. After every blow the works jam.'));
+  if(!done('clockwork_stopped'))return at('uhrturm','clockguard',t('Halt den Uhrwerkwächter an','Stop the clockwork guard'),t('Der Aufzugschlüssel sitzt im Rücken. Nach jedem Schlag stockt das Werk.','The winding key is in his back. After every blow the works jam.'));
   return at('uhrturm','uhrmacherin',t('Sag Hettie, dass der Wächter stillsteht','Tell Hettie the guard has stopped'),t('Sie wartet an ihrer Werkbank.','She is waiting at her bench.'));
  }
  if(!linked('tower_lair'))return go('book',t('Wohin gehen die Stimmen?','Where do the voices go?'),t('Verbinde im Notizbuch den Weg unter dem Theater mit dem Schlagwerk.','In the notebook, connect the way below the theatre with the chimes.'));
@@ -89,7 +90,7 @@ export function fourthStep(s,lang='de'){
 // Before a fight: what the player should know, and what a win brings.
 export const notes4={
  gasgeist:(s,t)=>({gain:t('Verband +1','Bandage +1'),note:s.flags.includes('mott_valve_tip')?null:t('Aus dem Rohr strömt immer neues Gas. Mott oben am Kanaldeckel kennt das Ventil.','More and more gas streams from the pipe. Mott, up by the manhole, knows the valve.')}),
- guard:(s,t)=>({gain:t('Verbände +2','Bandages +2')}),
+ clockguard:(s,t)=>({gain:t('Verbände +2','Bandages +2')}),
  masked:(s,t)=>({gain:t('Ansehen +2 · Pells Maske · Verband +1','Standing +2 · Pell’s mask · Bandage +1'),note:t('Er liebt große Gesten. Wer sich davon nicht ablenken lässt, sieht jeden Stoß kommen.','He loves big gestures. Whoever keeps a cool head sees every thrust coming.')}),
  felix:(s,t)=>({note:certain(s,'vials_choir')?null:t('Fremde Stimmen umgeben ihn. Wer wüsste, wie die Phiolen und das Schlagwerk zusammenhängen, könnte sie durcheinanderbringen.','Stolen voices surround him. Whoever knew how the phials and the chimes belong together could throw them into disorder.')})
 };
@@ -116,4 +117,4 @@ export const talks4={
 // The closing screen of the case: [what comes next, what could have gone better].
 export const results4=(s,t,again)=>({4:()=>[t('Die Spur führt in die Glockengießerei Brannock.','The trail leads to the Brannock bell foundry.'),s.ending4==='c4_perfect'?'':
  ({c4_good:t('Manche Stimme kam nur als Krächzen zurück. Wer Glas und Uhr versteht, kann sie heil befreien.','Some voices came back only as a croak. Whoever understands glass and clock can free them whole.'),
-  c4_early:t('Die gestohlenen Stimmen blieben verschwunden.','The stolen voices were never found.'),c4_mask:t('Jonas Pell war unschuldig.','Jonas Pell was innocent.')}[s.ending4]||'')+again(4)]});
+  c4_early:t('Die gestohlenen Stimmen blieben verschwunden.','The stolen voices were never found.'),c4_mask:t('Jonas Pell war unschuldig.','Jonas Pell was innocent.')}[s.ending4]||'')+again(4),s.flags.includes('voices_returned')?t('Die Stimmen sind frei','The voices are free'):t('Fortsetzung folgt','To be continued')]});

@@ -23,12 +23,11 @@ export default {
   raw.maskenmacher.nodes.return.gives_items={tonikum:1};delete raw.astronom.nodes.return.gives_items;
   // Nothing croaks in the gas main here.
   raw.gaswerker.nodes.start.text='Ein alter Mann mit verbeultem Helm und einer Atemmaske um den Hals hockt neben einem Kanaldeckel. „Runter willst du? In die alten Gaskanäle? Da geht keiner mehr runter.“';
-  // The guard's key is in his back, and Hettie says so before anyone meets him.
   for(const n of raw.marlowe.start)if(/^epilogue4/.test(n.node))n.hide_if_flags=['epilogue4_seen'];
  },
  quests:'case_04 clockwork starglass masked_thief',encounters:'felix_fight gasgeist uhrwerkwaechter maskenspieler',items:'stimmphiole sternsplitter pells_maske',
  spots:{nordtor:'exit theater_door tower_door manhole playbill clockface',theater:'theater_out mirror_table prompter trapdoor trapdoor_down rack masked',
-  uhrturm:'tower_out cellar vial shards guard felix vials phiole',gaskanaele:'ladder to_theater to_tower wall gasgeist',sternwarte:'exit scope charts'},
+  uhrturm:'tower_out cellar vial shards clockguard felix vials phiole',gaskanaele:'ladder to_theater to_tower wall gasgeist',sternwarte:'exit scope charts'},
  aside:{},
  // Herbs and silk have no use here, so a win leaves bandages behind instead.
  spoils(raw){
@@ -38,7 +37,7 @@ export default {
   const at=k=>m.interactables.find(o=>o.id===k);
   if(id==='theater')at('out').id='theater_out';
   if(id==='uhrturm'){
-   at('out').id='tower_out';at('vials').talk=true;
+   at('out').id='tower_out';at('guard').id='clockguard';at('vials').talk=true;
    at('shards').visible_if.hide_if_flags=['shards_found'];
    m.interactables.push({id:'phiole',dialogue:'phiole',talk:true,kind:'dialogue',prompt:'Die Phiole ans Ohr halten',visible_if:{requires_clues:['tower_vial'],requires_quests_active:['case_04'],hide_if_clues:['vial_voice']}});
    Object.assign(at('vial').visible_if??={},{hide_if_clues:['tower_vial']});

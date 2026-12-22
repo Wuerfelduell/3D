@@ -6768,7 +6768,7 @@
           }
         },
         {
-          "id": "guard",
+          "id": "clockguard",
           "kind": "combat",
           "encounter": "uhrwerkwaechter",
           "tile": [
