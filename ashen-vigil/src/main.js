@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { World } from './world.js';
 import { Effects } from './effects.js';
 import { loadFighter } from './fighters.js';
+import { loadErmittler } from './ermittler.js';
 import { Player, Boss, separate, contain } from './combat.js';
 import { Input } from './input.js';
 import { Audio } from './audio.js';
@@ -39,7 +40,7 @@ class Game {
     this.world = new World(canvas);
     this.audio = new Audio();
     const data = fetch('./assets/characters/hits.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-    const [, knight, warden, hits, ui] = await Promise.all([this.world.init(), loadFighter('./assets/characters/knight.glb', 'knight'), loadFighter('./assets/characters/boss.glb', 'boss'), data, loadUI((s) => this.apply(s)), this.audio.load()]);
+    const [, knight, warden, hits, ui] = await Promise.all([this.world.init(), query.get('hero') === 'ermittler' ? loadErmittler() : loadFighter('./assets/characters/knight.glb', 'knight'), loadFighter('./assets/characters/boss.glb', 'boss'), data, loadUI((s) => this.apply(s)), this.audio.load()]);
     this.ui = ui;
     this.world.scene.add(knight.root, warden.root);
     this.world.lightByFire(this.world.scene);
