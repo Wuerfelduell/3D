@@ -10,9 +10,12 @@ test('a fast chip gets the full picture and keeps it',()=>{
  const p=new Pace();play(p,()=>6,60);assert.equal(p.at,0);assert.equal(play(p,()=>6,120),0);
 });
 test('it does not swing to and fro',()=>{
- const p=new Pace(),cost=i=>i>=5?15:24;play(p,cost,60);assert(play(p,cost,240)<=8);
+ const p=new Pace(),cost=i=>i>=5?15:24;play(p,cost,60);assert(play(p,cost,240)<=4);
 });
 test('it recovers in a lighter place, but not in a fight',()=>{
- const p=new Pace();play(p,()=>40,20);assert.equal(p.at,steps.length-1);p.fresh();
+ const p=new Pace();play(p,()=>40,20);assert.equal(p.at,steps.length-1);p.enter('station');
  assert.equal(play(p,()=>8,30,true),0);play(p,()=>8,120);assert.equal(p.at,0);
+});
+test('a place remembers its step',()=>{
+ const p=new Pace();p.enter('street');play(p,i=>i>=5?15:24,60);const at=p.at;p.enter('station');play(p,()=>8,60);assert(p.at<at);p.enter('street');assert.equal(p.at,at);
 });
