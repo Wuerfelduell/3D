@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {createGasghost} from '../src/gasghost.js';
+import {createClockwork} from '../src/clockwork.js';
 
-const foes={gasghost:{make:createGasghost,kinds:[['breath',2],['flicker',4],['burst',1]],tall:[1.9,2.5]}};
+const foes={gasghost:{make:createGasghost,kinds:[['breath',2],['flicker',4],['burst',1]],tall:[1.9,2.5]},
+ clockguard:{make:createClockwork,kinds:[['tick',1],['quarter',4],['hour',1]],tall:[2,2.35]}};
 for(const [name,{make,kinds,tall}] of Object.entries(foes))test(`${name}: small, whole and announced`,()=>{
  const foe=make();let triangles=0;foe.root.traverse(o=>{if(o.isMesh)triangles+=o.geometry.index.count/3});
  assert.ok(triangles<=16000,`${triangles} triangles`);
