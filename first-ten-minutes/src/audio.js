@@ -132,16 +132,17 @@ export class Sound{
   if(!this.ctx||!this.enabled)return;
   const c=this.ctx,t=c.currentTime+delay,g=c.createGain(),o=c.createOscillator();
   o.type=mode;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*bend,t+length);
-  g.gain.setValueAtTime(.00001,t);g.gain.exponentialRampToValueAtTime(vol,t+rise);
+  g.gain.value=0;g.gain.setValueAtTime(.00001,t);g.gain.exponentialRampToValueAtTime(vol,t+rise);
   g.gain.exponentialRampToValueAtTime(.00001,t+length);
   o.connect(g);let end=g;if(pan){end=c.createStereoPanner();end.pan.value=pan;g.connect(end)}
   end.connect(this.master);end.connect(this.echoIn);o.start(t);o.stop(t+length+.01);
  }
+ // Silent until the sound begins, or a single sample can slip out and click.
  brush(freq,duration,vol,delay=0,rate=1){
   if(!this.ctx||!this.enabled)return;
   const c=this.ctx,t=c.currentTime+delay,o=c.createBufferSource(),b=c.createBiquadFilter(),a=c.createGain();
   o.buffer=this.noise;o.loop=true;o.playbackRate.value=rate;b.type='bandpass';b.frequency.value=freq;b.Q.value=.76;
-  a.gain.setValueAtTime(.00001,t);a.gain.linearRampToValueAtTime(vol,t+Math.min(.016,duration*.3));a.gain.exponentialRampToValueAtTime(.00001,t+duration);
+  a.gain.value=0;a.gain.setValueAtTime(.00001,t);a.gain.linearRampToValueAtTime(vol,t+Math.min(.016,duration*.3));a.gain.exponentialRampToValueAtTime(.00001,t+duration);
   o.connect(b);b.connect(a);a.connect(this.master);const e=c.createGain();e.gain.value=.4;a.connect(e);e.connect(this.echoIn);o.start(t,Math.random());o.stop(t+duration);
  }
  // Stops or gives back one of the lasting sounds, for example bed_hiss once the gas is shut off.
