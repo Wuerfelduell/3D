@@ -26,7 +26,7 @@ p.on('pageerror',e=>console.error(String(e.stack).slice(0,900)));p.on('console',
 await p.goto(pathToFileURL(resolve('Nebelakten-3D.html')).href);await p.waitForFunction(()=>document.querySelector('#boot').hidden);
 await p.evaluate(()=>{const g=nebelakten;g.loop=()=>{};g.quality='medium';g.view.resize('medium',false);window.g=g;
  window.play=(sec,dt=1/60)=>{for(let t=0;t<sec;t+=dt){g.clock+=dt;g.tick(dt);if(g.mode!=='fight'&&!g.busy)g.stage.frame(dt,g.clock,g.s,g.mode,g.focus,g.vision,true)}};
- window.shoot=()=>{g.view.force();for(let i=0;i<3;i++){g.clock+=1/60;if(g.mode==='fight')g.tick(1/60);g.draw(1/60)}}});
+ window.shoot=()=>{g.view.force();for(let i=0;i<(g.mode==='fight'?2:1);i++){g.clock+=1/60;if(g.mode==='fight')g.tick(1/60);g.draw(1/60)}}});
 for(const n of names){
  const [map,at,flags,run,sec=.6]=scenes[n];
  await p.evaluate(async({map,at,flags,run,sec})=>{
