@@ -8,11 +8,11 @@ const plain={w:1,jaw:1,long:0,nose:1,wing:1,hump:0,cheek:1,gaunt:.4,brow:1,lips:
 const people={
  player:{w:.95,jaw:.92,cheek:1.2,gaunt:.8,brow:.9,slope:.0024,thick:1.05,lips:.75,open:.86,iris:0x5b7a70,corner:-.0006},
  holt:{w:1.08,jaw:1.17,nose:1.2,wing:1.25,hump:.4,brow:1.7,gaunt:.2,slope:.003,thick:1.6,lines:1,open:.74,iris:0x5b7688,blush:.9,lips:.8},
- marlowe:{w:.97,jaw:.9,cheek:1.3,gaunt:.7,brow:.6,slope:.0022,thick:.85,lines:.35,open:.86,iris:0x4d6470,lips:.9,eye:1.06,corner:-.0006},
+ marlowe:{w:.97,jaw:.9,cheek:1.3,gaunt:.7,brow:.6,slope:.0022,thick:.85,lines:.35,open:.86,iris:0x4d6470,lips:.9,eye:1.06,corner:-.0006,blush:.95},
  greta:{long:-.004,w:1,jaw:.88,nose:.86,wing:.9,brow:.35,slope:-.0026,thick:.75,open:1.03,iris:0x6d7a4c,lips:1.12,eye:1.1,blush:1,corner:.0012,gaunt:.1},
  kit:{long:-.011,w:1.03,jaw:.84,nose:.62,wing:.85,brow:.2,slope:-.001,thick:.8,open:1.14,iris:0x7c5a35,lips:.85,eye:1.22,blush:1,gaunt:0,cheek:.9,chin:.7,ear:1.12,corner:.001},
  pip:{long:-.01,w:1.03,jaw:.85,nose:.74,wing:.88,brow:.2,slope:-.002,thick:.8,open:1.12,iris:0x5e7a88,lips:.85,eye:1.2,blush:1.2,gaunt:0,cheek:.9,chin:.7,ear:1.12,corner:.0015},
- halloway:{w:.93,jaw:.86,long:.006,nose:1.32,wing:.95,hump:1,cheek:1.6,gaunt:1.6,brow:1.2,slope:-.0022,thick:.9,lines:1,open:.78,iris:0x6a6f5c,lips:.6,corner:-.0014,blush:.2,chin:1.25},
+ halloway:{w:.93,jaw:.86,long:.006,nose:1.32,wing:.95,hump:1,cheek:1.6,gaunt:1.6,brow:1.2,slope:-.0022,thick:.9,lines:1,open:.78,iris:0x6a6f5c,lips:.6,corner:-.0014,blush:.85,chin:1.25},
  price:{w:1.07,jaw:1.2,nose:1.28,wing:1.35,hump:.3,cheek:1.1,gaunt:.1,brow:1.6,slope:.0012,thick:1.5,stubble:.55,lines:.6,open:.78,iris:0x6b5136,blush:1.3,lips:.8,chin:.8},
  rook:{w:.97,jaw:1,nose:.95,brow:.9,slope:.001,iris:0x5e7f94,stubble:.12,gaunt:.5},
  pimm:{w:.97,jaw:.88,nose:.9,wing:.88,brow:.3,slope:-.0012,thick:.75,iris:0x5f7a56,lips:1.05,eye:1.06,blush:1,corner:.0008},
@@ -63,12 +63,12 @@ function sculpt(f){
 }
 
 function head(c,p,b,f,g){
- const skin=shade(p.skin,.86,.62,0,4),lipColor=shade(p.lady?0x9c4038:p.kid?0xa85846:0x8c4b3c);
+ const raw=shade(p.skin,.83,.6,0,4),skin={...raw,g:raw.g*.9,b:raw.b*.78},lipColor=shade(p.lady?0x9c4038:p.kid?0xa85846:0x8c4b3c);
  const n=44,angle=i=>{const t=2*i/n-1;return PI*(.38*t+.62*t**3)};
  const tone=(x,y,z)=>{
   const front=ramp(.02,.06,z),ax=abs(x);
   const lip=clamp(1.5*G(x/.021,(y-1.6232)/.0042)*(1-ramp(.02,.026,ax))+1.5*G(x/.019,(y-1.6128)/.0045))*front*.85;
-  const blush=(G((ax-.044)/.02,(y-1.65)/.017)*.5+G(x/.013,(y-1.648)/.012)*.45)*f.blush*front;
+  const blush=(G((ax-.044)/.021,(y-1.65)/.017)*.75+G(x/.014,(y-1.648)/.012)*.75)*f.blush*front;
   const beard=f.stubble*(1-ramp(1.63,1.655,y+.25*max(0,.05-z)))*ramp(-.03,.03,z)*(1-lip);
   let l=1-.3*G((ax-.0318)/.016,(y-1.6875)/.0068)*front-.17*G((ax-.0318)/.015,(y-1.6715)/.004)*front*(.3+f.lines)
    -.3*G(x/.013,(y-1.6385)/.0034)*front-.13*G(x/.018,(y-1.602)/.004)*front-.2*f.lines*G((ax-.0275-.35*(1.644-y))/.003)*front*ramp(1.606,1.616,y)*(1-ramp(1.64,1.65,y));
@@ -117,28 +117,28 @@ function head(c,p,b,f,g){
 }
 
 function eyes(c,p,b,f,g){
- const white=shade(0xd9d2c6,.9,.28),dark=shade(0x17100f,1,.3),lash=shade(p.lady?0x1d1313:p.hair,p.lady?1:.35),lid=shade(p.skin,.8,.62,0,4);
- const iris=shade(f.iris,1.25,.22),R=.0142,hw=.0128*f.eye;
+ const white=shade(0xd2c8ba,.72,.3),dark=shade(0x17100f,1,.3),lash=shade(0x1c1210,1),raw=shade(p.skin,.84,.62,0,4),lid={...raw,g:raw.g*.87,b:raw.b*.75};
+ const iris=shade(f.iris,.72,.22),R=.0142,hw=.0128*f.eye;
  for(const s of [-1,1]){
   const X=EYE[0]*f.w*s,Y=EYE[1],cz=g.front(X,Y)-R+.0036;
   const on=(dx,dy,r=R)=>[X+dx,Y+dy,cz+sqrt(max(0,r*r-dx*dx*.62-dy*dy))-.0008*max(0,dx*s/hw)];
   const up=t=>.0068*f.eye*f.open*(1-abs(t)**2.2)+.0011*t,down=t=>-.0044*f.eye*(.55+.45*f.open)*(1-t*t)+.0011*t;
   c.bind(b.eyes);
-  c.grid(4,10,(j,i,u)=>{const t=(2*u-1);return [...on(t*hw,mix(down(t*s),up(t*s),j/4)),j===4?.52:j===3?.86:abs(t)>.9?.75:1]},white,false);
+  c.grid(4,10,(j,i,u)=>{const t=(2*u-1);return [...on(t*hw,mix(down(t*s),up(t*s),j/4)),j===4?.3:j===3?.72:abs(t)>.9?.75:1]},white,false);
   const r=.0061*(.6+.4*f.eye),rings=[0,.4,.42,.8,1.04],ox=-.0006*s;
   c.grid(4,16,(j,i,u)=>{
    const dx=ox+r*rings[j]*sin(tau*u),t=dx/hw*s;
-   const dy=clamp(.0006+r*rings[j]*cos(tau*u),down(t)+.0002,up(t)-.0002);return [...on(dx,dy,R+.0006),cos(tau*u)<0?1.35:.72];
-  },j=>j<2?dark:j===4?shade(f.iris,.34,.3):iris,true,false);
+   const dy=clamp(.0006+r*rings[j]*cos(tau*u),down(t)+.0002,up(t)-.0002);return [...on(dx,dy,R+.0006),cos(tau*u)<0?1.4:.5];
+  },j=>j<2?dark:j===4?shade(f.iris,.16,.3):iris,true,false);
   c.ball(X-.0021,Y+.0026,cz+R+.0002,.0014,.0014,.0008,bulb(0xfff2dc,.75),6,4);
-  c.pipe(Array.from({length:10},(_,i)=>{const t=(i/9*2-1)*1.04;return [...on(t*hw,up(clamp(t*s,-1,1)),R+.0007),.0007+.0007*(1-t*t)+(p.lady?.0004:0)]}),.001,lash,5,false);
+  c.pipe(Array.from({length:10},(_,i)=>{const t=(i/9*2-1)*1.04;return [...on(t*hw,up(clamp(t*s,-1,1)),R+.0007),.0009+.0009*(1-t*t)+(p.lady?.0005:0)]}),.001,lash,5,false);
   if(p.lady)c.pipe([[...on(s*hw*.97,up(.97),R+.0007),.0011],[...on(s*hw*1.13,up(.9)+.0011,R-.0006),.0002]],.001,lash,4);
   c.bind(b.head);
   // Upper lid with its crease, lower lid rim.
   c.grid(3,10,(j,i,u)=>{const t=2*u-1;const e=on(t*hw*1.05,up(clamp(t*s,-1,1))+[.0002,.0022,.0044,.0062][j]*(1-.35*t*t),R+[.0009,.0013,.0006,-.0018][j]);return [...e,[.86,1,.92,.66][j]]},lid,false);
   c.pipe(Array.from({length:9},(_,i)=>{const t=(i/8*2-1);return [...on(t*hw,down(t*s)-.0006,R+.0001),.0011]}),.0011,shade(lid,.92),5,false);
   // Brow: short strokes that follow the bone.
-  const hair=shade(p.hair,p.old?.62:.5,.8,0,5),path=[[.0105,-.0012],[.02,.0012],[.032,.0036],[.043,.0034],[.0525,-.0006]].map(([x,y],i)=>{
+  const hair=shade(p.hair,p.warden||p.id==='marlowe'?.42:p.old?.5:.45,.8,0,5),path=[[.0105,-.0012],[.02,.0012],[.032,.0036],[.043,.0034],[.0525,-.0006]].map(([x,y],i)=>{
    const yy=1.6985+y+f.slope*(i-1.6)*.8+(s>0?.0006:0),xx=x*f.w*s;return vec(xx,yy,g.front(xx,yy)+.0011)});
   strand(c,path,.0036*f.thick,.0016*(.6+.4*f.thick),hair,7,(q)=>vec(q.x*.6,.0,1),t=>.55+.6*sin(PI*(t*.75+.15))-.35*t);
   if(f.lines>.5)for(const k of [0,1])c.pipe([[s*.0475*f.w,1.6805-k*.004,g.front(s*.0475*f.w,1.6805)],[s*.056*f.w,1.6812-k*.0075,g.front(s*.056*f.w,1.68)]],.0007,shade(lid,.62),4,false);
@@ -167,11 +167,11 @@ function hair(c,p,b,f,g){
  const under=p.cap||p.helmet||p.id==='greta',bald=p.id==='halloway';
  // Hairline: brow, temple, sideburn, behind the ear, nape.
  const line=a=>{const k=abs(a);
-  if(bald)return k<.95?1.795:k<1.25?mix(1.795,1.7,ramp(.95,1.25,k)):k<1.6?1.69:mix(1.69,1.622,ramp(1.75,2.2,k));
+  if(bald)return k<.7?1.795:k<1.3?mix(1.795,1.69,ramp(.7,1.3,k)):k<1.6?1.69:mix(1.69,1.622,ramp(1.75,2.2,k));
   return k<.75?1.742:k<1.12?mix(1.742,1.705,ramp(.75,1.12,k)):k<1.5?mix(1.705,p.lady?1.69:1.668,ramp(1.12,1.4,k)):k<1.78?1.7:mix(1.7,1.612,ramp(1.78,2.3,k))};
  if(!bald||true)c.grid(7,30,(j,i,u)=>{const a=u*tau-PI,y=mix(line(a),under?1.77:1.8079,j/7);return [...g.at(a,y,j?.0048:.0004),j?1:.8]},deep,true,false,(j,i)=>[i*.13,j*.05]);
  const lock=(pts,w=.011,t=1,thick=.005,seg=6)=>strand(c,pts.map(([a,y,o])=>vec(...g.at(a,y,o))),w,thick,shade(base,t),seg);
- const tint=()=>.84+.34*rnd();
+ const tint=()=>.78+.42*rnd();
  // Short back and sides, combed down.
  const crop=(rows,len,w,o=.007,from=1.2)=>{for(let r=0;r<rows;r++){const n=11;for(let i=0;i<n;i++){
   const a=mix(from,tau-from,(i+.5*(r%2))/(n-.5)),k=a>PI?a-tau:a,y=1.735-r*.034+.006*rnd(),e=max(line(k)-.004,y-len*(.8+.5*rnd()));
@@ -181,7 +181,7 @@ function hair(c,p,b,f,g){
   // A restless fringe under the peak and longer locks before the ears.
   for(let i=0;i<9;i++){const a=-.8+i*.2,d=.022+.018*rnd();lock([[a-.12,1.748,.009],[a-.02,1.73,.015],[a+.1,1.73-d*.6,.011],[a+.18+.1*rnd(),1.722-d,.004]],.0095,tint(),.005,5)}
   for(const s of [-1,1])for(let i=0;i<4;i++)lock([[s*(1.02+i*.12),1.735,.01],[s*(1.06+i*.12),1.705,.013],[s*(1.0+i*.13),1.672-.008*i,.01],[s*(.98+i*.17),1.652-.006*rnd(),.012]],.0095,tint(),.005,5);
-  for(let i=0;i<9;i++){const a=PI+(i-4)*.24;lock([[a,1.67,.01],[a+.03,1.642,.013],[a+.09*(rnd()-.4),1.618,.012],[a+.2*(rnd()-.5),1.6-.012*rnd(),.02]],.011,tint(),.005,5)}
+  for(let i=0;i<9;i++){const a=PI+(i-4)*.24;lock([[a,1.67,.01],[a+.03,1.638,.013],[a+.09*(rnd()-.4),1.604,.012],[a+.2*(rnd()-.5),1.572-.014*rnd(),.014]],.011,tint(),.005,5)}
  }else if(p.kid){
   // Curls that push out from under the cap.
   for(let i=0;i<30;i++){const a=mix(.62,tau-.62,i/29),k=a>PI?a-tau:a,l=.018+.024*rnd()+(abs(k)>1.7?.03:0),y=1.727+.01*rnd(),d=(rnd()-.5)*.3;

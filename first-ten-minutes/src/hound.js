@@ -4,8 +4,10 @@ import {Cutter,PI,tau,sin,cos,abs,max,min,clamp,mix,ramp,vec,shade,cloth,leather
 // The fog hound from the original's bestiary: a starved hound the size of a
 // calf, too many teeth, eyes the green of the choir's seal, a coat that turns
 // to mist. Units are metres, the animal looks along +Z.
-const HIDE=shade(0x3a4551,.8,.72,0,2),DARK=shade(0x1b232c,.9,.6,0,1),PALE=shade(0x70818a,.86,.82,0,2),WISP=shade(0x8fa6ab,.9,.95,0,2,.1);
-const TOOTH=shade(0xe9e0c4,1,.35,.02,1,.06),GUM=shade(0x4a1f27,.9,.42),EYE=bulb(0x86ff8c,3.4),SEAL=bulb(0x73ffa0,1.5);
+const HIDE=shade(0x26353a,.95,.78,0,5),DARK=shade(0x12191d,1,.66,0,5),PALE=shade(0x3f5553,.95,.8,0,5),MOSS=shade(0x5d5231,.95,.85,0,5),TEAL=shade(0x27544f,.95,.7,0,5),WISP=shade(0x7fa3a5,.9,.95,0,5);
+// Negative light marks where the body comes apart into fog, 0 solid to -1 gone.
+const fade=(c,k)=>({...c,emit:-clamp(k)}),blendTone=(a,b,k)=>({...a,r:mix(a.r,b.r,k),g:mix(a.g,b.g,k),b:mix(a.b,b.b,k)});
+const TOOTH=shade(0xe9e0c4,1,.35,.02,1,.06),GUM=shade(0x4a1f27,.9,.42),EYE=bulb(0x1fe8b8,2.1),SEAL=bulb(0x73ffa0,1.5);
 const rest={h:0,pitch:0,yaw:0,roll:0,z:0,arch:0,neck:0,head:0,jaw:.08,tail:0,fz:0,fy:0,hz:0,hy:0,splay:0};
 // Each attack has one readable wind-up and one strike.
 const poses={
@@ -21,12 +23,20 @@ let hide;
 function hideMaterial(base){
  if(hide)return hide;
  hide=base.clone();hide.name='Nebelhund';
- hide.userData.veil={value:0};hide.userData.flash={value:0};
+ hide.userData.veil={value:0};hide.userData.flash={value:0};hide.userData.time={value:0};
  hide.onBeforeCompile=s=>{
   base.onBeforeCompile(s);
-  s.uniforms.veil=hide.userData.veil;s.uniforms.flash=hide.userData.flash;
-  s.fragmentShader='uniform float veil,flash;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+  s.uniforms.veil=hide.userData.veil;s.uniforms.flash=hide.userData.flash;s.uniforms.drift=hide.userData.time;
+  s.fragmentShader='uniform float veil,flash,drift;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
    float smoke=texture2D(castFibre,vWeave*.21).r*.62+texture2D(castFibre,vWeave*.63).r*.38;
+   if(vTrim.w<0.){
+    float curl=texture2D(castFibre,vWeave*.13+vec2(.02,-.055)*drift).r*.6+texture2D(castFibre,vWeave*.31+vec2(-.03,-.09)*drift).r*.4;
+    float left=(curl-.42)*3.1+.98+vTrim.w*1.75;
+    if(left<0.)discard;
+    // The torn edge glows like fog in front of a lamp.
+    float edge=1.-smoothstep(0.,.42,left);
+    outgoingLight=mix(outgoingLight,vec3(.075,.17,.175),edge*.75)-vTrim.w*vec3(.012,.036,.037);
+   }
    float gone=smoke*1.5-.32-veil*1.3+.16;
    if(vTrim.w<.5&&veil>.01&&gone<0.)discard;
    if(vTrim.w<.5&&veil>.01)outgoingLight+=vec3(.27,.46,.45)*(1.-smoothstep(0.,.14,gone));
@@ -57,7 +67,7 @@ export function createHound(){
   c.grid(rows.length-1,n,(jj,i,u)=>{
    const [z,y,rx,ry,l=1]=rows[jj],s=sin(tau*u),k=cos(tau*u);
    const p=[rx*s,y-ry*k,z,l];return warp?warp(p,s,-k,jj,i):p;
-  },t);
+  },t,true,false,(jj,i)=>[(i<=n/2?i:n-i)*3/n,rows[jj][0]*3.1]);
   for(const e of [0,rows.length-1]){
    const [z,y,rx,ry,l=1]=rows[e],col=typeof t==='function'?t(e,0):t,o=c.v([0,y,z,l],col);
    const ring=Array.from({length:n},(_,i)=>{const p=[rx*sin(tau*i/n),y-ry*cos(tau*i/n),z,l];return c.v(warp?warp(p,sin(tau*i/n),-cos(tau*i/n),e,i):p,col)});
@@ -67,20 +77,30 @@ export function createHound(){
  const blend=(p,bone,w)=>{p[4]=bone.index;p[5]=clamp(w);return p};
  // Torso: high ragged withers, deep ribcage, starved waist.
  c.bind(spine);
- loft([[-.79,.9,.07,.085,.7],[-.7,.93,.15,.15],[-.54,.94,.178,.19],[-.36,.95,.15,.165],[-.18,.955,.118,.137,.86],[-.02,.94,.14,.165],[.12,.91,.183,.222],[.27,.9,.212,.262],[.42,.92,.206,.26],[.55,.96,.17,.21],[.66,1,.12,.15,.8]],
-  (k,i)=>shade(k%2?HIDE:DARK,k%2?1:1.35),22,(p,s,up,k,i)=>{
-   const z=p[2];
-   if(up>.55)p[1]+=.035*(up-.55)*(1+.8*sin(i*4+k*2.7));
-   // Ribs press through the hide.
-   if(z>-.12&&z<.48&&abs(s)>.45&&up<.6)p[0]*=1+.045*sin(z*63);
-   if(z<-.1)return blend(p,hips,clamp((-.1-z)/.32));
-   if(z>.12)return blend(p,chest,clamp((z-.12)/.24));
-   return p;
-  });
+ const frame=[[-.79,.9,.05,.07],[-.72,.945,.125,.125],[-.6,.975,.168,.165],[-.46,.985,.165,.172],[-.3,.985,.132,.15],[-.15,.99,.115,.132],[0,.985,.135,.155],[.14,.96,.172,.212],[.28,.935,.202,.258],[.42,.945,.2,.258],[.54,.985,.166,.212],[.66,1.02,.115,.15]];
+ const spline=(z,k)=>{let i=0;while(i<frame.length-2&&frame[i+1][0]<z)i++;const [a,b]=[frame[i],frame[i+1]],u=clamp((z-a[0])/(b[0]-a[0])),m=i?(b[k]-frame[i-1][k])/(b[0]-frame[i-1][0]):0,q=i<frame.length-2?(frame[i+2][k]-a[k])/(frame[i+2][0]-a[0]):0,h=b[0]-a[0];
+  return a[k]+(b[k]-a[k])*u*u*(3-2*u)+m*h*u*(1-u)**2-q*h*u*u*(1-u)};
+ const M=40,N=24,zs=Array.from({length:M+1},(_,j)=>mix(-.79,.66,j/M)),rib=z=>ramp(-.14,-.02,z)*(1-ramp(.42,.52,z))*sin(z*66);
+ loft(zs.map(z=>[z,...[1,2,3].map(k=>spline(z,k))]),(k,i=0)=>{
+  // Black-green hide, moss and rust along the ribs, a cold sheen at the flanks.
+  const z=zs[k],up=-cos(tau*i/N),side=abs(sin(tau*i/N)),ridge=max(0,rib(z))*ramp(.3,.7,side);
+  let q=blendTone(HIDE,DARK,.75*ramp(.1,.8,up)+.35*ramp(-.3,-.9,up));
+  q=blendTone(q,MOSS,.75*ridge*ramp(-.7,.2,up));q=blendTone(q,TEAL,.45*ramp(.35,.75,up)*(1-ramp(.75,.95,up))*(1-ridge));
+  const smoke=ramp(-.22,-.8,z)*(.62+.2*up);return smoke>.01?fade(q,smoke):q;
+ },N,(p,s,up,k,i)=>{
+  const z=p[2];
+  // Knuckles of the spine and ribs under starved skin.
+  if(up>.8)p[1]+=.017*(1+sin(z*58))*(up-.8)*5*ramp(-.7,-.5,z);
+  const press=rib(z)*ramp(.35,.75,abs(s))*(up<.75?1:0);p[0]*=1+.05*press;p[3]*=1+.3*press;
+  if(up<-.4)p[1]+=.012*sin(z*23);
+  if(z<-.1)return blend(p,hips,clamp((-.1-z)/.32));
+  if(z>.12)return blend(p,chest,clamp((z-.12)/.24));
+  return p;
+ });
  // Neck and collar.
  c.bind(neck);
  loft([[.44,.985,.17,.215,.8],[.56,1.03,.15,.19],[.68,1.1,.122,.158],[.79,1.18,.105,.135],[.89,1.25,.09,.112]],HIDE,18,(p,s,up,k,i)=>{
-  if(up<0)p[1]-=.022*(1+sin(i*3.1+k));
+  if(up<0)p[1]-=.012*(1+sin(i*3.1+k));if(up>.6)p[1]+=.02;
   return k<2?blend(p,chest,.9-.45*k):k>3?blend(p,head,.7):p;
  });
  for(let i=0;i<15;i++){
@@ -93,7 +113,7 @@ export function createHound(){
  c.ball(0,.927,.771,.012,.012,.006,SEAL,8,4);
  // Skull: heavy brow, long broken muzzle.
  c.bind(head);
- loft([[.77,1.25,.075,.085,.7],[.84,1.275,.106,.107],[.93,1.283,.112,.1],[1,1.272,.094,.082],[1.06,1.252,.066,.058,.85],[1.15,1.24,.057,.046],[1.26,1.226,.05,.04],[1.33,1.217,.041,.034],[1.36,1.214,.022,.02,.6]],(k)=>k>6?DARK:k>3?PALE:HIDE,18,(p,s,up,k)=>{
+ loft([[.77,1.25,.075,.085,.7],[.84,1.275,.106,.107],[.93,1.283,.112,.1],[1,1.272,.094,.082],[1.06,1.252,.066,.058,.85],[1.15,1.24,.057,.046],[1.26,1.226,.05,.04],[1.33,1.217,.041,.034],[1.36,1.214,.022,.02,.6]],(k)=>k>5?DARK:k>3?PALE:HIDE,18,(p,s,up,k)=>{
   if(up<-.2&&k>3)p[1]+=.018;
   if(k===3)p[1]+=.018*max(0,up)*abs(s)*2;return p;
  });
@@ -103,10 +123,9 @@ export function createHound(){
   c.pipe([[s*.03,1.323,1.075,.012],[s*.069,1.338,1.028,.021],[s*.104,1.312,.965,.014]],.018,HIDE,7);
   c.ball(s*.07,1.297,1.032,.03,.026,.025,coal,10,6);
   c.ball(s*.073,1.3,1.047,.0185,.0135,.0145,EYE,10,6);
-  // Torn ears laid back.
-  const ear=[[s*.068,1.35,.9,.034],[s*.11,1.43,.83,.037],[s*.135,1.475,.73,.022],[s*.15,1.455,.655,.002]];
-  c.pipe(ear,.03,DARK,7);
-  c.pipe([[s*.1,1.395,.86,.02],[s*.14,1.405,.77,.013],[s*.152,1.39,.71,.001]],.02,HIDE,6);
+  // Tall torn ears, hollow towards the front.
+  const ear=(u,v)=>{const w=.043*(1-u**1.5)*(1+.25*sin(u*9)),x=s*(.066+.062*u+v*w*.75),y=1.342+.205*u-.02*abs(v),z=.905-.075*u-.028*(1-v*v)*(1-u)+(1-abs(v))*-.004;return [x,y,z,.7+.4*abs(v)]};
+  c.grid(5,4,(j,i)=>ear(j/5,i/2-1),blendTone(DARK,GUM,.35),false,s<0);c.grid(5,4,(j,i)=>{const q=ear(j/5,i/2-1);q[2]-=.007;return q},HIDE,false,s>0);
   // Scars of bare gum along the muzzle and two uneven rows of upper teeth.
   c.pipe([[s*.066,1.203,1.02],[s*.058,1.194,1.15],[s*.048,1.187,1.27],[s*.026,1.185,1.342]],.012,GUM,6);
   for(let i=0;i<12;i++){
@@ -126,21 +145,13 @@ export function createHound(){
  for(const l of legs){
   const {x,s,front}=l;
   c.bind(l.a);
-  if(front){
-   c.ball(x*.98,.85,.36,.082,.16,.12,HIDE,12,8);
-   c.pipe([[x,.86,.38,.085],[x*1.04,.72,.35,.076],[x*1.03,.58,.31,.054],[x,.49,.29,.047]],.07,HIDE,10);
-   c.bind(l.b);
-   c.ball(x,.5,.285,.047,.05,.052,DARK,8,6);
-   c.pipe([[x,.51,.29,.047],[x,.4,.32,.045],[x,.28,.357,.034],[x,.16,.39,.035]],.04,HIDE,9);
-   for(let i=0;i<3;i++)c.pipe([[x,.47-.07*i,.27+.02*i,.017],[x,.42-.07*i,.2+.02*i,.009],[x+s*.01,.36-.07*i,.16+.03*i,.001]],.014,PALE,5);
-  }else{
-   c.ball(x*.92,.85,-.47,.1,.17,.17,HIDE,12,8);
-   c.pipe([[x,.86,-.47,.115],[x*1.04,.72,-.42,.095],[x*1.05,.6,-.34,.064],[x*1.05,.53,-.31,.052]],.09,HIDE,10);
-   c.bind(l.b);
-   c.ball(x*1.05,.545,-.305,.052,.055,.052,DARK,8,6);
-   c.pipe([[x*1.05,.54,-.31,.051],[x*1.05,.45,-.44,.049],[x*1.05,.36,-.57,.032],[x*1.05,.28,-.665,.034]],.045,HIDE,9);
-   c.pipe([[x*1.05,.37,-.6,.018],[x*1.07,.36,-.71,.012],[x*1.05,.31,-.79,.001]],.014,PALE,5);
-  }
+  // Lean limbs in one piece: shoulder or haunch, joint, shin.
+  const shin=(h)=>[l.b.index,h],tone=k=>front?(k<3?HIDE:k<7?blendTone(HIDE,DARK,.5):DARK):fade(k<4?HIDE:blendTone(HIDE,DARK,.5),k<6?.52-.03*k:.34-.05*(k-6));
+  if(front)c.pipe([[x*.72,1.02,.35,.045],[x*.88,.95,.36,.1],[x*.98,.86,.37,.108],[x*1.02,.75,.355,.082],[x*1.04,.64,.325,.058],[x*1.02,.56,.3,.046,1,...shin(.25)],[x,.5,.288,.044,1.05,...shin(.55)],[x,.44,.305,.044,1,...shin(.85)],[x,.34,.338,.036,1,...shin(1)],[x,.25,.366,.028,1,...shin(1)],[x,.16,.392,.032,1.1,...shin(1)]],.05,tone,12);
+  else c.pipe([[x*.5,1.03,-.5,.06],[x*.82,.96,-.5,.13],[x*.98,.86,-.48,.142],[x*1.05,.76,-.445,.118],[x*1.07,.66,-.385,.084],[x*1.06,.58,-.33,.06,1,...shin(.3)],[x*1.05,.53,-.325,.053,1.05,...shin(.65)],[x*1.05,.46,-.425,.05,1,...shin(1)],[x*1.05,.38,-.545,.034,1,...shin(1)],[x*1.05,.32,-.625,.027,1,...shin(1)],[x*1.05,.275,-.67,.033,1.1,...shin(1)]],.05,tone,12);
+  c.bind(l.b);
+  // Rags of coat behind the joints.
+  for(let i=0;i<5;i++){const y=front?.5-.055*i:.5-.045*i,z=front?.265+.016*i:-.4-.06*i,q=x*(front?1:1.05)+(i%2-.5)*.02;c.pipe([[q,y,z,.015],[q,y-.05,z-.05,.011],[q+s*.012,y-.115,z-.075,.001]],.013,j=>fade(i%2?DARK:HIDE,j*.3+(front?0:.25)),4)}
   c.bind(l.d);
   const px=front?x:x*1.05,z0=front?.39:-.66,y0=front?.17:.29,z1=l.paw;
   c.pipe([[px,y0+.01,z0,.034],[px,mix(y0,.05,.55),mix(z0,z1,.6),.028],[px,.06,z1,.036]],.03,HIDE,8);
@@ -151,25 +162,35 @@ export function createHound(){
    c.pipe([[px+u,.04,z1+.135,.0095],[px+u*1.1,.036,z1+.175,.007],[px+u*1.15,.004,z1+.198,.0009]],.008,TOOTH,5);
   }
  }
- // Tail and the torn, smoking mane.
+ // The tail is a plume that never quite takes shape.
  for(let i=0;i<4;i++){
-  c.bind(tails[i]);const z=-.68-.18*i,y=.93-.05*i,r=[.052,.045,.034,.022][i];
-  c.pipe([[0,y,z+.03,r],[0,y-.03,z-.1,r*.95],[0,y-.055,z-.21,i===3?.002:r*.78]],r,i%2?DARK:HIDE,8);
-  for(let k=0;k<4;k++){const a=k*1.6+i,q=.05+.03*sin(a*3);c.pipe([[.02*sin(a),y-.01+.02*cos(a),z-.03*k,.014],[.05*sin(a),y-.03-q*.4,z-.09-.03*k,.009],[.045*sin(a),y-.05-q,z-.17-.03*k,.0008]],.012,k%2?PALE:DARK,4)}
+  c.bind(tails[i]);const z=-.68-.18*i,y=.93-.05*i,q=[.06,.072,.07,.05][i],e=[.072,.07,.05,.012][i];
+  c.pipe([[0,y+.02,z+.05,q],[0,y-.02,z-.06,(q+e)/2+.006],[0,y-.05,z-.2,e]],q,j=>fade(HIDE,.42+.12*i+.05*j),9);
+  for(let k=0;k<6;k++){const a=k*1.05+i,w=.05+.035*sin(a*3);c.pipe([[.03*sin(a),y+.03*cos(a),z-.025*k,.02],[.075*sin(a),y-.01-w*.3+.04*cos(a),z-.1-.025*k,.017],[.1*sin(a),y-.02-w+.06*cos(a),z-.2-.03*k,.01],[.1*sin(a),y+.01-w*.6,z-.3-.03*k,.001]],.016,j=>fade(k%2?WISP:HIDE,.42+.1*i+.13*j),4)}
  }
- let n=0;const random=()=>{n=(n*16807+11)%2147483647;return n/2147483647};n=4211;
- for(let i=0;i<74;i++){
-  const u=i/73,z=mix(.8,-.74,u),bone=z>.52?neck:z>.1?chest:z>-.25?spine:hips;
-  const side=(random()-.5)*2,y=(z>.52?mix(1.21,1.36,(z-.52)/.3):1.12+.045*sin((z+.5)*3.2))-.09*side*side;
-  const len=(z>-.1?.15:.09)+random()*.13,x=side*.1;
+ let n=4211;const random=()=>{n=(n*16807+11)%2147483647;return n/2147483647};
+ // Mane: many thin strands, wet at the neck, dissolving over the back.
+ for(let i=0;i<128;i++){
+  const u=i/127,z=mix(.84,-.72,u),bone=z>.52?neck:z>.1?chest:z>-.25?spine:hips,v=(random()-.5)*2;
+  const top=z>.5?mix(1.2,1.355,(z-.5)/.34):spline(max(-.7,z),1)+spline(max(-.7,z),3)*.97,x=v*(z>.5?.075:.095),y=top-.075*v*v;
+  const len=(z>.2?.17:z>-.2?.12:.1)+random()*.1,lift=(z>.1?.62:.45)*(1-.55*abs(v)),smoke=ramp(.35,-.7,z);
   c.bind(bone);
-  c.pipe([[x,y-.03,z,.028],[x*1.25,y+len*.38,z-len*.5,.019],[x*1.4+.02*sin(i),y+len*.62,z-len*1.05,.009],[x*1.4,y+len*.64,z-len*1.5,.0008]],.02,i%3===0?WISP:i%2?DARK:HIDE,5);
+  c.pipe([[x,y-.025,z,.019],[x*1.35,y+len*lift*.75,z-len*.5,.014],[x*1.75+.02*sin(i),y+len*lift,z-len*1.05,.008],[x*1.9+.03*sin(i*2),y+len*lift*.85,z-len*1.55,.0006]],.014,j=>fade(i%7===0?TEAL:i%3?DARK:HIDE,smoke*.45+j*(.1+.12*smoke)),4);
  }
- for(let i=0;i<26;i++){
-  const z=-.6+random()*1.1,s=i%2?1:-1;c.bind(z>.12?chest:z>-.2?spine:hips);
-  const w=z>.05?.19:.135,y=.76+random()*.12;
-  c.pipe([[s*w,y,z,.02],[s*(w+.02),y-.09,z-.05,.013],[s*(w-.01),y-.19-random()*.08,z-.12,.0008]],.016,i%3?DARK:PALE,5);
+ // Throat and belly drip with canal water.
+ for(let i=0;i<44;i++){
+  const throat=i<20,z=throat?.52+.3*random():-.55+random()*.98,side=(random()-.5)*2;
+  c.bind(throat?neck:z>.12?chest:z>-.2?spine:hips);
+  const w=throat?.075*side:side*(z>.05?.15:.1),y=throat?mix(.9,1.1,(z-.52)/.3):spline(z,1)-spline(z,3)*(.97-.25*side*side),len=.09+.11*random();
+  c.pipe([[w,y+.02,z,.017],[w*1.06,y-len*.5,z-.025,.011],[w*1.02,y-len,z-.05,.0006]],.013,j=>fade(i%4?DARK:PALE,ramp(0,-.5,z)*.5+j*.14),4);
  }
+ // Ragged banners of fog stream from the haunches.
+ for(let i=0;i<9;i++){
+  const s=i%2?1:-1,z=-.42-.035*i,y=.78+.05*(i%4),w=.075+.03*sin(i*4);c.bind(hips);
+  const at=(j,v)=>{const u=j/6;return [s*(.13+.06*u+.03*sin(u*5+i)),y+.05*u+.17*u*u+v*w*(1-.45*u)+.03*sin(u*6+i*2),z-.46*u+.05*v*u,1]};
+  for(const f of [false,true])c.grid(6,3,(j,k)=>at(j,k/1.5-1),j=>fade(blendTone(HIDE,WISP,.25+.11*j),.5+.065*j),false,f);
+ }
+
  const mesh=c.finish();mesh.material=hideMaterial(mesh.material);
  mesh.boundingSphere=new T.Sphere(vec(0,.8,0),2.3);
  const group=new T.Group();group.name='Nebelhund';group.add(mesh);
@@ -180,7 +201,7 @@ export function createHound(){
  const g=cv.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
  gr.addColorStop(0,'#fff');gr.addColorStop(.18,'#fffa');gr.addColorStop(.5,'#fff2');gr.addColorStop(1,'#fff0');g.fillStyle=gr;g.fillRect(0,0,64,64);
  const flare=new T.CanvasTexture(cv);
- const eyes=[-1,1].map(s=>{const m=new T.Sprite(new T.SpriteMaterial({map:flare,color:0x5dff7d,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:.6}));m.position.set(s*.076,.05,.2);head.add(m);return m});
+ const eyes=[-1,1].map(s=>{const m=new T.Sprite(new T.SpriteMaterial({map:flare,color:0x46ffd8,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:.6}));m.position.set(s*.076,.05,.2);head.add(m);return m});
  const cur={...rest},goal={...rest};
  const inv=new T.Matrix4(),t=vec();
  function solve(l,target){
@@ -236,7 +257,7 @@ export function createHound(){
    l.d.rotation.x=foot-angle-hips.rotation.x*(l.front?1:1)-(l.front?spine.rotation.x+chest.rotation.x:0);
   }
   veil+=(hidden-veil)*(dt?1-Math.exp(-dt*9):1);flash=hurt>flash?hurt:max(0,flash-dt*6);
-  hide.userData.veil.value=veil;hide.userData.flash.value=flash*.32;
+  hide.userData.time.value=time%200;hide.userData.veil.value=veil;hide.userData.flash.value=flash*.32;
   const blaze=(.5+.13*sin(time*7))*(kind==='down'?1-wind:1)+wind*(p&&strike<.4&&!['blind','stagger','down'].includes(kind)?1.1:0);
   for(const e of eyes){e.material.opacity=min(1,blaze);e.scale.setScalar(.12+.15*blaze)}
   mesh.castShadow=veil<.6;
