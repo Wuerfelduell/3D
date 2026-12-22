@@ -2,8 +2,16 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { dressArena } from '../assets/arena/arena-look.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 
+// Which arena to load: a folder in assets/arena, chosen with ?arena=schwellenring. Each one has its own light.
+export const ARENA = new URLSearchParams(location.search).get('arena') === 'schwellenring' ? 'schwellenring' : 'ruins';
+const MOOD = {
+  ruins: { light: 0xffd6a0, power: 4.6, fog: 0x252d36, density: 0.03, glow: [2.6, 1.55, 0.55], near: [0.5, 0.34, 0.1], shaft: [1, 0.72, 0.38], mist: [0.4, 0.25, 0.11], hotFog: 0x3a1a10, hotLight: 0xff9a5c, night: 0 },
+  schwellenring: { light: 0xd2dff2, power: 2.5, fog: 0x2b353c, density: 0.021, glow: [1.5, 1.75, 1.95], near: [0.25, 0.3, 0.36], shaft: [0.5, 0.62, 0.78], mist: [0.2, 0.25, 0.3], hotFog: 0x173a38, hotLight: 0xa6eadf, night: 1 },
+}[ARENA];
+const rgb = (c) => `vec3(${c.map((n) => n.toFixed(3)).join(',')})`;
 const MOON_DIR = new THREE.Vector3(-12, 18, -14).normalize(); // where the moon is in the sky
 // The light falls more steeply than the moon stands, so the walls do not shade the whole arena
 // and the fighters throw clear shadows across the open floor.
@@ -16,10 +24,10 @@ THREE.ShaderChunk.fog_fragment = /* glsl */`
 #ifdef USE_FOG
   float fogFactor = 1. - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth);
   vec3 hazeColor = fogColor;
-  #if defined(STANDARD) || defined(LAMBERT)
+  #if defined(STANDARD) || defined(LAMBERT) || defined(PHONG)
     vec3 hazeDir = inverseTransformDirection(-normalize(vViewPosition), viewMatrix);
     float towardSun = max(dot(hazeDir, ${SUN_GLSL}), 0.);
-    hazeColor = fogColor * (1. + vec3(2.6, 1.55, .55) * pow(towardSun, 5.) + vec3(.5, .34, .1) * towardSun);
+    hazeColor = fogColor * (1. + ${rgb(MOOD.glow)} * pow(towardSun, 5.) + ${rgb(MOOD.near)} * towardSun);
     fogFactor *= 1. - .55 * smoothstep(.05, .7, hazeDir.y);
   #endif
   gl_FragColor.rgb = mix(gl_FragColor.rgb, hazeColor, fogFactor);
@@ -31,6 +39,22 @@ float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}
 `;
+
+// Moon behind torn violet clouds. The buildings on the horizon are part of the arena model.
+const NIGHT_SKY = /* glsl */`void main(){
+  float ph=(v.x-.5)*6.2831853,th=(v.y-.5)*3.14159265;vec3 d=vec3(cos(th)*cos(ph),sin(th),cos(th)*sin(ph));
+  float m=max(dot(d,sun),0.),up=max(d.y,0.);vec2 q=d.xz/(up+.16);
+  float n=fbm(q*1.1+fbm(q*2.3)*.8),n2=fbm(q*2.7+7.),cl=smoothstep(.36,.66,n*.72+n2*.28);
+  vec3 c=mix(vec3(.050,.070,.105),vec3(.010,.015,.034),pow(up,.5));
+  float disc=smoothstep(.9950,.9957,m),halo=pow(m,8.)*.16+pow(m,50.)*.34+pow(m,300.)*.35;
+  c+=vec3(.55,.68,.85)*halo;
+  c=mix(c,vec3(1.75,1.72,1.5)*(.45+.9*smoothstep(.3,.62,fbm(d.xy*17.+3.))),disc);
+  float edge=smoothstep(.0,.5,cl)*smoothstep(1.,.45,cl);
+  vec3 cloud=mix(vec3(.075,.080,.115),vec3(.150,.120,.180),n2)*(.55+.9*(1.-n))+vec3(.75,.80,.92)*halo*(.35+1.5*edge);
+  c=mix(c,cloud,cl*.9*mix(1.,.55,disc));
+  vec3 low=vec3(.052,.070,.086)*(1.+vec3(1.5,1.75,1.95)*pow(m,5.));
+  c=mix(c,low,1.-smoothstep(-.02,.34,d.y));
+  gl_FragColor=vec4(c,1.);}`;
 
 /* ---------- textures made in code ---------- */
 
@@ -111,7 +135,7 @@ export class World {
     r.shadowMap.autoUpdate = false;
     r.info.autoReset = false;
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.FogExp2(0x252d36, 0.03);
+    this.scene.fog = new THREE.FogExp2(MOOD.fog, MOOD.density);
     this.camera = new THREE.PerspectiveCamera(52, 1, 0.1, 160);
     this.mirrorCamera = new THREE.PerspectiveCamera();
     this.time = { value: 0 }; this.skyLevel = { value: 1 };
@@ -120,7 +144,7 @@ export class World {
     this.fires = [];
     this.hurt = 0; this.fade = 0; this.desat = 0;
     this.focus = new THREE.Vector3();
-    this.mood = 0; this.hotFog = new THREE.Color(0x3a1a10); this.hotMoon = new THREE.Color(0xff9a5c); this.frame = 0;
+    this.mood = 0; this.hotFog = new THREE.Color(MOOD.hotFog); this.hotMoon = new THREE.Color(MOOD.hotLight); this.frame = 0;
   }
 
   // Every fire lights every surface, but the sum is worked out once per corner of a
@@ -128,6 +152,7 @@ export class World {
   lightByFire(root) {
     root.traverse((o) => {
       if (!o.isMesh) return;
+      if (o.isSkinnedMesh) o.renderOrder = -5; // fighters cover the most, so they come first
       for (const m of [].concat(o.material)) {
         if (!(m.isMeshStandardMaterial || m.isMeshLambertMaterial) || m.userData.fire) continue;
         m.userData.fire = true;
@@ -144,7 +169,7 @@ export class World {
               float fireSum=0.;
               for(int i=0;i<8;i++){vec3 d=fires[i].xyz-firePos;float r=max(length(d),.7),c=clamp(1.-pow(r/21.,4.),0.,1.);
                 fireSum+=fires[i].w*max(dot(fireN,d)/r*.85+.15,0.)*c*c/pow(r,1.7);}
-              vFire=vec3(1.,.195,.026)*fireSum;`);
+              vFire=${this.gas ? 'vec3(1.,.50,.15)' : 'vec3(1.,.195,.026)'}*fireSum;`);
           s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vFire;')
             .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse+=vFire*diffuseColor.rgb;');
         };
@@ -152,26 +177,6 @@ export class World {
         m.needsUpdate = true;
       }
     });
-  }
-
-  // Looks down on everything that stands on the floor and keeps a blurred print of it,
-  // which darkens the stones around pillars, steps and rubble.
-  #contactPrint(model) {
-    const n = 512, r = this.renderer, size = 28;
-    const cam = new THREE.OrthographicCamera(-size, size, size, -size, 0, 0.85);
-    cam.position.set(0, 0.95, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
-    const print = new THREE.WebGLRenderTarget(n, n), soft = new THREE.WebGLRenderTarget(n, n, { depthBuffer: false });
-    const scene = new THREE.Scene(), clear = r.getClearColor(new THREE.Color()), alpha = r.getClearAlpha(), parent = model.parent;
-    scene.overrideMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
-    const floor = this.floor; floor.visible = false;
-    scene.add(model); r.setClearColor(0, 1); r.setRenderTarget(print); r.clear(); r.render(scene, cam);
-    if (parent) parent.add(model); else scene.remove(model);
-    floor.visible = true;
-    const blur = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { t: { value: print.texture } }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader: 'varying vec2 v;uniform sampler2D t;void main(){float s=0.,w=0.;for(int y=-9;y<=9;y++)for(int x=-9;x<=9;x++){float k=exp(-float(x*x+y*y)/26.);s+=k*texture2D(t,v+vec2(x,y)/512.).r;w+=k;}gl_FragColor=vec4(vec3(s/w),1.);}' }));
-    r.setRenderTarget(soft); blur.render(r); r.setRenderTarget(null); r.setClearColor(clear, alpha);
-    blur.material.dispose(); blur.dispose(); print.dispose(); scene.overrideMaterial.dispose();
-    return soft.texture;
   }
 
   async init() {
@@ -226,7 +231,7 @@ export class World {
         c=mix(c,air*.66,(1.-smoothstep(-px,px,el-towers(az,31.,11.,.95)))*.8);
         c=mix(c,air*.42,(1.-smoothstep(-px,px,el-towers(az,19.,27.,1.05)))*.88);
         c=mix(c,air*.8,(1.-smoothstep(-.03,.13,el))*.6);
-        gl_FragColor=vec4(c,1.);}` }) : new THREE.ShaderMaterial({
+        gl_FragColor=vec4(c,1.);}`.replace(/void main\(\)\{[^]*$/, (day) => (MOOD.night ? NIGHT_SKY : day)) }) : new THREE.ShaderMaterial({
       uniforms: { moon: { value: MOON_DIR } },
       vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader: `varying vec2 v;uniform vec3 moon;${NOISE}
@@ -267,7 +272,7 @@ export class World {
   }
 
   #lights() {
-    const moon = this.moon = new THREE.DirectionalLight(0xffd2a0, 4.6);
+    const moon = this.moon = new THREE.DirectionalLight(MOOD.light, MOOD.power);
     moon.castShadow = true;
     moon.shadow.mapSize.set(2048, 2048);
     const s = moon.shadow.camera;
@@ -284,7 +289,7 @@ export class World {
   async #arena() {
     let model = null;
     try {
-      const url = './assets/arena/arena.glb';
+      const url = `./assets/arena/${ARENA}/arena.glb`;
       if ((await fetch(url, { method: 'HEAD' })).ok) model = (await new GLTFLoader().loadAsync(url)).scene;
     } catch (e) { console.warn('arena.glb:', e.message); }
     const macro = this.#macroTexture();
@@ -292,19 +297,21 @@ export class World {
     if (model) {
       model.updateMatrixWorld(true);
       model.traverse((o) => {
-        if (/^LIGHT_fire/i.test(o.name)) this.fires.push(o.getWorldPosition(new THREE.Vector3()));
-        if (!o.isMesh) return;
-        if (/^floor/i.test(o.name) || /^floor/i.test(o.material.name)) { floor ??= o; o.receiveShadow = true; o.castShadow = false; } else { o.receiveShadow = true; o.castShadow = !/background/i.test(o.name); }
+        if (/^LIGHT_/i.test(o.name)) { this.fires.push(o.getWorldPosition(new THREE.Vector3())); this.gas = /gas/i.test(o.name); }
       });
-      // Large plain stone does not need the full material. This one costs far less per pixel.
-      const plain = new Map();
+      this.feet = { value: [new THREE.Vector3(99, 99, 1), new THREE.Vector3(99, 99, 1)] };
+      this.#mirrorTarget();
+      this.look = await dressArena(model, { name: ARENA, mirror: this.mirror.texture, mirrorMatrix: this.mirrorMatrix, time: this.time, sun: SUN, feet: this.feet });
+      this.floor = this.look.floor;
+      // Near things first, so the stone behind them is not worked out for nothing.
+      this.flat = [];
       model.traverse((o) => {
-        const m = o.material;
-        if (!o.isMesh || o === floor || !/^(wall|trim|plain)$/.test(m.name)) return;
-        if (!plain.has(m)) plain.set(m, new THREE.MeshLambertMaterial({ name: m.name, map: m.map, normalMap: m.normalMap, normalScale: m.normalScale, color: m.color, vertexColors: m.vertexColors, side: m.side }));
-        o.material = plain.get(m);
+        if (!o.isMesh) return;
+        o.renderOrder = /^inlay/i.test(o.name) ? -3 : /^floor/i.test(o.name) ? -2 : /^background/i.test(o.name) ? -1 : -4;
+        if (/^inlay/i.test(o.name)) this.flat.push(o); // lies in the floor, so the mirror never shows it
       });
       this.scene.add(model);
+      return;
     } else floor = this.#standInArena();
     if (!floor) {
       floor = new THREE.Mesh(new THREE.CircleGeometry(24, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x333333 }));
@@ -312,7 +319,8 @@ export class World {
     }
     this.floor = floor;
     this.feet = { value: [new THREE.Vector3(99, 99, 1), new THREE.Vector3(99, 99, 1)] };
-    this.#wetFloor(floor.material, macro, model ? this.#contactPrint(model) : null);
+    this.#mirrorTarget();
+    this.#wetFloor(floor.material, macro, null);
   }
 
   #macroTexture() {
@@ -323,9 +331,12 @@ export class World {
     return t;
   }
 
-  #wetFloor(mat, macro, print) {
+  #mirrorTarget() {
     this.mirror = new THREE.WebGLRenderTarget(64, 64, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
     this.mirrorMatrix = new THREE.Matrix4();
+  }
+
+  #wetFloor(mat, macro, print) {
     mat.envMapIntensity = 0.35;
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, { tMirror: { value: this.mirror.texture }, mirrorMatrix: { value: this.mirrorMatrix }, tMacro: { value: macro }, uTime: this.time, tPrint: { value: print }, feet: this.feet });
@@ -424,15 +435,15 @@ export class World {
   #fires() {
     if (!this.fires.length) for (const a of [0.8, 2.4, 3.9, 5.5]) this.fires.push(new THREE.Vector3(Math.sin(a) * 18, 1.4, Math.cos(a) * 18));
     this.fires.length = Math.min(this.fires.length, 8);
-    this.fireGlow = { value: Array.from({ length: 8 }, (_, i) => { const p = this.fires[i]; return p ? new THREE.Vector4(p.x * 0.95, p.y + 0.8, p.z * 0.95, 0) : new THREE.Vector4(0, -99, 0, 0); }) };
+    this.fireGlow = { value: Array.from({ length: 8 }, (_, i) => { const p = this.fires[i]; return p ? new THREE.Vector4(p.x * 0.95, p.y + (this.gas ? 0 : 0.8), p.z * 0.95, 0) : new THREE.Vector4(0, -99, 0, 0); }) };
     const g = new THREE.InstancedBufferGeometry();
     const q = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv);
     g.setAttribute('at', new THREE.InstancedBufferAttribute(new Float32Array(this.fires.flatMap((p) => p.toArray())), 3));
     const m = new THREE.ShaderMaterial({
       uniforms: { t: this.time }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      vertexShader: `attribute vec3 at;varying vec2 v;varying float s;void main(){v=uv;s=at.x*3.1+at.z;vec3 r=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));vec3 p=at-vec3(0.,.15,0.)+r*position.x*1.5+vec3(0.,position.y*2.3,0.);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-      fragmentShader: `varying vec2 v;varying float s;uniform float t;${NOISE}
+      vertexShader: `attribute vec3 at;varying vec2 v;varying float s;void main(){v=uv;s=at.x*3.1+at.z;vec3 r=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));vec3 p=at+${this.gas ? 'r*position.x*2.6+vec3(0.,position.y*2.6-1.3,0.)' : 'vec3(0.,-.15,0.)+r*position.x*1.5+vec3(0.,position.y*2.3,0.)'};gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+      fragmentShader: this.gas ? `varying vec2 v;varying float s;uniform float t;void main(){vec2 p=v*2.-1.;float r=length(p),f=.94+.06*sin(t*9.+s*7.);gl_FragColor=vec4((vec3(1.,.55,.18)*(pow(max(1.-r,0.),3.)*.55)+vec3(1.,.80,.46)*3.2*exp(-dot(p*vec2(15.,8.),p*vec2(15.,8.))))*f,1.);}` : `varying vec2 v;varying float s;uniform float t;${NOISE}
       void main(){vec2 p=vec2(v.x*2.-1.,v.y);float n=fbm(vec2(p.x*2.2+s,p.y*2.6-t*2.3+s)),n2=vn(vec2(p.x*5.+s,p.y*6.-t*4.6));
         p.x+=(n-.5)*.75*p.y;float w=.62*(1.-p.y)*(.55+p.y*.5+.35);
         float f=smoothstep(w,w*.12,abs(p.x))*smoothstep(1.,.18,p.y+n*.62-.2)*smoothstep(0.,.08,p.y);f*=.65+.6*n2;
@@ -460,7 +471,7 @@ export class World {
     const shaft = new THREE.ShaderMaterial({
       uniforms: { t: this.time }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
       vertexShader: 'varying vec2 v;varying float s;void main(){v=uv;vec4 w=modelMatrix*vec4(position,1.);s=modelMatrix[3].x;gl_Position=projectionMatrix*viewMatrix*w;}',
-      fragmentShader: `varying vec2 v;varying float s;uniform float t;${NOISE}void main(){float e=smoothstep(0.,.35,v.x)*smoothstep(1.,.65,v.x)*smoothstep(0.,.3,v.y)*smoothstep(1.,.5,v.y);float n=vn(vec2(v.x*7.+s+t*.05,v.y*.6));gl_FragColor=vec4(mix(vec3(1.,.72,.38),vec3(.75,.62,.42),v.y)*e*n*.15,1.);}` });
+      fragmentShader: `varying vec2 v;varying float s;uniform float t;${NOISE}void main(){float e=smoothstep(0.,.35,v.x)*smoothstep(1.,.65,v.x)*smoothstep(0.,.3,v.y)*smoothstep(1.,.5,v.y);float n=vn(vec2(v.x*7.+s+t*.05,v.y*.6));gl_FragColor=vec4(mix(${rgb(MOOD.shaft)},${rgb(MOOD.shaft)}*.8,v.y)*e*n*.15,1.);}` });
     const shafts = new THREE.Group();
     for (const [x, z, w] of [[-7, -9, 5], [1, -12, 6.5], [-13, 1, 5], [7, -7, 4]]) {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 26), shaft);
@@ -471,12 +482,12 @@ export class World {
     const mistMat = new THREE.ShaderMaterial({
       uniforms: { t: this.time }, transparent: true, depthWrite: false,
       vertexShader: 'varying vec2 v;varying vec2 w;varying float d;void main(){v=uv;vec4 p=modelMatrix*vec4(position,1.);w=p.xz;vec4 e=viewMatrix*p;d=-e.z;gl_Position=projectionMatrix*e;}',
-      fragmentShader: `varying vec2 v;varying vec2 w;varying float d;uniform float t;${NOISE}void main(){float r=length(w)/27.;float n=fbm(w*.16+vec2(t*.05,t*.03));float a=smoothstep(.42,.8,n)*smoothstep(1.,.7,r)*.34*smoothstep(1.5,7.,d);gl_FragColor=vec4(mix(vec3(.10,.125,.155),vec3(.40,.25,.11),clamp(.5-dot(normalize(w+.001),vec2(.65,.76))*.6,0.,1.)*r),a*1.25);}` });
+      fragmentShader: `varying vec2 v;varying vec2 w;varying float d;uniform float t;${NOISE}void main(){float r=length(w)/27.;float n=fbm(w*.16+vec2(t*.05,t*.03));float a=smoothstep(.42,.8,n)*smoothstep(1.,.7,r)*.34*smoothstep(1.5,7.,d);gl_FragColor=vec4(mix(vec3(.10,.125,.155),${rgb(MOOD.mist)},clamp(.5-dot(normalize(w+.001),vec2(.65,.76))*.6,0.,1.)*r),a*1.25);}` });
     const mist = new THREE.Mesh(new THREE.CircleGeometry(27, 40).rotateX(-Math.PI / 2), mistMat);
     mist.position.y = 0.42;
     mist.renderOrder = 1;
     this.scene.add(embers, shafts, mist);
-    this.noMirror = [mist, shafts];
+    this.noMirror = [mist, shafts, ...(this.flat || [])];
   }
 
   #post() {
@@ -560,10 +571,11 @@ export class World {
     const r = this.renderer, t = (this.time.value += dt);
     r.info.reset();
     this.fireGlow.value.forEach((l, i) => { if (i < this.fires.length) l.w = 17 * (0.8 + 0.13 * Math.sin(t * 11 + i * 5) + 0.12 * Math.sin(t * 17.3 + i * 9) + 0.08 * Math.sin(t * 5.1 + i)); });
+    this.look?.flicker(this.gas ? 1 + 0.03 * Math.sin(t * 9) + 0.02 * Math.sin(t * 23) : 0.94 + 0.07 * Math.sin(t * 11) + 0.06 * Math.sin(t * 17.3 + 2) + 0.05 * Math.sin(t * 5.1));
     // Phase two turns the air from cold mist to burning haze.
     this.mood += (this.emberHeat.value - this.mood) * Math.min(1, dt * 0.7);
-    this.scene.fog.color.setHex(0x252d36).lerp(this.hotFog, this.mood);
-    this.moon.color.setHex(0xffd6a0).lerp(this.hotMoon, this.mood);
+    this.scene.fog.color.setHex(MOOD.fog).lerp(this.hotFog, this.mood);
+    this.moon.color.setHex(MOOD.light).lerp(this.hotMoon, this.mood);
     this.skyLevel.value = 1 - this.mood * 0.35;
     // The shadow area follows the fight. Whole-texel steps keep the edges from shimmering.
     const step = 30 / 2048, f = this.focus;

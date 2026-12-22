@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const game = fileURLToPath(new URL('..', import.meta.url));
 const from = process.argv[2] || join(game, '..', 'soulslike-assets');
-for (const f of ['characters/knight.glb', 'characters/boss.glb', 'characters/hits.json', 'ermittler/ermittler.glb', 'arena/arena.glb', 'arena/sky.jpg', 'audio-ui/manifest.json', 'audio-ui/audio', 'audio-ui/ui']) {
+for (const f of ['characters/knight.glb', 'characters/boss.glb', 'characters/hits.json', 'ermittler/ermittler.glb', 'arena/sky.jpg', 'arena/tiles.jpg', 'arena/arena-look.js', 'arena/ruins', 'arena/schwellenring', 'audio-ui/manifest.json', 'audio-ui/audio', 'audio-ui/ui']) {
   const src = join(from, f), dst = join(game, 'assets', f.replace('ermittler/', 'characters/'));
   if (!existsSync(src)) { console.log('missing', f); continue; }
   mkdirSync(dirname(dst), { recursive: true });

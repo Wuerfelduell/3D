@@ -1,6 +1,6 @@
 # Ashen Vigil
 
-A third-person boss duel in the browser (three.js, WebGL 2): one arena, one enemy. It is separate from the Nebelakten playtest in the root of this repository and shares no code with it yet.
+A third-person boss duel in the browser (three.js, WebGL 2): two arenas, one enemy. It is separate from the Nebelakten playtest in the root of this repository and shares no code with it yet.
 
 ## Run
 
@@ -12,6 +12,8 @@ You need Node.js. There is nothing to install, three.js is in `vendor/`.
 Controls: WASD move, mouse camera, wheel zoom, Shift run, Space roll, left click attack, right click heavy, F block (just before a hit: parry), Q lock on, R flask, Esc pause. German and English, settings are kept in the browser profile.
 
 Double-click `Play as Ermittler.cmd`, or add `?hero=ermittler` to the address, to play the detective from Nebelakten instead of the knight. The fight is the same, see `asset-sources/ermittler/README.md`.
+
+Double-click `Play in the Schwellenring.cmd`, or add `?hero=ermittler&arena=schwellenring` to the address, for the moonlit railway court from Nebelakten. Without `arena` you get the cathedral ruins. See `asset-sources/arena/README.md`.
 
 ## Folders
 
