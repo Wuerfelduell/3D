@@ -23,3 +23,10 @@ if __name__=='__main__':
   m=x.mean(1);S=np.abs(np.fft.rfft(m))**2;f=np.fft.rfftfreq(len(m),1/r);tot=S.sum()+1e-20
   jump=np.abs(np.diff(m,2));clicks=int((jump>.25).sum());side=((x[:,0]-x[:,1])**2).sum()/((x**2).sum()+1e-20)
   print('%-12s %6.1f %6.1f %6.1f %6.1f %6d %6.0f%% %6d %5.0f%% %5.1f%% %6.2f'%(n,loud(x,r),np.percentile(s,10),s.max(),peak,(np.abs(x)>=1).sum(),(s<-55).mean()*100,clicks,S[f<120].sum()/tot*100,S[f>2000].sum()/tot*100,side))
+ # Lists of single sounds: the loudest 0.4 s of each.
+ for n in names:
+  if os.path.exists(f'{d}/{n}.txt'):
+   r,x=wavfile.read(f'{d}/{n}.wav');x=x.astype(np.float64);print()
+   for i,k in enumerate(open(f'{d}/{n}.txt').read().split(',')):
+    s=x[i*4*r:(i+1)*4*r]
+    if len(s)>r:print('%-16s %6.1f peak %6.1f'%(k,blocks(s,r,.4).max(),20*np.log10(np.abs(s).max()+1e-9)),end='\n' if i%4==3 else '   ')

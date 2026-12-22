@@ -5,7 +5,7 @@ const note=n=>440*2**((n-69)/12);
 const mouths={
  ah:[[740,7,1],[1150,9,.5],[2700,11,.2],[3500,12,.08]],oo:[[330,6,1],[740,10,.3],[2350,12,.07]],oh:[[480,7,1],[860,9,.5],[2500,12,.1]],eh:[[560,7,1],[1750,10,.42],[2550,11,.22]],
  // Lips closed: what is left is the nose.
- hum:[[250,3,1],[1000,9,.1],[2200,11,.035]]
+ hum:[[250,3,1],[950,7,.3],[2200,11,.07]]
 };
 // The lullaby of the music box, and slow chords below it.
 const lullaby=[69,65,67,62,null,64,65,62,69,65,67,62,60,64,62,null];
@@ -14,13 +14,29 @@ let pulse,pulseOf;
 // A throat is softer than a saw wave: its high tones fall off faster.
 function throat(c){
  if(pulseOf===c)return pulse;const n=40,re=new Float32Array(n),im=new Float32Array(n);
- for(let i=1;i<n;i++)im[i]=(i%2?1:.86)/i**1.35;pulseOf=c;return pulse=c.createPeriodicWave(re,im);
+ for(let i=1;i<n;i++)im[i]=(i%2?1:.86)/i**1.35;pulseOf=c;return pulse=c.createPeriodicWave(re,im,{disableNormalization:true});
+}
+// How strongly a note comes through a mouth, as the ear weighs it. A low note
+// in a bright mouth would otherwise be many times louder than a high one.
+const known=new Map();
+function strength(n,mouth,size){
+ const key=n+mouth+size;if(known.has(key))return known.get(key);let e=0;const f0=note(n);
+ for(let h=1;h<40;h++){
+  const f=f0*h;let re=0,im=0;
+  // The bands overlap and their waves add up, so they are summed with their phase.
+  for(const [c,q,g] of mouths[mouth]){const x=q*(f/(c*size)-c*size/f),d=1+x*x;re+=g*4.2/d;im-=g*4.2*x/d}
+  const ear=(f*f/(f*f+3600))*(1+.58*f*f/(f*f+2.2e6));
+  e+=((h%2?1:.86)/h**1.35)**2/2*(re*re+im*im)*ear*ear;
+ }
+ const v=Math.sqrt(e);known.set(key,v);return v;
 }
 export function choir(audio){
  const ctx=()=>audio.enabled&&audio.ctx?.state==='running'?audio.ctx:null;
  // Several singers on one note, each a little off and each with their own vibrato.
  // size shifts the mouth: below 1 a big man, above 1 a woman or child.
  function sing(n,length,vol=.12,{delay=0,mouth='ah',slide=0,rise=.12,crowd=3,pan=0,size=1,breath=.05,wobble=1,fall=.38,to=null,rough=0}={}){
+  // vol .12 is about -25 LUFS on every note.
+  vol*=.5/strength(n+slide/2,mouth,size);
   const c=ctx();if(!c)return {stop(){}};const t=c.currentTime+delay,out=c.createGain(),mix=c.createGain(),end=c.createStereoPanner(),all=[],stop=t+length+.05;end.pan.value=pan;
   out.gain.setValueAtTime(.0001,t);out.gain.exponentialRampToValueAtTime(vol,t+Math.min(rise,length*.5));out.gain.setValueAtTime(vol,t+Math.max(Math.min(rise,length*.5),length*(1-fall)));out.gain.exponentialRampToValueAtTime(.0001,t+length);
   for(const [f,q,g] of mouths[mouth]){const b=c.createBiquadFilter(),a=c.createGain();b.type='bandpass';b.frequency.value=f*size;b.Q.value=q;a.gain.value=g*4.2;mix.connect(b);b.connect(a);a.connect(out)}
@@ -47,7 +63,7 @@ export function choir(audio){
 // People you fight. Every announcement ends at the blow, so it can be told by
 // ear, and hush() cuts it off when the attack is broken.
 export function foes(audio){
- const voice=choir(audio),V=.2;
+ const voice=choir(audio);
  function body(extra,own){
   let going=[];const keep=(...a)=>{going.push(...a.flat().filter(Boolean))},me={hush(){for(const h of going)h.stop(.04);going=[]}};
   const fresh=()=>{me.hush()},sing=(...a)=>keep(voice.sing(...a)),hit=(name,l,o)=>keep(audio.sample(name,l,{echo:.4,...o}));
@@ -56,7 +72,7 @@ export function foes(audio){
  // Two singers of the choir. He is low and rough, she is high and clear.
  const singers={man:{n:45,size:.92,pan:-.3,rate:.84,chord:[50,57]},woman:{n:62,size:1.18,pan:.3,rate:1.08,chord:[65,69]}};
  const zealot=who=>body(({fresh,sing,hit,own:{n,size,pan,rate,chord},cut})=>{
-  const o={size,pan,crowd:1,breath:.09},brass=(l,delay=0)=>{for(const [f,v] of [[1240,.022],[1985,.015],[3120,.008]])audio.tone(f*rate,v*l,.7,delay,'sine',.002,.995,pan)};
+  const V=who==='woman'?.105:.15,o={size,pan,crowd:1,breath:.09},brass=(l,delay=0)=>{for(const [f,v] of [[1240,.022],[1985,.015],[3120,.008]])audio.tone(f*rate,v*l,.7,delay,'sine',.002,.995,pan)};
   return {
    swing(at){fresh();sing(n+12,at,V*.8,{...o,slide:4,rise:at*.7,fall:.1});sing(n+16,.24,V*1.2,{...o,mouth:'eh',delay:at-.05,slide:-6,rise:.02});hit('swing_heavy',-25,{delay:Math.max(0,at-.14),rate,pan})},
    // Both sing at once: his notes and hers make one chord that climbs with every beat.
@@ -70,22 +86,22 @@ export function foes(audio){
  },singers[who]||singers.man);
  // Constable Rook, once the soloist. He hums the lullaby while he circles you.
  const rook=()=>{let step=0,due=0;return body(({fresh,sing,hit,cut})=>{
-  const o={size:1,crowd:1,breath:.07},grunt=(at,n=52,v=1)=>sing(n,.2,V*v,{...o,mouth:'eh',delay:Math.max(0,at-.06),slide:-5,rise:.015,rough:.25}),club=(at,l=-25)=>hit('swing',l,{delay:Math.max(0,at-.1),rate:.86}),clang=(l=1,delay=0)=>{hit('block',-21,{delay});for(const [f,v] of [[1720,.03],[2610,.02],[4030,.01]])audio.tone(f,v*l,.5,delay,'sine',.002,.99)};
+  const V=.15,o={size:1,crowd:1,breath:.07},grunt=(at,n=52,v=1)=>sing(n,.2,V*v,{...o,mouth:'eh',delay:Math.max(0,at-.06),slide:-5,rise:.015,rough:.25}),club=(at,l=-25)=>hit('swing',l,{delay:Math.max(0,at-.1),rate:.86}),clang=(l=1,delay=0)=>{hit('block',-21,{delay});for(const [f,v] of [[1720,.03],[2610,.02],[4030,.01]])audio.tone(f,v*l,.5,delay,'sine',.002,.99)};
   return {
-   hum(on=true){const c=audio.ctx;if(!on||!audio.live||c.currentTime<due)return;if(c.currentTime-due>1.5)step=0;const n=lullaby[step++%16];due=c.currentTime+.56;if(n)sing(n-12,.66,V*.62,{...o,mouth:'hum',rise:.1,fall:.45,breath:.03})},
+   hum(on=true){const c=audio.ctx;if(!on||!audio.live||c.currentTime<due)return;if(c.currentTime-due>1.5)step=0;const n=lullaby[step++%16];due=c.currentTime+.56;if(n)sing(n-12,.66,V*.9,{...o,mouth:'hum',rise:.1,fall:.45,breath:.03})},
    service(at){fresh();sing(50,at,V*.55,{...o,mouth:'hum',slide:5,rise:at*.6,fall:.1});grunt(at);club(at)},
    triple(beats){fresh();beats.forEach((at,i)=>{sing([50,53,57][i],.3,V*.8,{...o,mouth:'oh',delay:Math.max(0,at-.36),rise:.08,fall:.2});grunt(at,52+i*2,1+.15*i);club(at)})},
    // The false swing has no voice. Only the real one does.
    feint(fake,at){fresh();club(fake,-28);sing(57,at-fake-.15,V*.7,{...o,mouth:'hum',delay:fake+.1,slide:-7,rise:.3,fall:.1});grunt(at,55,1.3);hit('swing_heavy',-24,{delay:Math.max(0,at-.12)})},
    double(beats){fresh();beats.forEach((at,i)=>{sing(i?57:53,.34,V*.8,{...o,mouth:'oh',delay:Math.max(0,at-.42),slide:i?3:-2,rise:.1,fall:.2});grunt(at,i?56:52);club(at)})},
-   pant(){cut();for(let i=0;i<4;i++){audio.brush(1500,.26,.1-.014*i,.1+i*.46,.8);audio.brush(800,.2,.07-.01*i,.33+i*.46,.8)}},
+   pant(){cut();for(let i=0;i<4;i++){audio.brush(1500,.26,.6-.08*i,.1+i*.46,.8);audio.brush(800,.2,.42-.06*i,.33+i*.46,.8)}},
    clang(){clang()},
    counter(at){fresh();grunt(at,57,1.2);hit('swing_heavy',-24,{delay:Math.max(0,at-.12)})},
    hurt(heavy){cut();sing(heavy?53:55,heavy?.4:.24,V*1.1,{...o,mouth:'eh',slide:-6,rise:.015,rough:.4})},
    stagger(){cut();sing(52,.75,V*1.1,{...o,mouth:'oh',slide:-9,rise:.02,rough:.3});clang(.7,.35)},
    // He stops humming and sings, alone, as he did in the cathedral.
    phase(){cut();sing(57,.9,V,{...o,mouth:'oo',rise:.3,fall:.15});sing(62,1.8,V*1.25,{...o,mouth:'ah',delay:.85,rise:.25,fall:.4,wobble:1.5});voice.chord([50,57],1.9,V*.5,{delay:.85,rise:.6})},
-   beaten(){cut();let at=.5;for(const [n,l] of [[57,.8],[53,.8],[55,.9],[50,1.5]]){sing(n,l,V*.55*(1-at*.09),{...o,mouth:'hum',delay:at,rise:.15,fall:.5,breath:.12});at+=l*.94}}
+   beaten(){cut();let at=.5;for(const [n,l] of [[57,.8],[53,.8],[55,.9],[50,1.5]]){sing(n,l,V*.8*(1-at*.09),{...o,mouth:'hum',delay:at,rise:.15,fall:.5,breath:.12});at+=l*.94}}
   };
  },null)};
  return {zealot,rook};

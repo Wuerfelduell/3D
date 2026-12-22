@@ -3,3 +3,4 @@ qa/*.jpg
 qa/preview.html
 qa/performance-*.json
 qa/motion/
+__pycache__
