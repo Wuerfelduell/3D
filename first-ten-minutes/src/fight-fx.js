@@ -94,7 +94,8 @@ const spriteMaterial=noise=>new T.ShaderMaterial({uniforms:{grain:{value:noise}}
 const gold=[2.5,1.25,.38],ivory=[2.3,1.85,1.05],steel=[1.15,1.75,2.1],ember=[2.6,.82,.16],mint=[.42,1.5,1.05],rust=[1.7,.3,.12],teal=[.25,1.5,1.25],salty=[.95,1.02,1.08];
 // What comes off each opponent when a blow lands: sparks, and the colour of the dust.
 const matter={holt:[gold,[.2,.165,.125]],hound:[[.62,1.6,1.75],[.17,.24,.25]],warden:[teal,[.1,.11,.11]],zealots:[gold,[.16,.18,.24]],rook:[gold,[.13,.14,.18]],
- gasgeist:[[1.7,1.1,.32],[.22,.17,.08]],clockguard:[gold,[.17,.15,.11]],masked:[gold,[.17,.12,.12]],felix:[teal,[.1,.12,.16]]};
+ gasgeist:[[1.7,1.1,.32],[.22,.17,.08]],clockguard:[gold,[.17,.15,.11]],masked:[gold,[.17,.12,.12]],felix:[teal,[.1,.12,.16]],
+ abzug:[[.5,.6,1.2],[.12,.1,.09]],negativ:[[1.6,1.6,1.45],[.13,.12,.12]],slime:[[1.1,1.35,1.5],[.24,.2,.15]],guest:[[.95,.6,1.7],[.24,.2,.17]]};
 
 // foes: one or more opponents, each with a trail of their own. wet: the blow
 // falls on a street in the rain, so feet throw up water instead of dust.

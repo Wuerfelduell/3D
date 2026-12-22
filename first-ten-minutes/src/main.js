@@ -5,7 +5,7 @@ import {createFight} from './fight.js';
 import {Sound} from './audio.js';
 import {paint,keys} from './menu.js';
 import {choose,db,tr,talk,flag,evidence,facts,link,nextStep,newCase,conclude,consequences,meets,loadCase,checkpoint} from './case.js';
-import {arrivals,destinations,doors,secondCase,lastCase} from './case2.js';
+import {arrivals,chapter,destinations,doors,secondCase,lastCase} from './case2.js';
 import {thirdCase} from './case3.js';
 import {fourthCase} from './case4.js';
 import {fifthCase} from './case5.js';
@@ -230,7 +230,7 @@ class Game{
    if(a.id==='locker')this.reading.title=this.t('Rooks Spind','Rook’s locker');
    if(a.id==='door7'&&s.flags.includes('rook_arrested'))this.reading.text=this.t('Ein Siegel der Polizei klebt über dem Schloss. Drinnen ist es still.','A police seal covers the lock. Inside, all is silent.');this.audio.play('deny');
   }else if(a.clue){
-   if(evidence(s,a.clue))this.audio.play('clue');else this.audio.play('paper');
+   if(evidence(s,a.clue)){consequences(s,a.effects||{});this.audio.play('clue')}else this.audio.play('paper');
    if(a.hidden)this.vision=true;
   }else{
    if(a.kind==='rest'){s.nerves=100;s.hp=40}

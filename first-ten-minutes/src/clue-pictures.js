@@ -56,8 +56,17 @@ import martha_robes from '../data/clues/martha_robes.webp';
 import emil_fog from '../data/clues/emil_fog.webp';
 import hettie_flaw from '../data/clues/hettie_flaw.webp';
 import police_rost from '../data/clues/police_rost.webp';
+import list_seen from '../data/clues/list_seen.webp';
+import no_shadows from '../data/clues/no_shadows.webp';
+import plate_vision from '../data/clues/plate_vision.webp';
+import silver_bath from '../data/clues/silver_bath.webp';
+import mirrors_scraped from '../data/clues/mirrors_scraped.webp';
+import police_seer from '../data/clues/police_seer.webp';
+import ashcombe_shadow from '../data/clues/ashcombe_shadow.webp';
+import orsolya_mews from '../data/clues/orsolya_mews.webp';
 export const pictures={frosted_lamp,wax_seal,dropped_pole,wall_scratches,footprints,wet_coat,gin_bottle,kit_coins,pawn_ledger,lamp_logbook,
  open_grave,moll_shovel,vey_payment,hymn_sheet,cold_draft,anselm_book,medallion,music_box,box_engraving,hester_diary,fire_report,church_plan,choir_members,
  cell_sigil,ash_boots,duty_roster,planted_note,pimm_ledger,rook_locker,fenwick_fibres,bell_missing,police_report_barnaby,halloway_candles,halloway_oil,
  police_mask,fenwick_throat,diva_singing,mirror_frost,prompter_box,diva_felix,trapdoor_marks,mott_plan,hettie_gears,tower_vial,starling_glass,rack_coat,police_finn,finn_mask,
- giessform_seen,ledger_mv,chorliste_seen,diary_lilian,ben_slag,martha_robes,emil_fog,hettie_flaw,police_rost};
+ giessform_seen,ledger_mv,chorliste_seen,diary_lilian,ben_slag,martha_robes,emil_fog,hettie_flaw,police_rost,
+ list_seen,no_shadows,plate_vision,silver_bath,mirrors_scraped,police_seer,ashcombe_shadow,orsolya_mews};

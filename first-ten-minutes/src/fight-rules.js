@@ -68,6 +68,8 @@ export const foes={
 // song {from, radius, drain}: until the blow, everyone near loses composure. A heavy blow cuts it off.
 // ring {speed, max, bell?, again?}: the blow runs on over the floor and hits once, when it passes you.
 // skin: seconds in which light blows glance off (guards: 'skin'). heals: share of health, unless hit.
+// nerves: the blow also costs composure, unless you cover your eyes. bleed: health that runs out over
+// three seconds afterwards; a bandage stops it, and it never kills. glass: he goes through a mirror.
 // cool: seconds until the move comes again. below: only when health is under this share. phase: only then.
 export class Bout{
  // arena: {x,z,r} for a ring or {x0,z0,x1,z1} for a stretch of quay.
@@ -76,7 +78,7 @@ export class Bout{
   this.p={x:start[0],z:start[1],vx:0,vz:0,yaw:0,hp:MAX,stamina:MAX,nerve:MAX,state:'move',t:0,rest:0,speed:0,buffer:'',age:9,lamp:0};
   this.foes=Array.from({length:this.def.count||1},(_,i)=>({i,x:start[2+i*2],z:start[3+i*2],vx:0,vz:0,yaw:0,hp:this.def.hp,max:this.def.hp,poise:0,state:'stalk',t:0,wait:1.3+i,side:i?-1:1,phase:1,hit:0,struck:false,last:'',flinch:0,speed:0,air:0,hidden:false,guard:0,low:0,r0:this.def.radius}));
   // f is the one you face.
-  this.f=this.foes[0];this.calm=0;this.lure=0;this.rings=[];this.shared={at:-9,parry:false};
+  this.f=this.foes[0];this.calm=0;this.lure=0;this.glass=this.def.mirrors||0;this.rings=[];this.shared={at:-9,parry:false};
   this.p.yaw=heading(this.p,this.f);
   for(const f of this.foes){f.yaw=heading(f,this.p);if(this.def.howls||this.def.count||this.def.intro){f.state='howl';f.intro=true}}
  }
@@ -108,7 +110,7 @@ export class Bout{
    this.items.bannsalz--;this.go(p,'lamp');this.event('throw');return true;
   }
   if(this.take('lamp')){
-   const cost=this.def.fork&&this.lore?22:34;if(p.nerve<cost){this.event('nerveless');return false}
+   const cost=(this.def.fork||this.glass)&&this.lore?22:34;if(p.nerve<cost){this.event('nerveless');return false}
    p.nerve-=cost;this.go(p,'lamp');this.event('lamp');return true;
   }
   return false;
@@ -144,6 +146,7 @@ export class Bout{
   if(p.state!=='dead'){
    if(p.rest<=0)p.stamina=Math.min(MAX,p.stamina+dt*(p.state==='block'?16:44));
    p.nerve=Math.min(MAX,p.nerve+dt*3.4);
+   if(p.bleed>0){p.bleed-=dt;p.hp=Math.max(1,p.hp-p.loss*dt)}
   }
   let tx=0,tz=0;const s=swings[p.state];
   // The guard goes up against the blow that comes, even from the other one.
@@ -175,7 +178,7 @@ export class Bout{
    if(p.t>z&&p.buffer==='dodge'&&this.act()){/* escaped */}else if(p.t>z+.1&&this.act(s.next)){/* chained */}else if(p.t>=s.end)this.go(p,'move');
   }else if(p.state==='heal'){
    tx=p.wx*1.1;tz=p.wz*1.1;
-   if(!p.landed&&p.t>.75){p.landed=true;const strong=(this.items.verband||0)<1;this.items[strong?'tonikum':'verband']--;p.hp=Math.min(MAX,p.hp+(strong?85:45));this.event('heal');if(this.lesson===4)this.advance()}
+   if(!p.landed&&p.t>.75){p.landed=true;p.bleed=0;const strong=(this.items.verband||0)<1;this.items[strong?'tonikum':'verband']--;p.hp=Math.min(MAX,p.hp+(strong?85:45));this.event('heal');if(this.lesson===4)this.advance()}
    if(p.t>=1.25)this.go(p,'move');
   }else if(p.state==='lamp'){
    p.yaw=turn(p.yaw,to,9*dt);
@@ -196,6 +199,12 @@ export class Bout{
     else if(this.def.fork&&this.lore){
      this.event('fork');
      if(sees(f)&&this.singing(f))this.hush(f);else if(sees(f)&&!['howl','stagger','open','down'].includes(f.state)){this.go(f,'blind');f.blind=.75}
+    }
+    // A mirror breaks. Whoever is in it, or drinks from it, is thrown out.
+    else if(this.glass&&this.lore){
+     const m=this.move,inside=(m?.glass||m?.heals)&&f.hit<m.hits.length;this.glass--;this.event('glass',{foe:f,inside:!!inside});
+     if(inside){f.hidden=false;f.poise=0;this.go(f,'stagger');this.event('thrown',{foe:f})}
+     else if(sees(f)&&!['howl','stagger','open','down'].includes(f.state)){this.go(f,'blind');f.blind=.7}
     }
     else if(this.def.dazzle){
      const caught=this.foes.filter(o=>sees(o)&&!['howl','stagger','open','down'].includes(o.state));
@@ -293,6 +302,8 @@ export class Bout{
    if(this.lesson===2&&++this.tries>=3)this.advance();
   }else{
    p.hp-=damage;push(m.heavy?9:5);p.lock=m.heavy?.75:.45;this.go(p,'hurt');this.event('hurt',{heavy:!!m.heavy});
+   if(m.nerves){p.nerve=Math.max(0,p.nerve-m.nerves);this.event('drained')}
+   if(m.bleed){p.bleed=3;p.loss=m.bleed/3;this.event('acid')}
   }
   if(p.hp<=0){
    if(this.def.gentle)p.hp=8;
