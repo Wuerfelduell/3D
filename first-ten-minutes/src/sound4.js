@@ -8,7 +8,7 @@ export const places4={
  theater:{floor:'wood',tune:'tune_theater',room:'hall',bed:{bed_room:-41,bed_wind:-46},near:[['bed_record',31,8,31,8,15,-34]],record:[31,8,15],far:[['dielen_knarren',14,-37],['vm_tau_spannt',24,-38],['vm_wrack_knarren',37,-41],['ratte',70,-43]]},
  uhrturm:{floor:'wood',tune:'tune_night',quiet:-6,room:'hall',bed:{bed_wind:-38},clock:[1.5,-26,15,3,40],far:[['@coo',17,-39],['@coo',29,-37],['vm_wrack_knarren',33,-41],['@ratchet',21,-39]]},
  gaskanaele:{tune:'tune_crypt',quiet:-4,slow:.84,room:'crypt',bed:{bed_hull:-38},near:[['bed_canal',2,9.2,42,11.6,9,-33],['bed_hiss',22,3.2,22,3.2,13,-29]],clock:[1.5,-36,42,7,42],far:[['tropfen_rinne',5,-38],['ratte',40,-42],['bh_dampf_austritt',26,-41]]},
- sternwarte:{floor:'wood',tune:'tune_crypt',quiet:-4,room:'hall',bed:{bed_wind:-36,bed_room:-43},clock:[.75,-44,11,10.4,14],far:[['@ratchet',13,-38],['eule',50,-43],['dielen_knarren',35,-42]]}
+ sternwarte:{floor:'wood',tune:'tune_stars',quiet:-1,room:'hall',bed:{bed_wind:-36,bed_room:-43},clock:[.75,-44,11,10.4,14],far:[['@ratchet',13,-38],['eule',50,-43],['dielen_knarren',35,-42]]}
 };
 export const cues4={
  // Case 4: a lid in the boards, a wheel on the pipe, glass that held a voice.

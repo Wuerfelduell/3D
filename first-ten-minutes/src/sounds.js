@@ -6,6 +6,9 @@ import tune_ebba from '../sound/tune_ebba.ogg';
 import tune_docks from '../sound/tune_docks.ogg';
 import tune_theater from '../sound/tune_theater.ogg';
 import tune_night from '../sound/tune_night.ogg';
+import tune_foundry from '../sound/tune_foundry.ogg';
+import tune_stars from '../sound/tune_stars.ogg';
+import tune_angel from '../sound/tune_angel.ogg';
 import tune_crypt from '../sound/tune_crypt.ogg';
 import tune_fight from '../sound/tune_fight.ogg';
 import tune_rook from '../sound/tune_rook.ogg';
@@ -132,7 +135,10 @@ export const sounds={
  tune_docks:[tune_docks,-15.5,61.81,[0.25,61.56342]],
  tune_theater:[tune_theater,-15.6,34.88,[0.25,34.6295]],
  tune_night:[tune_night,-28.0,20.53,[0.25,20.28142]],
- tune_crypt:[tune_crypt,-32.4,24.45,[0.25,24.1965]],
+ tune_foundry:[tune_foundry,-15.1,33.07,[0.25,32.82033]],
+ tune_stars:[tune_stars,-15.2,25.77,[0.25,25.52158]],
+ tune_angel:[tune_angel,-15.5,42.04,[0.25,41.78592]],
+ tune_crypt:[tune_crypt,-11.7,24.45,[0.25,24.1965]],
  tune_fight:[tune_fight,-13.4,58.09,[16.07998,57.84498]],
  tune_rook:[tune_rook,-8.2,37.02,[0.25,36.77117]],
  end_bright:[end_bright,-26.6,28.01],
