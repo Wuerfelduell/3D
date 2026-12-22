@@ -102,7 +102,7 @@ export const foes4={
  }},
  // Felix keeps his distance and sings. At every stroke of the clock the voices
  // tangle, if the hero knows how the phials work.
- felix:{people:true,trail:[.2,.85,.75],hp:1170,radius:.4,poise:175,speed:1.8,near:3.3,rest:[.5,1.1],howls:true,dazzle:.8,stroke:9,jam:[2.15,0],moves:{
+ felix:{people:true,trail:[.2,.85,.75],hp:1170,radius:.4,poise:195,speed:1.8,near:3.3,rest:[.5,1.1],howls:true,dazzle:.8,stroke:9,jam:[2.15,0],moves:{
   aria:{damage:20,hits:[[.9,1.02],[1.5,1.62]],end:2.35,reach:4.5,arc:.5,lunge:0,range:[0,6],weight:3,pose:'aria'},
   choir:{damage:14,hits:[[.6,.7],[.85,.95],[1.1,1.2],[1.35,1.46]],end:2.3,reach:3,arc:4,lunge:0,range:[0,3.3],weight:3,pose:'choir'},
   high:{damage:40,hits:[[2.1,2.28]],end:3.15,reach:8,arc:.3,lunge:0,range:[2.2,10],weight:2,pose:'high',heavy:true},
