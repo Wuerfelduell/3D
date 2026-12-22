@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {createFooting} from './footing.js';
-import {buildHound} from './hound-body.js';
+import {buildHound,eyeLight} from './hound-body.js';
 import {PI,tau,sin,cos,abs,max,min,clamp,mix,ramp,vec} from './cast-mesh.js';
 
 // The fog hound from the original's bestiary: a starved hound the size of a
@@ -9,25 +9,23 @@ import {PI,tau,sin,cos,abs,max,min,clamp,mix,ramp,vec} from './cast-mesh.js';
 const rest={h:0,pitch:0,yaw:0,roll:0,z:0,arch:0,neck:0,head:0,jaw:.08,tail:0,fz:0,fy:0,hz:0,hy:0,splay:0};
 // Each attack has one readable wind-up and one strike.
 const poses={
- pounce:[{h:-.27,pitch:.1,z:-.24,arch:.2,neck:.32,head:-.3,jaw:.3,tail:.55,splay:.05,hz:.13},{h:.08,pitch:-.15,z:.25,arch:-.12,neck:.1,head:-.18,jaw:.86,tail:-.2,fz:.58,fy:.44,hz:-.46,hy:.22}],
- snap:[{h:.02,pitch:-.12,z:-.2,neck:-.5,head:.32,jaw:.76,tail:.4,arch:.1},{h:-.1,pitch:.12,z:.31,neck:.42,head:-.24,jaw:.05,tail:.1,fz:.12}],
- lurk:[{h:-.32,pitch:.04,z:-.12,neck:.44,head:-.36,jaw:.42,tail:.1,splay:.08},{h:.02,pitch:-.05,z:.42,neck:.1,head:-.2,jaw:.95,tail:-.2,fz:.4,fy:.25,hz:-.24}],
- howl:[{h:.03,pitch:-.16,neck:-.62,head:-.72,jaw:.75,tail:-.3,arch:-.1},{h:.03,pitch:-.17,neck:-.66,head:-.78,jaw:.9,tail:-.3}],
- blind:[{h:-.15,pitch:.1,z:-.32,neck:.18,head:.62,jaw:.5,yaw:.42,roll:.09,tail:.7,splay:.09},{h:-.15,pitch:.1,z:-.32,neck:.18,head:.62,jaw:.5,yaw:-.3,tail:.7}],
- stagger:[{h:-.3,pitch:.2,roll:.16,neck:.6,head:.25,jaw:.5,tail:.6,splay:.13},{h:-.3,pitch:.2}],
- down:[{h:-.6,pitch:.05,roll:1.18,neck:.35,head:.2,jaw:.55,tail:.3,fz:.22,hz:.12},{}]
+ pounce:[{h:-.3,pitch:.12,z:-.27,arch:.24,neck:.34,head:-.33,jaw:.34,tail:.6,splay:.06,hz:.14},{h:.09,pitch:-.17,z:.25,arch:-.16,neck:.06,head:-.16,jaw:.9,tail:-.25,fz:.6,fy:.44,hz:-.5,hy:.24}],
+ snap:[{h:.02,pitch:-.13,z:-.22,neck:-.46,head:.5,jaw:.72,tail:.4,arch:.12},{h:-.11,pitch:.13,z:.33,neck:.44,head:-.26,jaw:.03,tail:.1,fz:.14}],
+ lurk:[{h:-.33,pitch:.04,z:-.12,neck:.46,head:-.38,jaw:.44,tail:.1,splay:.08},{h:.02,pitch:-.05,z:.42,neck:.1,head:-.2,jaw:.95,tail:-.2,fz:.4,fy:.25,hz:-.24}],
+ howl:[{h:.04,pitch:-.2,neck:-.64,head:-.74,jaw:.75,tail:-.3,arch:-.12,splay:.05},{h:.04,pitch:-.21,neck:-.68,head:-.8,jaw:.92,tail:-.3,splay:.05}],
+ blind:[{h:-.16,pitch:.1,z:-.32,neck:.24,head:.6,jaw:.5,yaw:.42,roll:.09,tail:.7,splay:.09},{h:-.16,pitch:.1,z:-.32,neck:.18,head:.62,jaw:.5,yaw:-.3,tail:.7}],
+ stagger:[{h:-.3,pitch:.2,roll:.12,neck:.66,head:.2,jaw:.55,tail:.6,splay:.15},{h:-.3,pitch:.2}],
+ down:[{h:-.67,pitch:.03,roll:1.32,neck:.3,head:.12,jaw:.5,tail:.3,fz:.2,hz:.1},{}]
 };
+// He falls in two stages: the forelegs give way, then he goes over on his side.
+const buckle={h:-.36,pitch:.36,roll:.2,neck:.42,head:.1,jaw:.7,tail:.5,splay:.12,z:.12};
+const bump=(x,m,w)=>Math.exp(-(((x-m)/w)**2));
 export function createHound(){
  const {mesh,hips,spine,chest,neck,head,jaw,ears,tails,legs}=buildHound(),coat=mesh.material.userData.u;
  const group=new T.Group();group.name='Nebelhund';group.add(mesh);
  const muzzle=new T.Object3D(),crown=new T.Object3D();
  muzzle.position.set(0,1.19-1.25,1.36-.86);head.add(muzzle);crown.position.set(0,.04,.1);head.add(crown);
- // Glow around the eyes: brighter while it winds up.
- const cv=document.createElement('canvas');cv.width=cv.height=64;
- const g=cv.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
- gr.addColorStop(0,'#fff');gr.addColorStop(.18,'#fffa');gr.addColorStop(.5,'#fff2');gr.addColorStop(1,'#fff0');g.fillStyle=gr;g.fillRect(0,0,64,64);
- const flare=new T.CanvasTexture(cv);
- const eyes=[-1,1].map(s=>{const m=new T.Sprite(new T.SpriteMaterial({map:flare,color:0x46ffd8,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:.6}));m.position.set(s*.076,.05,.2);head.add(m);return m});
+ const glare=eyeLight(),spots=[vec(),vec()],front=vec();group.add(glare.mesh);
  const cur={...rest},goal={...rest};
  const inv=new T.Matrix4(),t=vec();
  function solve(l,target){
@@ -77,26 +75,41 @@ export function createHound(){
   }
   return paw;
  }
- let struck=0,blows=0,pace=0,walking=0,strode=false,loose=0,placed=false;
+ let struck=0,blows=0,pace=0,walking=0,strode=false,loose=0,placed=false,last='',age=0,bites=0,biting=false,spent=9,lit=.5;
+ const roots=legs.map(l=>l.a.position.clone()),blades=[0,0,0,0];
  const footing=createFooting(4,{near:.13,far:.42,lift:.06,quick:.12,slow:.24,together:1}),homes=legs.map(()=>({x:0,z:0,yaw:0})),paws=legs.map(()=>({x:0,z:0,lift:0,bend:0}));
  function update(dt,o={}){
   const {kind='',wind=0,strike=0,speed=0,stride=0,time=0,look=0,hidden=0,rage=0,hurt=0}=o;
   dt=clamp(dt,0,.1);feel(dt);
   Object.assign(goal,rest);
+  if(kind!==last){last=kind;age=0;bites=0;biting=false;spent=9}else age+=dt;
+  if(strike>.5&&!biting){biting=true;bites++}else if(strike<.3&&biting){biting=false;spent=0}spent+=dt;
   pace=mix(pace,speed,dt?1-Math.exp(-dt*12):1);
   const run=ramp(3,5.5,pace),walk=ramp(.1,1,pace),breath=sin(time*(3+2*rage));
-  goal.neck=.12+.1*sin(time*1.4)*.3+.1*run+.1*walk*(1-run);goal.h=-.035-.05*rage+.012*breath;goal.jaw=.14+.05*sin(time*5.2)+.16*rage;goal.head=-.12-.08*walk*(1-run);goal.tail=.12+.1*sin(time*1.7);
+  goal.neck=.2+.04*sin(time*1.1)+.04*run+.12*walk*(1-run);goal.h=-.035-.05*rage+.012*breath;goal.jaw=.14+.05*sin(time*5.2)+.16*rage;goal.head=-.17+.03*sin(time*1.1+.8)-.1*walk*(1-run);goal.tail=.12+.1*sin(time*1.7);
   const p=poses[kind];
   if(p){
    for(const k in p[0])goal[k]=mix(goal[k],p[0][k],wind);
    for(const k in p[1])goal[k]=mix(goal[k],p[1][k],strike);
+   const bent=(1-strike)*wind;
+   // Before the leap the haunches search for grip, then everything holds still.
+   if(kind==='pounce'||kind==='lurk'){const seek=bent*ramp(.35,.7,wind)*(1-ramp(.97,1,wind));goal.yaw+=.2*seek*sin(age*24);goal.h-=.02*seek*sin(age*48)**2;goal.tail+=.25*seek*sin(age*13)}
+   // Every bite comes from the other side, with the head turned to it.
+   if(kind==='snap'){const s=(bites+(biting?0:1))%2?1:-1;goal.yaw+=s*(.16*bent-.2*strike);goal.roll+=s*(.05*bent-.07*strike)}
+   if(kind==='howl'){const dip=ramp(0,.12,age)*(1-ramp(.12,.42,age));goal.neck+=.5*dip;goal.head+=.5*dip;goal.h-=.1*dip;goal.h+=.006*sin(time*41)*wind}
+   if(kind==='stagger'){goal.roll+=.1*sin(age*3.1)*wind;goal.z+=.06*sin(age*2.3)*wind;goal.yaw+=.18*sin(age*2.7+1)*wind;goal.head+=.12*sin(age*4.9)*wind;goal.h-=.07*wind*max(0,sin(age*3.1+.6))}
+   // After the leap he slides on a little, head low.
+   if((kind==='pounce'||kind==='lurk')&&bites){const slide=ramp(0,.08,spent)*(1-ramp(.16,.6,spent));goal.h-=.17*slide;goal.pitch+=.16*slide;goal.neck+=.24*slide;goal.splay+=.07*slide;goal.arch+=.12*slide;goal.jaw-=.2*slide}
+   if(kind==='down'){const over=ramp(.26,.66,age);for(const k in goal){const a=mix(rest[k],buckle[k]||0,ramp(0,.24,age));goal[k]=mix(a,p[0][k]||0,over)}
+    // Two last kicks, then the breath goes out of him.
+    const kick=ramp(.6,.75,age)*(1-ramp(1.0,1.5,age));goal.fz+=.12*kick*sin(age*17);goal.hz-=.14*kick*sin(age*17+.6);goal.neck-=.25*bump(age,.66,.1);goal.jaw+=.2*ramp(.9,1.3,age)}
   }
-  if(hurt>0){goal.neck-=.3*hurt;goal.head+=.35*hurt;goal.roll+=.16*hurt;goal.z-=.16*hurt;goal.h-=.11*hurt;goal.yaw+=.4*hurt*(blows%2?1:-1);goal.jaw+=.4*hurt}
-  const k=dt?1-Math.exp(-dt*(strike>.1?34:kind==='down'?5:17)):1;
+  if(hurt>0){const s=blows%2?1:-1;goal.neck-=.34*hurt;goal.head+=.38*hurt;goal.roll+=.2*hurt*s;goal.z-=.2*hurt;goal.h-=.14*hurt;goal.yaw+=.42*hurt*s;goal.jaw+=.45*hurt;goal.splay+=.05*hurt}
+  const k=dt?1-Math.exp(-dt*(strike>.1?34:kind==='down'?14:kind==='howl'?11:17)):1;
   for(const e in cur)cur[e]+=(goal[e]-cur[e])*k;
   // A blow runs through the whole animal, harder when it wasn't attacking.
-  if(dt&&hurt>struck+.08){blows++;(springs.jolt??={x:0,v:0}).v+=4+11*hurt}struck=hurt;
-  const down=kind==='down'?ramp(0,1,wind):0,jolt=spring('jolt',0,170,12,dt)*(1-down),away=blows%2?1:-1;
+  if(dt&&hurt>struck+.08){blows++;(springs.jolt??={x:0,v:0}).v+=5+13*hurt}struck=hurt;
+  const down=kind==='down'?ramp(.24,.62,age):0,jolt=spring('jolt',0,170,12,dt)*(1-down),away=blows%2?1:-1;
   const land=spring('land',0,190,17,dt),lean=spring('lean',clamp(-way.turn*way.ahead*.014-way.side*.012,-.17,.17)*(1-down),60,10,dt),brake=spring('brake',clamp(way.push*.008,-.13,.1)*(strike>.1||down?0:1),70,11,dt);
   const air=ramp(.03,.22,group.position.y),grounded=(1-air)*(1-down);
   const step=stride,trot=(1-run)*walk*grounded,dash=run*grounded;
@@ -142,21 +155,31 @@ export function createHound(){
    q.z=mix(mix(ex*sy+ez*cy,l.paw+(z1+z2)*toZ,flow),l.paw,loose);
    q.lift=mix(mix(e.lift*1.3,y1+y2,flow),0,loose);q.bend=mix(mix(e.pitch*1.5,b1+b2,flow),0,loose);
    const y=(l.front?cur.fy:cur.hy)+q.lift+fidget+cur.roll*l.s*.16,z=q.z+(l.front?cur.fz:cur.hz)+cur.z*(airborne||down?.7:.12);
+   // The blade over a standing leg is pushed up, the free one sinks.
+   blades[i]=mix(blades[i],l.front?(1-clamp(q.lift/.07))*walk*(1-run)*grounded*.034-.012:0,dt?1-Math.exp(-dt*12):1);l.a.position.y=roots[i].y+blades[i];
+   const paws_=kind==='blind'&&l.front&&(l.s>0)===(age%1.1<.55)?wind*(.55+.45*sin(age*15)):0;
    const foot=q.bend*(l.front?1:.8)+airborne*(l.front?-.7:.95);
    const [ay,az]=l.ankle,cs=cos(foot),sn=sin(foot);
-   target.set(l.x+l.s*cur.splay+down*l.s*.02,max(.02,y)+ay*cs-az*sn*.4+cur.roll*.32*down,z+az+ay*sn);
+   target.set(l.x+l.s*cur.splay+down*l.s*.02,max(.02,y)+ay*cs-az*sn*.4+cur.roll*.32*down+.42*paws_,z+az+ay*sn+.22*paws_);
    const angle=solve(l,target);
    l.a.rotation.z+=(q.x-hx-hips.position.x)/.75-hips.rotation.z*(1-down)*.6;
    l.d.rotation.x=foot-angle-hips.rotation.x-(l.front?spine.rotation.x+chest.rotation.x:0);
   });
+  // Hair, breath and the light in him.
+  const q=coat.blow.value;q.set(spring('hairX',clamp(-way.side*.045-way.turn*.05,-.2,.2),95,9,dt)+.5*jolt*away,spring('hairY',clamp(-way.fall*.05,-.2,.2)-.03,80,8,dt)-.5*land,spring('hairZ',clamp(-way.ahead*.035-way.push*.006,-.22,.2),95,9,dt)-.6*jolt);
+  coat.lung.value=(.5+.5*sin(time*(3.2+2.4*rage)))*(kind==='down'?1-ramp(.7,1.3,age):1)+(kind==='howl'?1.1*(1-ramp(.35,1.5,age)):0);
+  const threat=p&&!['blind','stagger','down','howl'].includes(kind);coat.charge.value=spring('charge',threat?wind*(1-.6*strike):kind==='howl'?.8*wind:0,120,20,dt);coat.rage.value=mix(coat.rage.value,rage*(kind==='down'?1-ramp(.5,1.4,age):1),dt?1-Math.exp(-dt*3):1);
   veil+=(hidden-veil)*(dt?1-Math.exp(-dt*9):1);flash=hurt>flash?hurt:max(0,flash-dt*6);
   coat.drift.value=time%200;coat.veil.value=veil;coat.flash.value=flash*.5;
-  const blaze=(.5+.13*sin(time*7))*(kind==='down'?1-wind:1)+wind*(p&&strike<.4&&!['blind','stagger','down'].includes(kind)?1.1:0);
-  for(const e of eyes){e.material.opacity=min(1,blaze);e.scale.setScalar(.12+.15*blaze)}
+  // He blinks when he stalks. At the end the eyes go out last.
+  const shut=!kind?max(0,sin(time*.9+2*sin(time*.31)))**70:0,ember=kind==='down'?(1-ramp(1.1,2.1,age))*(.6+.4*sin(age*23)*sin(age*9)):1;
+  lit=mix(lit,((.55+.1*sin(time*7)+.2*rage)*(1-.85*shut)+(threat&&strike<.4?1.15*wind:0))*ember,dt?1-Math.exp(-dt*22):1);
+  group.updateMatrixWorld(true);front.setFromMatrixColumn(head.matrixWorld,2).normalize();
+  spots.forEach((o,i)=>head.localToWorld(o.set(i?.079:-.079,.046,.204)));glare.update(dt,spots,front,lit,way.ahead);
   mesh.castShadow=veil<.6;
  }
  update(0);
- return {root:group,update,weapon:crown,weaponTip:muzzle,muzzle,dispose(){mesh.skeleton.dispose();mesh.geometry.dispose();flare.dispose();for(const e of eyes)e.material.dispose()}};
+ return {root:group,update,weapon:crown,weaponTip:muzzle,muzzle,dispose(){mesh.skeleton.dispose();mesh.geometry.dispose();glare.dispose()}};
 }
 // Puffs of canal fog that follow the animal and hang where it was.
 export function createMist(parent,noise,count=72){

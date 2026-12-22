@@ -4,8 +4,8 @@ import {Cutter,PI,tau,sin,cos,abs,max,min,exp,clamp,mix,ramp,vec,shade,leather,b
 // Shape and coat of the fog hound. hound.js moves the joints made in here. One
 // closed skin runs from the rump to the nose, the coat stands on it as cards
 // with strands cut out of them, and everything is one draw call.
-const pelt=(c,m=1)=>shade(c,m,.85,0,5),HIDE=pelt(0x2b3440),DARK=pelt(0x171a24),MOSS=pelt(0x6a5f38),RUST=pelt(0x6b4230),TEAL=pelt(0x2a6660),PALE=pelt(0x566a6e),WISP=pelt(0x86aaaa);
-const TOOTH=shade(0xe2d6b4,1,.3,.02,0,.05),CLAW=shade(0x8d8570,1,.34,.05,0),GUM=shade(0x5a2028,.9,.25,0,12),TONGUE=shade(0x6e2b34,1,.28,0,12),NOSE=shade(0x14141a,1,.22,.05,0),LID=shade(0x0b0d12,1,.5),EYE=bulb(0x35f0c2,2.6),SEAL=bulb(0x73ffa0,1.5);
+const pelt=(c,m=1)=>shade(c,m,.85,0,5),HIDE=pelt(0x20262f),DARK=pelt(0x0d0f16),MOSS=pelt(0x574d2c),RUST=pelt(0x5a3324),TEAL=pelt(0x1c4b47),PALE=pelt(0x3c4b50),WISP=pelt(0x6f9695);
+const TOOTH=shade(0xf0e6c6,1,.28,.02,0,.2),CLAW=shade(0xc9bfa2,1,.32,.03,0,.1),GUM=shade(0x5a2028,.9,.25,0,12),TONGUE=shade(0x6e2b34,1,.28,0,12),NOSE=shade(0x14141a,1,.22,.05,0),LID=shade(0x0b0d12,1,.5),EYE=bulb(0x35f0c2,2.6),SEAL=bulb(0x5fe892,.95);
 const blend=(a,b,k)=>({...a,r:mix(a.r,b.r,k),g:mix(a.g,b.g,k),b:mix(a.b,b.b,k)});
 // Negative light marks where the body comes apart into fog, 0 solid to -1 gone.
 const fade=(c,k)=>k>.01?{...c,emit:-clamp(k)}:c;
@@ -18,8 +18,8 @@ function peltTexture(){
  // Four locks side by side, each of a dozen strands that lean and thin out.
  for(let lock=0;lock<4;lock++)for(let k=0;k<13;k++){
   const x0=(lock+.12+.76*(k+.5)/13)*64,lean=(random()-.5)*20-(k-6)*1.1,curl=(random()-.5)*9,long=(.55+.45*random())*(1-.25*abs(k-6)/6),w0=2.7+1.9*random();
-  for(let y=0;y<N;y++){
-   const t=y/N/long;if(t>1)break;const x=x0+lean*t*t+curl*sin(t*4+k),w=max(.8,w0*(1-t**1.7));
+  const from=Math.floor(26*random());for(let y=from;y<N;y++){
+   const t=y/N/long;if(t>1)break;const x=x0+lean*t*t+curl*sin(t*4+k),w=max(.8,w0*(1-t**1.7)*min(1,.25+(y-from)/30));
    for(let i=Math.floor(x-w*2);i<=x+w*2;i++){if(i<lock*64||i>=lock*64+64)continue;const q=clamp(1-abs(i-x)/(w*2));if(q>cut[y*N+i])cut[y*N+i]=q}
   }
  }
@@ -38,7 +38,7 @@ let coat;
 export function coatMaterial(){
  if(coat)return coat;
  const val=v=>({value:v}),u={pelt:val(peltTexture()),veil:val(0),flash:val(0),drift:val(0),charge:val(0),rage:val(0),lung:val(0),blow:val(vec())};
- coat=new T.MeshStandardMaterial({vertexColors:true,metalness:0,roughness:.8,envMapIntensity:1.1});coat.name='Nebelhund';coat.userData.u=u;
+ coat=new T.MeshStandardMaterial({vertexColors:true,metalness:0,roughness:.8,envMapIntensity:.55});coat.name='Nebelhund';coat.userData.u=u;
  coat.onBeforeCompile=s=>{
   Object.assign(s.uniforms,u);
   s.vertexShader='attribute vec4 tailoring;varying vec4 vTrim;varying vec2 vWeave;varying vec3 vRest;uniform float drift,lung;uniform vec3 blow;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -56,38 +56,42 @@ export function coatMaterial(){
     if(card){
      if(comb.g<.3)discard;
      strand=texture2D(pelt,vWeave*vec2(2.7,.4)+vRest.zz*.7).r;
-     diffuseColor.rgb*=(.3+.95*smoothstep(0.,.75,vWeave.y))*(.5+1.05*strand);
+     diffuseColor.rgb*=(.4+.6*smoothstep(0.,.8,vWeave.y))*(.2+1.35*strand);
     }else if(fur){
      strand=comb.r;float broad=texture2D(pelt,vWeave*.17).b;
-     diffuseColor.rgb*=(.32+1.25*strand)*(.55+.9*broad);
+     diffuseColor.rgb*=(.2+1.15*strand)*(.5+.8*broad);
     }
     totalEmissiveRadiance+=diffuseColor.rgb*max(0.,vTrim.w);`)
-   .replace('#include <roughnessmap_fragment>','float roughnessFactor=card?.74-.34*strand*strand:fur?.88-.42*strand*strand:vTrim.x;')
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=card?.9-.3*strand*strand:fur?.9-.4*strand*strand:vTrim.x;')
    .replace('#include <metalnessmap_fragment>','float metalnessFactor=card||fur?0.:vTrim.y;')
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
     if(fur){vec3 px=dFdx(vViewPosition),py=dFdy(vViewPosition),ex=cross(py,normal),ey=cross(normal,px);float area=dot(px,ex);
      normal=normalize(abs(area)*normal-sign(area)*.0042*(dFdx(strand)*ex+dFdy(strand)*ey));}`)
+   // Cards are lit with the normal of the skin, so many are seen edge-on: without this they would shine like slate.
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n if(card||fur)material.specularF90=card?.12:.45;')
+   .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n if(card)reflectedLight.indirectSpecular*=.05+.4*vWeave.y*strand;')
    .replace('#include <opaque_fragment>',`
-    float edge=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);vec3 upward=normal*mat3(viewMatrix);
+    float edge=(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.))*(card?.1+.6*vWeave.y*vWeave.y:1.);vec3 upward=normal*mat3(viewMatrix);
     vec3 teal=vec3(.1,.62,.5);
     // Wet hair takes the light of the sky along every edge.
-    if(card||fur)outgoingLight+=vec3(.05,.095,.11)*(edge*edge*(.5+.5*upward.y)*(.35+1.3*strand)+.16*max(0.,upward.y)*strand*strand);
+    if(card||fur)outgoingLight+=vec3(.045,.08,.09)*(edge*edge*(.5+.5*upward.y)*(.2+1.3*strand)+.03*max(0.,upward.y)*strand*strand);
     // Between the ribs it is hollow, and what is in there glows.
     if(fur){float gap=clamp((kind-5.)*2.3,0.,1.);outgoingLight+=teal*gap*gap*(.035+(rage*.85+charge*.3)*(.7+.3*sin(drift*5.+vRest.z*9.)))*(.4+.6*strand);}
-    if(kind>11.)outgoingLight+=teal*(charge*1.5+rage*.35)*(.55+.45*texture2D(pelt,vRest.xz*2.+vec2(0.,-.5)*drift).b);
+    // Deep in the throat it is brightest, the teeth stand dark and white in front of it.
+    if(kind>11.)outgoingLight+=teal*(charge*.75+rage*.2)*smoothstep(1.2,.94,vRest.z)*(.4+.6*texture2D(pelt,vRest.xz*2.+vec2(0.,-.5)*drift).b);
     if(vTrim.w<0.){
      float curl=texture2D(pelt,vWeave*.31+vec2(.02,-.07)*drift).b*.6+texture2D(pelt,vRest.zy*.9+vec2(.1,-.13)*drift).b*.4;
      float grit=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))-.5;
-     float left=(curl-.45)*2.3+.96+vTrim.w*1.7+grit*.2;
+     float left=(curl-.45)*2.3+.96+vTrim.w*1.7+grit*.11;
      if(left<0.)discard;
      // The torn edge glows like fog in front of a lamp.
-     outgoingLight=mix(outgoingLight,vec3(.085,.185,.19),(1.-smoothstep(0.,.55,left))*.7)-vTrim.w*vec3(.012,.042,.042);
+     outgoingLight=mix(outgoingLight,vec3(.06,.135,.14),(1.-smoothstep(0.,.34,left))*.6)-vTrim.w*vec3(.004,.018,.019);
     }
     if(vTrim.w<.5&&veil>.01){
      float smoke=texture2D(pelt,vRest.zy*.55+vRest.x*.4).b*.7+comb.r*.3,gone=smoke*1.5-.3-veil*1.3+.14;
      if(gone<0.)discard;outgoingLight+=vec3(.2,.42,.4)*(1.-smoothstep(0.,.16,gone));
     }
-    outgoingLight+=vec3(1.15,.72,.38)*flash*(.1+1.5*edge*edge+.5*strand*edge);
+    outgoingLight+=vec3(1.15,.72,.38)*flash*(.04+1.3*edge*edge*edge+.3*strand*edge);
     #include <opaque_fragment>`);
  };
  coat.customProgramCacheKey=()=>'nebelhund';
@@ -150,14 +154,14 @@ export function buildHound(){
   let q=blend(HIDE,DARK,clamp(.75*ramp(.2,.85,k)+.5*ramp(-.2,-.8,k)));
   // Moss and rust run along the ribs and up the brow, cold green over the haunch.
   q=blend(q,MOSS,.8*ridge*(.6+.4*sin(z*31+a*3)));q=blend(q,RUST,.65*ridge*ramp(.2,.5,k)+.35*bump(z,.36,.09)*bump(k,.7,.2));
-  q=blend(q,TEAL,.6*ramp(-.2,-.6,z)*(1-.6*ramp(.4,.9,k)));q=blend(q,DARK,.8*gap);
+  q=blend(q,TEAL,.42*ramp(-.2,-.6,z)*(1-.6*ramp(.4,.9,k)));q=blend(q,DARK,.8*gap);
   if(z>.95){q=blend(q,MOSS,.6*bump(z,1.02,.05)*bump(k,.75,.25));q=blend(q,DARK,.75*ramp(1.12,1.3,z)+.7*bump(z,1.05,.03)*bump(k,.3,.25)*s)}
   q={...q,surface:5+.45*gap};return fade(q,ramp(-.26,-.8,z)*(.66+.16*k));
  };
  c.grid(zs.length-1,N,(m,i)=>{
   const z=zs[m],a=i/N*tau,k=cos(a),gap=between(z,sin(a),k),dark=1-.45*gap-.3*ramp(-.3,-1,k)-.35*bump(z,1.05,.028)*bump(k,.3,.25);
   return tied(skin(z,a),z,dark);
- },(m,i)=>tone(zs[m],i/N*tau),true,false,(m,i)=>[(i<=N/2?i:N-i)/N*2.7*(zs[m]>.95?.55:1),-zs[m]*2.3]);
+ },(m,i)=>tone(zs[m],i/N*tau),true,true,(m,i)=>[(i<=N/2?i:N-i)/N*2.7*(zs[m]>.95?.55:1),-zs[m]*2.3]);
 
  // ---- Limbs. Rows: sideways share, height, along, half width, half depth in front and behind, weights of the lower joints.
  const FRONT=[[.5,1.1,.33,.02,.035,.035,0,0],[.74,1.02,.345,.055,.095,.09,0,0],[.9,.92,.36,.073,.118,.118,0,0],[.99,.82,.362,.069,.1,.118,0,0],[1.03,.72,.34,.055,.074,.1,0,0],[1.03,.63,.315,.044,.056,.076,.1,0],[1.01,.55,.292,.039,.044,.066,.42,0],[1,.49,.296,.036,.043,.05,.8,0],[.99,.41,.32,.031,.038,.034,1,0],[.98,.32,.348,.0255,.029,.027,1,0],[.98,.24,.371,.024,.026,.026,.96,.04],[.99,.18,.387,.0295,.032,.03,.6,.4],[1,.135,.4,.027,.031,.027,.12,.88],[1,.085,.414,.027,.031,.028,0,1],[1,.045,.43,.036,.034,.04,0,1]];
@@ -169,7 +173,7 @@ export function buildHound(){
  };
  for(const l of legs){
   const R=l.front?FRONT:HIND,m=(R.length-1)*2-3,n=11,at=q=>q<1?0:q>m-1?R.length-1:(q-1)/(m-2)*(R.length-1);
-  const color=(q,i)=>{const h=at(q)/(R.length-1),k=cos(i/n*tau);let t=blend(HIDE,DARK,clamp(.25+1.1*h-.2*k));if(l.front)return blend(t,RUST,.5*bump(h,.22,.12)*ramp(0,.8,k));t=blend(t,TEAL,.55*(1-h));return fade(t,h<.45?.5-.35*h:.36*(1-ramp(.45,.8,h)))};
+  const color=(q,i)=>{const h=at(q)/(R.length-1),k=cos(i/n*tau);let t=blend(HIDE,DARK,clamp(.25+1.1*h-.2*k));if(l.front)return blend(t,RUST,.5*bump(h,.22,.12)*ramp(0,.8,k));t=blend(t,TEAL,.35*(1-h));return fade(t,h<.45?.5-.35*h:.36*(1-ramp(.45,.8,h)))};
   c.bind(l.a);c.grid(m,n,(q,i)=>{const p=limb(l,at(q),i/n*tau);return p},color,true,true,(q,i)=>[(i<=n/2?i:n-i)/n*.9,at(q)*.17]);
   // Paws: four knuckled toes, and claws that click on the stones.
   c.bind(l.d);const px=l.front?l.x:l.x*1.05,z1=l.paw;
@@ -193,7 +197,7 @@ export function buildHound(){
   c.ball(s*.0125,1.224,1.374,.0155,.0165,.014,NOSE,8,5);
   // Tall torn ears, open to the front.
   const E=ears[s<0?0:1];c.bind(E);
-  const ear=(u,v,o=0)=>{const w=.056*(1-u**1.9)*(1-.22*max(0,sin(u*11+s))),x=s*(.066+.05*u+.012*u*u)+v*w*(1-.2*u),y=1.328+.215*u-.012*abs(v)*(1-u),z=.915-.07*u-.045*u*u-.034*(1-v*v)*(1-.7*u)-o;return [x,y,z,(o?1:.55)+.45*abs(v)]};
+  const ear=(u,v,o=0)=>{const w=.056*(1-u**1.9)*(1-.22*max(0,sin(u*11+s))),x=s*(.066+.05*u+.012*u*u)+v*w*(1-.2*u),y=1.328+.185*u-.012*abs(v)*(1-u),z=.915-.07*u-.045*u*u-.034*(1-v*v)*(1-.7*u)-o;return [x,y,z,(o?1:.55)+.45*abs(v)]};
   c.grid(6,6,(m,i)=>ear(m/6,i/3-1),(m,i)=>blend(blend(DARK,GUM,.3),MOSS,.15*abs(i/3-1)),false,false,(m,i)=>[i/9,m/5]);
   c.grid(6,6,(m,i)=>ear(m/6,i/3-1,.008+.006*(1-m/6)),blend(HIDE,DARK,.4),false,true,(m,i)=>[i/9,m/5]);
   c.bind(head);
@@ -212,16 +216,16 @@ export function buildHound(){
  // Lower jaw, tongue and the hollow of the throat.
  c.bind(jaw);
  const JAW=[[.84,1.2,.06,.045],[.9,1.183,.078,.05],[.97,1.166,.073,.038],[1.05,1.156,.058,.029],[1.14,1.15,.046,.025],[1.23,1.149,.037,.0225],[1.29,1.153,.027,.019],[1.322,1.16,.01,.009]];
- c.grid(7,14,(m,i,u)=>{const [z,y,rx,ry]=JAW[m],a=u*tau,k=cos(a);return [rx*sin(a),y+ry*(k>0?.72:1)*k,z,k<-.3?.6:1]},(m,i,u)=>cos(u*tau)>.45&&m>0?GUM:blend(HIDE,DARK,.5+.06*m),true,false,(m,i)=>[(i<=7?i:14-i)/14,-JAW[m][0]*2.3]);
+ c.grid(7,14,(m,i,u)=>{const [z,y,rx,ry]=JAW[m],a=u*tau,k=cos(a);return [rx*sin(a),y+ry*(k>0?.72:1)*k,z,k<-.3?.6:1]},(m,i,u)=>cos(u*tau)>.45&&m>0?GUM:blend(HIDE,DARK,.5+.06*m),true,true,(m,i)=>[(i<=7?i:14-i)/14,-JAW[m][0]*2.3]);
  c.grid(5,4,(m,i,u,v)=>{const e=2*u-1,w=mix(.036,.021,v)*(1-.6*ramp(.8,1,v));return [w*e,1.176+.014*sin(v*PI)-.007*(1-e*e)+.004*v,.96+.31*v,.7+.4*v]},TONGUE,false,true);
- c.ball(0,1.2,.95,.046,.034,.05,GUM,8,4);
+ c.ball(0,1.2,.945,.05,.022,.045,shade(GUM,.45),8,4);
 
  // ---- Collar with the seal of the choir
  c.bind(neck);
  const col=(a,o=0)=>{const p=skin(.655,a),q=normalAt(.655,a);return [p[0]+q.x*o,p[1]+q.y*o,p[2]+q.z*o]};
  c.grid(16,3,(m,i)=>{const a=m/16*tau,w=(i/3-.5)*.046,p=col(a,[.004,.013,.013,.004][i]);return [p[0],p[1]+w*.62,p[2]+w*.8,i%3?1:.6]},leather(0x54301f),false,false);
  for(let i=0;i<10;i++){const p=col((i+.5)/10*tau,.014);c.ball(p[0],p[1],p[2],.0085,.0085,.0085,shade(0x8f8a78,1,.3,.6,0),6,3)}
- const m0=col(PI,.02);c.pipe([[0,m0[1],m0[2]],[0,m0[1]-.03,m0[2]+.006]],.005,iron,4);
+ const m0=col(PI,.055);c.pipe([[0,m0[1],m0[2]],[0,m0[1]-.03,m0[2]+.006]],.005,iron,4);
  const my=m0[1]-.062,mz=m0[2]+.012;c.ball(0,my,mz,.04,.04,.01,shade(0x4b4a48,1,.35,.6,0),14,4);
  c.pipe(Array.from({length:13},(_,i)=>[.028*sin(i/12*tau),my+.028*cos(i/12*tau),mz+.0085]),.0035,SEAL,4,false);c.ball(0,my,mz+.009,.0165,.0085,.004,SEAL,8,4);c.ball(0,my,mz+.0125,.005,.0065,.003,LID,6,3);
 
@@ -252,26 +256,28 @@ export function buildHound(){
  const pick=(list)=>list[Math.floor(random()*list.length)];
  const first=c.pos.length/3;
  // Mane: high and thick over the neck and withers, thinner towards the rump.
- for(let i=0;i<104;i++){const u=i/103,z=mix(.93,-.7,u**1.12),r=random()*2-1,high=ramp(.05,.5,z)*(1-ramp(.8,.95,z));onBody(z,r*mix(.34,.62,high),mix(.1,.2,high)*(.75+.6*random()),mix(.07,.105,high),{dir:vec(r*.35,.35*high,-1),lift:mix(.35,.85,high)*(1-.35*abs(r)),sag:.3*high,color:blend(pick([DARK,DARK,HIDE,DARK,TEAL,HIDE]),PALE,.2*random()),turn:(random()-.5)*.8})}
+ for(let i=0;i<90;i++){const u=i/89,z=mix(.93,-.7,u**1.12),r=random()*2-1,high=ramp(.05,.5,z)*(1-ramp(.8,.95,z));onBody(z,r*mix(.34,.62,high),mix(.1,.2,high)*(.75+.6*random()),mix(.07,.105,high),{dir:vec(r*.35,.35*high,-1),lift:mix(.35,.85,high)*(1-.35*abs(r)),sag:.3*high,color:blend(pick([DARK,DARK,HIDE,DARK,TEAL,HIDE]),PALE,.2*random()),turn:(random()-.5)*.8})}
  // Sides of the neck and the cheeks.
- for(let i=0;i<64;i++){const s=i%2?1:-1,u=random(),z=mix(.44,.95,u);onBody(z,s*mix(.7,2.3,random()),.1+.09*random(),.075,{lift:.28,sag:.45,dir:vec(s*.2,-.5,-.9),color:blend(pick([DARK,HIDE,HIDE]),MOSS,.25*random()),turn:(random()-.5)*.5})}
+ for(let i=0;i<54;i++){const s=i%2?1:-1,u=random(),z=mix(.44,.95,u);onBody(z,s*mix(.7,2.3,random()),.1+.09*random(),.075,{lift:.28,sag:.45,dir:vec(s*.2,-.5,-.9),color:blend(pick([DARK,HIDE,HIDE]),MOSS,.25*random()),turn:(random()-.5)*.5})}
  // Throat and chest hang down in wet points.
- for(let i=0;i<62;i++){const r=random()*2-1,z=mix(.32,.84,random());onBody(z,PI+r*.85,.12+.13*random(),.075,{dir:vec(r*.15,-1,-.45),lift:.35,sag:.8,color:pick([DARK,HIDE,DARK,PALE]),turn:(random()-.5)*1.4})}
+ for(let i=0;i<52;i++){const r=random()*2-1,z=mix(.32,.84,random());if(abs(r)<.35&&z>.58&&z<.82)continue;onBody(z,PI+r*.85,.12+.13*random(),.075,{dir:vec(r*.15,-1,-.45),lift:.35,sag:.8,color:pick([DARK,HIDE,DARK,PALE]),turn:(random()-.5)*1.4})}
  // Shoulder and haunch.
- for(const l of legs)for(let i=0;i<30;i++){
+ for(const l of legs)for(let i=0;i<24;i++){
   const at=l.front?mix(1,4.6,random()):mix(1,5,random()),g=l.s*mix(.25,2.7,random()),p=limb(l,at,g),q=limb(l,at,g,.02),h=at/5;
-  tuft(p.slice(0,3),vec(q[0]-p[0],q[1]-p[1],q[2]-p[2]),vec(0,-.85,l.front?-.5:-.7),.07+.07*random(),.06,{lift:.22,sag:.1,skin:[l.a,l.b,p[5]],color:l.front?blend(pick([DARK,HIDE]),RUST,.3*random()):blend(HIDE,TEAL,.55*random()),gone:l.front?0:.46-.12*h,turn:(random()-.5)*.4});
+  tuft(p.slice(0,3),vec(q[0]-p[0],q[1]-p[1],q[2]-p[2]),vec(0,-.85,l.front?-.5:-.7),.07+.07*random(),.06,{lift:.22,sag:.1,skin:[l.a,l.b,p[5]],color:l.front?blend(pick([DARK,HIDE]),RUST,.3*random()):blend(pick([DARK,HIDE]),TEAL,.6*random()),gone:l.front?0:.46-.12*h,turn:(random()-.5)*.4});
  }
  // Feathers behind elbows and hocks.
- for(const l of legs)for(let i=0;i<9;i++){const at=(l.front?5:5.6)+i*(l.front?.55:.55),p=limb(l,at,PI+(random()-.5)*.9),k=p[5];tuft(p.slice(0,3),vec((random()-.5)*.8,0,-1),vec(0,-1,-.35),.075+.05*random(),.05,{lift:.45,sag:.1,skin:k>.5?[l.b,l.a,1-k]:[l.a,l.b,k],color:pick([DARK,HIDE]),gone:l.front?0:.3})}
+ for(const l of legs)for(let i=0;i<8;i++){const at=(l.front?5:5.6)+i*.62,p=limb(l,at,PI+(random()-.5)*.9),k=p[5];tuft(p.slice(0,3),vec((random()-.5)*.8,0,-1),vec(0,-1,-.35),.075+.05*random(),.05,{lift:.45,sag:.1,skin:k>.5?[l.b,l.a,1-k]:[l.a,l.b,k],color:pick([DARK,HIDE]),gone:l.front?0:.3})}
  // Belly.
- for(let i=0;i<34;i++){const z=mix(-.6,.34,random()),r=random()*2-1;onBody(z,PI+r*.7,.07+.09*random(),.06,{dir:vec(0,-1,-.5),lift:.4,sag:.8,color:pick([DARK,HIDE,PALE]),turn:(random()-.5)*1.2})}
+ for(let i=0;i<26;i++){const z=mix(-.6,.34,random()),r=random()*2-1;onBody(z,PI+r*.7,.07+.09*random(),.06,{dir:vec(0,-1,-.5),lift:.4,sag:.8,color:pick([DARK,HIDE,PALE]),turn:(random()-.5)*1.2})}
  // Jaw and the back of the ears.
  for(const s of [-1,1]){for(let i=0;i<8;i++){c.bind(jaw);const z=.87+.028*i;tuft([s*mix(.07,.045,i/8),1.165-.002*i,z],vec(s,-.5,0),vec(0,-.7,-.8),.06+.05*random(),.05,{lift:.3,sag:.3,color:pick([DARK,HIDE])})}
   for(let i=0;i<4;i++)tuft([s*(.055+.012*i),1.34+.012*i,.885-.006*i],vec(s*.2,.4,-1),vec(s*.3,.6,-.8),.07,.05,{lift:.3,sag:0,skin:[ears[s<0?0:1],null,0],color:DARK})}
  // Tail plume.
- for(let i=0;i<48;i++){const u=i/47,k=min(3,Math.floor(u*4)),f=u*4-k,z=-.66-.18*(k+f*.98),y=.94-.05*(k+f),a=random()*tau,w=1-.4*u;tuft([.035*w*sin(a),y+.035*w*cos(a),z],vec(sin(a),cos(a),0),vec(0,-.25,-1),(.17+.13*random())*w,.1,{lift:.3,sag:.35,skin:[tails[min(3,k)],null,0],color:blend(TEAL,WISP,.55*random()),gone:.34+.3*u,turn:random()})}
+ for(let i=0;i<38;i++){const u=i/37,k=min(3,Math.floor(u*4)),f=u*4-k,z=-.66-.18*(k+f*.98),y=.94-.05*(k+f),a=random()*tau,w=1-.4*u;tuft([.035*w*sin(a),y+.035*w*cos(a),z],vec(sin(a),cos(a),0),vec(0,-.25,-1),(.17+.13*random())*w,.1,{lift:.3,sag:.35,skin:[tails[min(3,k)],null,0],color:blend(TEAL,WISP,.55*random()),gone:.34+.3*u,turn:random()})}
 
+ // A broad muzzle: seen from the front it has to hold all those teeth.
+ for(let i=0;i<c.pos.length;i+=3)if(c.pos[i+1]>1.08)c.pos[i]*=1+.24*ramp(1.0,1.12,c.pos[i+2])+.07*ramp(.8,.98,c.pos[i+2]);
  const mesh=c.finish();mesh.material=coatMaterial();
  // Hair is lit like the skin it grows from.
  const normal=mesh.geometry.attributes.normal;for(let i=0;i<hairs.length;i+=3)normal.setXYZ(first+i/3,hairs[i],hairs[i+1],hairs[i+2]);
@@ -279,4 +285,36 @@ export function buildHound(){
  // Strands are too fine for the shadow map.
  const all=mesh.geometry.index.count;mesh.onBeforeShadow=(r,o,cam,s,geo)=>geo.setDrawRange(0,solid);mesh.onAfterShadow=(r,o,cam,s,geo)=>geo.setDrawRange(0,all);
  return {mesh,hips,spine,chest,neck,head,jaw,ears,tails,legs,triangles:[solid/3,all/3]};
+}
+
+// Light of the eyes: a narrow glow over each one, and the streak they leave in
+// the fog when he moves fast. One draw call, all of it placed in the world.
+export function eyeLight(){
+ const M=13,index=[],count=8+2*M*2,at=new T.BufferAttribute(new Float32Array(count*3),3).setUsage(T.DynamicDrawUsage),way=new T.BufferAttribute(new Float32Array(count*3),3).setUsage(T.DynamicDrawUsage),info=new Float32Array(count*3);
+ for(let i=0;i<2;i++){[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([x,y],k)=>info.set([x,y,0],(i*4+k)*3));const o=i*4;index.push(o,o+1,o+3,o,o+3,o+2);
+  for(let k=0;k<M;k++){const q=8+i*M*2+k*2;info.set([k/(M-1),-1,1],q*3);info.set([k/(M-1),1,1],q*3+3);if(k<M-1)index.push(q,q+1,q+3,q,q+3,q+2)}}
+ const g=new T.BufferGeometry();g.setAttribute('position',at);g.setAttribute('way',way);g.setAttribute('info',new T.BufferAttribute(info,3));g.setIndex(index);
+ const u={blaze:{value:.5},front:{value:vec(0,0,1)}};
+ const mesh=new T.Mesh(g,new T.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
+  vertexShader:`attribute vec3 way,info;varying vec3 v;varying float face;uniform vec3 front;uniform float blaze;void main(){v=info;vec4 p=viewMatrix*vec4(position,1.);
+   face=smoothstep(-.25,.35,dot(front,normalize(cameraPosition-position)));
+   if(info.z<.5){p.xy+=info.xy*(.085+.06*blaze);p.xyz*=.968;}
+   else{vec3 t=mat3(viewMatrix)*way,s=cross(t,p.xyz);float l=length(s);p.xyz+=(l>1e-5?s/l:vec3(0.))*info.y*.016*(1.-info.x);p.xyz*=.975;face=1.;}
+   gl_Position=projectionMatrix*p;}`,
+  fragmentShader:`varying vec3 v;varying float face;uniform float blaze;void main(){vec3 c=vec3(.16,1.,.78);float s;
+   if(v.z<.5){float d=max(0.,1.-length(v.xy*vec2(1.,1.25)));s=d*d*d*1.35;}
+   else s=(1.-v.x)*(1.-v.x)*(1.-abs(v.y))*.8;
+   gl_FragColor=vec4(c*s*blaze*face*.5+vec3(.5,.6,.55)*s*s*blaze*face*.18,1.);}`}));
+ mesh.frustumCulled=false;mesh.renderOrder=4;
+ const trail=[[],[]];
+ return {mesh,u,update(dt,spots,front,blaze,speed){
+  u.blaze.value=blaze;u.front.value.copy(front);
+  spots.forEach((p,i)=>{
+   for(let k=0;k<4;k++)at.setXYZ(i*4+k,p.x,p.y,p.z);
+   const T_=trail[i];if(!T_.length||T_[0].distanceToSquared(p)>2.2){T_.length=0;for(let k=0;k<M;k++)T_.push(p.clone())}
+   // The tail end hurries after the head: long when he leaps, gone when he stands.
+   T_[0].copy(p);const k=dt?1-Math.exp(-dt*62):1;for(let n=1;n<M;n++)T_[n].lerp(T_[n-1],k);
+   for(let n=0;n<M;n++){const q=T_[n],a=T_[max(0,n-1)],b=T_[min(M-1,n+1)],o=8+i*M*2+n*2;at.setXYZ(o,q.x,q.y,q.z);at.setXYZ(o+1,q.x,q.y,q.z);way.setXYZ(o,a.x-b.x,a.y-b.y,a.z-b.z);way.setXYZ(o+1,a.x-b.x,a.y-b.y,a.z-b.z)}
+  });at.needsUpdate=way.needsUpdate=true;
+ },dispose(){g.dispose();mesh.material.dispose()}};
 }
