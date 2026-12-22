@@ -19,6 +19,8 @@ const trim=(x,a,b)=>Math.max(a,Math.min(x,b));
 // Who fights where, and where you find yourself afterwards.
 const rivals={hound:{encounter:'fog_hound',map:'ashgrove',at:[55.6,11.2,Math.PI*.5]},
  warden:{encounter:'ash_warden',map:'crypt',at:[13,16.4,Math.PI],lost:{map:'ebba',at:[33.1,11.9,Math.PI]}}};
+// Volume steps of the settings: full, half, quiet, off.
+const louder=v=>({1:.5,.5:.25,.25:0})[v]??1;
 function read(key){try{return localStorage.getItem(key)}catch{return null}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
 function failure(e){
@@ -32,7 +34,7 @@ class Game{
  constructor(){
   let pref={};try{pref=JSON.parse(read(prefs))||{}}catch{}
   this.lang=pref.lang==='en'?'en':'de';this.quality=modes.includes(pref.quality)?pref.quality:'auto';
-  this.audio=new Sound(pref.sound!==false);this.extra=extras(this.audio);this.pressed=new Set();
+  this.audio=new Sound(pref.sound!==false,pref.level);this.extra=extras(this.audio);this.pressed=new Set();
   this.fightNode=$('#fight');this.ui=$('#ui');this.modal=$('#modal');this.hud=$('#hud');this.tools=$('#tools');
   this.clock=0;this.lastSave=0;this.now=0;this.s=newCase();this.paused=false;this.mode='boot';this.busy=false;this.vision=false;
   this.saved=loadCase(read(slot));this.storageOK=true;this.calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -81,7 +83,7 @@ class Game{
   const copy=this.saved=checkpoint(this.s);
   this.storageOK=write(slot,copy);this.lastSave=this.clock;
  }
- preference(){write(prefs,{lang:this.lang,quality:this.quality,sound:this.audio.enabled})}
+ preference(){write(prefs,{lang:this.lang,quality:this.quality,sound:this.audio.enabled,level:this.audio.level})}
  async fade(action){
   if(this.busy)return;this.busy=true;this.pressed.clear();this.drag=null;
   $('#toast').classList.remove('show');$('#veil').classList.add('active');
@@ -157,7 +159,7 @@ class Game{
    this.fade(()=>this.fight('holt'));return;
   }
   if(this.after==='travel'){
-   this.after=null;this.s.stage='free';this.show('travel');this.save();return;
+   this.after=null;this.s.stage='free';this.audio.play('map');this.show('travel');this.save();return;
   }
   const brief=this.s.stage==='brief';
   this.free(brief);
@@ -168,7 +170,7 @@ class Game{
   if(s.map==='revier'&&!s.flags.includes('training_done')&&!s.flags.includes('training_abgelehnt')){
    this.begin('holt','training_ausgang','travel');return;
   }
-  this.vision=false;this.show('travel');
+  this.vision=false;this.audio.play('map');this.show('travel');
  }
  // Where the case leads from here, otherwise back to the station.
  get course(){const list=destinations(this.s),to=this.objective.to;return list.includes(to)?to:list.includes('revier')?'revier':list[0]}
@@ -250,7 +252,7 @@ class Game{
  }
  ending(id){
   const end=conclude(this.s,id);this.end=end;this.endId=id;
-  this.audio.play(['c1_good','c2_good','c2_perfect'].includes(id)?'link':'bell');
+  this.audio.play(['c1_good','c2_good','c2_perfect'].includes(id)?'solved':'dark');
   if(end.case==='case_02'){
    // You hear it at the station, but you see what became of them at St. Ebba.
    const at=this.stage.at;this.back=[this.s.map,[at.x,at.z,this.stage.yaw]];
@@ -335,6 +337,7 @@ class Game{
    p.catch(()=>this.popup('F11'));return;
   }
   if(cmd==='lang'){this.lang=this.lang==='de'?'en':'de';this.preference();this.render();return}
+  if(cmd==='music'||cmd==='world'){this.audio.mix(cmd,louder(this.audio.level[cmd]));this.preference();this.render();return}
   if(cmd==='sound'){this.audio.set(!this.audio.enabled);this.preference();this.render();return}
   if(cmd==='quality'){this.quality=modes[(modes.indexOf(this.quality)+1)%modes.length];this.preference();this.view.resize(this.quality,this.mode==='title');this.render();return}
   if(cmd==='resume'){this.pause(false);return}
@@ -537,7 +540,7 @@ class Game{
   }else if(this.mode==='open'){
    this.opening+=dt;stage.active.door?.(trim((this.opening-.35)/1.9,0,1)**1.4);
    if(this.opening>2.9&&this.door){const a=this.door;this.door=null;this.through(a)}
-  }else if(this.mode==='fight'&&this.bout)this.bout.update(dt,this.clock);
+  }else if(this.mode==='fight'&&this.bout){this.bout.update(dt,this.clock);this.audio.tread(this.bout?.bout,dt)}
   this.tune(stage);
  }
  // Whoever walks straight at the warden has to face him.
@@ -569,7 +572,7 @@ class Game{
     if(!this.paused&&!this.busy){
      this.clock+=dt;this.tick(dt);
     }
-    this.audio.step(dt,this.view.world.id,this.vision,this.paused);
+    this.audio.hear(this.mode,this.stage);this.audio.step(dt,this.view.world.id,this.vision,this.paused);
     if(!this.busy)this.draw(this.paused?0:dt);
    }
    requestAnimationFrame(this.loop);
