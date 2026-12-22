@@ -48,20 +48,22 @@ function costume(){
  pattern.wrapS=pattern.wrapT=T.RepeatWrapping;
  pattern.generateMipmaps=true;pattern.minFilter=T.LinearMipMapLinearFilter;pattern.magFilter=T.LinearFilter;
  pattern.needsUpdate=true;
+ const creases=rumple(N);
  material=new T.MeshStandardMaterial({vertexColors:true,metalness:0,roughness:.7,envMapIntensity:1.04});
  material.name='Kettlegate · wool, brass & oilskin';
  material.onBeforeCompile=shader=>{
-   shader.uniforms.castFibre={value:pattern};
+   shader.uniforms.castFibre={value:pattern};shader.uniforms.castCrease={value:creases};
    shader.vertexShader='attribute vec4 tailoring; varying vec4 vTrim; varying vec2 vWeave;\n'+shader.vertexShader
     .replace('#include <begin_vertex>','#include <begin_vertex>\n vTrim=tailoring; vWeave=uv;');
-   shader.fragmentShader='uniform sampler2D castFibre; varying vec4 vTrim; varying vec2 vWeave;\n'+shader.fragmentShader
+   shader.fragmentShader='uniform sampler2D castFibre,castCrease; varying vec4 vTrim; varying vec2 vWeave;\n'+shader.fragmentShader
     .replace('#include <color_fragment>',`#include <color_fragment>
       // 1 leather and metal, 2 cloth, 3 tweed, 4 skin, 5 hair combed along v.
       float kind=vTrim.z;
       vec4 texel=texture2D(castFibre,kind>4.5?vWeave*vec2(1.6,.07):vWeave);
-      float broad=kind<.5?.5:texture2D(castFibre,vWeave*.137).r;
+      // Worn cloth is never flat: slope of the creases, their depth, and stains.
+      vec4 fold=texture2D(castCrease,vWeave*.4);float limp=kind<.5||kind>3.5?0.:kind<1.5?.35:1.,broad=fold.a;
       float wear=kind<.5?0.:kind<1.5?(texel.r-.54)*.59:kind<2.5?(texel.g-.5)*.49:kind<3.5?(texel.b-.52)*.91:kind<4.5?(texel.r-.54)*.13:(texel.b-.5)*.8;
-      diffuseColor.rgb*=1.+wear+(kind<.5||kind>3.5?0.:(broad-.52)*.55);
+      diffuseColor.rgb*=(1.+wear+(kind<.5||kind>3.5?0.:(broad-.5)*.42))*(1.-.42*limp*fold.b);
       totalEmissiveRadiance+=diffuseColor.rgb*max(0.,vTrim.w);
     `)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vTrim.x-.21*wear,.17,.98);')
@@ -71,7 +73,8 @@ function costume(){
        vec3 px=dFdx(vViewPosition),py=dFdy(vViewPosition),ex=cross(py,normal),ey=cross(normal,px);
        float area=dot(px,ex);
        float deep=kind<.5?0.:kind>4.5?.0011:kind>3.5?.0009:.0013;
-       normal=normalize(abs(area)*normal+sign(area)*deep*(dFdx(wear)*ex+dFdy(wear)*ey)*-1.);`)
+       vec2 slope=(fold.rg*2.-1.)*.105*limp;
+       normal=normalize(abs(area)*normal-sign(area)*((deep*dFdx(wear)-dot(slope,dFdx(vWeave)))*ex+(deep*dFdy(wear)-dot(slope,dFdy(vWeave)))*ey));`)
     .replace('#include <opaque_fragment>',`
        // Only shapes light that is already there, so nobody glows at night.
        float seen=clamp(dot(normal,normalize(vViewPosition)),0.,1.),nap=pow(1.-seen,3.);
@@ -81,6 +84,24 @@ function costume(){
     `);
  };
  return material;
+}
+
+// One tile of crumpled cloth: long creases, mostly along v, that meet and part.
+// Red and green hold the slope, blue the depth, alpha soft stains.
+function rumple(N){
+ let seed=40127;const table=Float32Array.from({length:4096},()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296));
+ const noise=(u,v,w,h,k)=>{const x=u*w,y=v*h,i=Math.floor(x),j=Math.floor(y),a=ramp(0,1,x-i),b=ramp(0,1,y-j),g=(p,q)=>table[((p%w+w)%w)+((q%h+h)%h)*w+k];return mix(mix(g(i,j),g(i+1,j),a),mix(g(i,j+1),g(i+1,j+1),a),b)};
+ const H=new Float32Array(N*N),bytes=new Uint8Array(N*N*4),sharp=n=>pow(1-abs(2*n-1),4);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const u=x/N,v=y/N,U=u+.07*(noise(u,v,5,4,900)-.5),V=v+.09*(noise(u,v,4,5,1300)-.5);
+  H[y*N+x]=.62*sharp(noise(U,V,8,2,0))*noise(u,v,4,4,500)*1.6+.24*sharp(noise(U,V,14,5,200))*noise(u,v,5,5,700)*1.5;
+ }
+ const at=(x,y)=>H[(x&N-1)+N*(y&N-1)];
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const k=4*(y*N+x),gx=(at(x+1,y)-at(x-1,y))*.5,gy=(at(x,y+1)-at(x,y-1))*.5;
+  bytes[k]=127.5+127.5*clamp(gx*8,-1,1);bytes[k+1]=127.5+127.5*clamp(gy*8,-1,1);bytes[k+2]=255*clamp(at(x,y));bytes[k+3]=255*(.5*noise(x/N,y/N,6,6,2000)+.3*noise(x/N,y/N,15,15,2100)+.2*noise(x/N,y/N,31,31,2400));
+ }
+ const t=new T.DataTexture(bytes,N,N);t.wrapS=t.wrapT=T.RepeatWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipMapLinearFilter;t.magFilter=T.LinearFilter;t.needsUpdate=true;return t;
 }
 
 // The drowned: the same cloth, but only part of it is there, and less towards the feet.
@@ -116,13 +137,13 @@ export class Cutter{
  // Coordinates of all shapes use the initial T-pose's space.
  bind(bone){this.active=bone.index;return this}
  v(point,c,uv){
-   const [x,y,z,tint=1,other=0,h=0,third=0,h3=0]=point;
+   const [x,y,z,tint=1,other=0,h=0,third=0,h3=0,fourth=0,h4=0,base=this.active]=point;
    const i=this.pos.length/3;if(this.weld)this.welded.push(i);const a=typeof c==='object'?c:shade(c);
    this.pos.push(x,y,z);
    this.colors.push(a.r*tint,a.g*tint,a.b*tint);
    this.trim.push(a.rough,a.metal,a.surface,a.emit);
    this.uv.push(...(uv||[(x+.55*z)*3.25,(y-.35*z)*3.25]));
-   this.skin.push(this.active,other,third,0);this.weights.push(1-h-h3,h,h3,0);
+   this.skin.push(base,other,third,fourth);this.weights.push(1-h-h3-h4,h,h3,h4);
    return i;
  }
  face(a,b,c,t,flip=false){
