@@ -24,21 +24,19 @@ The first round (relight, new lane, station, people and hound) is merged at 9c6d
 
 ## Who owns which file
 
-Since the evening of 22 December. Everyone starts from bb6a0ef or later, works on their own branch and may read everything.
+Since 19:00 on 22 December. Everyone starts from 483ef16 or later and works on their own branch.
 
 | Owner | Files |
 | --- | --- |
-| **Light, loading and integration** (`claude/project-thread-sf8u9q`) | `view.js prepare.js pace.js thrift.js resolve.js sky.js lightfield.js`, fade, start and `foresee` in `main.js`, `index.html build.mjs`, the shared scripts in `qa/`, this file |
-| **Ermittler** | `cast-hero.js cast-coat.js`, the hero in `cast.js`, `cast-mesh.js cast-outfit.js cast-heads.js cast-trim.js footing.js`, the hero's part of `fight.js` |
-| **Enemies** | `hound.js` without `createMist`, `hound-body.js`, `cast-foes.js` (how the bodies of people work in a fight, their recoil and reeling, candlelight and the flash of a hit), `warden.js cast-hidden.js cast-harbour.js`, the poses of Holt, the zealots and Rook in `cast.js`, the enemies' part of `fight.js` |
-| **Water, fog, cloth and effects** | `surface.js fight-fx.js life.js dawn.js frost.js`, `createMist` in `hound.js`, moving parts of places (cloth, flames, smoke, leaves), `atmosphere()` in `view.js` |
-| **Case 4** (`claude/project-thread-yli8e9`) | new files ending in 4 |
-| **Case 5** (`claude/project-thread-1hmtfp`) | new files ending in 5, and the lists that let every case bring its own places, fights and texts (05a522a) |
+| **Light, loading and integration** (`claude/project-thread-sf8u9q`) | `view.js prepare.js pace.js thrift.js resolve.js sky.js lightfield.js`, fade, start and `foresee` in `main.js`, `index.html build.mjs`, this file |
+| **Case 6** | new files ending in 6, its own entries in the per-case lists |
+| **Case 7** | new files ending in 7, its own entries in the per-case lists |
+| **Playtest of cases 1 to 5** | small fixes anywhere else, no redesigns, no changed fight rules |
 
-- `cast.js` and `fight.js` have two owners: change only your own figure's lines, keep every action name and all timings, and tell the other owner about a change to something shared.
+- In shared files change only your own lines, and keep every action name and all timings.
 - Something you need in someone else's file: write to its owner. New files are always fine.
 - Never commit `Nebelakten-3D.html` on the other branches. It is built at integration.
-- Push early and often. The branches are merged here: Ermittler, enemies and effects first, then case 4, then case 5.
+- Push early and often. The branches are merged here: the playtest first, then case 6, then case 7.
 
 ## Loading
 
@@ -48,7 +46,8 @@ A new shader costs the laptop about half a second, and before `prepare.js` each 
 - Reuse `view.material` and existing materials. Don't create materials during play. A copy of a material takes over its `userData`, `onBeforeCompile` and `customProgramCacheKey`.
 - `Stage.make()` builds a place in pieces, so the next one gets ready while someone reads. Its `yield`s may stand anywhere nothing is half done.
 - "Automatic" follows the steps in `pace.js`: simpler above 20.5 ms a picture, richer again below 17.9.
-- The whole page may be up to 8 MB.
+- The whole page may be up to 9 MB.
+- Add your main place to `homes` in `main.js`, and your places and fights to `qa/loads.mjs`.
 
 ## Interfaces that must not change
 
