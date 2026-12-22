@@ -90,7 +90,8 @@ export function surfaces(renderer,noise){
       vec2 rip=texture2D(grain,p*vec2(.045,.127)+vec2(.009,-.022)*clock).xy-.5;
       rip+=.55*(texture2D(grain,p*vec2(.013,.079)-vec2(.001,.036)*clock).xy-.5);
       n=.13*rip;
-      n.y+=.043*sin(p.x*3.54+p.y*7.+clock*2.);
+      // The small waves melt into a sheen before they are finer than a pixel.
+      n.y+=.043*sin(p.x*3.54+p.y*7.+clock*2.)*exp(-.0022*dot(cameraPosition-floorP,cameraPosition-floorP));
       stone=vec3(.014,.054,.06);
      #else
       float wax=texture2D(grain,p*.0034).r,fleck=texture2D(grain,p*.27).b;
