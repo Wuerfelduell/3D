@@ -58,6 +58,9 @@ export function lightfield(){
       vec3 mistHue=mix(fogColor,airLow,exp(-max(0.,lfSpot.y)*.42));
       mistHue=mix(mistHue,airEast,min(1.,pow(east,5.)*airShape.z*exp(-abs(vRay.y/reachFog-.02)*13.)));
       mistHue+=lfHue*lfAt.r*airShape.w*exp(-pow(max(0.,lfSpot.y-2.6)*.3,2.));
+      // Deep in the fog a lit window fades together with its wall.
+      float lfPeak=max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b));
+      gl_FragColor.rgb*=mix(1.,min(1.,.22/max(.001,lfPeak)),smoothstep(.8,.97,air));
       gl_FragColor.rgb=mix(gl_FragColor.rgb,mistHue,air);
      #endif`);
   };
