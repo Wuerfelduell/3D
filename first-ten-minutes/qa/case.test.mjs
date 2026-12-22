@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCase,db,talk,link,facts,checkpoint,loadCase,sources,flag,nextStep,evidence,meets,certain,consequences,conclude,nodeId} from '../src/case.js';
 import {Walk,places,solids} from '../src/nav.js';
-import {secondCase,destinations,doors,arrivals} from '../src/case2.js';
+import {secondCase,destinations,doors,arrivals,lastCase} from '../src/case2.js';
 import {thirdCase} from '../src/case3.js';
 
 test('The case comes before optional practice',()=>{
@@ -19,7 +19,7 @@ function guided(s,finale,part=1){
  const steps=[];
  for(let n=0;n<90;n++){
   const next=nextStep(s);steps.push(next.target);
-  if(next.target==='finish'){if(part===3)s.finish=true;else flag(s,'chapter_0'+(part+1));return steps}
+  if(next.target==='finish'){if(part===lastCase)s.finish=true;else flag(s,'chapter_0'+(part+1));return steps}
   if(next.target==='exit'){const to=next.to||(s.map==='revier'?'ashgrove':'revier');assert(destinations(s).includes(to),'no way to '+to);s.map=to;continue}
   if(next.target==='book'){
    const f=facts(s),before=s.links.length;
@@ -82,6 +82,7 @@ test('The third case follows, from every ending of the second',()=>{
   assert.equal(s.ending3,id,from+' '+id);assert.equal(s.quests.case_03,'done');assert.equal(s.quests.barnaby_case,'done');assert.equal(s.quests.cell_knock,'done');
   for(const k of ['rook_mole','choir_docks','vey_bell'])assert(certain(s,k),k+' not certain');assert(!s.links.includes('holt_guilty'));
   assert.equal(s.items.glocke||0,+(id==='c3_perfect'));assert.equal(s.flags.includes('tobias_told'),finale>0);assert(steps.length<70,steps.length+' '+steps.join(' '));
+  assert.equal(s.quests.case_04,'active');assert(s.flags.includes('chapter_04'));
   assert.deepEqual(loadCase(JSON.stringify(checkpoint(s))),s);
  }
 });
@@ -101,6 +102,12 @@ test('An old save from the end of the second case goes on with the third',()=>{
  const s=newCase();guided(s,2);guided(s,3,2);s.flags=s.flags.filter(f=>!['briefed_03','chapter_03','hester_awake'].includes(f));delete s.quests.case_03;delete s.ending3;s.finish=true;
  const old=loadCase(JSON.stringify(s));assert.equal(old.finish,false);assert.equal(nextStep(old).target,'marlowe');
  const c=talk(old,'marlowe');assert.equal(c.key,'brief_03a');assert.equal(nextStep(old).target,'finish');flag(old,'chapter_03');assert.equal(nextStep(old).target,'fenwick');
+});
+test('An old save from the end of the third case goes on with the fourth',()=>{
+ // As the version with three cases left it: finished, and no fourth case begun.
+ const s=thirdCase();s.flags.push('briefed_03','chapter_03','case_03_raid','case_03_closed','rook_arrested','epilogue3_seen');s.quests.case_03='done';s.ending3='c3_good';s.finish=true;for(const k of ['ending4','ending5'])delete s[k];
+ const old=loadCase(JSON.stringify(s));assert.equal(old.finish,false);assert.equal(nextStep(old).target,'marlowe');assert.equal(old.ending5,null);
+ assert.equal(talk(old,'marlowe').key,'brief_04');assert.equal(nextStep(old).target,'finish');
 });
 test('Every place of the second and third case can be reached on foot',async()=>{
  const {default:THREE}=await import('three').then(m=>({default:m}));const material=new THREE.MeshPhongMaterial();material.userData.clock={value:0};

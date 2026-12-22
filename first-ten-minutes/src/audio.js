@@ -2,6 +2,8 @@
 // of them is, and here every sound is asked for by the loudness it should have
 // in the game (LUFS). So a new recording never needs a new volume.
 import {sounds} from './sounds.js';
+import {places4,cues4} from './sound4.js';
+import {places5,cues5} from './sound5.js';
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),amp=db=>10**(db/20),pick=a=>a[Math.floor(Math.random()*a.length)];
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // Variants of one sound end in _1, _2, ...
@@ -23,7 +25,8 @@ const places={
  crypt:{tune:'tune_crypt',room:'crypt',bed:{bed_crypt:-33},far:[['tropfen_rinne',7,-38],['ds_kalk_rieseln',24,-39],['ratte',50,-43]]},
  docks:{tune:'tune_docks',room:'yard',bed:{bed_harbour:-36,bed_wind:-41},near:[['bed_canal',-20,19,80,30,13,-31]],
   far:[['vm_tau_spannt',21,-39],['vm_wrack_knarren',27,-39],['vm_faehre_horn',95,-37],['wasser_platsch',33,-40],['glocke_fern',120,-41],['ratte',60,-43]]},
- warehouse:{tune:'tune_docks',quiet:-6,room:'hall',bed:{bed_hull:-37,bed_wind:-43},near:[['bed_canal',13.6,2.6,16.4,4,9,-34]],far:[['dielen_knarren',22,-39],['vm_tau_spannt',31,-41],['tropfen_rinne',16,-41]]}
+ warehouse:{tune:'tune_docks',quiet:-6,room:'hall',bed:{bed_hull:-37,bed_wind:-43},near:[['bed_canal',13.6,2.6,16.4,4,9,-34]],far:[['dielen_knarren',22,-39],['vm_tau_spannt',31,-41],['tropfen_rinne',16,-41]]},
+ ...places4,...places5
 };
 // Echo: length in seconds, how fast the high tones die, share of the sound.
 const rooms={street:[.9,.5,.16],yard:[1.3,.62,.12],hall:[1.5,.5,.2],crypt:[3.4,.42,.36]};
@@ -35,7 +38,8 @@ const cues={
  clue:[['ui_hinweis_neu',-27,.4],['ui_schreiben',-32,.2,.42]],link:[['ui_spur_klick',-26,.3],['ui_schlussfolgerung',-26,.7,.45]],
  spirit:[['geistsicht_an',-26,1]],off:[['geistsicht_aus',-28,1]],deny:[['ui_tuer_gesperrt',-29,.4]],
  bell:[['ui_kapitel',-27,1],['turmuhr_schlag',-29,1,.15]],bandage:[['verband',-27,.2]],heart:[['nerven',-31,0]],
- whistle:[['polizei_pfeife',-24,1],['polizei_pfeife',-26,1,1]],crate:[['truhe_auf',-27,1]],splash:[['wasser_platsch',-25,1]]
+ whistle:[['polizei_pfeife',-24,1],['polizei_pfeife',-26,1,1]],crate:[['truhe_auf',-27,1]],splash:[['wasser_platsch',-25,1]],
+ ...cues4,...cues5
 };
 const calm=['talk','read','journal','link','travel','intro','open','hound','lost','won'];
 export class Sound{
@@ -145,7 +149,7 @@ export class Sound{
  }
  // Steps of everyone in a fight, and your own heart when it gets close.
  tread(bout,dt){
-  if(!bout||!this.live)return;const p=bout.p,all=bout.foes||[bout.f],ground=bout.kind==='holt'?'wood':['warehouse'].includes(this.place)?'wood':'stone';
+  if(!bout||!this.live)return;const p=bout.p,all=bout.foes||[bout.f],ground=bout.kind==='holt'||this.place==='warehouse'?'wood':places[this.place]?.floor||'stone';
   this.at=p;this.yaw=Math.atan2(bout.f.x-p.x,bout.f.z-p.z);if(this.walked?.of!==bout)this.walked={of:bout,p:0,f:all.map(()=>0),heart:0};const w=this.walked;
   if(p.state==='move'||p.state==='block'){w.p+=p.speed*dt/(p.speed>4?1.15:.74);if(w.p>1){w.p%=1;this.foot(ground,p.speed/6,{loudness:2})}}
   all.forEach((f,i)=>{

@@ -3,6 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL,fileURLToPath} from 'node:url';
+import four from './import4.mjs';
+import five from './import5.mjs';
 const root=path.resolve(process.argv[2]||'../../nebelakten');
 process.chdir(fileURLToPath(new URL('..',import.meta.url)));
 const load=p=>fs.readFileSync(path.join(root,p),'utf8').replace(/^\uFEFF/,'');
@@ -21,7 +23,11 @@ delete opening.clues.file_47;delete opening.facts.akte_47;
 const second=read('case_02');
 // So does case 3, with the side stories of its places: Barnaby and Nate Lowe.
 const third=read('case_03');
-const story={clues:{...opening.clues,...second.clues,...third.clues},facts:{...opening.facts,...second.facts,...third.facts},deductions:[...opening.deductions,...second.deductions,...third.deductions],endings:{...opening.endings,...second.endings,...third.endings}};
+// Every later case has a file of its own: import4.mjs and so on. See import5.mjs for what it may hold.
+const later=[four,five];
+const files=[opening,second,third,...later.map(x=>x.story(read(x.file)))];
+const all=k=>Object.assign({},...files.map(f=>f[k]));
+const story={clues:all('clues'),facts:all('facts'),deductions:files.flatMap(f=>f.deductions),endings:all('endings')};
 const include={
  marlowe:'brief_01 about_honor hub standing advice report_good report_bad brief_02 secret accuse unsure end_runaway end_anselm end_good end_perfect brief_03a brief_03b brief_03_more cell bell barnaby accuse3 unsure3 end_holt raid epilogue3 epilogue3_bad hub_end',
  pimm:'start rules ledger',
@@ -44,21 +50,24 @@ const include={
  price_docks:'start many bandage',tobias:'start nate seven told done',ghost:'start who rest',
  rook_final:'start confront nate fight beaten',vey:'start accuse bell end_good end_perfect'
 };
+for(const x of later)for(const [id,names] of Object.entries(x.include))include[id]=include[id]?include[id]+' '+names:names;
 // Kit waits at St. Ebba too, and the music box answers like a person.
 npcs.kit_ebba=npcs.kit_late=npcs.kit;npcs.musicbox={name:'Spieldose',role:'Krypta unter St. Ebba'};
 // The same people in other places have their own lines there.
 npcs.barnaby_free=npcs.barnaby;npcs.price_docks=npcs.price;npcs.rook_final=npcs.rook;npcs.vey=npcs.miriam;
 npcs.hester_awake={...npcs.hester,role:'Patientin'};npcs.ghost={name:'Nate Lowe',role:'Kalte Stelle am Steg'};
+for(const x of later)x.people(npcs);
 const np=pick(npcs,Object.keys(include).join(' '));
-const raw={...read('dialogues/revier'),...read('dialogues/ashgrove'),...read('dialogues/ebba'),...read('dialogues/hafen')};
+const raw=Object.assign({},...['revier','ashgrove','ebba','hafen',...later.flatMap(x=>x.dialogues)].map(f=>read('dialogues/'+f)));
 raw.kit_late=structuredClone(raw.kit);
 // The next case opens with her words. In 3D they also close the second one.
 for(const k of ['brief_03a','brief_03b'])raw.marlowe.nodes[k].sets_flags.push('closed_02_talk');
 raw.marlowe.nodes.brief_03a.sets_flags.push('hester_awake');
-// Her last words on case 3 are said once, as long as case 4 does not follow.
+// Her last words on case 3 are said once, then she has the next file.
 for(const n of raw.marlowe.start)if(/^epilogue3/.test(n.node))n.hide_if_flags=['epilogue3_seen'];
 // The cell only starts to matter once a policeman is under suspicion.
 for(const n of [raw.barnaby.nodes.start,raw.barnaby.nodes.proud])for(const c of n.choices)if(['knock','why'].includes(c.next))c.requires_flags=['briefed_03'];
+for(const x of later)x.talks(raw);
 const dialogues={};
 for(const [id,names] of Object.entries(include)){
  const d=raw[id],nodes=pick(d.nodes,names);
@@ -72,23 +81,23 @@ for(const [id,names] of Object.entries(include)){
  }
  dialogues[id]={start:filter(d.start),nodes};
 }
-const quests=pick(read('quests'),'arrival case_01 fog_hound pickpocket report_01 case_02 medallion case_03 barnaby_case cell_knock drowned case_04');
+const quests=pick(read('quests'),('arrival case_01 fog_hound pickpocket report_01 case_02 medallion case_03 barnaby_case cell_knock drowned '+later.map(x=>x.quests).join(' ')).trim());
 // Evidence from later cases stays out of these dialogues.
 for(const d of Object.values(dialogues))for(const n of Object.values(d.nodes))
  if(n.gives_clues&&!(n.gives_clues=n.gives_clues.filter(k=>story.clues[k])).length)delete n.gives_clues;
-const encounters=pick(read('encounters'),'holt_training fog_hound ash_warden choir_zealots rook_fight');
+const encounters=pick(read('encounters'),('holt_training fog_hound ash_warden choir_zealots rook_fight '+later.map(x=>x.encounters).join(' ')).trim());
 // Holt's lesson is the sparring here.
 encounters.choir_zealots.weak_if={requires_flags:['training_done']};
-const items=pick(read('items'),'spazierstock verband tonikum bannsalz glocke');
+const items=pick(read('items'),('spazierstock verband tonikum bannsalz glocke '+later.map(x=>x.items).join(' ')).trim());
 const maps={};
 const spots={revier:'exit rules medkit cot archive_a archive_b cell_sigil boots roster holt_desk locker',ashgrove:'exit lamp_bridge seal pole scratches bottle prints coat coins hound',
  ebba:'exit grave shovel jacket hymn draft book medallion crypt_door bell',crypt:'stairs box warden',
- docks:'exit door7 coldspot crane_note',warehouse:'out zealots hymns'};
+ docks:'exit door7 coldspot crane_note',warehouse:'out zealots hymns',...Object.assign({},...later.map(x=>x.spots))};
 // Who appears under another name because they say something else there, and as which figure.
-const aside={kit_ebba:'kit',barnaby_free:'barnaby',hester_awake:'hester_bed',price_docks:'price_lamp',rook_final:'rook_bare',vey:'miriam'};
+const aside={kit_ebba:'kit',barnaby_free:'barnaby',hester_awake:'hester_bed',price_docks:'price_lamp',rook_final:'rook_bare',vey:'miriam',...Object.assign({},...later.map(x=>x.aside))};
 for(const [id,keys] of Object.entries(spots)){
  const m=read('maps/'+id);
- for(const n of m.npcs)if(n.id==='miriam')n.dialogue='vey';
+ m.npcs??=[];for(const n of m.npcs)if(n.id==='miriam')n.dialogue='vey';
  for(const n of m.npcs)if(aside[n.dialogue]){n.id=n.dialogue;n.figure=aside[n.dialogue];delete n.dialogue}
  for(const o of m.interactables)if(['musicbox','ghost'].includes(o.dialogue))o.talk=true;
  if(id==='ashgrove')m.npcs.push({...m.npcs.find(n=>n.id==='kit'),id:'kit_late',figure:'kit',visible_if:{requires_flags:['briefed_03','kit_informant']}});
@@ -96,7 +105,8 @@ for(const [id,keys] of Object.entries(spots)){
  for(const o of m.interactables)if(o.id==='cot')o.visible_if={hide_if_flags:['hester_awake']};
   // The scratched eye belongs to the third case here, and a locked door needs a name.
   else if(o.id==='cell_sigil')o.visible_if={requires_flags:['briefed_03']};else if(o.id==='door7')o.title='Lagerhaus 7';
- m.npcs=m.npcs.filter(n=>np[n.id]&&!n.dialogue);
+ for(const x of later)x.place(id,m);
+ m.npcs=(m.npcs||[]).filter(n=>np[n.id]&&!n.dialogue);
  m.interactables=m.interactables.filter(o=>keys.split(' ').includes(o.id));
  for(const o of m.interactables)if(o.talk)o.id=o.dialogue;
  maps[id]=m;
@@ -123,6 +133,7 @@ for(const f of fs.readdirSync(lang).filter(f=>/\.json$/i.test(f))){
 }
 en[start.intro_fall]="You're new in town, a private investigator hired by the Kettlegate police when the constables run out of answers. Lately, that's been happening a lot.\n\nNo one here trusts you yet. Your standing with the police determines which files you can read and who will talk to you. Inspector Marlowe asked for you on a former colleague's recommendation. The rest of the station thinks you're a fraud.\n\nInspector Marlowe is waiting in her office at the back on the right. A lamplighter disappeared last night.";
 en['Die Laternen brennen wieder. Fast. Und Elias lebt. Er liegt im Hinterzimmer vom Revier und schimpft über das Bett.\n\nGreta drückt dir die Hand, fester, als du gedacht hättest. „Danke. Für meinen Bruder.“']="The lamps are burning again. Almost. And Elias is alive. He's in the station's back room, complaining about the bed.\n\nGreta squeezes your hand, harder than you expected. “Thank you. For my brother.”";
+for(const x of later)Object.assign(en,x.english);
 en['Jetzt ernst']='For real this time';en['Nate Lowe']='Nate Lowe';
 const missing=[...strings].filter(s=>!en[s]&&s.includes(' ')&&s.length>4);
 fs.copyFileSync(path.join(root,'public/sprites/ui/D_09_stadtkarte_gross.png'),'data/Kettlegate.png');
