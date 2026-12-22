@@ -31,7 +31,7 @@ The first round (relight, new lane, station, people and hound) is merged at 9c6d
 | **Figures** (`claude/project-thread-waagin`) | `cast.js cast-mesh.js cast-outfit.js cast-heads.js`, `createHound` in `hound.js` |
 | **Clues** (own branch) | `props-codex/ evidence.js`, the close-up views in `investigation.js` |
 
-- Work from commit 9c6d0f3 or later on your own branch, only in your files. New files are fine. Need something in someone else's file? Write it in your report and it gets done at integration.
+- Second round merged. Work from the latest commit of the light branch on your own branch, only in your files. New files are fine. Need something in someone else's file? Write it in your report and it gets done at integration.
 - `surface.js` moved to Light for this round, because the cobbles are the most expensive surface in the game.
 - Never commit `Nebelakten-3D.html` on the other branches. It is built at integration.
 - Push early and often. I merge the branches here.
