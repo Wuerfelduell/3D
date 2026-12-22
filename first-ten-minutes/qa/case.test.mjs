@@ -4,6 +4,8 @@ import {newCase,db,talk,link,facts,checkpoint,loadCase,sources,flag,nextStep,evi
 import {Walk,places,solids} from '../src/nav.js';
 import {secondCase,destinations,doors,arrivals,lastCase} from '../src/case2.js';
 import {thirdCase} from '../src/case3.js';
+import {fourthCase} from '../src/case4.js';
+import {rivals} from '../src/rivals.js';
 
 test('The case comes before optional practice',()=>{
  const s=newCase();assert.equal(nextStep(s).target,'marlowe');
@@ -28,10 +30,10 @@ function guided(s,finale,part=1){
   }
   const place=places(s.map).find(p=>p.id===next.target);assert(place,'no place for '+next.target);assert(meets(s,place.visible_if),next.target+' is not there');
   if(doors[next.target]){assert(meets(s,place.lock),next.target+' is locked');s.map=doors[next.target].map;continue}
-  if(place.kind==='combat'){consequences(s,db.encounters[{hound:'fog_hound',warden:'ash_warden',zealots:'choir_zealots'}[next.target]].on_win);continue}
+  if(place.kind==='combat'){consequences(s,db.encounters[rivals[next.target].encounter].on_win);continue}
   assert(meets(s,place.lock),next.target+' is locked');
   if(place.clue){assert(evidence(s,place.clue));continue}
-  if(place.effects){flag(s,place.done_flag);consequences(s,place.effects);continue}
+  if(place.done_flag&&!place.talk){flag(s,place.done_flag);consequences(s,place.effects||{});continue}
   if(next.target==='marlowe'&&part===2&&s.flags.includes('hester_found')&&!s.ending2){
    const accuse=talk(s,'marlowe','accuse'),o=accuse.choices[finale],end=talk(s,'marlowe',nodeId(s,o.next)).node.ending;assert(end,'no ending for '+o.text);conclude(s,end);continue;
   }
@@ -39,6 +41,11 @@ function guided(s,finale,part=1){
   if(next.target==='marlowe'&&part===3&&/Maulwurf/.test(next.text)){
    const o=talk(s,'marlowe','accuse3').choices[finale?1:0],c=talk(s,'marlowe',nodeId(s,o.next));if(c.node.ending)conclude(s,c.node.ending);else assert(s.flags.includes('case_03_raid'),c.key);continue;
   }
+  if(next.target==='marlowe'&&part===4&&/Stimmendieb/.test(next.text)){
+   const o=talk(s,'marlowe','accuse4').choices[[0,2,1,1][finale]],c=talk(s,'marlowe',nodeId(s,o.next)),end=c.node.ending;
+   if(finale===1)conclude(s,talk(s,'marlowe',c.choices[0].next).node.ending);else if(end)conclude(s,end);else assert(s.flags.includes('case_04_showdown'),c.key);continue;
+  }
+  if(next.target==='vials'){const c=talk(s,'vials'),o=c.choices.find(o=>o.next===(finale===3?'perfect':'smash'));assert(o,'the voices cannot be freed');conclude(s,talk(s,'vials',o.next).node.ending);continue}
   if(next.target==='rook_final'){assert.equal(talk(s,'rook_final','fight').node.combat,'rook_fight');consequences(s,db.encounters.rook_fight.on_win);continue}
   if(next.target==='vey'){const c=talk(s,'vey'),o=c.choices[finale-1];assert(o,'the bell cannot be saved');const end=talk(s,'vey',talk(s,'vey',o.next).choices[0].next);conclude(s,end.node.ending);continue}
   if(next.target==='price'&&part===1){
@@ -83,6 +90,19 @@ test('The third case follows, from every ending of the second',()=>{
   for(const k of ['rook_mole','choir_docks','vey_bell'])assert(certain(s,k),k+' not certain');assert(!s.links.includes('holt_guilty'));
   assert.equal(s.items.glocke||0,+(id==='c3_perfect'));assert.equal(s.flags.includes('tobias_told'),finale>0);assert(steps.length<70,steps.length+' '+steps.join(' '));
   assert.equal(s.quests.case_04,'active');assert(s.flags.includes('chapter_04'));
+  assert.deepEqual(loadCase(JSON.stringify(checkpoint(s))),s);
+ }
+});
+test('The fourth case follows, from every ending of the third',()=>{
+ const begin=k=>{const s=newCase();guided(s,2);guided(s,3,2);guided(s,k,3);return s};
+ for(const from of [0,1,2,'button'])for(const [finale,id] of [[0,'c4_mask'],[1,'c4_early'],[2,'c4_good'],[3,'c4_perfect']]){
+  const s=from==='button'?fourthCase():begin(from);
+  if(from==='button'){const c=talk(s,'marlowe');assert.equal(c.key,'brief_04');assert.equal(nextStep(s).target,'finish');flag(s,'chapter_04')}
+  assert.equal(facts(s).length,1);const steps=guided(s,finale,4);
+  assert.equal(s.ending4,id,from+' '+id);for(const k of ['case_04','clockwork','masked_thief'])assert.equal(s.quests[k],'done',k);
+  for(const k of ['felix_thief','tower_lair','vials_choir'])assert(certain(s,k),k+' not certain');assert(!s.links.includes('pell_guilty'));
+  assert.equal(s.quests.starglass,finale>1?'done':'active');assert(!s.items.pells_maske&&!s.items.sternsplitter);
+  assert(steps.length<75,steps.length+' '+steps.join(' '));assert(s.flags.includes('gasgeist_defeated')&&s.flags.includes('mask_returned'));
   assert.deepEqual(loadCase(JSON.stringify(checkpoint(s))),s);
  }
 });

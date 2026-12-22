@@ -44,6 +44,8 @@ export const plans4={
   face:{astronom:'left'}
  }
 };
+// Opponents who stand in the way before the fight: half their width, and how high they are for the camera.
+export const stands4={guard:['uhrturm',.5,2],felix:['uhrturm',.35,1.7],masked:['theater',.35,1.7],gasgeist:['gaskanaele',1.1,.05]};
 // The floors where the fights happen. They stay empty and flat.
 export const stageRing={x0:11,z0:4.8,x1:25,z1:13.6};
 export const towerRing={x0:6.2,z0:7,x1:23.8,z1:16.8};

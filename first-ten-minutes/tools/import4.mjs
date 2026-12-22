@@ -20,6 +20,7 @@ export default {
  talks(raw){
   for(const [id,k] of Object.entries(same))raw[id]=raw[k];
   raw.phiole=raw.inspect_phiole;
+  raw.maskenmacher.nodes.return.gives_items={tonikum:1};delete raw.astronom.nodes.return.gives_items;
   // Nothing croaks in the gas main here.
   raw.gaswerker.nodes.start.text='Ein alter Mann mit verbeultem Helm und einer Atemmaske um den Hals hockt neben einem Kanaldeckel. „Runter willst du? In die alten Gaskanäle? Da geht keiner mehr runter.“';
   // The guard's key is in his back, and Hettie says so before anyone meets him.
@@ -29,6 +30,10 @@ export default {
  spots:{nordtor:'exit theater_door tower_door manhole playbill clockface',theater:'theater_out mirror_table prompter trapdoor trapdoor_down rack masked',
   uhrturm:'tower_out cellar vial shards guard felix vials phiole',gaskanaele:'ladder to_theater to_tower wall gasgeist',sternwarte:'exit scope charts'},
  aside:{},
+ // Herbs and silk have no use here, so a win leaves bandages behind instead.
+ spoils(raw){
+  raw.gasgeist.on_win.gives_items={verband:1};raw.uhrwerkwaechter.on_win.gives_items={verband:2};raw.maskenspieler.on_win.gives_items.verband=1;
+ },
  place(id,m){
   const at=k=>m.interactables.find(o=>o.id===k);
   if(id==='theater')at('out').id='theater_out';
