@@ -80,7 +80,7 @@ export function buildObservatory(material){
  for(const g of [shell,trim,scope,west,east,floorThings])g.bathe([...lamps,[CX,3,4,6,0x9fb0f0],[CX,5.5,7,5,0x9fa0f0]],{gain:1.1,cold:1,floor:.95});
  // --- Meshes ---
  const put=(g,shadow,name,plain=true)=>{const o=g.make(material,root,shadow);if(!o)return;o.name=name;if(!plain)o.layers.set(1);return o};
- put(shell,true,'Wall and dome');put(trim,false,'Ribs and rail',false);put(glass,false,'Windows',false);put(scope,true,'Telescope');put(west,true,'West half',false);put(east,true,'East half',false);put(night,false,'Night outside');put(floorThings,true,'Rail and papers',false);
+ put(shell,true,'Wall and dome');put(trim,false,'Ribs and rail',false);put(glass,false,'Windows',false);put(scope,true,'Telescope');put(west,true,'West half',false);put(east,true,'East half',false);put(night,false,'Night outside',false);put(floorThings,true,'Rail and papers',false);
  const beams=new Stone(33);for(const [o,w,k] of [[-.4,1.2,.8],[.5,1.6,1]])beams.sheet(6,8,(u,v)=>[CX+o+(u-.5)*w*1.4,6.2*(1-v)+.02,4.2+9*v],(u,v)=>tint(0x8f9be8,.07*k*sin(u*PI)**1.4*(1-v)**.7*min(1,v*5+.1)),0,{ao:()=>1});
  const shine=new T.Mesh(beams.make(material,null,false).geometry,new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false}));shine.name='Moonlight';shine.renderOrder=2;shine.layers.set(1);root.add(shine);
  const flicker=flames(root,west.flames),alive=quietLife(root,[[0,CX,.9,3.6,1.6,.6,0x3a6a70]],material.userData.noise);
