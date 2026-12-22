@@ -10,11 +10,12 @@ const swap=(chunk,from,to)=>{
 };
 swap('lights_fragment_begin','( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap','( receiveShadow && dot( geometryNormal, directLight.direction ) > 0.0 ) ? getShadow( directionalShadowMap');
 swap('lights_fragment_begin','RE_Direct( directLight','if ( directLight.visible ) RE_Direct( directLight');
-swap('shadowmap_pars_fragment',`uv -= f * texelSize;`,`uv -= f * texelSize;
+swap('shadowmap_pars_fragment','uv -= f * texelSize;\n\t\t\tshadow = (',`uv -= f * texelSize;
 			vec4 rim = vec4( texture2DCompare( shadowMap, uv + vec2( - dx, - dy ), shadowCoord.z ), texture2DCompare( shadowMap, uv + vec2( 2.0 * dx, - dy ), shadowCoord.z ),
 			 texture2DCompare( shadowMap, uv + vec2( - dx, 2.0 * dy ), shadowCoord.z ), texture2DCompare( shadowMap, uv + 2.0 * texelSize, shadowCoord.z ) );
 			float lit = dot( rim, vec4( 1.0 ) ), heart = texture2DCompare( shadowMap, uv + f * texelSize, shadowCoord.z ) * 4.0;
-			if ( lit == heart && ( lit == 0.0 || lit == 4.0 ) ) return mix( 1.0, lit * 0.25, shadowIntensity );`);
+			if ( lit == heart && ( lit == 0.0 || lit == 4.0 ) ) shadow = lit * 0.25;
+			else shadow = (`);
 // Walls hide each other two or three deep. The near ones first write only
 // their depth, so everything behind them is never coloured in.
 const LAYER=1,REACH=30,depth=new T.MeshBasicMaterial({colorWrite:false,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});

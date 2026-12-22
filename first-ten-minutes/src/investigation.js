@@ -105,7 +105,7 @@ export class Stage{
   this.hero=createActor('player');this.hero.root.add(contact());view.setHero(this.hero);
   // Opponents of later cases: rivals[kind] is the list of figures for that fight.
   this.rivals={};
-  this.at=this.hero.root.position;this.actors={};this.yaw=PI/2;this.pitch=.189;this.zoom=1;
+  this.at=this.hero.root.position;this.actors={};this.works={};this.yaw=PI/2;this.pitch=.189;this.zoom=1;
   this.stride=0;this.speed=0;this.walkStride=0;this.vision=0;this.clock=0;
   this.eye=vector();this.aim=vector();this.camGoal=vector();this.gazeGoal=vector();this.shot='';
   this.camera=view.camera;this.pace=vector();this.range=3.68;this.route=null;this.lastInteraction=0;
@@ -114,18 +114,26 @@ export class Stage{
  // Forget every motion that is still running.
  settle(){this.pace.set(0,0,0);this.speed=this.cruise=this.spin=this.turning=this.tilting=0;this.want=this.hero.root.rotation.y;this.looked=-9;this.walkStride=Math.floor(this.hero.step/PI)}
  get active(){return this.view.world}
+ // Builds a place, or finishes one that prepare() has begun.
  setup(id){
+  const w=this.view.worlds[id];if(w?.ready)return w;
+  const work=this.works[id]??=this.make(id);let r;do r=work.next();while(!r.done);
+  return this.view.worlds[id];
+ }
+ knows(id){return !!builders[id]||['ashgrove','revier','yard'].includes(id)}
+ // One more piece of a place that is needed soon. True once it stands.
+ prepare(id){return !!this.view.worlds[id]?.ready||(this.works[id]??=this.make(id)).next().done}
+ *make(id){
   const view=this.view;
   let w=view.worlds[id];
-  if(w?.ready)return w;
   if(id==='ashgrove'){
    w=view.street();this.glyph=sigil(w,view.material);this.traces=null;
   }else if(id==='revier'){
-   w=buildStation();w.id=id;w.room=true;w.shades=w.blocks.slice();view.add(w);
+   w=buildStation();yield;w.id=id;w.room=true;w.shades=w.blocks.slice();view.add(w);
   }else if(plans[id]){
-   w=builders[id](view.material);w.id=id;w.shades??=w.blocks.slice();view.add(w);
+   w=builders[id](view.material);yield;w.id=id;w.shades??=w.blocks.slice();view.add(w);
   }else{
-   w=view.add(buildYard(view.material));w.ready=true;return w;
+   w=buildYard(view.material);yield;view.add(w);w.ready=true;return;
   }
   w.blocks=solids(id,w.blocks);w.walk=new Walk(w.blocks,!!w.room,plans[id]?.bounds);w.step=plans[id]?.step;
   w.places=places(id);w.npcs=[];
@@ -135,16 +143,17 @@ export class Stage{
    actor.root.rotation.y=facings[a.facing]||0;a.home=actor.root.rotation.y;
    a.pose=poses[a.id];
    actor.root.add(contact());w.root.add(actor.root);w.npcs.push(a);
-   actor.update(0,{time:0,action:'idle',speed:0,look:0,stride:0});
+   actor.update(0,{time:0,action:'idle',speed:0,look:0,stride:0});yield;
   }
   if(id==='ashgrove'){
    this.traces=buildEvidence(w,view.material);
    this.elias=createActor('elias');this.elias.root.add(contact());this.elias.root.visible=false;w.root.add(this.elias.root);
   }
-  const traces=[];if(id==='ebba'||id==='crypt')traces.push(buildTraces(w,view.material));
+  yield;const traces=[];if(id==='ebba'||id==='crypt')traces.push(buildTraces(w,view.material));
   if(id==='revier'||id==='ebba'||id==='docks'||id==='warehouse')traces.push(buildTraces3(w,view.material));
   for(const x of later){const f=x.traces(id,w,view.material);if(f)traces.push(f)}
   if(traces.length)w.traces=(...a)=>{for(const f of traces)f(...a)};
+  yield;
   if(id==='crypt'){
    const [x,z]=plans.crypt.at.warden,h=this.warden=createWarden();h.root.position.set(x,.006,z);w.root.add(h.root);this.choir=createChoir(w.root);view.adopt(w.root);
   }
@@ -160,8 +169,8 @@ export class Stage{
   if(id==='docks'){
    const n=this.nate=createActor('nate');n.root.position.set(...risen);n.root.rotation.y=PI;n.root.visible=false;this.misty=0;w.root.add(n.root);
   }
-  for(const x of later)x.setup(this,id,w);
-  w.ready=true;return w;
+  for(const x of later){x.setup(this,id,w);yield}
+  w.ready=true;
  }
  // Who is in the street right now. Nobody vanishes in the middle of a talk.
  cast(s,keep=null){
