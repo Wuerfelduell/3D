@@ -807,7 +807,10 @@ function rig(c,p,b,mesh,id){
  update(0);
  return {root:xform,update,get step(){return (way.falls+footing.landed+.5)*PI},lantern,weapon,weaponTip,...(b.cap?{cap(k){capped=clamp(k)}}:{}),...(b.mask?{mask(k){masked=clamp(k)}}:{}),...(p.duet===true||p.bell?{glow(k){kindle=clamp(k);mesh.material.userData.glow.value=kindle}}:{}),...(p.ghost?{fade(k){mesh.material.userData.fade.value=clamp(k);mesh.visible=k>.004}}:{}),dispose(){mesh.skeleton.dispose();mesh.geometry.dispose()}};
 }
+// Borrowed figures until the people of case 6 are built (see CASE6.md, "Where it stands").
+const STAND={mews:'lehrling',ashcombe:'oda_vey',fotografin:'uhrmacherin',wahrsagerin:'waescherin',student:'kuenstler',kutscher:'turmwaechter',offizier:'crabb'};
 export function createActor(id='player',whole=false){
+ if(!Object.hasOwn(sets,id)&&STAND[id])id=STAND[id];
  if(!Object.hasOwn(sets,id))throw new Error('Unsupported actor: '+id);
  const p={...sets[id],id:sets[id].as||id,hero:id==='player'};
  const c=new Cutter(),b=makeBones(c,p);
