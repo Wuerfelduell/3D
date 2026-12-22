@@ -8,13 +8,13 @@ const {sin,cos,sqrt,abs,max,min,floor,exp}=Math;
 export const oakwood=0x5a4030,bedIron=0x3a464e,TOP=.48;
 const smooth=(a,b,x)=>{const t=max(0,min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 // Blankets of the house: plum, blue and grey wool with a woven check.
-const wools=[[0x7a5868,0x564c5e],[0x5a6a70,0x6e5a6a],[0x80606a,0x4e5f68],[0x6a6470,0x86645f]];
+const wools=[[0x7a5c64,0x564e5a],[0x5a6a70,0x6e5a6a],[0x826466,0x50605f],[0x6a6470,0x86645f]];
 export const wool=(seed,k=1)=>{const [a,b]=wools[seed%4].map(c=>color(c));const c=a.clone();return (x,z)=>{const p=abs(((x*3.2+9)%1)-.5)<.14?1:0,q=abs(((z*3.2+9)%1)-.5)<.14?1:0;return c.copy(a).lerp(b,(p+q)*.5).multiplyScalar(k*(1+.28*p*q))}};
 // Frame of an iron bed. Its head stands at z 0, its foot at z 2, the mattress ends at TOP.
 export function bedFrame(g,c=bedIron){
  for(const [z,h,n] of [[.03,1.16,7],[1.97,.84,7]]){
   for(const s of [-1,1]){g.rod([s*.46,0,z],[s*.46,h-.14,z],.021,c,.5,6);g.ball(s*.46,h-.11,z,.034,brass,.75,7);g.ball(s*.46,.03,z,.026,c,.5,5)}
-  let p=null;for(let i=0;i<=10;i++){const a=PI*i/10,q=[-.46*cos(a)*(1-.02*sin(a)),h-.16+.17*sin(a)**.75,z];if(p)g.rod(p,q,.017,c,.5,5);p=q}
+  let p=null;for(let i=0;i<=9;i++){const a=PI*i/9,q=[-.46*cos(a)*(1-.02*sin(a)),h-.16+.17*sin(a)**.75,z];if(p)g.rod(p,q,.017,c,.5,4);p=q}
   g.rod([-.46,.36,z],[.46,.36,z],.015,c,.5,5);g.rod([-.46,h-.3,z],[.46,h-.3,z],.012,c,.5,5);
   for(let i=1;i<n;i++){const x=-.46+.92*i/n;g.rod([x,.36,z],[x,h-.16+.17*sqrt(max(0,1-(x/.46)**2)),z],.0085,c,.5,4)}
   g.ball(0,h-.3,z,.024,brass,.75,6);
@@ -44,7 +44,7 @@ const skins=[0xb98d76,0xa87c64,0xc09a84,0x8e6750],hairs=[0x5a3a24,0x8a5a2e,0x2e2
 export function sleeper(g,seed,pose){
  const rise=lie(pose),skin=skins[seed%4],hair=hairs[seed*5%6],{off=0,side=1}=pose;
  g.at(0,-TOP,0,0,()=>{
-  blanket(g,.37,1.03,rise,wool(seed),{nv:7,seed,lift:.016,edge:.085,low:.24});
+  blanket(g,.37,1.03,rise,wool(seed),{nv:7,seed,lift:.036,edge:.085,low:.24});
   const x=off,y=TOP+.185,z=.23;
   g.ball(x,y,z,.098,skin,.12,11,.1,.112);g.ball(x-side*.022,y+.016,z-.022,.108,hair,.22,11,.104,.112);
   g.ball(x+side*.094,y-.012,z+.03,.017,tint(skin,1.05),.12,5);for(const q of [.0,.045])g.rod([x+side*.083,y+.018-q*.2,z+.05-q],[x+side*.094,y+.012-q*.2,z+.022-q],.0045,0x2a1c18,0,3);
@@ -64,7 +64,7 @@ export function sitter(g,seed,arms=0,look=0){
   for(const s of [-1,1]){g.ball(s*.097,-.01,0,.018,skin,.12,5,.024);g.ball(s*.036,.0,.089,.0125,0x17120f,.85,6,.0145,.008);g.ball(s*.039,.004,.0965,.003,0xffffff,.9,3);g.rod([s*.02,.03,.094],[s*.055,.031,.085],.0035,tint(hair,.7),0,3)}
   g.ball(0,-.022,.1,.012,tint(skin,1.06),.12,5);g.rod([-.016,-.051,.091],[.016,-.051,.091],.0035,0x7a4038,.1,3);
   for(let i=0;i<11;i++){const a=(i/10-.5)*3.6,l=.05+.03*g.r();g.rod([.07*sin(a),.085,.05*cos(a)],[.103*sin(a),.085-l,.1*cos(a)],.024,tint(hair,.85+.4*g.r()),.22,5,.006)}
-  for(let i=0;i<4;i++)g.rod([0,.1,-.03],[.09*sin(i*1.9+seed),.16+.02*g.r(),-.05+.06*cos(i*2.3)],.02,tint(hair,1.1),.22,4,.003);
+  for(let i=0;i<3;i++)g.rod([.0,.118,-.03],[(i-1)*.06+.02*sin(seed),.135-.02*abs(i-1),-.1+.03*g.r()],.022,tint(hair,1.05),.22,4,.004);
   if(seed%2)for(const s of [-1,1]){let p=[s*.09,-.02,-.03];for(let i=0;i<4;i++){const q=[s*(.105+.012*i),-.08-.055*i,-.01+.018*i];g.rod(p,q,.022-.003*i,hair,.22,5);p=q}g.ball(p[0],p[1],p[2],.014,0x7a4a58,.1,5)}
  });
  for(const s of [-1,1]){const sh=[s*.115,.31,0],[el,ha]=arms===2&&s>0?[[.27,.42,.02],[.25,.66,.0]]:arms===2?[[-.25,.36,.05],[-.12,.5,.13]]:arms===1&&s>0?[[.21,.2,.1],[.055,.5,.13]]:[[s*.19,.13,.07],[s*.08,.03,.2]];
@@ -102,7 +102,7 @@ export function spinningWheel(g){
  g.rod([-.26,.32,0],[-.26,.72,0],.015,c,.1,6);g.rod([-.26,.66,-.11],[-.26,.66,.11],.012,c,.1,6);g.turn(-.26,.66,0,[[-.03,.03],[.03,.03]],0x8f86b8,.1,8);g.rod([-.4,.34,.05],[-.4,1.15,.05],.012,c,.1,6);g.ball(-.4,1.12,.05,.06,0xb0a8c4,.05,8,.13);
  g.rod([.24,1.108,.0],[-.26,.69,.0],.0025,0xb8a8e0,.3,3);g.rod([.24,.572,.0],[-.26,.63,.0],.0025,0xb8a8e0,.3,3);g.rod([-.4,1.05,.05],[-.26,.68,.02],.0025,0xc8b8ee,.3,3);g.box(-.02,.06,.02,.32,.02,.13,c,-2);
 }
-export function skein(g,x,y,z,c,s=1){g.ball(x,y,z,.055*s,c,.05,9);for(let i=0;i<4;i++)g.rotate(x,y,z,i*.9,i*1.3,0,()=>g.ring(0,0,0,.055*s,.006*s,tint(c,1.25),.05,10))}
+export function skein(g,x,y,z,c,s=1){g.ball(x,y,z,.055*s,c,.05,9);for(let i=0;i<2;i++)g.rotate(x,y,z,.5+i*.9,i*1.3,0,()=>g.ring(0,0,0,.055*s,.006*s,tint(c,1.25),.05,8))}
 export function wovenBasket(g,x,y,z,r,h,c=0x7a6040){g.turn(x,y,z,[[0,0],[0,r*.8,r*.8,.5],[h*.5,r*.95],[h,r],[h,r*.9],[.04,r*.7,r*.7,.4],[.04,0]],c,-2,14);for(const k of [.25,.5,.75,1])g.rotate(x,y+h*k,z,PI/2,0,0,()=>g.ring(0,0,0,r*(.86+.15*k),.011,tint(c,.8+.4*k),0,14))}
 export function rocker(g){
  const c=oakwood;for(const s of [-1,1]){let p=null;for(let i=0;i<=8;i++){const a=-.6+1.2*i/8,q=[s*.23,.03+.72*(1-cos(a)),.72*sin(a)];if(p)g.rod(p,q,.017,c,.1,5);p=q}g.rod([s*.22,.05,.2],[s*.23,.62,.22],.019,c,.1,6);g.rod([s*.22,.05,-.2],[s*.21,1.16,-.36],.02,c,.1,6);g.rod([s*.23,.62,.25],[s*.22,.66,-.27],.021,c,.15,6);g.ball(s*.21,1.18,-.365,.026,c,.15,6)}
@@ -146,4 +146,9 @@ export function rug(g,x0,z0,x1,z1,a,b,c){
  for(const [o,t,k] of [[.04,.05,c],[.14,.1,b]]){flat(x0+o,z0+o,x1-o,z0+o+t,.014,k);flat(x0+o,z1-o-t,x1-o,z1-o,.014,k);flat(x0+o,z0+o+t,x0+o+t,z1-o-t,.014,k);flat(x1-o-t,z0+o+t,x1-o,z1-o-t,.014,k)}
  const n=Math.round((w-.7)/.85),q=(w-.7)/n,m=(z0+z1)/2;for(let i=0;i<n;i++){const x=x0+.35+(i+.5)*q;for(const [r,k,y] of [[1,b,.014],[.66,a,.017],[.34,c,.02]])g.face([x-q*.42*r,y,m],[x,y,m+d*.24*r],[x+q*.42*r,y,m],[x,y,m-d*.24*r],k,.05,{to:[0,1,0]})}
  for(const x of [x0,x1])for(let i=0;i<d/.09;i++){const z=z0+.04+i*.09,o=x===x0?-1:1;flat(min(x,x+o*.07),z,max(x,x+o*.07),z+.035,.009,c)}
+}
+// Wooden arch around an opening: front, inner and outer edge as smooth bands. Faces +z.
+export function archCasing(g,x,y,r0,r1,d,c){
+ const at=(r,z)=>a=>[x+r*cos(a),y+r*sin(a),z],band=(p,q,k,shade=1)=>g.sheet(22,1,(u,v)=>{const a=PI*u,A=p(a),B=q(a);return A.map((n,i)=>n+(B[i]-n)*v)},tint(c,shade),-2,{flip:k,uv:(u,v)=>[v*(r1-r0)+x,u*PI*r1]}),m=(r0+r1)/2;
+ band(at(r1-.05,d),at(r0+.05,d),false);band(at(r1,d-.05),at(r1-.05,d),false,1.2);band(at(r0+.05,d),at(r0,d-.05),false,.9);band(at(r1,-.01),at(r1,d-.05),false,.8);band(at(r0,d-.05),at(r0,-.03),false,.75);band(at(m+.02,d+.012),at(m-.02,d+.012),false,1.35);
 }
