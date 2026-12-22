@@ -4,7 +4,8 @@ import * as T from 'three';
 import {createActor} from '../src/cast.js';
 
 const ids=['player','holt','marlowe','pimm','greta','pip','rook','barnaby','ivy','anselm','moll','agnes','hester','hester_awake',
- 'fenwick','hester_bed','miriam','tobias','nate','zealot_a','zealot_b','rook_bare','price_lamp'];
+ 'fenwick','hester_bed','miriam','tobias','nate','zealot_a','zealot_b','rook_bare','price_lamp',
+ 'souffleur','diva','maskenmacher','uhrmacherin','turmwaechter','gaswerker','astronom'];
 const choir=['zealot_a','zealot_b'],armed=[...choir,'rook_bare'];
 const strikes={zealot_a:['attack','chorus','delay'],zealot_b:['attack','chorus','delay'],rook_bare:['attack','feint']};
 const full=['idle','talk','walk','run','ready','heavy','parry','attack','lunge','hurt','heal','down','dodge','inspect','victory'];
@@ -59,6 +60,13 @@ for(const id of ids)test('Articulated actor · '+id,()=>{
   assert.ok(reach>1.05&&reach<1.79,id+' '+action+variant+' reach '+reach);
  }
  if(armed.includes(id))for(const action of ['chorus','delay','feint','guard','open'])for(let k=0;k<=6;k++)pose(action,k/6,k%3);
+ // Felix throws his voice with the right hand, then with the left, and shows it before.
+ if(id==='souffleur'){
+  actor.glow(1);const [right,left]=['fist','fist'].map((n,i)=>mesh.skeleton.bones.filter(b=>b.name===n)[i]),ahead=(b,a,q,v)=>{pose(a,q,v);return b.getWorldPosition(vec()).z};
+  for(const [bone,action,variant] of [[right,'aria',0],[left,'aria',1],[right,'whisper',0]])assert.ok(ahead(bone,action,.6,variant)-ahead(bone,action,.45,variant)>.3,action+variant);
+  pose('high',.42);assert.ok(left.getWorldPosition(vec()).y>1.55,'phial held high');
+  for(const action of ['aria','choir','high','whisper','open','down'])for(let k=0;k<=12;k++)pose(action,k/12,k%4);
+ }
  for(const lasting of ['sit','kneel','sing']){
   actor.update(0,{time:2,pose:lasting});actor.root.updateMatrixWorld(true);mesh.skeleton.update();
   assert.ok(mesh.skeleton.boneMatrices.every(Number.isFinite),lasting+' produced a non-finite joint');
