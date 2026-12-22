@@ -9,7 +9,7 @@ const nut=leather(0x5c361f),umber=leather(0x3a2519),ink=cloth(0x17161b),paper=cl
 const arms=(c,p,b,hands=[])=>{for(const l of b.sides){sleeve(c,p,b,l);if(hands.includes(l.s))wrist(c,p,l)}};
 
 // A cloth wound round the neck, knotted in front, with two ends.
-function neckcloth(c,p,b,g,tone,{turns=2,r=.062,thick=.0125,ends=.12,bow=false}={}){
+export function neckcloth(c,p,b,g,tone,{turns=2,r=.062,thick=.0125,ends=.12,bow=false}={}){
  c.bind(b.chest);
  for(let k=0;k<turns;k++)c.pipe(Array.from({length:17},(_,i)=>{const a=tau*i/16+k,q=r+.005*k+.003*sin(a*3+k);return [q*sin(a),1.503+.018*k-.024*max(0,cos(a))+.004*sin(a+k*2),(q+.002)*cos(a)-.002,thick*(1+.18*sin(a*4+k*2)),.86+.2*sin(a*5+k)]}),thick,shade(tone,.84+.13*k),6,false);
  const z=g.at(0,1.478,.02)[2];c.ball(0,1.482,z,.017,.0155,.0135,shade(tone,1.08),8,6);
@@ -17,7 +17,7 @@ function neckcloth(c,p,b,g,tone,{turns=2,r=.062,thick=.0125,ends=.12,bow=false}=
  if(ends)for(const s of [-1,1])strip(c,[[s*.004,1.478],[s*.022,1.478-ends*.4],[s*.034,1.478-ends*(s>0?1:.8)]].map(([x,y],i)=>vec(x,y,g.at(x*4,y,.014+.006*(i<2))[2])),.02,shade(tone,s>0?1:.86),t=>.45+.8*t-.9*max(0,t-.85));
 }
 // Braces over the shirt or waistcoat, crossed behind.
-function braces(c,b,g,tone,w=.0115,o=.011){
+export function braces(c,b,g,tone,w=.0115,o=.011){
  c.bind(b.chest);
  for(const s of [-1,1]){strap(c,g,[[s*.6,1.04,o],[s*.52,1.25,o+.002],[s*.62,1.43,o+.006],[s*1.2,1.497,o+.006]],tone,w,.0035,12);strap(c,g,[[s*1.2,1.497,o+.006],[s*2.2,1.44,o+.004],[s*2.75,1.25,o],[s*3.3,1.03,o]],tone,w,.0035,12);
   const q=g.at(s*.56,1.13,o+.006);c.block(...q,.03,.022,.004,brass);c.block(q[0],q[1],q[2]+.0022,.019,.012,.003,tone)}
@@ -335,7 +335,7 @@ export function northwear(c,p,b,f,g){
 
 // ---- Hair -------------------------------------------------------------------------------------
 // The crown is a nest of its own: tufts that start all over it and lean each their own way.
-function nest(c,base,rnd,tint,n,long,high){
+export function nest(c,base,rnd,tint,n,long,high){
  for(let i=0;i<n;i++){const a=i*2.4,r=.078*Math.sqrt((i+.5)/n),h=high*(.8+.5*rnd()),e=a+.5+1.1*rnd(),l=long*(.85+.5*rnd()),C=vec(r*sin(a),1.798-r*r*3.4,r*1.15*cos(a)-.012),to=(k,y,t)=>C.clone().add(vec(k*l*sin(t),h*y,k*l*cos(t)));
   strand(c,[C,to(.35,.75,e),to(.95,1,e),to(1.5,.45,e+.4),to(1.6,-.3,e+.7)],.0165,.009,shade(base,tint()*1.05),6)}
 }
