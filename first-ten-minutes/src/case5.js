@@ -13,7 +13,7 @@ export function fifthCase(){
   quests:{...s.quests,case_03:'done',case_04:'done'}});
 }
 // The first thing to use on the way to another place: a door, or the way out to the city map.
-function way(s,map){
+export function way(s,map){
  const from={[s.map]:null},queue=[s.map];
  while(queue.length){
   const m=queue.shift(),things=db.maps[m]?.interactables||[];if(m===map)return from[m];

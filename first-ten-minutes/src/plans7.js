@@ -32,7 +32,7 @@ export const extra7={docks:{at:{matrose:[21.2,9.4],nan_brigid:[50.2,12.3]},face:
 // The same for the lane (moved), the station (inside), and where they look (facing).
 export const moved7={brigid_door:[30.58,31.3],sufragette:[33.5,29.6],rattenfaenger:[36.4,27.4]},inside7={},facing7={sufragette:'left',rattenfaenger:'left'};
 // City map: where you arrive (x, z, direction), where the pin sits in percent.
-export const arrivals7={kontor_thorne:[6,12.1,PI]},spots7={kontor_thorne:[48,60]};
+export const arrivals7={kontor_thorne:[6,12.1,PI]},spots7={kontor_thorne:[48.54,62.96]};
 // Doors straight from one place into the next, and those that open before your eyes.
 export const doors7={
  brigid_door:{map:'waisenhaus',at:[6.5,14.1,PI]},brigid_out:{map:'ashgrove',at:[30.6,29.8,PI]},
