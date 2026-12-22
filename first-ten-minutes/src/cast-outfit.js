@@ -19,6 +19,7 @@ export const sets={
  elias:{cut:'jacket',coat:0x565344,accent:0x6b664e,pants:0x33302c,vest:0x4a4a42,hair:0x8b7f70,skin:0xc99c7c,hat:0x3d4448,scarf:0x4f5f60,stature:.985,cap:true,old:true}
 };
 
+const flesh=(p,k)=>{const q=shade(p.skin,k,.62,0,4);return {...q,g:q.g*.9,b:q.b*.78}};
 const curve=rows=>{
  // Smooth through every row, so no tailoring line turns into a ridge.
  const n=rows.length,slope=(k,i)=>i<1||i>n-2?0:(rows[i+1][k]-rows[i-1][k])/(rows[i+1][0]-rows[i-1][0]);
@@ -26,8 +27,8 @@ const curve=rows=>{
   const [a,b]=[rows[i],rows[i+1]],h=b[0]-a[0],t=clamp((y-a[0])/h),u=t*t*(3-2*t),m=slope(k,i)*h,e=slope(k,i+1)*h;
   return a[k]+(b[k]-a[k])*u+m*t*(1-t)**2-e*t*t*(1-t)}};
 //            height half-width front back
-const man=curve([[.9,.176,.122,.128],[.97,.176,.124,.128],[1.05,.158,.117,.108],[1.14,.161,.122,.108],[1.24,.18,.135,.122],[1.33,.196,.141,.134],[1.41,.2,.132,.136],[1.455,.189,.111,.124],[1.488,.158,.086,.105],[1.512,.108,.069,.085],[1.535,.068,.06,.068],[1.56,.056,.055,.058]]);
-const lady=curve([[.9,.19,.13,.14],[.97,.182,.126,.132],[1.055,.131,.1,.094],[1.13,.139,.108,.097],[1.22,.16,.136,.11],[1.3,.174,.15,.12],[1.38,.182,.137,.124],[1.44,.172,.108,.114],[1.478,.136,.082,.096],[1.506,.092,.064,.078],[1.53,.061,.054,.062],[1.555,.05,.049,.052]]);
+const man=curve([[.9,.176,.122,.128],[.97,.176,.124,.128],[1.05,.158,.117,.108],[1.14,.161,.122,.108],[1.24,.18,.135,.122],[1.33,.196,.141,.134],[1.41,.206,.133,.137],[1.455,.202,.113,.125],[1.488,.174,.087,.105],[1.512,.108,.069,.085],[1.535,.068,.06,.068],[1.56,.056,.055,.058]]);
+const lady=curve([[.9,.19,.13,.14],[.97,.182,.126,.132],[1.055,.131,.1,.094],[1.13,.139,.108,.097],[1.22,.16,.136,.11],[1.3,.174,.15,.12],[1.38,.185,.137,.124],[1.44,.18,.109,.114],[1.478,.147,.082,.096],[1.506,.092,.064,.078],[1.53,.061,.054,.062],[1.555,.05,.049,.052]]);
 
 // The torso as a surface: every lapel, strap, button and badge is laid on it.
 function form(p){
@@ -80,7 +81,7 @@ function torso(c,p,b,g){
  c.grid(7,20,(j,i,u)=>{const a=u*tau,t=j/7,y=mix(1.465,1.6,t),k=cos(a);
   const rx=neck*mix(.0565,.0505,ramp(0,.6,t)),rz=neck*mix(.055,.052,t),tendon=.0035*exp(-(((abs(wrap(a))-.55)/.22)**2))*(1-t);
   const apple=p.lady||p.kid?0:.004*exp(-((wrap(a)/.18)**2+((t-.52)/.13)**2));
-  return [(rx+tendon)*sin(a),y,(rz+tendon+apple)*k-.006+.008*t,mix(.92,.52,ramp(.45,.9,t)*(k>-.2?1:.6)),b.head.index,ramp(.3,1,t)*.9]},shade(p.skin,.86,.64,0,4));
+  return [(rx+tendon)*sin(a),y,(rz+tendon+apple)*k-.006+.008*t,mix(.92,.52,ramp(.45,.9,t)*(k>-.2?1:.6)),b.head.index,ramp(.3,1,t)*.9]},flesh(p,.84));
  if(open){
   // Lapels roll out of the opening; the collar runs on behind the neck.
   const lap=p.cut==='vest'?.016:p.cut==='loose'?.062:.05,low=open-.01;
@@ -137,10 +138,12 @@ function skirt(c,p,b,g){
   const tail=b.tails[s<0?0:1],leg=b.sides[s<0?0:1].thigh;
   const at=(j,u,d=0)=>{
    const w=j/m,y=mix(1.075,o.hem,w),gap=.008+o.gap*w**.8,a=gap+u*(PI-gap+.03*(1-w));
-   const base=g.at(a,max(.97,y),.006+d),k=ramp(0,1,w);
+   const base=g.at(a,max(.97,y),.006+d),k=mix(w,ramp(0,1,w),.5)**.8;
    const pleat=(sin(a*8+s*.7)+.55*sin(a*13+1.3+s))*w,rx=mix(abs(base[0]),(o.flare+(p.belly||0)*.4+d)*sin(a),k),rz=mix(base[2],(o.flare*.8+d)*cos(a)*(1+.1*w)+(p.belly||0)*.5*max(0,cos(a)),k);
    const f=1+.035*pleat*(o.hem<.7?1:.35),forward=max(0,cos(a)+.45)/1.45,hw=w**.8;
-   return [s*rx*f,y+.012*pleat*w*w*.4+.018*w*(1-cos(a))*.3,rz*f-.012*w,1+.11*pleat-.16*(1-w)*.4,tail.index,.62*hw*(1-forward*.55),leg.index,.72*hw*forward*(o.hem<.7?1:.6)];
+   // Over the thigh the cloth has to keep up with the leg, at the hem it lags.
+   const push=o.hem<.7?ramp(.08,.42,w)*(.97-.2*ramp(.6,1,w))*min(1,forward*1.35):.52*hw*forward;
+   return [s*rx*f,y+.012*pleat*w*w*.4+.018*w*(1-cos(a))*.3,rz*f-.012*w,1+.11*pleat-.16*(1-w)*.4,tail.index,min(1-push,.62*hw*(1-forward*.55)),leg.index,push];
   };
   c.grid(m,n,(j,i,u)=>at(j,u),p.outer,false,s>0);
   c.grid(m,8,(j,i,u)=>{const q=at(j,u,-.007);q[3]*=.8;return q},lining,false,s<0);
@@ -167,7 +170,7 @@ function trousers(c,p,b){
  c.bind(b.waist);
  c.grid(6,20,(j,i,u)=>{const a=u*tau,y=[.83,.85,.89,.94,.99,1.03,1.075][j],r=[.07,.13,.166,.173,.166,.158,.15][j],d=[.06,.1,.115,.12,.117,.11,.104][j];return [r*sin(a),y,d*cos(a)*(cos(a)<0?1.08:1),[.4,.5,.7,.9,1,1,1][j]]},p.breeches);
  for(const l of b.sides){
-  const x=l.s*.096,wide=p.kid?1.02:p.belly?1.06:1;
+  const x=l.s*.096,wide=p.cut==='great'||p.cut==='loose'?.88:p.belly?1.06:1;
   c.bind(l.thigh);
   // One leg, bent at the knee. Folds sit behind the knee and over the boot.
   const rows=[[.955,.086,.092,-.004],[.9,.09,.095],[.82,.086,.091],[.72,.079,.084],[.62,.072,.078],[.56,.069,.075],[.51,.068,.074,.004],[.46,.065,.071],[.4,.065,.072,-.006],[.34,.064,.07,-.008],[.3,.066,.071,-.008],[.27,.068,.073,-.006],[.262,.06,.065,-.006]];
@@ -180,16 +183,16 @@ function trousers(c,p,b){
 function sleeve(c,p,b,l){
  const s=l.s,x=s*.232,t=p.sleeve?cloth(p.sleeve):p.outer,roll=p.id==='holt';
  const w=p.cut==='great'?1.1:p.cut==='loose'?1.17:p.sleeve?(p.belly?1.12:1.08):p.lady?.8:p.belly?1.08:.98;
- const rows=[[1.49,.001,.001],[1.486,.03,.038],[1.474,.048,.057],[1.452,.06,.07],[1.415,.0665,.0775],[1.365,.068,.0775],[1.31,.0655,.0725],[1.25,.064,.069],[1.2,.0615,.066],[1.165,.0605,.064],[1.13,.06,.063],[1.095,.059,.062],[1.05,.0575,.061],[1,.0555,.058],[.95,.053,.055],[.915,.0525,.054],[.89,.0535,.055],[.884,.045,.046]];
+ const rows=[[1.49,.001,.001],[1.485,.032,.032],[1.471,.05,.05],[1.446,.06,.064],[1.41,.065,.0735],[1.365,.068,.0775],[1.31,.0655,.0725],[1.25,.064,.069],[1.2,.0615,.066],[1.165,.0605,.064],[1.13,.06,.063],[1.095,.059,.062],[1.05,.0575,.061],[1,.0555,.058],[.95,.053,.055],[.915,.0525,.054],[.89,.0535,.055],[.884,.045,.046]];
  c.bind(l.arm);const last=roll?13:rows.length-1;
  c.grid(last,16,(j,i,u)=>{
   const [y,rx,rz]=rows[j],a=u*tau,near=exp(-(((y-1.145)/.075)**2)),cuff=exp(-(((y-.95)/.045)**2)),top=exp(-(((y-1.4)/.05)**2));
   const f=(.0042*sin(a*2+y*70)+.003*sin(a*3-y*97))*(near+cuff*.8+.3)+.0025*sin(a*4+y*40)*top;
   const puff=p.sleeve&&!roll?.009*exp(-(((y-1)/.07)**2)):0,k=j<2?.4:w;
-  return [x-(j<5?s*(5-j)*.0062:0)+(rx*(j<4?mix(1,w,j/4):w)+(j>1?f+puff:0))*sin(a),y,(rz*(j<4?mix(1,w,j/4):w)+(j>1?f+puff:0))*cos(a),(1+f*34)*(j===last?.45:1)-.16*max(0,-s*sin(a))*top,l.elbow.index,1-ramp(1.085,1.2,y),b.chest.index,j<5?[.5,.45,.35,.2,.08][j]:0].map((v,q)=>q===5&&j<5?0:v);
+  return [x-(j<5?s*(5-j)*.0078:0)+(rx*(j<4?mix(1,w,j/4):w)+(j>1?f+puff:0))*sin(a),y,(rz*(j<4?mix(1,w,j/4):w)+(j>1?f+puff:0))*cos(a),(1+f*34)*(j===last?.45:1)-.16*max(0,-s*sin(a))*top,l.elbow.index,1-ramp(1.085,1.2,y),b.chest.index,j<6?[.95,.85,.68,.48,.27,.1][j]:0].map((v,q)=>q===5&&j<6?0:v);
  },t,true,true);
  c.bind(l.elbow);
- const skin=shade(p.skin,.86,.64,0,4);
+ const skin=flesh(p,.84);
  if(roll){
   c.body([[.868,.029,.027,.003,x],[.92,.035,.034,.003,x],[.97,.044,.044,.002,x],[1.02,.05,.05,0,x]],skin,12);
   for(let k=0;k<3;k++)c.body([[.985+k*.014,.06,.062,0,x,.6],[.99+k*.014,.066,.067,0,x],[1.001+k*.014,.066,.068,0,x],[1.006+k*.014,.061,.063,0,x,.8]],shade(t,.94+.05*k),14);
@@ -212,7 +215,7 @@ function sleeve(c,p,b,l){
 // Hands with four fingers and a thumb, either relaxed or closed round a grip.
 function hand(c,p,l,s,x){
  c.bind(l.hand);
- const glove=p.hero?leather(0x3b2417):p.uniform&&!p.lady?leather(0x1d1b20):shade(p.skin,.84,.64,0,4),z=.015,k=p.lady?.86:p.kid?.96:p.belly?1.1:1;
+ const glove=p.hero?leather(0x3b2417):p.uniform&&!p.lady?leather(0x1d1b20):flesh(p,.88),z=.015,k=p.lady?.86:p.kid?.96:p.belly?1.1:1;
  const hold=p.armed&&(s<0||p.hero)||s>0&&['marlowe','pimm','pip','greta'].includes(p.id);
  const P=(a,h,d,r=0)=>[x+a*k*s,.839+h*k,z+d*k,r*k];
  c.body([[.888,.0245*k,.023*k,z-.012,x],[.872,.0225*k,.026*k,z-.008,x]].reverse(),glove,10,null,false);
@@ -256,7 +259,7 @@ function great(c,p,b,g){
  for(const s of [-1,1])c.grid(8,5,(j,i)=>{const h=j/8,y=mix(1.3,1.5,h),t=i/5,w=.03+.42*ramp(0,.75,h)-.1*ramp(.8,1,h);
   const q=g.at(s*(.05+.05*h+t*w),y+t*.018*h,.004+.013*sin(PI*min(1,t+.12)));q.push([.65,.95,1,1.02,1.08,1.2][i]);return q},p.edge,false,s<0);
  // Storm collar, turned up against the rain.
- const col=(j,u)=>{const a=.5+u*(tau-1.0),k=1-cos(a),e=ramp(0,.14,min(u,1-u)),r=[.071,.089,.099,.109,.104,.085,.07][j],y=[1.492,1.512,1.545,1.578+.006*k,1.584+.006*k,1.55,1.5][j];
+ const col=(j,u)=>{const a=.5+u*(tau-1.0),k=1-cos(a),e=ramp(0,.14,min(u,1-u)),r=[.071,.089,.099,.109,.104,.085,.07][j],y=[1.492,1.512,1.55,1.585+.009*k,1.592+.009*k,1.555,1.5][j];
   return [r*1.02*sin(a)*(1+.02*sin(a*5)),mix(1.5,y,.35+.65*e)-.012*max(0,cos(a)),r*1.0*cos(a)-.01+.004*sin(a*3),[.6,.9,1,1.1,1.15,.5,.35][j]]};
  c.grid(6,30,(j,i,u)=>col(j,u),j=>j>4?umber:p.edge,false,true);
  // Half belt at the back with two buttons, and the seam above it.

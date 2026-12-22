@@ -78,7 +78,7 @@ function rig(c,p,b,mesh){
  const weaponTip=p.armed?new T.Object3D():null;
  if(weaponTip){weaponTip.position.y=p.hero?-.863:-.726;weapon.add(weaponTip)}
  // Shoulders sit closer than the pattern pieces were cut.
- for(const l of b.sides)l.arm.position.x-=l.s*(p.lady?.034:p.kid?.03:.02);
+ for(const l of b.sides)l.arm.position.x-=l.s*(p.lady?.048:p.kid?.03:.02);
  const values=[...rest];
  let walk=0,speech=0,look=0,stance=0;
  function update(dt=1/60,state={}){
