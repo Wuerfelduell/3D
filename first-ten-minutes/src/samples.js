@@ -16,7 +16,7 @@ export function bank(audio){
    const c=ctx();if(!c)return;const t=c.currentTime+delay,g=c.createGain(),f=c.createBiquadFilter(),o=c.createOscillator(),o2=c.createOscillator(),am=c.createGain(),lfo=c.createOscillator(),depth=c.createGain();
    o.type=o2.type='sawtooth';o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+length);o2.frequency.setValueAtTime(from*1.51,t);o2.frequency.exponentialRampToValueAtTime(to*1.47,t+length);
    lfo.frequency.value=27;depth.gain.value=.48;am.gain.value=.52;lfo.connect(depth);depth.connect(am.gain);f.type='lowpass';f.frequency.setValueAtTime(420,t);f.frequency.linearRampToValueAtTime(780,t+length*.6);f.Q.value=3;
-   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+Math.min(.14,length*.3));g.gain.exponentialRampToValueAtTime(.0001,t+length);
+   g.gain.value=0;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+Math.min(.14,length*.3));g.gain.exponentialRampToValueAtTime(.0001,t+length);
    o.connect(am);o2.connect(am);am.connect(f);f.connect(g);g.connect(audio.master);g.connect(audio.echoIn);
    for(const x of [o,o2,lfo]){x.start(t);x.stop(t+length+.02)}
    audio.brush(900,length*.8,vol*.3,delay,.6);
@@ -28,7 +28,7 @@ export function bank(audio){
     const o=c.createOscillator(),g=c.createGain(),vib=c.createOscillator(),d=c.createGain();o.type=m===.5?'sawtooth':'triangle';
     o.frequency.setValueAtTime(205*m,t);o.frequency.exponentialRampToValueAtTime(455*m,t+.55);o.frequency.setValueAtTime(455*m,t+1.05);o.frequency.exponentialRampToValueAtTime(290*m,t+2);
     vib.frequency.value=5.7;d.gain.value=7*m;vib.connect(d);d.connect(o.frequency);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.32);g.gain.setValueAtTime(v,t+1.2);g.gain.exponentialRampToValueAtTime(.0001,t+2.1);
+    g.gain.value=0;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.32);g.gain.setValueAtTime(v,t+1.2);g.gain.exponentialRampToValueAtTime(.0001,t+2.1);
     o.connect(g);g.connect(audio.master);g.connect(audio.echoIn);o.start(t);vib.start(t);o.stop(t+2.15);vib.stop(t+2.15);
    }
   }

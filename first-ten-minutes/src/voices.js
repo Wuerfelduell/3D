@@ -38,7 +38,7 @@ export function choir(audio){
   // vol .12 is about -25 LUFS on every note.
   vol*=.5/strength(n+slide/2,mouth,size);
   const c=ctx();if(!c)return {stop(){}};const t=c.currentTime+delay,out=c.createGain(),mix=c.createGain(),end=c.createStereoPanner(),all=[],stop=t+length+.05;end.pan.value=pan;
-  out.gain.setValueAtTime(.0001,t);out.gain.exponentialRampToValueAtTime(vol,t+Math.min(rise,length*.5));out.gain.setValueAtTime(vol,t+Math.max(Math.min(rise,length*.5),length*(1-fall)));out.gain.exponentialRampToValueAtTime(.0001,t+length);
+  out.gain.value=0;out.gain.setValueAtTime(.0001,t);out.gain.exponentialRampToValueAtTime(vol,t+Math.min(rise,length*.5));out.gain.setValueAtTime(vol,t+Math.max(Math.min(rise,length*.5),length*(1-fall)));out.gain.exponentialRampToValueAtTime(.0001,t+length);
   for(const [f,q,g] of mouths[mouth]){const b=c.createBiquadFilter(),a=c.createGain();b.type='bandpass';b.frequency.value=f*size;b.Q.value=q;a.gain.value=g*4.2;mix.connect(b);b.connect(a);a.connect(out)}
   for(let i=0;i<crowd;i++){
    const o=c.createOscillator(),v=c.createOscillator(),d=c.createGain(),g=c.createGain(),f=note(n)*(1+(i-(crowd-1)/2)*.006);
@@ -50,7 +50,7 @@ export function choir(audio){
   if(breath){const b=c.createBufferSource(),g=c.createGain(),h=c.createBiquadFilter();b.buffer=audio.noise;b.loop=true;h.type='highpass';h.frequency.value=900;g.gain.value=breath;b.connect(h);h.connect(g);g.connect(mix);all.push([b,t])}
   for(const [o,s] of all){o.start(s);o.stop(stop)}
   out.connect(end);end.connect(to||audio.master);end.connect(audio.echoIn);
-  return {stop(sec=.05){const now=c.currentTime;if(now>stop)return;out.gain.cancelScheduledValues(now);out.gain.setTargetAtTime(0,now,sec);for(const [o] of all)try{o.stop(now+sec*6)}catch{}}};
+  return {stop(sec=.05){const now=c.currentTime;if(now>stop)return;if(out.gain.cancelAndHoldAtTime)out.gain.cancelAndHoldAtTime(now);else out.gain.cancelScheduledValues(now);out.gain.setTargetAtTime(0,now,sec);for(const [o] of all)try{o.stop(now+sec*6)}catch{}}};
  }
  return {sing,
   chord(notes,length,vol,o){return notes.map((n,i)=>sing(n,length,vol/Math.sqrt(notes.length),{crowd:2,pan:notes.length>1?(i/(notes.length-1)-.5)*1.1:0,...o}))},
@@ -203,8 +203,8 @@ export function foes(audio){
  const angel=()=>body(({fresh,sing,hit,cut})=>{
   const V=.09,grind=(d,l,v=.3)=>{audio.brush(260,l,v,Math.max(0,d),.5);audio.brush(1250,l,v*.35,Math.max(0,d),.7);audio.tone(92,v*.35,l,Math.max(0,d),'sawtooth',l*.5,1.25)},gong=(n,d,v=.1)=>{audio.toll(n,v,3,Math.max(0,d));audio.toll(n+12,v*.8,2.2,Math.max(0,d))},within=(from,l,v=1)=>{for(const n of [50,57,62])sing(n,l,V*v*.8,{crowd:2,mouth:'oo',size:.95,delay:from,rise:l*.8,fall:.06})};
   return {
-   bell(times){fresh();for(const at of list(times)){grind(at-.6,.55);gong(47,at);hit('hit_heavy',-22,{delay:at,rate:.65,echo:1})}},
-   echo(times){fresh();for(const at of list(times)){within(Math.max(0,at-.7),.68);gong(52,at,.11);audio.brush(900,1.3,.25,at,.6)}},
+   bell(times){fresh();for(const at of list(times)){grind(at-.6,.55);gong(47,at,.07);hit('hit_heavy',-22,{delay:at,rate:.65,echo:1})}},
+   echo(times){fresh();for(const at of list(times)){within(Math.max(0,at-.7),.68);gong(52,at,.05)}},
    fall(at){at=one(at);fresh();grind(0,at*.5);within(at*.35,at*.62,1.3);audio.brush(420,.5,.4,at-.35,.6);gong(40,at,.12);hit('hit_heavy',-20,{delay:at,rate:.5,echo:1})},
    skin(){cut();grind(0,.8,.4);for(let i=0;i<6;i++)audio.tone(1900-140*i,.035,.4,i*.09,'triangle',.002,1.02);gong(59,.6,.05)},
    hurt(heavy){cut();hit('block',heavy?-19:-22,{rate:.65});gong(heavy?48:55,0,.04)},
