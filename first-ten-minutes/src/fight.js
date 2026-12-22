@@ -62,7 +62,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
    case 'open':throat?.pant?.();say(lore?'openlore':'open');break;
    case 'dazzle':flash=1;say('dazzle');break;
    case 'fell':throat?.down();s.play('stagger');say('fell');shake=.4;stop=.14;break;
-   case 'turn':audio.play('hover');break;
+   case 'turn':ease=1;audio.play('hover');break;
    case 'stagger':throat?.stagger();s.play('stagger');say('stagger');shake=Math.max(shake,.25);break;
    case 'parry':s.play('parry');fx.burst('parry',1.3);stop=.12;shake=.25;say('parry');break;
    case 'block':s.play('block');fx.burst('parry',.45);shake=.18;break;
@@ -193,22 +193,23 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   // With two of them you look over the shoulder that leaves both in sight: the one
   // you face is never behind your own back, the other one further out on the same side.
   const mate=pair&&bout.foes.find(o=>o!==f&&o.state!=='down');beside=mix(beside,mate?1:0,snap?1:1-Math.exp(-dt*3));
+  const facing=heading(p,f);
   if(mate){
-   const h=heading(p,f),r=(mate.z-p.z)*Math.sin(h)-(mate.x-p.x)*Math.cos(h);
+   const h=facing,r=(mate.z-p.z)*Math.sin(h)-(mate.x-p.x)*Math.cos(h);
    seen.x=mate.x;seen.z=mate.z;
    // Only change shoulders when the other one is hidden by the hero or about to leave the picture.
    const m=r*turn,ahead=(mate.x-p.x)*Math.sin(h)+(mate.z-p.z)*Math.cos(h);
    hid=m<-.2&&(m>-1.75||1.9-m>.68*(4.6+ahead))?hid+dt:0;
-   if(snap){if(r)turn=Math.sign(r)}else if(hid>.25){turn=-turn;hid=0}
+   if(snap){if(r)turn=Math.sign(r)}else if(hid>.15){turn=-turn;hid=0}
   }else turn=1;
   lean=mix(lean,turn,snap?1:1-Math.exp(-dt*2.2));ease=mix(ease,0,1-Math.exp(-dt*1.6));
   const g=beside>.01?{x:mix(f.x,seen.x,.32*beside),z:mix(f.z,seen.z,.32*beside)}:f;
   const d=flat(p,f),over=bout.over,rate=(f.state==='lurk'?6.5:mix(2.6,5,clamp((d-1.4)/1.2,0,1)))*(1-.55*ease);
   // The view gathers speed and slows down again, so quick side steps never jerk it.
-  if(snap){yaw=heading(p,f);swing=0}else{swing=mix(swing,wrap(heading(p,f)-yaw)*rate,1-Math.exp(-dt*16));yaw+=swing*dt}
+  if(snap){yaw=facing;swing=0}else{swing=mix(swing,wrap(facing-yaw)*rate,1-Math.exp(-dt*16));yaw+=swing*dt}
   wide=mix(wide,!calm&&p.run?1.6:0,snap?1:1-Math.exp(-dt*6));
   near=mix(near,over==='won'?3.4:clamp(3.35+d*.13,3.55,4.6)+.7*beside,snap?1:1-Math.exp(-dt*3));
-  const s=Math.sin(yaw),c=Math.cos(yaw),side=lean*mix(warden?2.35:1.62+.5*beside,warden?1.7:1.05+.4*beside,clamp((d-2)/6,0,1)),high=hound?2.42:warden?2.55:2.34;
+  const s=Math.sin(yaw),c=Math.cos(yaw),side=lean*mix(warden?2.35:1.62+.85*beside,warden?1.7:1.05+.4*beside,clamp((d-2)/6,0,1)),high=hound?2.42:warden?2.55:2.34;
   at.set(p.x,1.5,p.z);
   goal.set(p.x-s*near-c*side,high,p.z-c*near+s*side);
   goal.x=clamp(goal.x,shots.x0,shots.x1);goal.z=clamp(goal.z,shots.z0,shots.z1);

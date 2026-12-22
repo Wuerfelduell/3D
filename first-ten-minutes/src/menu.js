@@ -136,9 +136,9 @@ export function paint(g){
    }
    if(part===2){
     const saved=s.flags.includes('hester_saved');
-    html(pane('result',crest()+cap(t('Ende von Fall II','End of Case II'))+'<h2>'+l(db.quests.case_03.title)+'</h2>'+
+    html(pane('result',crest()+cap(s.flags.includes('from_03')?t('Fall III','Case III'):t('Ende von Fall II','End of Case II'))+'<h2>'+l(db.quests.case_03.title)+'</h2>'+
      prose(l(db.quests.case_03.summary)+'\n\n'+t('Dr. Fenwick wartet im Krankenzimmer des Reviers.','Dr. Fenwick is waiting in the station’s infirmary.')+(s.ending2==='c2_perfect'?'':'\n\n'+(saved?t('Vey hat die Spieldose noch. Du hättest sie zerstören können.','Vey still has the music box. You could have destroyed it.'):t('Hester hätte gerettet werden können.','Hester could have been saved.')+again(2))))+
-     stats()+primary('explore',t('Weiter mit Fall III','Continue with Case III'))+button('title',menu,'action pale')));break;
+     (s.flags.includes('from_03')?'':stats())+primary('explore',t('Weiter mit Fall III','Continue with Case III'))+button('title',menu,'action pale')));break;
    }
    const good=s.ending==='c1_good';
    html(pane('result',crest()+cap(t('Ende von Fall I','End of Case I'))+'<h2>'+l(db.quests.case_02.title)+'</h2>'+
