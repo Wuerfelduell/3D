@@ -88,6 +88,7 @@ for(const d of Object.values(dialogues))for(const n of Object.values(d.nodes))
 const encounters=pick(read('encounters'),('holt_training fog_hound ash_warden choir_zealots rook_fight '+later.map(x=>x.encounters).join(' ')).trim());
 // Holt's lesson is the sparring here.
 encounters.choir_zealots.weak_if={requires_flags:['training_done']};
+for(const x of later)x.spoils?.(encounters);
 const items=pick(read('items'),('spazierstock verband tonikum bannsalz glocke '+later.map(x=>x.items).join(' ')).trim());
 const maps={};
 const spots={revier:'exit rules medkit cot archive_a archive_b cell_sigil boots roster holt_desk locker',ashgrove:'exit lamp_bridge seal pole scratches bottle prints coat coins hound',

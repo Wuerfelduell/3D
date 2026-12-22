@@ -572,62 +572,12 @@
       "name": "Die geschenkte Maske",
       "text": "„Ein Mann hat mir die Maske geschenkt, damit ich nichts sage. Er hatte eine Schauspielerstimme, ganz tief. Ich hab sie nur einmal aufgesetzt, ehrlich!“"
     },
-    "bram_finn": {
-      "fact": "finn_steals",
-      "source": "Bram Okes",
-      "name": "Brams Verdacht",
-      "text": "Bram sagt nicht viel. „Fässer weg. Nachts. Finn hat den Schlüssel.“ Dann schweigt er wieder."
-    },
-    "finn_knox": {
-      "fact": "knox_steals",
-      "source": "Finn",
-      "name": "Nachts am Tor",
-      "text": "„Knox lädt nachts Fässer auf einen Karren, ich hab’s gesehen. Er hat gesagt, wenn ich was sage, hänge ich als Nächstes am Haken. Bitte sag’s nicht dem Meister.“"
-    },
-    "knox_slip": {
-      "fact": "knox_steals",
-      "source": "Eigene Beobachtung",
-      "name": "Lieferzettel im Salzfass",
-      "text": "Zwischen den Salzbrocken steckt ein Lieferzettel: „6 Fass Ochsenblut, Krähenbrücke, Abholung Mittwoch. K.“ Die Krähenbrücke: dort liegt der Nachtmarkt."
-    },
-    "bell_tones": {
-      "fact": "tower_tones",
-      "source": "Glocke von St. Ebba",
-      "name": "Die Glocke antwortet",
-      "text": "Du hältst die Glocke ans Ohr. Durch das Summen hörst du vom Nordtor her drei Töne, genau die drei, die sie selbst singt. Die Turmuhr spielt Veys Lied."
-    },
     "vial_voice": {
       "fact": "felix_choir",
       "source": "Stimmphiole",
       "by": "vision",
       "name": "Was die Stimme flüstert",
       "text": "Eine Frauenstimme dringt aus der Phiole, heiser und viel zu nah: „Felix, nicht so laut. Du singst immer noch wie in St. Ebba.“"
-    },
-    "shard_vision": {
-      "fact": "tunnel_route",
-      "source": "Starlings Sternglas",
-      "by": "vision",
-      "name": "Bild im Splitter",
-      "text": "Im singenden Splitter siehst du einen Gang voller Gasrohre. Ein Mann mit Textbuch unter dem Arm steigt eine Leiter hinauf, über ihm ein Zifferblatt von innen."
-    },
-    "hymnal_list": {
-      "fact": "felix_choir",
-      "source": "Gesangbuch des Hospitalchors",
-      "name": "Liste im Einband",
-      "text": "Hinten im Einband klebt eine Liste des Chors von St. Ebba, in Miriam Veys Handschrift. Unter den Knaben ganz unten: „F. Dunmore, Sopran. Bleibt, auch nach dem Stimmbruch.“"
-    },
-    "hymnal_ash": {
-      "fact": "choir_scattered",
-      "source": "Gesangbuch des Hospitalchors",
-      "name": "Geschwärzte Namen",
-      "text": "Auf der letzten Seite stehen sieben Frauennamen, mit Asche geschwärzt. Daneben ein Satz in frischer Tinte: „Wer gesungen hat, singt weiter. Sie warten in der Glocke.“"
-    },
-    "mirror_choir": {
-      "fact": "choir_scattered",
-      "source": "Spiegelscherbe",
-      "by": "vision",
-      "name": "Sieben Gesichter",
-      "text": "In der Scherbe stehen hinter dir sieben Frauen in Chorkleidern. Sie singen ohne Ton. Als du dich umdrehst, ist da niemand."
     },
     "police_rost": {
       "fact": "rost_bell",
@@ -920,21 +870,6 @@
       "case": "side",
       "text": "Der entlassene Schauspieler Lionel Crabb trägt Pells gestohlene Maske und bestiehlt die Gäste."
     },
-    "finn_steals": {
-      "case": "side",
-      "text": "Finn stiehlt nachts das Ochsenblut aus dem Schlachthof.",
-      "refuted_if_likely": [
-        "knox_steals"
-      ]
-    },
-    "knox_steals": {
-      "case": "side",
-      "text": "Der Schlachtergehilfe Knox verkauft das Ochsenblut heimlich an den Nachtmarkt."
-    },
-    "choir_scattered": {
-      "case": "side",
-      "text": "Veys Chor besteht weiter. Sieben Sängerinnen sind verschwunden, aber nicht tot."
-    },
     "bell_cast": {
       "case": "case_05",
       "text": "In der Glockengießerei Brannock wurde heimlich eine neue Glocke gegossen."
@@ -1189,19 +1124,6 @@
       ],
       "name": "Pell hat die Diva vergiftet",
       "text": "Der stumme Maskenmacher war in der Garderobe und hat ihr etwas in den Puder gemischt."
-    },
-    {
-      "id": "finn_scapegoat",
-      "case": "side",
-      "honor": 2,
-      "pairs": [
-        [
-          "crabb_masks",
-          "knox_steals"
-        ]
-      ],
-      "name": "Immer ist es Finn",
-      "text": "Zweimal haben Erwachsene ihre Taten auf den Lehrling geschoben, weil ihm sowieso keiner glaubt."
     },
     {
       "id": "voice_bell",
@@ -2037,6 +1959,112 @@
         }
       }
     },
+    "clockwork": {
+      "title": "Das Uhrwerk schweigt nicht",
+      "kind": "side",
+      "case": "side",
+      "summary": "Der Uhrwerkwächter, den Hettie Brass’ alter Meister gebaut hat, läuft nachts durch den Turm, obwohl ihn niemand aufzieht.",
+      "steps": [
+        {
+          "text": "Halte den Uhrwerkwächter an",
+          "done": {
+            "requires_flags": [
+              "clockwork_stopped"
+            ]
+          }
+        },
+        {
+          "text": "Sprich mit Hettie",
+          "done": {
+            "requires_flags": [
+              "clockwork_told"
+            ]
+          }
+        }
+      ],
+      "reward": {
+        "honor": 3,
+        "honor_reason": "Einen Uhrwerkwächter angehalten"
+      }
+    },
+    "starglass": {
+      "title": "Gestohlenes Sternglas",
+      "kind": "side",
+      "verfaellt_mit": "briefed_09",
+      "case": "side",
+      "summary": "Aus Professor Starlings Gesteinsschrank fehlen Splitter aus dem Meteoritenkrater. Sein Teleskop zeigt nachts Lichter im Uhrturm.",
+      "steps": [
+        {
+          "text": "Finde die Splitter",
+          "done": {
+            "requires_items": [
+              "sternsplitter"
+            ]
+          }
+        },
+        {
+          "text": "Bring sie Professor Starling",
+          "done": {
+            "requires_flags": [
+              "starglass_returned"
+            ]
+          }
+        }
+      ],
+      "reward": {
+        "honor": 3,
+        "honor_reason": "Sternglas zurückgebracht"
+      }
+    },
+    "masked_thief": {
+      "title": "Der Maskenspieler",
+      "kind": "side",
+      "case": "side",
+      "summary": "Jemand trägt eine von Jonas Pells Masken und bestiehlt im Foyer des Lumen-Theaters die Gäste. Die Polizei verdächtigt den Schlachterlehrling Finn.",
+      "steps": [
+        {
+          "text": "Finde zwei Quellen dafür, wer hinter der Maske steckt",
+          "done": {
+            "requires_likely": [
+              "crabb_masks"
+            ]
+          }
+        },
+        {
+          "text": "Stell den Maskenspieler",
+          "done": {
+            "requires_flags": [
+              "crabb_caught"
+            ]
+          }
+        },
+        {
+          "text": "Gib Pell seine Maske zurück",
+          "done": {
+            "requires_flags": [
+              "mask_returned"
+            ]
+          }
+        }
+      ],
+      "reward": {
+        "honor": 4,
+        "honor_reason": "Den Maskenspieler enttarnt"
+      },
+      "abschluss_ohne_abgabe": {
+        "wenn": {
+          "requires_flags": [
+            "pell_arrested",
+            "crabb_caught"
+          ],
+          "hide_if_flags": [
+            "mask_returned"
+          ]
+        },
+        "title": "Die Maske ohne Besitzer",
+        "text": "Den Maskenspieler hast du gestellt, und Pells weiße Halbmaske liegt bei dir. Zurückgeben kannst du sie ihm nicht: Jonas Pell sitzt im Revier, weil du ihn angeklagt hast.\n\nIn seiner Werkstatt im Theater lehnt noch die Schiefertafel am Gipsgesicht. Was zuletzt darauf stand, hat niemand abgewischt."
+      }
+    },
     "case_05": {
       "title": "Fall 5: Der Chor in der Glocke",
       "kind": "main",
@@ -2382,6 +2410,224 @@
       "lose_text": "Ein Schlag gegen die Schläfe, dann Kälte. Price hat dich aus dem Lagerhaus gezogen. „Rook ist noch drin. Wir müssen zurück.“",
       "win_text": "Rook lässt den Schlagstock fallen und sinkt gegen die Kisten. Hinter dem Altar raschelt ein grauer Mantel."
     },
+    "felix_fight": {
+      "name": "Felix Dunmore",
+      "sprite": "npc:souffleur",
+      "occult": true,
+      "fleeable": false,
+      "hp": 86,
+      "intro": "Felix steht zwischen den Zahnrädern, umgeben von Phiolen voller Licht. Als er den Mund öffnet, singt nicht er, sondern ein Dutzend fremder Stimmen zugleich.",
+      "attacks": [
+        {
+          "name": "Fremde Arie",
+          "damage": 8,
+          "hits": [
+            900,
+            1500
+          ]
+        },
+        {
+          "name": "Chor",
+          "damage": 5,
+          "hits": [
+            600,
+            850,
+            1100,
+            1350
+          ]
+        },
+        {
+          "name": "Der hohe Ton",
+          "damage": 13,
+          "hits": [
+            2100
+          ]
+        },
+        {
+          "name": "Souffliert",
+          "damage": 8,
+          "hits": [
+            700
+          ]
+        }
+      ],
+      "weak_if": {
+        "requires_certain": [
+          "vials_choir"
+        ]
+      },
+      "weak_text": "Du weißt, wie die Phiolen funktionieren. Du hältst den Takt der Uhr gegen seinen Gesang, und die fremden Stimmen geraten durcheinander.",
+      "on_win": {
+        "sets_flags": [
+          "felix_beaten"
+        ]
+      },
+      "lose_to": {
+        "map": "uhrturm",
+        "spawn": "default"
+      },
+      "lose_text": "Die Stimmen drücken dich zu Boden, bis du nichts mehr hörst. Du wachst am Fuß der Treppe auf. Oben singt es noch.",
+      "win_text": "Felix sinkt gegen ein Zahnrad. Die fremden Stimmen verstummen, nur seine eigene bleibt, brüchig und klein. „Sie hat mich nie gehört“, flüstert er. „Kein einziges Mal.“",
+      "armor": 1,
+      "ramp": 0.04,
+      "deckel_leben": 1.4
+    },
+    "gasgeist": {
+      "name": "Gasgeist",
+      "sprite": "apparition",
+      "occult": true,
+      "fleeable": true,
+      "hp": 86,
+      "intro": "Aus einem lecken Rohr quillt blassgelbes Gas und formt ein Gesicht mit leeren Augen. Es singt drei Töne, und der Gang wird kalt.",
+      "attacks": [
+        {
+          "name": "Erstickender Hauch",
+          "damage": 7,
+          "hits": [
+            900,
+            1300
+          ]
+        },
+        {
+          "name": "Flackern",
+          "damage": 4,
+          "hits": [
+            500,
+            800,
+            1100,
+            1400
+          ]
+        },
+        {
+          "name": "Verpuffung",
+          "damage": 14,
+          "hits": [
+            2000
+          ]
+        }
+      ],
+      "weak_if": {
+        "requires_flags": [
+          "mott_valve_tip"
+        ]
+      },
+      "weak_text": "Mott hat dir das Ventil gezeigt. Du drehst es zu, und der Geist wird dünn und durchscheinend.",
+      "on_win": {
+        "sets_flags": [
+          "gasgeist_defeated"
+        ],
+        "gives_items": {
+          "verband": 1
+        }
+      },
+      "on_lose": {},
+      "lose_to": {
+        "map": "gaskanaele",
+        "spawn": "default"
+      },
+      "lose_text": "Hustend kommst du an der Leiter wieder zu dir. Der Gang vor dir glimmt noch immer gelb.",
+      "win_text": "Der Geist zerfasert, und das Gas sinkt als feiner Staub zu Boden. Dahinter liegt der Gang zum Uhrturm frei.",
+      "deckel_leben": 1.2
+    },
+    "uhrwerkwaechter": {
+      "name": "Uhrwerkwächter",
+      "sprite": "warden",
+      "fleeable": true,
+      "hp": 77,
+      "intro": "Zahnräder rasseln. Eine Messingfigur in Wächteruniform dreht den Kopf mit einem Ruck zu dir. Auf ihrer Brust tickt ein Uhrwerk, und jemand hat ein Auge in das Zifferblatt geritzt.",
+      "attacks": [
+        {
+          "name": "Taktschlag",
+          "damage": 8,
+          "hits": [
+            1000
+          ]
+        },
+        {
+          "name": "Viertelstunde",
+          "damage": 5,
+          "hits": [
+            600,
+            900,
+            1200,
+            1500
+          ]
+        },
+        {
+          "name": "Volle Stunde",
+          "damage": 13,
+          "hits": [
+            2100
+          ]
+        }
+      ],
+      "weak_if": {
+        "requires_flags": [
+          "hettie_key_tip"
+        ]
+      },
+      "weak_text": "Hettie hat dir gesagt, wo der Aufzugschlüssel sitzt. Nach jedem Schlag stockt das Werk für einen Atemzug.",
+      "on_win": {
+        "sets_flags": [
+          "clockwork_stopped"
+        ],
+        "gives_items": {
+          "verband": 2
+        }
+      },
+      "on_lose": {},
+      "lose_to": {
+        "map": "uhrturm",
+        "spawn": "default"
+      },
+      "lose_text": "Du rollst die Treppe hinunter. Oben tickt der Wächter weiter, Schritt für Schritt.",
+      "win_text": "Die Feder springt mit einem Klang wie eine Saite. Der Wächter bleibt mitten im Schritt stehen. In seinem Werk hängt silbrige Spinnenseide."
+    },
+    "maskenspieler": {
+      "name": "Der Maskenspieler",
+      "sprite": "npc:maskenmacher",
+      "fleeable": false,
+      "hp": 83,
+      "intro": "Eine Gestalt mit weißer Halbmaske verbeugt sich übertrieben tief. „Applaus, Applaus! Leider muss der Herr Ermittler die Vorstellung früh verlassen.“",
+      "attacks": [
+        {
+          "name": "Degenstoß",
+          "damage": 8,
+          "hits": [
+            800
+          ]
+        },
+        {
+          "name": "Finte und Stoß",
+          "damage": 7,
+          "hits": [
+            600,
+            1400
+          ]
+        },
+        {
+          "name": "Großer Auftritt",
+          "damage": 12,
+          "hits": [
+            1800
+          ]
+        }
+      ],
+      "on_win": {
+        "sets_flags": [
+          "crabb_caught"
+        ],
+        "gives_items": {
+          "pells_maske": 1,
+          "verband": 1
+        },
+        "honor": 2,
+        "honor_reason": "Den Maskenspieler gestellt"
+      },
+      "on_lose": {},
+      "lose_text": "Der Maskenspieler tippt dir mit dem Degen an die Nase und verschwindet hinter dem Vorhang. Das Publikum, das es nicht gibt, klatscht.",
+      "win_text": "Die Maske fällt. Darunter ein rotes, verschwitztes Gesicht: Lionel Crabb. „Ich war gut, oder? Sag, dass ich gut war.“"
+    },
     "chorwaechter": {
       "name": "Chorwächter",
       "sprite": "npc:cultist",
@@ -2616,6 +2862,23 @@
       "kind": "key",
       "desc": "Kalt und schwer. Wenn du sie bewegst, summt sie leise ein Wiegenlied.",
       "inspect": "inspect_glocke"
+    },
+    "stimmphiole": {
+      "name": "Stimmphiole",
+      "kind": "key",
+      "desc": "Eine gesprungene Phiole aus Sternglas. Darin singt leise eine Frauenstimme Tonleitern.",
+      "inspect": "inspect_phiole"
+    },
+    "sternsplitter": {
+      "name": "Starlings Sternglas",
+      "kind": "key",
+      "desc": "Drei Splitter aus dem Meteoritenkrater, in Wachstuch gewickelt. Sie halten ein schwaches Licht fest.",
+      "inspect": "inspect_splitter"
+    },
+    "pells_maske": {
+      "name": "Weiße Halbmaske",
+      "kind": "key",
+      "desc": "Porzellan, innen mit Samt gefüttert. Riecht nach Gin und Theaterschminke."
     },
     "stimmgabel_silber": {
       "name": "Silberne Stimmgabel",
@@ -5339,6 +5602,2271 @@
         }
       ]
     },
+    "nordtor": {
+      "id": "nordtor",
+      "name": "Nordtor-Viertel",
+      "facade": "stein",
+      "ambient": {
+        "night": 0.86,
+        "fog": 0.45
+      },
+      "spawns": {
+        "default": [
+          1,
+          7
+        ],
+        "theater": [
+          12,
+          3
+        ],
+        "uhrturm": [
+          33,
+          3
+        ],
+        "schlachthof": [
+          53,
+          3
+        ],
+        "kanal": [
+          41,
+          21
+        ],
+        "kabinett": [
+          36,
+          25
+        ]
+      },
+      "rows": [
+        "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+        "###WW##WW##WW##WW##WW##RRRR##WW#WW#WW###RRR##WW##WW##WW##WW##WW#",
+        "############D##########RRRR######D######RRR##########D##########",
+        ",,,,L,,,,,,,,,,,,,,,L,,,,,,,L,,,,,,,,,L,,,,,,,L,,,,,,,,,,,,,L,,,",
+        "................................................................",
+        "................................................................",
+        "................................................................",
+        "................................................................",
+        "................................................................",
+        "................................................................",
+        "................................................................",
+        ",,,,,,,,,,L,,,,,,,,,,,,,,,,,,,L,,,,,,,,,,,,,,,,,,,L,,,,,,,,,,,,,",
+        "ffffffffffffffffffffffffffffff====ffffffffffffffffffffffffffffff",
+        "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~====~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+        "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~====~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+        "ffffffffffffffffffffffffffffff====ffffffffffffffffffffffffffffff",
+        ",,,,,,,,,,,,,,L,,,,,,,,,,,,,,,,,,,,,,,,,,,,,L,,,,,,,,,,,,,,,,,,,",
+        "................................................................",
+        "...ggggg..............................................ggggg.....",
+        "...ggYgg..........CCCC........................VV......ggYgg.....",
+        "...ggggg..........V..V................................ggggg.....",
+        "................................................................",
+        "...ggggg..............................................ggggg.....",
+        "...ggYgg..............................................ggYgg.....",
+        "...ggggg..............................................ggggg.....",
+        ",,,,,,,,L,,,,,,,,,,,,,,,L,,,,,,,,,,,,,,,L,,,,,,,,,,,,,,,L,,,,,,,",
+        "######D#############D###############D#############D#############",
+        "###WW###WW###WW###WW###WW###WW###WW###WW###WW###WW###WW###WW####",
+        "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+        "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR"
+      ],
+      "interactables": [
+        {
+          "id": "exit",
+          "kind": "travel",
+          "tile": [
+            0,
+            7
+          ],
+          "prompt": "Stadtkarte öffnen",
+          "marker": false,
+          "reach": 20
+        },
+        {
+          "id": "theater_door",
+          "kind": "door",
+          "to": "theater",
+          "spawn": "default",
+          "tile": [
+            12,
+            2
+          ],
+          "prompt": "Ins Lumen-Theater",
+          "marker": true
+        },
+        {
+          "id": "tower_door",
+          "kind": "door",
+          "to": "uhrturm",
+          "spawn": "default",
+          "tile": [
+            33,
+            2
+          ],
+          "prompt": "In den Uhrturm",
+          "marker": true
+        },
+        {
+          "id": "manhole",
+          "kind": "door",
+          "to": "gaskanaele",
+          "spawn": "default",
+          "tile": [
+            40,
+            21
+          ],
+          "sprite": "stairs",
+          "prompt": "In die alten Gaskanäle steigen",
+          "marker": true
+        },
+        {
+          "id": "playbill",
+          "kind": "read",
+          "tile": [
+            8,
+            4
+          ],
+          "sprite": "paper",
+          "prompt": "Theaterplakat lesen",
+          "title": "Plakat am Lumen-Theater",
+          "text": "„Heute: Die Nachtigall von Kettlegate. Mit Madame Odile Varenne.“\n\nQuer darüber klebt ein Zettel: „Vorstellung fällt bis auf Weiteres aus.“ Jemand hat in die Ecke drei kleine Noten gezeichnet.",
+          "done_flag": "read_playbill"
+        },
+        {
+          "id": "clockface",
+          "kind": "read",
+          "tile": [
+            31,
+            4
+          ],
+          "prompt": "Zur Turmuhr hinaufsehen",
+          "marker": false,
+          "title": "Turmuhr am Nordtor",
+          "text": "Die Zeiger stehen auf 3:33. Das Zifferblatt ist von innen beleuchtet, obwohl seit Tagen keiner die Lampen angezündet hat. Ab und zu bewegt sich dahinter ein Schatten.",
+          "scene": "turmuhr"
+        }
+      ],
+      "npcs": [
+        {
+          "id": "turmwaechter",
+          "tile": [
+            35,
+            5
+          ],
+          "facing": "down"
+        },
+        {
+          "id": "gaswerker",
+          "tile": [
+            42,
+            21
+          ],
+          "facing": "left"
+        },
+        {
+          "id": "lehrling",
+          "tile": [
+            50,
+            5
+          ],
+          "facing": "down",
+          "visible_if": {
+            "hide_if_flags": [
+              "finn_fired"
+            ],
+            "requires_quests_active": [
+              "masked_thief"
+            ]
+          }
+        }
+      ],
+      "weather": "rain_light",
+      "decor": [
+        {
+          "sprite": "creatures",
+          "anim": [
+            "creatures",
+            "pigeons"
+          ],
+          "tile": [
+            24,
+            7
+          ]
+        },
+        {
+          "sprite": "creatures",
+          "anim": [
+            "creatures",
+            "cat_walk"
+          ],
+          "tile": [
+            47,
+            22
+          ]
+        },
+        {
+          "sprite": "creatures",
+          "anim": [
+            "creatures",
+            "rat"
+          ],
+          "tile": [
+            19,
+            21
+          ]
+        },
+        {
+          "sprite": "creatures",
+          "anim": [
+            "creatures",
+            "crow_hop"
+          ],
+          "tile": [
+            36,
+            5
+          ]
+        },
+        {
+          "sprite": "d_theater_theater_facade",
+          "tile": [
+            12,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 40
+        },
+        {
+          "sprite": "d_theater_props_ticket_booth",
+          "tile": [
+            15,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            12,
+            6,
+            0,
+            -3
+          ]
+        },
+        {
+          "sprite": "d_theater_props_poster_column",
+          "tile": [
+            9,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            10,
+            6,
+            0,
+            -3
+          ]
+        },
+        {
+          "sprite": "d_theater_props_carriage",
+          "tile": [
+            18,
+            8
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            44,
+            10,
+            0,
+            -5
+          ]
+        },
+        {
+          "sprite": "d_theater_props_horse_idle",
+          "tile": [
+            21,
+            8
+          ],
+          "offset": [
+            6,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            26,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "e_turmuhr",
+          "tile": [
+            33,
+            2
+          ],
+          "offset": [
+            0,
+            -8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 40,
+          "frame": 0
+        },
+        {
+          "sprite": "d_nordtor_slaughterhouse",
+          "tile": [
+            53,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 40
+        },
+        {
+          "sprite": "d_nordtor_props_livestock_cart",
+          "tile": [
+            57,
+            5
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            44,
+            10,
+            0,
+            -5
+          ]
+        },
+        {
+          "sprite": "d_nordtor_props_salt_barrels",
+          "tile": [
+            50,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            12,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "d_shop_uhrmacher",
+          "tile": [
+            5,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 40
+        },
+        {
+          "sprite": "d_shop_buchladen",
+          "tile": [
+            19,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 40
+        },
+        {
+          "sprite": "d_shop_apotheke",
+          "tile": [
+            44,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 40
+        },
+        {
+          "sprite": "d_shop_kneipe",
+          "tile": [
+            60,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 40
+        },
+        {
+          "sprite": "d_nordtor_props_guard_booth",
+          "tile": [
+            2,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            10,
+            0,
+            -5
+          ]
+        },
+        {
+          "sprite": "d_strassenmoebel_police_box",
+          "tile": [
+            37,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            12,
+            6,
+            0,
+            -3
+          ]
+        },
+        {
+          "sprite": "d_strassenmoebel_chestnut_smoke",
+          "tile": [
+            27,
+            10
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            12,
+            6,
+            0,
+            -3
+          ],
+          "light": {
+            "dy": -14,
+            "radius": 46,
+            "intensity": 0.8,
+            "color": "#ffb060",
+            "flicker": 0.15
+          }
+        },
+        {
+          "sprite": "d_strassenmoebel_horse_trough",
+          "tile": [
+            24,
+            10
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "d_strassenmoebel_penny_farthing",
+          "tile": [
+            47,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "d_strassenmoebel_sandwich_board",
+          "tile": [
+            14,
+            4
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "d_strassenmoebel_rag_bone_cart",
+          "tile": [
+            40,
+            9
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            44,
+            10,
+            0,
+            -5
+          ]
+        },
+        {
+          "sprite": "d_strassenmoebel_coal_cover",
+          "tile": [
+            30,
+            6
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "d_gaswerk_props_leaking_pipe",
+          "tile": [
+            44,
+            20
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "d_gaswerk_props_gas_canisters",
+          "tile": [
+            38,
+            20
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            12,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "d_gaswerk_props_valve",
+          "tile": [
+            42,
+            22
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "d_nordtor_props_drain_steam",
+          "tile": [
+            22,
+            22
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "d_uhrturm_bench",
+          "tile": [
+            30,
+            19
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            6,
+            0,
+            -3
+          ]
+        },
+        {
+          "sprite": "d_villen_props_double_lamp",
+          "tile": [
+            30,
+            21
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            8,
+            6,
+            0,
+            -3
+          ],
+          "light": {
+            "dy": -24,
+            "radius": 60,
+            "intensity": 0.9,
+            "color": "#ffc070",
+            "flicker": 0.08
+          }
+        },
+        {
+          "sprite": "k_jahrmarkt_entrance",
+          "tile": [
+            36,
+            26
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "visible_if": {
+            "requires_flags": [
+              "briefed_06"
+            ]
+          }
+        },
+        {
+          "sprite": "k_jahrmarkt_lanterns",
+          "tile": [
+            36,
+            24
+          ],
+          "offset": [
+            0,
+            -6
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "visible_if": {
+            "requires_flags": [
+              "briefed_06"
+            ]
+          }
+        },
+        {
+          "sprite": "k_jahrmarkt_carousel",
+          "tile": [
+            50,
+            21
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "visible_if": {
+            "requires_flags": [
+              "briefed_06"
+            ]
+          }
+        },
+        {
+          "sprite": "k_jahrmarkt_candy",
+          "tile": [
+            47,
+            22
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "visible_if": {
+            "requires_flags": [
+              "briefed_06"
+            ]
+          }
+        }
+      ],
+      "police": true,
+      "patrols": [
+        {
+          "id": "constable_nord",
+          "figur": "grimes",
+          "route": [
+            [
+              6,
+              6
+            ],
+            [
+              57,
+              6
+            ],
+            [
+              57,
+              9
+            ],
+            [
+              6,
+              9
+            ]
+          ],
+          "speed": 30,
+          "wait": 1400,
+          "visible_if": {
+            "requires_flags": [
+              "kapitel1_done"
+            ]
+          }
+        },
+        {
+          "id": "constable_sued",
+          "figur": "grimes",
+          "route": [
+            [
+              10,
+              17
+            ],
+            [
+              50,
+              17
+            ],
+            [
+              50,
+              21
+            ],
+            [
+              10,
+              21
+            ]
+          ],
+          "speed": 26,
+          "wait": 1800,
+          "visible_if": {
+            "requires_flags": [
+              "kapitel1_done"
+            ]
+          }
+        }
+      ]
+    },
+    "theater": {
+      "id": "theater",
+      "name": "Lumen-Theater",
+      "ambient": {
+        "night": 0.62,
+        "fog": 0.06
+      },
+      "spawns": {
+        "default": [
+          17,
+          17
+        ],
+        "trapdoor": [
+          18,
+          5
+        ]
+      },
+      "rows": [
+        "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+        "IOwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwOI",
+        "IwCCwwwwwwwwwwwwwwwwwwwwwwwwwwBBwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IIIIIwwwwwwwwwwwwwwwwwwwwwwwwwwIIIII",
+        "I..................................I",
+        "I....TTTTTTTTTT....TTTTTTTTTT......I",
+        "I..................................I",
+        "I....TTTTTTTTTT....TTTTTTTTTT......I",
+        "I..................................I",
+        "I....TTTTTTTTTT....TTTTTTTTTT......I",
+        "I..................................I",
+        "IIIIIIIIIIIIIIII....IIIIIIIIIIIIIIII",
+        "IO................................OI",
+        "I..BB..........................VV..I",
+        "I..................................I",
+        "I..................................I",
+        "IIIIIIIIIIIIIIIIIEEIIIIIIIIIIIIIIIII"
+      ],
+      "interactables": [
+        {
+          "id": "theater_out",
+          "kind": "door",
+          "to": "nordtor",
+          "spawn": "theater",
+          "tile": [
+            17,
+            18
+          ],
+          "prompt": "Hinaus aufs Nordtor",
+          "marker": false,
+          "reach": 26
+        },
+        {
+          "id": "mirror_table",
+          "clue": "mirror_frost",
+          "tile": [
+            30,
+            4
+          ],
+          "prompt": "Schminkspiegel untersuchen",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_04"
+            ]
+          }
+        },
+        {
+          "id": "prompter",
+          "clue": "prompter_box",
+          "tile": [
+            18,
+            6
+          ],
+          "sprite": "paper",
+          "prompt": "In den Souffleurkasten schauen",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_04"
+            ]
+          }
+        },
+        {
+          "id": "trapdoor",
+          "clue": "trapdoor_marks",
+          "tile": [
+            18,
+            4
+          ],
+          "prompt": "Bühnenboden untersuchen",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_04"
+            ],
+            "hide_if_clues": [
+              "trapdoor_marks"
+            ]
+          }
+        },
+        {
+          "id": "trapdoor_down",
+          "kind": "door",
+          "to": "gaskanaele",
+          "spawn": "theater",
+          "tile": [
+            18,
+            4
+          ],
+          "sprite": "stairs",
+          "prompt": "Durch die Falltür hinabsteigen",
+          "marker": true,
+          "visible_if": {
+            "requires_clues": [
+              "trapdoor_marks"
+            ]
+          }
+        },
+        {
+          "id": "rack",
+          "clue": "rack_coat",
+          "tile": [
+            4,
+            3
+          ],
+          "prompt": "Kostümständer durchsuchen",
+          "visible_if": {
+            "requires_quests_active": [
+              "masked_thief"
+            ]
+          }
+        },
+        {
+          "id": "masked",
+          "kind": "combat",
+          "encounter": "maskenspieler",
+          "tile": [
+            27,
+            9
+          ],
+          "sprite": "npc:maskenmacher",
+          "marker": true,
+          "solid": [
+            12,
+            10
+          ],
+          "prompt": "Den Maskenspieler stellen",
+          "visible_if": {
+            "requires_likely": [
+              "crabb_masks"
+            ],
+            "requires_quests_active": [
+              "masked_thief"
+            ],
+            "hide_if_flags": [
+              "crabb_caught"
+            ]
+          }
+        }
+      ],
+      "npcs": [
+        {
+          "id": "diva",
+          "tile": [
+            28,
+            4
+          ],
+          "facing": "right"
+        },
+        {
+          "id": "souffleur",
+          "tile": [
+            20,
+            5
+          ],
+          "facing": "down",
+          "visible_if": {
+            "hide_if_flags": [
+              "case_04_showdown",
+              "felix_arrested"
+            ]
+          }
+        },
+        {
+          "id": "maskenmacher",
+          "tile": [
+            6,
+            17
+          ],
+          "facing": "right",
+          "visible_if": {
+            "hide_if_flags": [
+              "pell_arrested"
+            ]
+          }
+        }
+      ],
+      "tiles": "theater",
+      "decor": [
+        {
+          "sprite": "e_theater_buehnenbild",
+          "tile": [
+            13,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 4
+        },
+        {
+          "sprite": "e_theater_thron",
+          "tile": [
+            23,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "e_theater_souffleurkasten",
+          "tile": [
+            18,
+            6
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 45
+        },
+        {
+          "sprite": "e_theater_schminktisch",
+          "tile": [
+            31,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "e_theater_kostuemschrank",
+          "tile": [
+            3,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "e_theater_chaiselongue",
+          "tile": [
+            31,
+            5
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            6,
+            0,
+            -3
+          ]
+        },
+        {
+          "sprite": "e_theater_grammophon",
+          "tile": [
+            33,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "e_theater_fanpost",
+          "tile": [
+            27,
+            5
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "e_theater_leere_sternphiole",
+          "tile": [
+            29,
+            5
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "d_theater_props_costume_trunk",
+          "tile": [
+            8,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            6,
+            0,
+            -3
+          ]
+        },
+        {
+          "sprite": "d_theater_props_spotlight",
+          "tile": [
+            6,
+            6
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "d_theater_props_spotlight",
+          "tile": [
+            29,
+            6
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5,
+          "flip": true
+        },
+        {
+          "sprite": "d_theater_props_roses",
+          "tile": [
+            21,
+            6
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "d_theater_props_programmes",
+          "tile": [
+            22,
+            16
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "d_theater_props_ticket_booth",
+          "tile": [
+            8,
+            16
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            12,
+            6,
+            0,
+            -3
+          ]
+        }
+      ]
+    },
+    "uhrturm": {
+      "id": "uhrturm",
+      "name": "Uhrturm am Nordtor",
+      "ambient": {
+        "night": 0.72,
+        "fog": 0.05
+      },
+      "spawns": {
+        "default": [
+          9,
+          17
+        ],
+        "keller": [
+          16,
+          17
+        ]
+      },
+      "rows": [
+        "IIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIIIIIIII",
+        "IwwwwwwwCCwwwwwwwwwI",
+        "IwwwwwwwCCwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwI",
+        "IwwBBwwwwwwwwwwTTwwI",
+        "IwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwI",
+        "IIIIIIIIwwwIIIIIIIII",
+        "IKwwwwwwwwwwwwwwwwwI",
+        "IwCwwwwwwwwwwwwwwCwI",
+        "IwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwVVwwI",
+        "IIIIIIIIIsssIIIIIIII",
+        "IOssssssssssssssssOI",
+        "IsTTsssssssssssssssI",
+        "IssssssssssssssssssI",
+        "IssssssssssssssssssI",
+        "IIIIIIIIIEEIIIIIIIII"
+      ],
+      "interactables": [
+        {
+          "id": "tower_out",
+          "kind": "door",
+          "to": "nordtor",
+          "spawn": "uhrturm",
+          "tile": [
+            9,
+            18
+          ],
+          "prompt": "Hinaus aufs Nordtor",
+          "marker": false,
+          "reach": 26
+        },
+        {
+          "id": "cellar",
+          "kind": "door",
+          "to": "gaskanaele",
+          "spawn": "turm",
+          "tile": [
+            17,
+            18
+          ],
+          "sprite": "stairs",
+          "prompt": "In den Keller hinabsteigen",
+          "marker": true,
+          "lock": {
+            "requires_any_clues": [
+              "mott_plan",
+              "trapdoor_marks"
+            ],
+            "text": "Eine schwere Kellertür, verriegelt. Dahinter hört man Wasser tropfen und ganz leise singen. Ohne zu wissen, wohin sie führt, brichst du sie nicht auf.",
+            "footer": ""
+          }
+        },
+        {
+          "id": "vial",
+          "clue": "tower_vial",
+          "tile": [
+            10,
+            3
+          ],
+          "prompt": "Zwischen den Zahnrädern nachsehen",
+          "effects": {
+            "gives_items": {
+              "stimmphiole": 1
+            }
+          },
+          "visible_if": {
+            "requires_quests_active": [
+              "case_04"
+            ],
+            "hide_if_clues": [
+              "tower_vial"
+            ]
+          }
+        },
+        {
+          "id": "shards",
+          "kind": "read",
+          "tile": [
+            3,
+            6
+          ],
+          "sprite": "coins",
+          "prompt": "Glitzernde Splitter aufheben",
+          "title": "Splitter im Regal",
+          "text": "Zwischen Werkzeug und Spinnweben liegen drei Splitter aus dunklem Glas, in Wachstuch gewickelt. In einem summt etwas. Das müssen Starlings Splitter sein.",
+          "effects": {
+            "gives_items": {
+              "sternsplitter": 1
+            }
+          },
+          "done_flag": "shards_found",
+          "visible_if": {
+            "requires_quests_active": [
+              "starglass"
+            ],
+            "hide_if_flags": [
+              "shards_found"
+            ]
+          }
+        },
+        {
+          "id": "clockguard",
+          "kind": "combat",
+          "encounter": "uhrwerkwaechter",
+          "tile": [
+            13,
+            11
+          ],
+          "sprite": "warden",
+          "sprite_scale": 0.5,
+          "marker": false,
+          "solid": [
+            16,
+            10
+          ],
+          "prompt": "Den Uhrwerkwächter anhalten",
+          "visible_if": {
+            "requires_quests_active": [
+              "clockwork"
+            ],
+            "hide_if_flags": [
+              "clockwork_stopped"
+            ]
+          }
+        },
+        {
+          "id": "felix",
+          "kind": "combat",
+          "encounter": "felix_fight",
+          "tile": [
+            12,
+            4
+          ],
+          "sprite": "npc:souffleur",
+          "marker": true,
+          "solid": [
+            12,
+            10
+          ],
+          "prompt": "Felix Dunmore stellen",
+          "visible_if": {
+            "requires_flags": [
+              "case_04_showdown"
+            ],
+            "hide_if_flags": [
+              "felix_beaten"
+            ]
+          }
+        },
+        {
+          "id": "vials",
+          "kind": "dialogue",
+          "dialogue": "vials",
+          "title": "Regal mit Phiolen",
+          "role": "",
+          "tile": [
+            12,
+            4
+          ],
+          "marker": true,
+          "prompt": "Die Phiolen betrachten",
+          "visible_if": {
+            "requires_flags": [
+              "felix_beaten"
+            ],
+            "hide_if_flags": [
+              "case_04_closed"
+            ]
+          },
+          "talk": true
+        },
+        {
+          "id": "phiole",
+          "dialogue": "phiole",
+          "talk": true,
+          "kind": "dialogue",
+          "prompt": "Die Phiole ans Ohr halten",
+          "visible_if": {
+            "requires_clues": [
+              "tower_vial"
+            ],
+            "requires_quests_active": [
+              "case_04"
+            ],
+            "hide_if_clues": [
+              "vial_voice"
+            ]
+          }
+        }
+      ],
+      "npcs": [
+        {
+          "id": "uhrmacherin",
+          "tile": [
+            5,
+            17
+          ],
+          "facing": "right"
+        }
+      ],
+      "tiles": "uhrturm",
+      "decor": [
+        {
+          "sprite": "e_felix_versteck_shimmer",
+          "tile": [
+            12,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 40,
+          "light": {
+            "dy": -16,
+            "radius": 40,
+            "intensity": 0.7,
+            "color": "#6fe0d0",
+            "flicker": 0.2
+          }
+        },
+        {
+          "sprite": "e_felix_versteck_werkbank",
+          "tile": [
+            15,
+            5
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "e_felix_versteck_pritsche",
+          "tile": [
+            6,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "e_felix_versteck_chorwand",
+          "tile": [
+            17,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 40
+        },
+        {
+          "sprite": "e_felix_versteck_gasrohr",
+          "tile": [
+            2,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "e_felix_versteck_uhrwerk",
+          "tile": [
+            9,
+            3
+          ],
+          "offset": [
+            -8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "e_turmuhr",
+          "tile": [
+            15,
+            8
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 40,
+          "frame": 1,
+          "light": {
+            "dy": -24,
+            "radius": 50,
+            "intensity": 0.8,
+            "color": "#6fe0d0",
+            "flicker": 0.1
+          }
+        },
+        {
+          "sprite": "d_uhrturm_props_gear",
+          "tile": [
+            4,
+            12
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "d_uhrturm_props_tool_cart",
+          "tile": [
+            6,
+            13
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            6,
+            0,
+            -3
+          ]
+        },
+        {
+          "sprite": "d_uhrturm_props_rope_pulley",
+          "tile": [
+            16,
+            9
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "d_uhrturm_props_crow_idle",
+          "tile": [
+            17,
+            12
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "d_uhrturm_props_notice",
+          "tile": [
+            13,
+            15
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        }
+      ]
+    },
+    "gaskanaele": {
+      "id": "gaskanaele",
+      "name": "Alte Gaskanäle",
+      "ambient": {
+        "night": 0.93,
+        "fog": 0.3
+      },
+      "spawns": {
+        "default": [
+          3,
+          5
+        ],
+        "theater": [
+          14,
+          4
+        ],
+        "turm": [
+          44,
+          5
+        ]
+      },
+      "lights": [
+        {
+          "tile": [
+            8,
+            4
+          ],
+          "radius": 40,
+          "intensity": 0.5,
+          "color": "#d8d070",
+          "glow": 0.2
+        },
+        {
+          "tile": [
+            26,
+            6
+          ],
+          "radius": 40,
+          "intensity": 0.5,
+          "color": "#d8d070",
+          "glow": 0.2
+        },
+        {
+          "tile": [
+            37,
+            4
+          ],
+          "radius": 40,
+          "intensity": 0.5,
+          "color": "#d8d070",
+          "glow": 0.2
+        },
+        {
+          "tile": [
+            20,
+            10
+          ],
+          "radius": 46,
+          "intensity": 0.55,
+          "color": "#a8d070",
+          "glow": 0.2
+        }
+      ],
+      "rows": [
+        "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIsssIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIsssIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIsssIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+        "IssssssssssssssssssssssssssssssssssssssssssssssI",
+        "IssssssssssssssssssssssssssssssssssssssssssssssI",
+        "IssssssssssssssssssssssssssssssssssssssssssssssI",
+        "I~~~~~~~~~~~~~~~~~~===~~~~~~~~~~~~~~~~~~~~~~~~~I",
+        "IssssBssssssssssssssssssssssBsssssssssssBssssssI",
+        "IIIIIIIIIIIIIIIIIsssssssIIIIIIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIIIIIsssssssIIIIIIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIIIII~sssss~IIIIIIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII"
+      ],
+      "interactables": [
+        {
+          "id": "ladder",
+          "kind": "door",
+          "to": "nordtor",
+          "spawn": "kanal",
+          "tile": [
+            1,
+            4
+          ],
+          "sprite": "stairs",
+          "prompt": "Hinauf zum Nordtor",
+          "marker": false,
+          "reach": 24
+        },
+        {
+          "id": "to_theater",
+          "kind": "door",
+          "to": "theater",
+          "spawn": "trapdoor",
+          "tile": [
+            14,
+            1
+          ],
+          "sprite": "stairs",
+          "prompt": "Hinauf durch die Falltür",
+          "marker": false,
+          "reach": 24
+        },
+        {
+          "id": "to_tower",
+          "kind": "door",
+          "to": "uhrturm",
+          "spawn": "keller",
+          "tile": [
+            46,
+            4
+          ],
+          "sprite": "stairs",
+          "prompt": "Hinauf in den Uhrturm",
+          "marker": false,
+          "reach": 24
+        },
+        {
+          "id": "wall",
+          "kind": "read",
+          "tile": [
+            33,
+            5
+          ],
+          "prompt": "Die aufgebrochene Mauer ansehen",
+          "title": "Aufgebrochene Mauer",
+          "text": "Hier war der Gang zugemauert. Die Ziegel liegen ordentlich gestapelt daneben, jemand hat sich Zeit gelassen. Auf einem steht mit Kreide: „Für M.“",
+          "done_flag": "read_tunnel_wall"
+        },
+        {
+          "id": "gasgeist",
+          "kind": "combat",
+          "encounter": "gasgeist",
+          "tile": [
+            30,
+            5
+          ],
+          "sprite": "apparition",
+          "sprite_scale": 0.6,
+          "marker": false,
+          "solid": [
+            16,
+            52
+          ],
+          "prompt": "Dem Gasgeist entgegentreten",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_04"
+            ],
+            "hide_if_flags": [
+              "gasgeist_defeated"
+            ]
+          }
+        }
+      ],
+      "npcs": [],
+      "tiles": "gaskanaele",
+      "weather": "",
+      "decor": [
+        {
+          "sprite": "d_gaswerk_props_leaking_pipe",
+          "tile": [
+            9,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "d_gaswerk_props_leaking_pipe",
+          "tile": [
+            37,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "d_gaswerk_props_pressure_gauge",
+          "tile": [
+            24,
+            4
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "d_gaswerk_props_valve",
+          "tile": [
+            26,
+            4
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "d_gaswerk_props_gas_canisters",
+          "tile": [
+            41,
+            5
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            12,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "d_gaswerk_props_bell_post",
+          "tile": [
+            5,
+            5
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        }
+      ]
+    },
+    "sternwarte": {
+      "id": "sternwarte",
+      "name": "Sternwarte am Krater",
+      "ambient": {
+        "night": 0.8,
+        "fog": 0.1
+      },
+      "spawns": {
+        "default": [
+          8,
+          11
+        ]
+      },
+      "lights": [
+        {
+          "tile": [
+            8,
+            3
+          ],
+          "radius": 70,
+          "intensity": 0.45,
+          "color": "#8a9ad8",
+          "glow": 0.18
+        }
+      ],
+      "rows": [
+        "IIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIIIIII",
+        "IOwwwwwwwwwwwwwwOI",
+        "IwBBBwwwwwwwwTTTwI",
+        "IwwwwwwwCCwwwwwwwI",
+        "IwwwwwwwCCwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwI",
+        "IwBwwwwwwwwwwwwwwI",
+        "IwBwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwKwI",
+        "IwwwwwwwwwwwwwwwwI",
+        "IIIIIIIIEEIIIIIIII"
+      ],
+      "interactables": [
+        {
+          "id": "exit",
+          "kind": "travel",
+          "tile": [
+            8,
+            12
+          ],
+          "prompt": "Stadtkarte öffnen",
+          "marker": false,
+          "reach": 24
+        },
+        {
+          "id": "scope",
+          "kind": "read",
+          "tile": [
+            10,
+            6
+          ],
+          "prompt": "Durch das Teleskop schauen",
+          "marker": false,
+          "title": "Teleskop",
+          "text": "Das Teleskop zeigt nicht zum Himmel, sondern auf die Stadt. Im Okular: der Uhrturm am Nordtor. Hinter dem Zifferblatt treiben kleine, kalte Lichter, wie Glühwürmchen in einem Glas.",
+          "done_flag": "read_scope"
+        },
+        {
+          "id": "charts",
+          "kind": "read",
+          "tile": [
+            5,
+            3
+          ],
+          "sprite": "paper",
+          "prompt": "Sternkarten ansehen",
+          "title": "Sternkarten",
+          "text": "Starling hat einen Stern rot eingekreist, auf jeder Karte ein Stück weiter im Zentrum. Daneben in winziger Schrift: „Kommt näher. Warum?“",
+          "done_flag": "read_charts"
+        }
+      ],
+      "npcs": [
+        {
+          "id": "astronom",
+          "tile": [
+            12,
+            7
+          ],
+          "facing": "left",
+          "visible_if": {
+            "hide_if_flags": [
+              "briefed_09"
+            ]
+          }
+        }
+      ],
+      "tiles": "sternwarte",
+      "decor": [
+        {
+          "sprite": "d_sternwarte_props_telescope",
+          "tile": [
+            10,
+            5
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "d_sternwarte_props_meteorite",
+          "tile": [
+            4,
+            7
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            26,
+            10,
+            0,
+            -5
+          ],
+          "light": {
+            "dy": -10,
+            "radius": 36,
+            "intensity": 0.6,
+            "color": "#6fe0d0",
+            "flicker": 0.2
+          }
+        },
+        {
+          "sprite": "d_sternwarte_props_weather_vane",
+          "tile": [
+            15,
+            9
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "d_sternwarte_props_survey_stakes",
+          "tile": [
+            6,
+            11
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "d_sternwarte_props_supply_crate",
+          "tile": [
+            13,
+            11
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "d_sternwarte_star_glass",
+          "tile": [
+            8,
+            9
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5,
+          "light": {
+            "radius": 30,
+            "intensity": 0.6,
+            "color": "#6fe0d0",
+            "flicker": 0.3
+          }
+        }
+      ]
+    },
     "giesserei": {
       "id": "giesserei",
       "name": "Glockengießerei Brannock",
@@ -6989,6 +9517,110 @@
         "legs": "#3a3a40"
       }
     },
+    "diva": {
+      "name": "Madame Odile Varenne",
+      "role": "Diva des Lumen-Theaters",
+      "dialogue": "diva",
+      "palette": {
+        "coat": "#6a2a3a",
+        "hat": "#3a1a24",
+        "skin": "#ecd0c0",
+        "hair": "#3a2a2a",
+        "legs": "#3a1a24"
+      }
+    },
+    "souffleur": {
+      "name": "Felix Dunmore",
+      "role": "Souffleur",
+      "dialogue": "souffleur",
+      "palette": {
+        "coat": "#4a4a52",
+        "hat": "#2a2a30",
+        "skin": "#e0c8b0",
+        "hair": "#8a6a4a",
+        "legs": "#2a2a30"
+      }
+    },
+    "maskenmacher": {
+      "name": "Jonas Pell",
+      "role": "Maskenmacher",
+      "dialogue": "pell",
+      "palette": {
+        "coat": "#5a4632",
+        "hat": "#e8e4dc",
+        "skin": "#d0b090",
+        "hair": "#3a3a3a",
+        "legs": "#3a3028"
+      }
+    },
+    "uhrmacherin": {
+      "name": "Meisterin Hettie Brass",
+      "role": "Uhrmacherin",
+      "dialogue": "hettie",
+      "palette": {
+        "coat": "#5a4a3a",
+        "hat": "#b08a3a",
+        "skin": "#e0c0a0",
+        "hair": "#c8c8c8",
+        "legs": "#3a3028"
+      }
+    },
+    "turmwaechter": {
+      "name": "Ezra",
+      "role": "Glöckner",
+      "dialogue": "ezra",
+      "palette": {
+        "coat": "#3a3a42",
+        "hat": "#2a2a30",
+        "skin": "#d8c0a8",
+        "hair": "#6a6a6a",
+        "legs": "#2a2a30"
+      }
+    },
+    "gaswerker": {
+      "name": "Mott Gale",
+      "role": "Gaswerk-Ingenieur",
+      "dialogue": "mott",
+      "palette": {
+        "coat": "#4a5040",
+        "hat": "#6a6a5a",
+        "skin": "#c8a07a",
+        "hair": "#9a9a90",
+        "legs": "#3a3a30"
+      }
+    },
+    "astronom": {
+      "name": "Professor Lucius Starling",
+      "role": "Astronom",
+      "dialogue": "starling",
+      "palette": {
+        "coat": "#2a3a5a",
+        "hat": "#1a2440",
+        "skin": "#e8d0b8",
+        "hair": "#f0f0f0",
+        "legs": "#1a2440"
+      }
+    },
+    "lehrling": {
+      "name": "Finn",
+      "role": "Schlachterlehrling",
+      "dialogue": "finn",
+      "palette": {
+        "coat": "#8a7a6a",
+        "hat": "#4a3a2a",
+        "skin": "#f0c8a0",
+        "hair": "#a06030",
+        "legs": "#3a3028"
+      }
+    },
+    "vials": {
+      "name": "Regal mit Phiolen",
+      "role": "Uhrturm am Nordtor"
+    },
+    "phiole": {
+      "name": "Stimmphiole",
+      "role": "Uhrturm am Nordtor"
+    },
     "brannock": {
       "name": "Meister Hugh Brannock",
       "role": "Glockengießer",
@@ -7088,42 +9720,6 @@
     "glocke5": {
       "name": "Die Glocke",
       "role": "Resonanzkammer unter der Gießerei"
-    },
-    "hettie": {
-      "name": "Meisterin Hettie Brass",
-      "role": "Uhrmacherin",
-      "dialogue": "hettie",
-      "palette": {
-        "coat": "#5a4a3a",
-        "hat": "#b08a3a",
-        "skin": "#e0c0a0",
-        "hair": "#c8c8c8",
-        "legs": "#3a3028"
-      }
-    },
-    "ezra": {
-      "name": "Ezra",
-      "role": "Glöckner",
-      "dialogue": "ezra",
-      "palette": {
-        "coat": "#3a3a42",
-        "hat": "#2a2a30",
-        "skin": "#d8c0a8",
-        "hair": "#6a6a6a",
-        "legs": "#2a2a30"
-      }
-    },
-    "starling": {
-      "name": "Professor Lucius Starling",
-      "role": "Astronom",
-      "dialogue": "starling",
-      "palette": {
-        "coat": "#2a3a5a",
-        "hat": "#1a2440",
-        "skin": "#e8d0b8",
-        "hair": "#f0f0f0",
-        "legs": "#1a2440"
-      }
     }
   },
   "dialogues": {
@@ -7162,6 +9758,26 @@
           ],
           "hide_if_flags": [
             "briefed_04"
+          ]
+        },
+        {
+          "node": "epilogue4",
+          "requires_flags": [
+            "case_04_closed",
+            "felix_arrested"
+          ],
+          "hide_if_flags": [
+            "epilogue4_seen"
+          ]
+        },
+        {
+          "node": "epilogue4_bad",
+          "requires_flags": [
+            "case_04_closed",
+            "c4_wrong"
+          ],
+          "hide_if_flags": [
+            "epilogue4_seen"
           ]
         },
         {
@@ -7360,6 +9976,16 @@
               ],
               "hide_if_flags": [
                 "barnaby_free"
+              ]
+            },
+            {
+              "text": "Ich weiß, wer die Stimmen stiehlt.",
+              "next": "accuse4",
+              "requires_quests_active": [
+                "case_04"
+              ],
+              "hide_if_flags": [
+                "case_04_showdown"
               ]
             },
             {
@@ -7741,6 +10367,130 @@
           "choices": [
             {
               "text": "Ich fahre zum Nordtor.",
+              "next": "hub"
+            }
+          ]
+        },
+        "accuse4": {
+          "text": "Marlowe legt den Füller weg. „Wer? Was du jetzt sagst, kommt so in die Akte.“",
+          "choices": [
+            {
+              "text": "Der Maskenmacher Jonas Pell.",
+              "next": "end_pell"
+            },
+            {
+              "text": "Der Souffleur Felix Dunmore. Er bringt die Stimmen durch den alten Gaskanal in den Uhrturm.",
+              "next": [
+                {
+                  "node": "showdown4",
+                  "requires_certain": [
+                    "felix_thief",
+                    "tower_lair"
+                  ]
+                },
+                {
+                  "node": "unsure4"
+                }
+              ],
+              "requires_conclusions": [
+                "felix_thief",
+                "tower_lair"
+              ]
+            },
+            {
+              "text": "Der Souffleur Felix Dunmore. Wo er die Stimmen versteckt, weiß ich nicht.",
+              "next": "early4",
+              "requires_conclusions": [
+                "felix_thief"
+              ]
+            },
+            {
+              "text": "Noch nicht.",
+              "next": "hub"
+            }
+          ]
+        },
+        "unsure4": {
+          "text": "„Das klingt gut. Aber es klingt auch nach einer Geschichte.“ Marlowe tippt auf deine Notizen. „Bring mir für beides eine zweite Quelle, dann schicke ich Price mit.“",
+          "choices": [
+            {
+              "text": "Ich hole sie.",
+              "next": "hub"
+            }
+          ]
+        },
+        "end_pell": {
+          "text": "Marlowe nickt langsam. „Price wird zufrieden sein.“",
+          "ending": "c4_mask",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ]
+        },
+        "early4": {
+          "text": "„Dann verhaften wir einen Souffleur und hoffen, dass er redet.“ Marlowe greift nach der Klingel für Price. „Bist du sicher, dass du nicht weitersuchen willst?“",
+          "choices": [
+            {
+              "text": "Verhafte ihn.",
+              "next": "early4_go"
+            },
+            {
+              "text": "Ich suche weiter.",
+              "next": "hub"
+            }
+          ]
+        },
+        "early4_go": {
+          "text": "Marlowe klingelt.",
+          "ending": "c4_early",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ]
+        },
+        "showdown4": {
+          "text": "Marlowe steht auf und nimmt ihren Mantel vom Haken. „Um 3:33 schlägt die Uhr. Dann wird er dort sein, wo die Stimmen sind.“\n\n„Price sperrt das Theater ab. Du gehst durch den Turm hinauf. Und Ermittler: Hol die Stimmen zurück, wenn du kannst. Nicht nur den Mann.“",
+          "sets_flags": [
+            "case_04_showdown"
+          ],
+          "honor": 3,
+          "honor_reason": "Den Stimmendieb enttarnt",
+          "choices": [
+            {
+              "text": "Zum Uhrturm."
+            }
+          ]
+        },
+        "epilogue4": {
+          "text": "Felix Dunmore sitzt unten in der Zelle und summt. Fenwick sagt, er wird nie wieder singen können. Ich weiß nicht, ob das eine Strafe ist oder eine Gnade.\n\nUnd die Glocke im Turm ... Price schwört, er hat sie von selbst schlagen hören. Vey ist noch da draußen, und sie hat jetzt, was sie wollte.\n\n(Ende von Fall 4. Sprich Marlowe noch einmal an.)",
+          "sets_flags": [
+            "epilogue4_seen"
+          ],
+          "choices": [
+            {
+              "text": "Wie stehe ich im Revier?",
+              "next": "standing"
+            },
+            {
+              "text": "Wir finden sie.",
+              "next": "hub"
+            }
+          ]
+        },
+        "epilogue4_bad": {
+          "text": "Pell sitzt noch unten in der Zelle. Er hat mir auf seiner Tafel geschrieben, dass er dir verzeiht. Ich weiß nicht, ob ich das kann.\n\nDie Turmuhr singt jede Nacht. Und jede Woche verliert eine Sängerin ihre Stimme.\n\n(Ende von Fall 4. Sprich Marlowe noch einmal an.)",
+          "sets_flags": [
+            "epilogue4_seen"
+          ],
+          "choices": [
+            {
+              "text": "Wie stehe ich im Revier?",
+              "next": "standing"
+            },
+            {
+              "text": "Es tut mir leid.",
               "next": "hub"
             }
           ]
@@ -9941,6 +12691,16 @@
               "next": "choir"
             },
             {
+              "text": "Kanntest du einen Felix Dunmore?",
+              "next": "felix",
+              "requires_quests_active": [
+                "case_04"
+              ],
+              "hide_if_clues": [
+                "agnes_felix"
+              ]
+            },
+            {
               "text": "Mein Beileid."
             }
           ],
@@ -9973,6 +12733,16 @@
               ]
             },
             {
+              "text": "Kanntest du einen Felix Dunmore?",
+              "next": "felix",
+              "requires_quests_active": [
+                "case_04"
+              ],
+              "hide_if_clues": [
+                "agnes_felix"
+              ]
+            },
+            {
               "text": "Ich lasse dich in Ruhe."
             }
           ]
@@ -9998,6 +12768,17 @@
             {
               "text": "Das werde ich.",
               "next": "late"
+            }
+          ]
+        },
+        "felix": {
+          "text": "Agnes lächelt traurig.",
+          "gives_clues": [
+            "agnes_felix"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Mrs. Crane."
             }
           ]
         }
@@ -10233,6 +13014,16 @@
               ]
             },
             {
+              "text": "Hast du Madame Varenne untersucht?",
+              "next": "throat",
+              "requires_quests_active": [
+                "case_04"
+              ],
+              "hide_if_clues": [
+                "fenwick_throat"
+              ]
+            },
+            {
               "text": "Auf Wiedersehen."
             }
           ],
@@ -10271,6 +13062,18 @@
           "choices": [
             {
               "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "throat": {
+          "text": "Fenwick putzt seine Brille, obwohl sie sauber ist.",
+          "gives_clues": [
+            "fenwick_throat"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Doktor.",
               "next": "start"
             }
           ]
@@ -10575,6 +13378,844 @@
         "end_perfect": {
           "text": "Price legt Rook Handschellen an und starrt auf die Glocke. „Was zum Teufel ist das?“",
           "ending": "c3_perfect"
+        }
+      }
+    },
+    "diva": {
+      "start": [
+        {
+          "node": "healed",
+          "requires_flags": [
+            "voices_returned"
+          ]
+        },
+        {
+          "node": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Eine Frau in einem verblichenen Bühnenkleid sitzt vor dem Schminktisch. Sie öffnet den Mund, aber es kommt nur ein Hauch. Mit einem Seufzer greift sie nach Block und Bleistift.",
+          "choices": [
+            {
+              "text": "Was ist in jener Nacht passiert?",
+              "next": "night",
+              "requires_quests_active": [
+                "case_04"
+              ],
+              "hide_if_clues": [
+                "diva_singing"
+              ]
+            },
+            {
+              "text": "Wie gut kennst du deinen Souffleur?",
+              "next": "felix",
+              "requires_quests_active": [
+                "case_04"
+              ],
+              "hide_if_clues": [
+                "diva_felix"
+              ]
+            },
+            {
+              "text": "Hattest du Feinde am Theater?",
+              "next": "crabb",
+              "requires_quests_active": [
+                "masked_thief"
+              ],
+              "hide_if_clues": [
+                "diva_crabb"
+              ]
+            },
+            {
+              "text": "Ich lasse dich in Ruhe."
+            }
+          ],
+          "mood": "stumm",
+          "text_wieder": "Madame Varenne sieht im Spiegel, dass du hereinkommst, und greift ohne ein Wort nach Block und Bleistift."
+        },
+        "night": {
+          "text": "Sie schreibt lange. Dann dreht sie den Block zu dir um. Die Buchstaben werden zum Ende hin immer kleiner.",
+          "gives_clues": [
+            "diva_singing"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Madame.",
+              "next": "start"
+            }
+          ],
+          "mood": "panik"
+        },
+        "felix": {
+          "text": "Sie lächelt zum ersten Mal und schreibt schnell.",
+          "gives_clues": [
+            "diva_felix"
+          ],
+          "choices": [
+            {
+              "text": "Interessant.",
+              "next": "start"
+            }
+          ]
+        },
+        "crabb": {
+          "text": "Ihr Bleistift bricht ab. Sie spitzt ihn mit einem Federmesser und schreibt weiter, als wäre nichts gewesen.",
+          "gives_clues": [
+            "diva_crabb"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ],
+          "mood": "traenen"
+        },
+        "healed": {
+          "text": "„Ermittler!“ Ihre Stimme ist zurück, voll und ein wenig zu laut. „Ich singe heute Abend. Für dich lasse ich die erste Reihe frei. Die ganze erste Reihe.“",
+          "choices": [
+            {
+              "text": "Ich werde da sein."
+            }
+          ],
+          "mood": "strahlend"
+        }
+      }
+    },
+    "souffleur": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Ein kleiner Mann mit dicker Brille drückt ein Textbuch an die Brust. „Oh! Verzeihung. Ich bin nur der Souffleur. Mich bemerkt keiner, das ist sozusagen mein Beruf.“",
+          "choices": [
+            {
+              "text": "Was hast du in jener Nacht gesehen?",
+              "next": "night",
+              "requires_quests_active": [
+                "case_04"
+              ]
+            },
+            {
+              "text": "Kennst du Miriam Vey?",
+              "next": "vey",
+              "requires_likely": [
+                "felix_choir"
+              ]
+            },
+            {
+              "text": "Was summst du da?",
+              "next": "hum"
+            },
+            {
+              "text": "Schon gut."
+            }
+          ],
+          "mood": "schuechtern",
+          "text_wieder": "Der Souffleur zuckt zusammen und drückt das Textbuch an die Brust. „Oh! Du schon wieder. Du bemerkst mich. Das ist ungewohnt.“"
+        },
+        "night": {
+          "text": "Nichts, gar nichts! Ich war im Kasten, wie immer. Madame sang den zweiten Akt, und dann ... dann sang sie nicht mehr. Frag Pell, den Maskenmacher. Er war in der Garderobe. Er ist immer irgendwo, wo er nicht hingehört.",
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ],
+          "mood": "ertappt"
+        },
+        "vey": {
+          "text": "Felix’ Finger krallen sich in das Textbuch. „Miriam ... Madame Vey ist eine große Künstlerin. Ich habe ihr die Noten getragen, als Junge. Sie hat mir einmal gesagt, ich hätte das Gehör eines Engels.“\n\nEr lächelt, und das Lächeln bleibt zu lange stehen. „Mehr weiß ich nicht.“",
+          "choices": [
+            {
+              "text": "Natürlich nicht.",
+              "next": "start"
+            }
+          ],
+          "mood": "entrueckt"
+        },
+        "hum": {
+          "text": "„Summen? Ich? Ach, eine alte Kirchenmelodie. Sie geht mir nicht aus dem Kopf.“ Er summt sie noch einmal. Drei Töne. Du kennst sie.",
+          "choices": [
+            {
+              "text": "Hübsch.",
+              "next": "start"
+            }
+          ],
+          "mood": "schuechtern"
+        }
+      }
+    },
+    "maskenmacher": {
+      "start": [
+        {
+          "node": "done",
+          "requires_flags": [
+            "mask_returned"
+          ]
+        },
+        {
+          "node": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Ein Mann mit weißer Halbmaske und Lederschürze schleift an einem Gipsgesicht. Er spricht nicht. Er nickt dir zu und deutet auf eine Schiefertafel neben sich.",
+          "choices": [
+            {
+              "text": "Man sagt, du hättest die Diva vergiftet.",
+              "next": "accused",
+              "requires_quests_active": [
+                "case_04"
+              ]
+            },
+            {
+              "text": "Dir fehlt eine Maske?",
+              "next": "mask",
+              "hide_if_quests": [
+                "masked_thief"
+              ]
+            },
+            {
+              "text": "Ich habe deine Maske zurück.",
+              "next": "return",
+              "requires_items": [
+                "pells_maske"
+              ]
+            },
+            {
+              "text": "Ich will nicht stören."
+            }
+          ],
+          "mood": "maske"
+        },
+        "accused": {
+          "text": "Pell schreibt mit Kreide: „War im Turm. Bei Hettie. Die ganze Nacht.“ Dann wischt er es weg und schreibt: „Masken lügen nicht. Menschen schon.“",
+          "choices": [
+            {
+              "text": "Ich frage Hettie.",
+              "next": "start"
+            }
+          ],
+          "mood": "beleidigt"
+        },
+        "mask": {
+          "text": "Er schreibt: „Weiße Halbmaske, Porzellan. Gestohlen. Seitdem bestiehlt einer damit meine Kunden im Foyer. Polizei sagt: der Junge vom Schlachthof. Glaube ich nicht. Der Junge hat Angst vor Masken.“",
+          "start_quests": [
+            "masked_thief"
+          ],
+          "gives_clues": [
+            "police_finn"
+          ],
+          "choices": [
+            {
+              "text": "Ich finde den Dieb.",
+              "next": "start"
+            }
+          ],
+          "mood": "maske"
+        },
+        "return": {
+          "text": "Pell dreht die Maske im Licht, wischt einen Ginfleck ab und legt sie behutsam in eine Schachtel. Dann schreibt er: „Danke.“ Darunter, nach einer Pause: „Für den Jungen auch.“\n\nEr schiebt dir ein kleines Päckchen hin: getrocknete Wachsblüten.",
+          "takes_items": {
+            "pells_maske": 1
+          },
+          "gives_items": {
+            "tonikum": 1
+          },
+          "sets_flags": [
+            "mask_returned"
+          ],
+          "complete_quests": [
+            "masked_thief"
+          ],
+          "choices": [
+            {
+              "text": "Gern geschehen.",
+              "next": "done"
+            }
+          ],
+          "mood": "dankbar"
+        },
+        "done": {
+          "text": "Pell hebt grüßend den Meißel. Auf der Tafel steht: „Komm wieder. Ich mache dir eine Maske. Eine ehrliche.“",
+          "choices": [
+            {
+              "text": "Vielleicht."
+            }
+          ],
+          "mood": "ohne_maske"
+        }
+      }
+    },
+    "uhrmacherin": {
+      "start": [
+        {
+          "node": "done",
+          "requires_flags": [
+            "clockwork_told"
+          ]
+        },
+        {
+          "node": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Eine alte Frau mit Lupenbrille auf dem grauen Haar sortiert Zahnräder in eine Lederrolle. „Wenn du wegen der Uhr kommst: Ja, sie geht falsch. Nein, ich war das nicht.“",
+          "choices": [
+            {
+              "text": "Wer hat das Schlagwerk verstellt?",
+              "next": "gears",
+              "requires_quests_active": [
+                "case_04"
+              ],
+              "hide_if_clues": [
+                "hettie_gears"
+              ]
+            },
+            {
+              "text": "Wo war Jonas Pell in der Nacht der Vorstellung?",
+              "next": "pell",
+              "requires_suspected": [
+                "mask_maker"
+              ]
+            },
+            {
+              "text": "Was läuft da nachts oben herum?",
+              "next": "guard",
+              "hide_if_quests": [
+                "clockwork"
+              ]
+            },
+            {
+              "text": "Dein Wächter steht still.",
+              "next": "stopped",
+              "requires_flags": [
+                "clockwork_stopped"
+              ],
+              "hide_if_flags": [
+                "clockwork_told"
+              ]
+            },
+            {
+              "text": "Wie bricht man eine frisch gegossene Glocke?",
+              "next": "flaw",
+              "hide_if_clues": [
+                "hettie_flaw"
+              ],
+              "requires_quests_active": [
+                "case_05"
+              ]
+            },
+            {
+              "text": "Ich sehe mich um."
+            }
+          ]
+        },
+        "gears": {
+          "text": "Sie hält ein frisch gefeiltes Stück Messing ins Licht.",
+          "gives_clues": [
+            "hettie_gears"
+          ],
+          "choices": [
+            {
+              "text": "Ein Musiker.",
+              "next": "start"
+            }
+          ]
+        },
+        "pell": {
+          "text": "„Jonas? Bei mir. Frag ihn, er schreibt’s dir auf.“",
+          "gives_clues": [
+            "hettie_alibi"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "guard": {
+          "text": "Mein alter Meister hat einen Wächter gebaut, eine Figur aus Messing, die früher zur vollen Stunde ums Zifferblatt marschierte. Seit zwanzig Jahren steht sie still. Und seit einer Woche läuft sie nachts durch den Turm, obwohl keiner sie aufzieht.\n\nWenn du sie anhalten willst: Der Aufzugschlüssel sitzt im Rücken. Nach jedem Schlag stockt das Werk. Und pass auf die volle Stunde auf.",
+          "start_quests": [
+            "clockwork"
+          ],
+          "sets_flags": [
+            "hettie_key_tip"
+          ],
+          "choices": [
+            {
+              "text": "Ich halte sie an.",
+              "next": "start"
+            }
+          ]
+        },
+        "stopped": {
+          "text": "Hettie steigt die Treppe hinauf und kommt mit dem Aufzugschlüssel zurück. „Jemand hat ihn aufgezogen und ihm ein Auge ins Zifferblatt geritzt. Ein Auge! In die Arbeit meines Meisters.“\n\nSie drückt dir ein paar Schilling in die Hand. „Für die Mühe. Und für die Spinnen da oben musst du dich nicht bedanken.“",
+          "sets_flags": [
+            "clockwork_told"
+          ],
+          "complete_quests": [
+            "clockwork"
+          ],
+          "choices": [
+            {
+              "text": "Gern geschehen.",
+              "next": "done"
+            }
+          ]
+        },
+        "done": {
+          "text": "„Die Uhr geht immer noch falsch. Aber wenigstens läuft mir nachts keiner mehr über die Füße.“",
+          "choices": [
+            {
+              "text": "Wer hat das Schlagwerk verstellt?",
+              "next": "gears",
+              "requires_quests_active": [
+                "case_04"
+              ],
+              "hide_if_clues": [
+                "hettie_gears"
+              ]
+            },
+            {
+              "text": "Wo war Jonas Pell in der Nacht der Vorstellung?",
+              "next": "pell",
+              "requires_suspected": [
+                "mask_maker"
+              ]
+            },
+            {
+              "text": "Wie bricht man eine frisch gegossene Glocke?",
+              "next": "flaw",
+              "hide_if_clues": [
+                "hettie_flaw"
+              ],
+              "requires_quests_active": [
+                "case_05"
+              ]
+            },
+            {
+              "text": "Bis bald."
+            }
+          ]
+        },
+        "flaw": {
+          "text": "Hettie nimmt eine silberne Stimmgabel vom Haken, feilt zweimal daran und schlägt sie an. Der Ton tut weh.",
+          "gives_clues": [
+            "hettie_flaw"
+          ],
+          "gives_items": {
+            "stimmgabel_silber": 1
+          },
+          "choices": [
+            {
+              "text": "Danke, Hettie.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "turmwaechter": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Ein hagerer Mann mit langen Armen und Watte in den Ohren lehnt an der Turmtür. „WAS?“ Er zieht die Watte aus einem Ohr. „Ach so. Was?“",
+          "choices": [
+            {
+              "text": "Was ist mit der Turmuhr?",
+              "next": "tones",
+              "requires_quests_active": [
+                "case_04"
+              ],
+              "hide_if_clues": [
+                "ezra_tones"
+              ]
+            },
+            {
+              "text": "Warum die Watte?",
+              "next": "cotton"
+            },
+            {
+              "text": "Hörst du eine Glocke, die es nicht gibt?",
+              "next": "hum",
+              "hide_if_clues": [
+                "ezra_hum"
+              ],
+              "requires_quests_active": [
+                "case_05"
+              ]
+            },
+            {
+              "text": "Nichts."
+            }
+          ],
+          "mood": "watte"
+        },
+        "tones": {
+          "text": "Er schaut nach oben, wo die Zeiger auf 3:33 stehen.",
+          "gives_clues": [
+            "ezra_tones"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Ezra.",
+              "next": "start"
+            }
+          ],
+          "mood": "lauschen"
+        },
+        "cotton": {
+          "text": "Vierzig Jahre Glocken. Da hört man irgendwann Dinge, die keiner hören sollte. Seit Neuestem höre ich Frauen singen. Im Uhrwerk. Lauter verschiedene.",
+          "choices": [
+            {
+              "text": "Verstehe.",
+              "next": "start"
+            }
+          ],
+          "mood": "erschrocken"
+        },
+        "hum": {
+          "text": "Ezra zieht beide Wattebäusche heraus.",
+          "gives_clues": [
+            "ezra_hum"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Ezra.",
+              "next": "start"
+            }
+          ],
+          "mood": "lauschen"
+        }
+      }
+    },
+    "gaswerker": {
+      "start": [
+        {
+          "node": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Ein alter Mann mit verbeultem Helm und einer Atemmaske um den Hals hockt neben einem Kanaldeckel. „Runter willst du? In die alten Gaskanäle? Da geht keiner mehr runter.“",
+          "choices": [
+            {
+              "text": "Führt ein Kanal zum Theater?",
+              "next": "plan",
+              "requires_quests_active": [
+                "case_04"
+              ],
+              "hide_if_clues": [
+                "mott_plan"
+              ]
+            },
+            {
+              "text": "Da unten singt ein Gas.",
+              "next": "valve",
+              "requires_quests_active": [
+                "case_04"
+              ],
+              "hide_if_flags": [
+                "mott_valve_tip"
+              ]
+            },
+            {
+              "text": "Bis später."
+            }
+          ],
+          "text_wieder": "Mott hockt noch immer neben dem Kanaldeckel. „Wieder du. Runter willst du, was?“"
+        },
+        "plan": {
+          "text": "Mott zieht einen zerknitterten Plan aus der Brusttasche und fährt mit einem öligen Finger eine Linie entlang.",
+          "gives_clues": [
+            "mott_plan"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Mott.",
+              "next": "start"
+            }
+          ]
+        },
+        "valve": {
+          "text": "„Singt? Dann ist es das lecke Rohr im Hauptgang. Da kommt manchmal mehr raus als Gas.“ Er zeigt dir auf dem Plan ein Ventil. „Erst zudrehen, dann draufhauen.“",
+          "sets_flags": [
+            "mott_valve_tip"
+          ],
+          "choices": [
+            {
+              "text": "Merke ich mir.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "astronom": {
+      "start": [
+        {
+          "node": "done",
+          "requires_flags": [
+            "starglass_returned"
+          ]
+        },
+        {
+          "node": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Ein Mann mit wildem weißem Haar und einem Dutzend Linsen an Ketten fährt herum. „Besuch! Wie ungewöhnlich. Bist du wegen des Sternglases hier? Bitte sag, dass du wegen des Sternglases hier bist.“",
+          "choices": [
+            {
+              "text": "Was ist mit dem Sternglas?",
+              "next": "stolen",
+              "hide_if_quests": [
+                "starglass"
+              ]
+            },
+            {
+              "text": "Was kann Sternglas?",
+              "next": "glass",
+              "hide_if_clues": [
+                "starling_glass"
+              ]
+            },
+            {
+              "text": "Hier sind deine Splitter.",
+              "next": "return",
+              "requires_items": [
+                "sternsplitter"
+              ]
+            },
+            {
+              "text": "Was kann eine Glocke zerstören?",
+              "next": "flaw",
+              "hide_if_clues": [
+                "starling_flaw"
+              ],
+              "requires_quests_active": [
+                "case_05"
+              ]
+            },
+            {
+              "text": "Ich wollte nur die Sterne sehen."
+            }
+          ],
+          "text_wieder": "Starling fährt herum, ein halbes Dutzend Linsen klirrt. „Ah, du! Komm, komm. Gibt es Neues vom Sternglas?“"
+        },
+        "stolen": {
+          "text": "Drei Splitter aus dem Krater, aus meinem Schrank! Kein Fenster kaputt, kein Schloss aufgebrochen. Und seitdem sehe ich nachts durch das Teleskop Lichter im Uhrturm am Nordtor. Kleine, kalte Lichter, wie meine Splitter.\n\nIch bin zu alt, um auf Türme zu steigen. Du nicht.",
+          "start_quests": [
+            "starglass"
+          ],
+          "choices": [
+            {
+              "text": "Ich sehe im Uhrturm nach.",
+              "next": "start"
+            }
+          ]
+        },
+        "glass": {
+          "text": "Er hebt einen Splitter gegen das Licht. Darin glimmt etwas, das nicht aus dem Raum kommt.",
+          "gives_clues": [
+            "starling_glass"
+          ],
+          "choices": [
+            {
+              "text": "Theoretisch.",
+              "next": "start"
+            }
+          ]
+        },
+        "return": {
+          "text": "Starling legt die Splitter auf ein Samttuch und zählt sie dreimal. „Alle drei! Und einer singt? Faszinierend. Furchtbar, aber faszinierend.“\n\nEr gibt dir einen davon zurück. „Behalt den. Für deine ... Tränke. Ich frage nicht.“",
+          "takes_items": {
+            "sternsplitter": 1
+          },
+          "sets_flags": [
+            "starglass_returned"
+          ],
+          "complete_quests": [
+            "starglass"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Professor.",
+              "next": "done"
+            }
+          ]
+        },
+        "done": {
+          "text": "„Komm bei klarem Himmel wieder. Dann zeige ich dir einen Stern, der jede Nacht ein Stück näher kommt.“",
+          "choices": [
+            {
+              "text": "Was kann Sternglas?",
+              "next": "glass",
+              "hide_if_clues": [
+                "starling_glass"
+              ]
+            },
+            {
+              "text": "Was kann eine Glocke zerstören?",
+              "next": "flaw",
+              "hide_if_clues": [
+                "starling_flaw"
+              ],
+              "requires_quests_active": [
+                "case_05"
+              ]
+            },
+            {
+              "text": "Gute Nacht."
+            }
+          ]
+        },
+        "flaw": {
+          "text": "Starling reißt die Augen auf und wirbelt eine Linse herum.",
+          "gives_clues": [
+            "starling_flaw"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Professor.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "lehrling": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Ein Junge mit zu großer Mütze und einem Eimer zuckt zusammen, als du näherkommst. „Ich hab nichts gemacht! Was auch immer es ist, ich war’s nicht!“",
+          "choices": [
+            {
+              "text": "Woher hattest du die weiße Maske?",
+              "next": "mask",
+              "requires_quests_active": [
+                "masked_thief"
+              ],
+              "hide_if_clues": [
+                "finn_mask"
+              ]
+            },
+            {
+              "text": "Ganz ruhig. Ich will nur reden.",
+              "next": "calm"
+            },
+            {
+              "text": "Schon gut. Mach weiter."
+            }
+          ]
+        },
+        "mask": {
+          "text": "Finn wird rot bis über die Ohren.",
+          "gives_clues": [
+            "finn_mask"
+          ],
+          "choices": [
+            {
+              "text": "Ich glaube dir.",
+              "next": "start"
+            }
+          ]
+        },
+        "calm": {
+          "text": "Alle sagen immer, ich war’s. Beim Theater, beim Meister, sogar beim Bäcker. Dabei hab ich bloß ein Gesicht, auf das man gut zeigen kann.",
+          "choices": [
+            {
+              "text": "Wir werden sehen.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "vials": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Auf einem Regal zwischen den Zahnrädern stehen Dutzende Phiolen aus Sternglas. In jeder treibt ein kleines Licht, und jede singt leise etwas anderes. Hinter dir tickt das Uhrwerk. Gleich ist es 3:33.",
+          "choices": [
+            {
+              "text": "Die Phiolen im Takt der Uhr öffnen, eine nach der anderen.",
+              "next": "perfect",
+              "requires_certain": [
+                "vials_choir"
+              ]
+            },
+            {
+              "text": "Die Phiolen zerschlagen.",
+              "next": "smash"
+            },
+            {
+              "text": "Noch nicht."
+            }
+          ],
+          "scene": "felix"
+        },
+        "perfect": {
+          "text": "Du wartest auf den ersten Schlag.",
+          "ending": "c4_perfect",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ]
+        },
+        "smash": {
+          "text": "Du fegst das Regal leer.",
+          "ending": "c4_good",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ]
+        }
+      }
+    },
+    "phiole": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "In der Phiole treiben winzige Lichter. Eine Frauenstimme singt darin Tonleitern, immer dieselben, immer ein wenig heiserer.",
+          "choices": [
+            {
+              "text": "Den Korken lockern (gefährlich)",
+              "next": [
+                {
+                  "node": "ok",
+                  "requires_nerves": 50,
+                  "chance": 0.7
+                }
+              ],
+              "hide_if_clues": [
+                "vial_voice"
+              ]
+            },
+            {
+              "text": "Wieder einpacken."
+            }
+          ]
+        },
+        "ok": {
+          "text": "Du drehst den Korken nur einen Spalt. Die Tonleiter bricht ab, und die Stimme spricht.",
+          "gives_clues": [
+            "vial_voice"
+          ],
+          "unruhe": 6,
+          "nerves": -10,
+          "choices": [
+            {
+              "text": "Den Korken festdrücken."
+            }
+          ]
         }
       }
     },
@@ -11080,125 +14721,6 @@
             }
           ],
           "scene": "glocke_sinkt"
-        }
-      }
-    },
-    "hettie": {
-      "start": [
-        {
-          "node": "start"
-        }
-      ],
-      "nodes": {
-        "start": {
-          "text": "Eine alte Frau mit Lupenbrille auf dem grauen Haar sortiert Zahnräder in eine Lederrolle. „Wenn du wegen der Uhr kommst: Ja, sie geht falsch. Nein, ich war das nicht.“",
-          "choices": [
-            {
-              "text": "Wie bricht man eine frisch gegossene Glocke?",
-              "next": "flaw",
-              "hide_if_clues": [
-                "hettie_flaw"
-              ],
-              "requires_quests_active": [
-                "case_05"
-              ]
-            },
-            {
-              "text": "Ich sehe mich um."
-            }
-          ]
-        },
-        "flaw": {
-          "text": "Hettie nimmt eine silberne Stimmgabel vom Haken, feilt zweimal daran und schlägt sie an. Der Ton tut weh.",
-          "gives_clues": [
-            "hettie_flaw"
-          ],
-          "gives_items": {
-            "stimmgabel_silber": 1
-          },
-          "choices": [
-            {
-              "text": "Danke, Hettie.",
-              "next": "start"
-            }
-          ]
-        }
-      }
-    },
-    "ezra": {
-      "start": "start",
-      "nodes": {
-        "start": {
-          "text": "Ein hagerer Mann mit langen Armen und Watte in den Ohren lehnt an der Turmtür. „WAS?“ Er zieht die Watte aus einem Ohr. „Ach so. Was?“",
-          "choices": [
-            {
-              "text": "Hörst du eine Glocke, die es nicht gibt?",
-              "next": "hum",
-              "hide_if_clues": [
-                "ezra_hum"
-              ],
-              "requires_quests_active": [
-                "case_05"
-              ]
-            },
-            {
-              "text": "Nichts."
-            }
-          ],
-          "mood": "watte"
-        },
-        "hum": {
-          "text": "Ezra zieht beide Wattebäusche heraus.",
-          "gives_clues": [
-            "ezra_hum"
-          ],
-          "choices": [
-            {
-              "text": "Danke, Ezra.",
-              "next": "start"
-            }
-          ],
-          "mood": "lauschen"
-        }
-      }
-    },
-    "starling": {
-      "start": [
-        {
-          "node": "start"
-        }
-      ],
-      "nodes": {
-        "start": {
-          "text": "Ein Mann mit wildem weißem Haar und einem Dutzend Linsen an Ketten fährt herum. „Besuch! Wie ungewöhnlich. Bist du wegen des Sternglases hier? Bitte sag, dass du wegen des Sternglases hier bist.“",
-          "choices": [
-            {
-              "text": "Was kann eine Glocke zerstören?",
-              "next": "flaw",
-              "hide_if_clues": [
-                "starling_flaw"
-              ],
-              "requires_quests_active": [
-                "case_05"
-              ]
-            },
-            {
-              "text": "Ich wollte nur die Sterne sehen."
-            }
-          ],
-          "text_wieder": "Starling fährt herum, ein halbes Dutzend Linsen klirrt. „Ah, du! Komm, komm. Gibt es Neues vom Sternglas?“"
-        },
-        "flaw": {
-          "text": "Starling reißt die Augen auf und wirbelt eine Linse herum.",
-          "gives_clues": [
-            "starling_flaw"
-          ],
-          "choices": [
-            {
-              "text": "Danke, Professor.",
-              "next": "start"
-            }
-          ]
         }
       }
     }

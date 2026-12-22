@@ -5,6 +5,7 @@ import {Walk,places,solids} from '../src/nav.js';
 import {secondCase,destinations,doors,arrivals,lastCase} from '../src/case2.js';
 import {thirdCase} from '../src/case3.js';
 import {fifthCase} from '../src/case5.js';
+import {fourthCase} from '../src/case4.js';
 import {rivals} from '../src/rivals.js';
 
 test('The case comes before optional practice',()=>{
@@ -33,7 +34,7 @@ function guided(s,finale,part=1){
   if(place.kind==='combat'){consequences(s,db.encounters[rivals[next.target].encounter].on_win);continue}
   assert(meets(s,place.lock),next.target+' is locked');
   if(place.clue){assert(evidence(s,place.clue));continue}
-  if(place.effects){flag(s,place.done_flag);consequences(s,place.effects);continue}
+  if(place.done_flag&&!place.talk){flag(s,place.done_flag);consequences(s,place.effects||{});continue}
   if(next.target==='marlowe'&&part===2&&s.flags.includes('hester_found')&&!s.ending2){
    const accuse=talk(s,'marlowe','accuse'),o=accuse.choices[finale],end=talk(s,'marlowe',nodeId(s,o.next)).node.ending;assert(end,'no ending for '+o.text);conclude(s,end);continue;
   }
@@ -50,6 +51,11 @@ function guided(s,finale,part=1){
    if(!s.flags.includes('lilian_told')){talk(s,'glocke5','lilian');continue}
    const o=talk(s,'glocke5').choices.find(o=>o.next===(finale>2?'perfect':'smash'));assert(o,'the bell cannot be broken');conclude(s,talk(s,'glocke5',o.next).node.ending);continue;
   }
+  if(next.target==='marlowe'&&part===4&&/Stimmendieb/.test(next.text)){
+   const o=talk(s,'marlowe','accuse4').choices[[0,2,1,1][finale]],c=talk(s,'marlowe',nodeId(s,o.next)),end=c.node.ending;
+   if(finale===1)conclude(s,talk(s,'marlowe',c.choices[0].next).node.ending);else if(end)conclude(s,end);else assert(s.flags.includes('case_04_showdown'),c.key);continue;
+  }
+  if(next.target==='vials'){const c=talk(s,'vials'),o=c.choices.find(o=>o.next===(finale===3?'perfect':'smash'));assert(o,'the voices cannot be freed');conclude(s,talk(s,'vials',o.next).node.ending);continue}
   if(next.target==='rook_final'){assert.equal(talk(s,'rook_final','fight').node.combat,'rook_fight');consequences(s,db.encounters.rook_fight.on_win);continue}
   if(next.target==='vey'){const c=talk(s,'vey'),o=c.choices[finale-1];assert(o,'the bell cannot be saved');const end=talk(s,'vey',talk(s,'vey',o.next).choices[0].next);conclude(s,end.node.ending);continue}
   if(next.target==='price'&&part===1){
@@ -100,13 +106,17 @@ test('The third case follows, from every ending of the second',()=>{
 test('The fifth case leads to all four endings, and the guidance finds two sources for everything',()=>{
  for(const [finale,id] of [[0,'c5_rust'],[1,'c5_early'],[2,'c5_good'],[3,'c5_perfect']]){
   const s=fifthCase();assert.equal(nextStep(s).target,'marlowe');const c=talk(s,'marlowe');assert.equal(c.key,'brief_05');assert.equal(nextStep(s).target,'finish');flag(s,'chapter_05');
-  // Who knows about bells lives in the places of the fourth case.
-  if(!db.maps.uhrturm){for(const k of ['ezra_hum','starling_flaw'])evidence(s,k);talk(s,'hettie','flaw')}
   const steps=guided(s,finale,5);
   assert.equal(s.ending5,id);assert.equal(s.quests.case_05,'done');assert(s.flags.includes('epilogue5_seen'));assert(steps.length<70,steps.length+' '+steps.join(' '));
   for(const k of ['voice_bell','veiled_vey','for_lilian','break_bell'])assert(certain(s,k),k+' not certain');assert(!s.links.includes('rust_guilty'));
   assert.equal(s.flags.includes('vey_arrested'),finale===3);assert.equal(talk(s,'marlowe').key,'hub');
   assert.deepEqual(loadCase(JSON.stringify(checkpoint(s))),s);
+ }
+});
+test('The fifth case follows from every ending of the fourth',()=>{
+ for(const from of [0,1,2,3])for(const finale of [0,3]){
+  const s=fourthCase();talk(s,'marlowe');flag(s,'chapter_04');guided(s,from,4);
+  const steps=guided(s,finale,5);assert.equal(s.ending5,finale?'c5_perfect':'c5_rust');assert(steps.length<75,steps.join(' '));
  }
 });
 test('The Rust Brothers fall out of suspicion once Brannock’s book is read, and Marlowe wants two sources for the bell',()=>{
@@ -115,6 +125,19 @@ test('The Rust Brothers fall out of suspicion once Brannock’s book is read, an
  for(const k of ['martha_robes','oda_face','brannock_hour'])evidence(s,k);assert.equal(link(s,'bell_cast','seven_voices').id,'voice_bell');assert.equal(link(s,'foundry_buyer','vey_face').id,'veiled_vey');
  assert.equal(nodeId(s,talk(s,'marlowe','accuse5').choices[1].next),'unsure5');
  for(const k of ['tam_night','emil_fog','brannock_lady','nan_face'])evidence(s,k);assert.equal(nodeId(s,talk(s,'marlowe','accuse5').choices[1].next),'showdown5');
+});
+test('The fourth case follows, from every ending of the third',()=>{
+ const begin=k=>{const s=newCase();guided(s,2);guided(s,3,2);guided(s,k,3);return s};
+ for(const from of [0,1,2,'button'])for(const [finale,id] of [[0,'c4_mask'],[1,'c4_early'],[2,'c4_good'],[3,'c4_perfect']]){
+  const s=from==='button'?fourthCase():begin(from);
+  if(from==='button'){const c=talk(s,'marlowe');assert.equal(c.key,'brief_04');assert.equal(nextStep(s).target,'finish');flag(s,'chapter_04')}
+  assert.equal(facts(s).length,1);const steps=guided(s,finale,4);
+  assert.equal(s.ending4,id,from+' '+id);for(const k of ['case_04','clockwork','masked_thief'])assert.equal(s.quests[k],'done',k);
+  for(const k of ['felix_thief','tower_lair','vials_choir'])assert(certain(s,k),k+' not certain');assert(!s.links.includes('pell_guilty'));
+  assert.equal(s.quests.starglass,finale>1?'done':'active');assert(!s.items.pells_maske&&!s.items.sternsplitter);
+  assert(steps.length<75,steps.length+' '+steps.join(' '));assert(s.flags.includes('gasgeist_defeated')&&s.flags.includes('mask_returned'));
+  assert.deepEqual(loadCase(JSON.stringify(checkpoint(s))),s);
+ }
 });
 test('A refuted fact proves nothing, and Marlowe wants two sources',()=>{
  const s=thirdCase();talk(s,'marlowe');evidence(s,'fenwick_fibres');evidence(s,'rook_holt');
@@ -136,7 +159,7 @@ test('An old save from the end of the second case goes on with the third',()=>{
 test('An old save from the end of the third case goes on with the fourth',()=>{
  // As the version with three cases left it: finished, and no fourth case begun.
  const s=thirdCase();s.flags.push('briefed_03','chapter_03','case_03_raid','case_03_closed','rook_arrested','epilogue3_seen');s.quests.case_03='done';s.ending3='c3_good';s.finish=true;for(const k of ['ending4','ending5'])delete s[k];
- const old=loadCase(JSON.stringify(s));assert.equal(old.finish,false);assert.equal(nextStep(old).target,'marlowe');assert.equal(old.ending5,null);
+ const old=loadCase(JSON.stringify(s));assert.equal(old.finish,false);assert.equal(nextStep(old).target,'marlowe');assert.equal(old['ending'+lastCase],null);
  assert.equal(talk(old,'marlowe').key,'brief_04');assert.equal(nextStep(old).target,'finish');
 });
 test('Every place of the second and third case can be reached on foot',async()=>{

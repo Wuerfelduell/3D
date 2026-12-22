@@ -47,7 +47,7 @@ export function paint(g){
    html('<section class="wash title fade"><div class="mast rise">'+crest()+'<h1>Nebelakten</h1><div class="subtitle">Kettlegate</div></div>'+
      '<div class="actions rise">'+cap(fall)+'<h3>'+caseTitle+'</h3>'+
      (saves?primary('continue',resume)+button('new',icon('note')+start,'action pale'):primary('new',start))+
-     '<div class="straight"><span>'+t('Direkt zu Fall','Straight to case')+'</span>'+starters.map((k,n)=>k?button(k,roman[n-1],'jump','title="'+number(n)+': '+titles[n]+'" aria-label="'+t('Direkt zu ','Straight to ')+number(n)+': '+titles[n]+'"'):'').join('')+'</div>'+
+     '<div class="straight"><span>'+t('Direkt zu Fall','Straight to case')+'</span>'+starters.map((k,n)=>k&&n<=lastCase?button(k,roman[n-1],'jump','title="'+number(n)+': '+titles[n]+'" aria-label="'+t('Direkt zu ','Straight to ')+number(n)+': '+titles[n]+'"'):'').join('')+'</div>'+
      '</div><div class="edge">'+button('help',icon('hint')+t('Steuerung','Controls'),'action pale')+'</div><div class="corner">'+t('Fall I bis '+roman[lastCase-1],'Cases I to '+roman[lastCase-1])+'</div></section>');break;
   }
   case 'confirm':html(pane('paper-note',cap(number(Math.max(1,starters.indexOf(g.wish||'-')))+' &nbsp;·&nbsp; '+titles[Math.max(1,starters.indexOf(g.wish||'-'))])+'<h2>'+start+'</h2>'+prose(t('Damit ersetzt du den Spielstand dieser 3D-Fassung.','This will replace your save for this 3D version.'))+primary('start',start)+button('cancel',t('Zurück','Back'),'action pale')));break;
@@ -86,7 +86,7 @@ export function paint(g){
    const spot=g.reading,a=spot.clue?db.clues[spot.clue]:spot,gained=(spot.found||[]).map(k=>(pictures[k]?'<img class="exhibit" src="'+pictures[k]+'" alt="">':'')+'<div class="loot">'+icon('book')+l(db.clues[k].name)+'</div>').join('');
    const content=cap(spot.clue?l(a.source):l(db.maps[s.map].name))+'<h2>'+l(a.name||a.title)+'</h2>'+rule+prose(l(a.text))+
      (spot.clue?'<div class="loot">'+icon('book')+t('Im Notizbuch vermerkt','Recorded in your notebook')+'</div>':gained)+(spot.note?'<p class="subtle">'+l(spot.note)+'</p>':'')+primary('close',more);
-   if(spot.clue||spot.id==='crane_note'||spot.id==='hymns'||spot.found?.length||spot.lock&&spot.note==='')html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+content+'</div></section>');else html(pane('paper-note',content));break;
+   if(spot.clue||['crane_note','hymns','playbill','wall','shards'].includes(spot.id)||spot.found?.length||spot.lock&&spot.note==='')html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+content+'</div></section>');else html(pane('paper-note',content));break;
   }
   case 'journal':{
    const list=facts(s),sel=list[g.cursor],empty=!list.length;

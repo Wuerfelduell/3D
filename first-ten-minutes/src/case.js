@@ -56,6 +56,7 @@ export function consequences(s,o){
   if(reward){s.honor+=reward.honor||0;for(const [k,n] of Object.entries(reward.gives_items||{}))s.items[k]=(s.items[k]||0)+n}
  }
  for(const [k,n] of Object.entries(o.gives_items||{}))s.items[k]=(s.items[k]||0)+n;
+ for(const [k,n] of Object.entries(o.takes_items||{}))s.items[k]=Math.max(0,(s.items[k]||0)-n);
  if(o.heal==='full'){s.hp=40;s.nerves=100}
  s.honor=Math.max(0,s.honor+(o.honor||0));
 }

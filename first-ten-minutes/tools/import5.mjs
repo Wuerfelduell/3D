@@ -13,13 +13,12 @@ export default {
   marlowe:'brief_05 accuse5 showdown5 unsure5 early5 early5_go end_rust epilogue5 epilogue5_early epilogue5_fled epilogue5_bad',
   brannock:'start rost lady hour trade',oda_vey:'start face lilian',lilian_echo:'start promise',nachtwaechter:'start night calm',waescherin:'start robes work',
   kaminkehrer:'start slag luck',kind_streuner:'start face home',kuenstler:'start fog sell',glocke5:'start lilian perfect smash',
-  // The three at the North Gate and the observatory who know about bells. They stand where case 4 puts them.
-  hettie:'start flaw',ezra:'start hum',starling:'start flaw'
+  // The three at the North Gate and the observatory who know about bells. Case 4 puts them there.
+  uhrmacherin:'flaw',turmwaechter:'hum',astronom:'flaw'
  },
  // Names and roles, before the people above are picked: more or renamed people.
  people(npcs){
   npcs.glocke5={name:'Die Glocke',role:'Resonanzkammer unter der Gießerei'};
-  for(const [who,id] of [['hettie','uhrmacherin'],['ezra','turmwaechter'],['starling','astronom']])npcs[who]??=npcs[id];
  },
  // Changes to the talks, before nodes are picked.
  talks(raw){
