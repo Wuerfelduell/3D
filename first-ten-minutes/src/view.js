@@ -19,7 +19,7 @@ const moods={
 // Thin additive halos turn red in tone mapping unless they are paler than the flame.
 const pale=new T.Color(0xffd9a0);
 const wax=new T.Color(0xfff0d8);
-const v=new T.Vector3(),forward=new T.Vector3(),aim=new T.Vector3();
+const v=new T.Vector3(),forward=new T.Vector3(),aim=new T.Vector3(),gap=new T.Vector3();
 function haloTexture(){
  return canvas(192,192,c=>{
   const g=c.createRadialGradient(96,96,0,96,96,96);
@@ -177,7 +177,7 @@ export function createView(canvasNode){
    // examining the lamp from below. Offset along this lamp's own sightline.
    a.glowball.position.copy(v).lerp(eye,Math.min(.52,off/Math.max(.05,v.distanceTo(eye))));
    // The frozen lamp only shimmers. It must not outshine the ones that burn.
-   a.glowball.material.opacity=(a.col===0x76dcff?.34:1)*clamp(eye.distanceTo(v)*.52-.265,0,1)*(world.room?.61:.844)*(.977+.023*Math.sin(time*5.61+idx));
+   a.glowball.material.opacity=(a.col===0x76dcff?.34:1)*clamp(eye.distanceTo(v)*.52-.265,0,1)*clamp((gap.subVectors(v,eye).dot(forward)-.6)*.45,0,1)*(world.room?.61:.844)*(.977+.023*Math.sin(time*5.61+idx));
    idx++;
   }
   if(force||frame%4===0)nearest(world.depths,eye);

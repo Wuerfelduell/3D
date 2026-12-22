@@ -3,6 +3,7 @@ import {Cutter,PI,tau,sin,cos,abs,max,min,sqrt,clamp,mix,ramp,vec} from './cast-
 import {sets,outfit,props} from './cast-outfit.js';
 import {visage} from './cast-heads.js';
 import {trim} from './cast-trim.js';
+import {createFooting} from './footing.js';
 
 // The world owns heading and translation. Inside the mesh, distances and all
 // inverse-kinematic targets are in the same model space, independent of scale.
@@ -110,55 +111,83 @@ function rig(c,p,b,mesh){
   return s.x;
  };
  // The figure reads its own way through the world: speed, turning, braking.
- const way={known:false,x:0,z:0,yaw:0,stride:0,side:0,ahead:0,pushX:0,pushZ:0,turn:0,dirX:0,dirZ:1,shuffle:0};
- function feel(dt,stride){
+ const way={known:false,real:false,x:0,z:0,yaw:0,given:0,phase:0,v:0,side:0,ahead:0,pushX:0,pushZ:0,turn:0,dirX:0,dirZ:1,sign:1,share:.5,A:.36,falls:0};
+ // Length of a full cycle of two steps in metres, and how far a foot reaches.
+ const paces=[[0,1.02],[1.5,1.46],[2.8,2.02],[4,2.55],[6,3.2]],tall=p.stature;
+ function pace(v){
+  let i=0;while(i<paces.length-2&&paces[i+1][0]<v)i++;
+  const [a,b]=[paces[i],paces[i+1]],sideways=v>.2?max(abs(way.side)/v,way.sign<0?.8:0):0;
+  const cycle=mix(a[1],b[1],clamp((v-a[0])/(b[0]-a[0])))*mix(1,.68,clamp(sideways))*tall;
+  way.A=mix(.345,.385,ramp(1,4,v))*mix(1,.78,clamp(sideways));
+  way.share=min(.6,2*way.A*tall/cycle);return cycle;
+ }
+ function feel(dt,given,wish){
   const r=xform.position,yaw=xform.rotation.y;
-  const dx=r.x-way.x,dz=r.z-way.z,spun=Math.atan2(sin(yaw-way.yaw),cos(yaw-way.yaw)),jump=!way.known||Math.hypot(dx,dz)>1.5||abs(spun)>1.6;
-  const beat=stride-way.stride;
+  const dx=r.x-way.x,dz=r.z-way.z,spun=Math.atan2(sin(yaw-way.yaw),cos(yaw-way.yaw)),far=Math.hypot(dx,dz),jump=!way.known||far>1.5||abs(spun)>1.6;
+  const beat=given-way.given,moved=dt&&!jump&&far>1e-4;
+  if(!dt||jump)way.real=false;else if(moved)way.real=true;
   if(dt&&!jump){
    const vx=(dx*cos(yaw)-dz*sin(yaw))/dt,vz=(dx*sin(yaw)+dz*cos(yaw))/dt,k=1-Math.exp(-dt*16),side=mix(way.side,vx,k),ahead=mix(way.ahead,vz,k);
    way.pushX=clamp((side-way.side)/dt,-22,22);way.pushZ=clamp((ahead-way.ahead)/dt,-22,22);way.side=side;way.ahead=ahead;
    way.turn=mix(way.turn,clamp(spun/dt,-9,9),1-Math.exp(-dt*12));
-   const v=Math.hypot(side,ahead);
-   if(v>.25&&abs(beat)>1e-5){const q=1-Math.exp(-dt*13),sign=beat<0?-1:1;way.dirX=mix(way.dirX,side/v*sign,q);way.dirZ=mix(way.dirZ,ahead/v*sign,q)}
-   way.shuffle+=abs(way.turn)*dt*2.4;
-  }else if(!dt||jump){way.side=way.ahead=way.pushX=way.pushZ=way.turn=0;if(!dt){way.dirX=0;way.dirZ=1}}
-  way.known=true;way.x=r.x;way.z=r.z;way.yaw=yaw;way.stride=stride;
+   const v=way.v=Math.hypot(side,ahead);
+   if(way.real){
+    if(ahead<-.25*v)way.sign=-1;else if(ahead>-.1*v)way.sign=1;
+    const cycle=pace(v);way.phase+=way.sign*far/cycle*tau;
+   }else way.phase+=beat;
+   if(v>.25){const q=1-Math.exp(-dt*13);way.dirX=mix(way.dirX,side/v*way.sign,q);way.dirZ=mix(way.dirZ,ahead/v*way.sign,q)}
+  }else{
+   way.side=way.ahead=way.pushX=way.pushZ=way.turn=way.v=0;
+   if(!dt){way.dirX=0;way.dirZ=way.sign=1;way.phase=given}
+  }
+  if(!way.real)pace(wish*4.1);
+  way.known=true;way.x=r.x;way.z=r.z;way.yaw=yaw;way.given=given;return jump;
  }
  // One foot over a full cycle. On the ground it moves back exactly as fast as
  // the body moves on, then swings through with the heel first.
  const foot={z:0,lift:0,pitch:0};
  function gait(theta,run){
-  const d=mix(.52,.41,run),A=mix(.338,.33,run),turns=theta/tau+d/2,u=turns-Math.floor(turns);
+  const d=way.share,A=way.A,turns=theta/tau+d/2,u=turns-Math.floor(turns);
   if(u<d){
    const g=u/d;foot.z=A*(1-2*g);foot.lift=0;
    foot.pitch=-.27*(1-run*.6)*(1-ramp(0,.2,g))+(.52+.2*run)*ramp(.58,1,g);
   }else{
-   const v=(u-d)/(1-d),m=-2*A/d*(1-d),v2=v*v,v3=v2*v;
+   const v=(u-d)/(1-d),m=-2*A/d*(1-d)*mix(1,.55,run),v2=v*v,v3=v2*v;
    foot.z=-A*(2*v3-3*v2+1)+m*(v3-2*v2+v)+A*(3*v2-2*v3)+m*(v3-v2);
-   foot.lift=sin(PI*v**.8)*mix(.062,.2,run);
-   foot.pitch=mix(.52+.2*run+.35*run*sin(PI*min(1,v*1.6)),-.27*(1-run*.6),ramp(0,.8,v));
+   foot.lift=sin(PI*v**.8)*mix(.062,.24,run);
+   foot.pitch=mix(.52+.2*run+.45*run*sin(PI*min(1,v*1.6)),-.27*(1-run*.6),ramp(0,.8,v));
   }
   return foot;
  }
+ const footing=createFooting(2),homes=[{x:0,z:0,yaw:0},{x:0,z:0,yaw:0}],soles=b.sides.map(()=>({x:0,y:0,z:0,pitch:0,yaw:0,lift:0}));
+ const [SX,SZ]=[mesh.scale.x,mesh.scale.z];
+ let walking=0,strode=false,loose=0,lastFall=0;
  // A change of action starts from the pose on screen and lets go of it quickly.
- const joints=c.bones.slice(1),shown=joints.map(b=>({q:b.quaternion.clone(),p:b.position.clone()})),drift=joints.map(()=>({q:Q(),p:vec()}));
+ const legs=new Set(b.sides.flatMap(l=>[l.thigh,l.knee,l.foot])),joints=[b.waist,b.chest,...c.bones.filter(o=>o!==c.bones[0]&&o!==b.waist&&o!==b.chest)],shown=joints.map(b=>({q:b.quaternion.clone(),p:b.position.clone()})),drift=joints.map(()=>({q:Q(),p:vec()}));
  const still=Q(),turnQ=Q();
  let lastKey='',lastProgress=0,age=9,span=.2,flipShown=0,flipDrift=0,hits=0,talkAge=0;
  const hash=n=>{const v=sin(n*127.1+phase*31.7)*43758.5453;return v-Math.floor(v)};
  function update(dt=1/60,state={}){
-   const {action='idle',progress=0,variant=0,speed=0,look:turn=0,time=0,stride=0,talk=false,flinch=0}=state;
+   const {action='idle',progress=0,variant=0,speed=0,look:turn=0,time=0,stride:given=0,talk=false,flinch=0}=state;
    const hit=action==='attack'||action==='heavy'||action==='lunge';
    const ready=hit||['ready','hurt','heal','parry','dodge','roll','down','victory'].includes(action);
    const vMove=action==='walk'||action==='run';
    const delta=clamp(dt,0,.1);
    const follow=k=>delta?1-Math.exp(-delta*k):1,ease=follow(15);
-   feel(delta,stride);
+   const wish=clamp(speed||(vMove?(action==='run'?1:.45):0)),jumped=feel(delta,given,wish),stride=way.phase;
    const free=['idle','walk','run','talk'].includes(action),key=free?'free':hit?action+variant:action;
    const fresh=key!==lastKey||!free&&progress<lastProgress-.3;
+   // Hand over from the last pose. A blow is free of it well before it lands.
+   const renewed=delta&&fresh&&lastKey;
+   if(!delta)age=9;else if(renewed){age=0;span=hit?.14:action==='hurt'?.08:action==='roll'||action==='dodge'?.09:action==='parry'?.1:lastKey==='roll'?.16:.24}
+   const fade=age<span?1-ramp(0,span,age):0;age+=delta;
+   const settle=(i,o)=>{
+    if(renewed){drift[i].q.copy(shown[i].q).multiply(turnQ.copy(o.quaternion).invert());drift[i].p.copy(shown[i].p).sub(o.position)}
+    if(fade){turnQ.copy(still).slerp(drift[i].q,fade);o.quaternion.premultiply(turnQ);o.position.addScaledVector(drift[i].p,fade)}
+    shown[i].q.copy(o.quaternion);shown[i].p.copy(o.position);
+   };
    // A forward roll turns the whole tucked figure about its middle.
    let flip=action==='roll'?tau*ramp(.06,.84,clamp(progress)):0;const middle=.52*p.stature;
-   const wish=clamp(speed||(vMove?(action==='run'?1:.45):0));
    walk=mix(walk,wish,follow(wish<walk?10:15));
    const requestedStance=ready&&action!=='victory'?1:0;
    stance=hit||action==='parry'||action==='dodge'?mix(stance,1,follow(26)):mix(stance,requestedStance,follow(9));
@@ -170,7 +199,7 @@ function rig(c,p,b,mesh){
    const step=sin(stride)*walkMix,late=sin(stride-.32)*walkMix;
    const breath=sin(t*2.15)*(1+.8*stance),sway=sin(t*1.163)*.75+.25*sin(t*.47);
    // Walking lifts the body over the standing leg, running throws it between steps.
-   const bounce=mix(.014,-.032,run)*cos(2*stride)*walkMix;
+   const bounce=mix(.014,-.042,run)*cos(2*stride)*walkMix;
    const arc=sin(F*PI);
    const hurtW=action==='hurt'?ramp(0,.16,F)*(1-ramp(.21,1,F)):0;
    const parry=action==='parry'?ramp(0,.28,F)*(1-ramp(.65,1,F)):0;
@@ -194,7 +223,15 @@ function rig(c,p,b,mesh){
    if(delta&&(fresh&&action==='hurt')){hits++;(springs.jolt??={x:0,v:0}).v+=8.5}
    const jolt=spring('jolt',flinch*.55,150,13,delta),hitSide=hits%2?1:-1;
    const leanZ=spring('leanZ',clamp(way.pushZ*.011,-.15,.17)*(tuck?0:1),70,11,delta),leanX=spring('leanX',clamp(way.pushX*.009-way.turn*way.ahead*.011,-.14,.14)*(tuck?0:1),70,11,delta);
-   const shuffle=clamp(abs(way.turn)/2.2-.15)*(1-walkMix)*(knock||tuck?0:1);
+
+   // Nobody stands like a post: weight goes from leg to leg, eyes wander.
+   const calm=(1-walkMix)*(1-speech*.6)*(1-stance)*(examining?0:1),restless=mind.nerves?1.7:1;
+   const turnAt=Math.floor(t*restless/5.7),leg=spring('leg',(hash(turnAt+11)>.5?1:-1)*(.6+.4*hash(turnAt+12)),9,5,delta)*calm*(p.lady?.8:1);
+   const glanceAt=Math.floor(t*restless/3.9),wander=spring('wander',hash(glanceAt+31)>.5?(hash(glanceAt+32)-.5)*1.25:0,26,9.5,delta)*calm*(1-speech);
+   // Now and then the detective lifts the lantern and looks into the dark.
+   const seek=p.hero?spring('seek',hash(glanceAt+61)>.72?1:0,16,8,delta)*calm:0;
+   // In a fight the knees stay springy.
+   const spry=stance*(1-walkMix)*(hit||knock||tuck||hurtW?0:1),pulse=spring('spry',spry,60,14,delta)*sin(t*4.4);
 
    // What is said: phrases with pauses, a gesture for most of them.
    const verse=talkAge/3.3,line=Math.floor(verse),r=verse-line,busy=line<3?.72:.42;
@@ -204,20 +241,72 @@ function rig(c,p,b,mesh){
    const show=act?speech*ramp(.03,.27,r)*(1-ramp(.62,.95,r)):0;
    const stress=voice*sin(t*4.1)*(.6+.4*sin(t*1.7));
 
-   const height=.942+bounce-.034*walkMix-.024*run-.069*stance-.205*dodge-.052*hurtW-.109*examining-.41*knock-.4*tuck-low-.035*load-.03*drive-.03*jolt-.012*shuffle;
+   let height=.942+bounce-.034*walkMix-.024*run-.069*stance-.205*dodge-.052*hurtW-.109*examining-.41*knock-.4*tuck-low-.035*load-.03*drive-.03*jolt-.013*pulse-.012*abs(leg);
    const lift=cos(stride)*walkMix;
-   b.waist.position.set((p.armed?.007:.019)*sway*(1-walkMix)+.017*lift*(1-.5*run)+.117*dodge*side+.018*load,height,.011+.022*walkMix+.09*lunge-.222*knock-.05*load+.07*drive-.045*jolt);
-   b.waist.rotation.set(.008+.07*run-.15*hurtW-.165*knock+.45*leanZ-.05*jolt,.113*step+.19*stance+.33*twist+.16*drive-.1*load,.035*lift*(1-.4*run)-.45*leanX+.068*side*dodge+(p.armed?0:.026*sway*(1-walkMix)),'YXZ');
-   wq.copy(b.waist.quaternion);
+
+   // Feet first. Three ways to move them: walking, standing and stepping where
+   // needed, or carried by the body in a roll, a leap back or a fall.
+   const carried=action==='roll'||action==='dodge'||action==='down'&&F>.12,r0=xform.position,cy=cos(xform.rotation.y),sy=sin(xform.rotation.y);
+   const v=way.real?way.v:wish*4.1,braking=way.real&&v<1.9&&way.pushX*way.side+way.pushZ*way.ahead<-5*v;
+   const goes=!hit&&!hurtW&&!carried&&action!=='hurt'&&!braking&&v>(walking?.3:.55)&&(v>2.1||abs(way.turn)<5);
+   const wide=stance*(1-.75*walkMix),toe=b.sides.map(l=>.102*l.s*(1-.5*walkMix)+.173*l.s*wide+.139*l.s*knock);
+   const strideIn=hit?ramp(.24,.5,F)*(1-ramp(.76,.98,F)):0;
+   b.sides.forEach((l,i)=>{
+    const s=l.s,h=homes[i],x=s*((p.lady?.108:.134)+.07*wide),z=s*.05+wide*(-s*.202)+(s<0?(.09+.06*lunge)*strideIn-.03*load:0);
+    h.x=r0.x+x*SX*cy+z*SZ*sy;h.z=r0.z-x*SX*sy+z*SZ*cy;h.yaw=xform.rotation.y+toe[i];
+   });
+   const hop=action==='dodge'?sin(PI*clamp((F-.2)/.5)):0,sink=height-.3;
+   const loosen=mix(loose,carried?1:0,follow(carried?24:16));
+   if(!delta||jumped){
+    walking=goes?1:0;strode=goes;loose=carried?1:0;b.sides.forEach((l,i)=>footing.place(i,homes[i].x,homes[i].z,homes[i].yaw));
+   }else{
+    if(goes&&!strode&&way.real){
+     // Set off with the foot that is behind, over the one that stands.
+     const along=soles.map(q=>q.x*way.side+q.z*way.ahead),right=along[1]<along[0];
+     way.phase=right?-PI:0;
+    }
+    if(!goes&&strode||loose>.5&&loosen<=.5)b.sides.forEach((l,i)=>{const q=soles[i];footing.place(i,r0.x+q.x*SX*cy+q.z*SZ*sy,r0.z-q.x*SX*sy+q.z*SZ*cy,xform.rotation.y+q.yaw,q.lift);walking=0});
+    strode=goes;loose=loosen;walking=goes?min(1,walking+delta/.2):0;
+    if(hit&&F>=.2&&lastProgress<.2){const rate=(F-lastProgress)/delta;footing.step(0,clamp(.3/max(rate,.2),.12,.34))}
+    footing.update(delta,homes,way.side*cy+way.ahead*sy,-way.side*sy+way.ahead*cy);
+   }
+   const pull=ramp(0,1,walking),beatNow=Math.floor((way.phase+PI*way.share*way.sign)/PI);
+   if(delta&&beatNow!==lastFall&&walking)way.falls++;lastFall=beatNow;
+   let midX=0,midZ=0,reachable=9;
+   b.sides.forEach((l,i)=>{
+    const s=l.s,q=soles[i],e=footing.feet[i],ex=e.x-r0.x,ez=e.z-r0.z;gait(stride+(s>0?0:PI),run);
+    const go=foot.z*walkMix,w=foot.pitch*walkMix;
+    let x=(ex*cy-ez*sy)/SX,z=(ex*sy+ez*cy)/SZ,yaw=Math.atan2(sin(e.yaw-xform.rotation.y),cos(e.yaw-xform.rotation.y)),lift=e.lift,pitch=e.pitch+clamp((-z-.3)*1.7,0,.6)*(e.t>=1?1:0);
+    midX+=(x-s*((p.lady?.108:.134)+.07*wide))*.5*(1-pull);midZ+=(z-s*.05+wide*s*.202)*.5*(1-pull);
+    if(pull){
+     x=mix(x,s*((p.lady?.108:.134)+.085*abs(way.dirX)*walkMix-.05*walkMix*(1-stance*.5)+.07*wide)+go*way.dirX,pull);
+     z=mix(z,s*.05*(1-walkMix)+go*way.dirZ+wide*(-s*.202),pull);
+     yaw=mix(yaw,toe[i]+.4*way.dirX*walkMix*max(0,way.dirZ),pull);lift=mix(lift,foot.lift*walkMix,pull);pitch=mix(pitch,w*way.dirZ,pull);
+    }
+    if(loose>.002){
+     const kick=hop*(s*side>0?1:.7);
+     x=mix(x,mix(s*(.134+.07*stance+.049*knock),s*.13,tuck),loose);yaw=mix(yaw,toe[i],loose);
+     z=mix(z,mix(-s*.152+s*.05+knock*(.57+.041*s)-way.ahead*.035*hop,.26,tuck),loose);
+     lift=mix(lift,.13*kick,loose);pitch=mix(pitch,.35*kick-.62*knock,loose);
+    }
+    q.x=x;q.z=z;q.yaw=yaw;q.lift=lift;q.pitch=pitch;
+    q.y=mix(.104+.115*sin(max(0,pitch))+.06*sin(max(0,-pitch))+lift,sink,tuck*loose);
+    if(!tuck)reachable=min(reachable,q.y+3*lift+sqrt(max(.1,.822**2-(x-s*.096)**2-z*z))+.019);
+   });
+   midX=clamp(midX*.55,-.1,.1);midZ=clamp(midZ*.55,-.14,.14);
+   if(!knock&&!tuck)height=min(height,reachable);
+   b.waist.position.set((p.armed?.007:.019)*sway*(1-walkMix)+.017*lift*(1-.5*run)+.117*dodge*side+.018*load+.03*leg+midX,height+.05*hop,.011+.022*walkMix+.014*pulse+midZ+.09*lunge-.222*knock-.05*load+.07*drive-.045*jolt);
+   b.waist.rotation.set(.008+.07*run-.15*hurtW-.165*knock+.45*leanZ-.05*jolt,.113*step+.19*stance+.33*twist+.16*drive-.1*load,.035*lift*(1-.4*run)-.45*leanX+.068*side*dodge+(p.armed?0:.012*sway*(1-walkMix))-.055*leg,'YXZ');
+   settle(0,b.waist);wq.copy(b.waist.quaternion);
    b.chest.rotation.set(.013+.012*breath+.121*run+.21*examining+.19*attackLean-.08*load+.33*dodge-.272*hurtW-.219*knock+1.02*tuck+low*1.6+.035*stress+.75*leanZ-.26*jolt+.035*(mind.stoop||0),
-     -.235*late+.021*sway+.17*look-.386*stance+.87*twist+.34*parry-.37*dodge*side+.141*knock+.3*jolt*hitSide+.05*show*(act?.s||1),
-     -.013*sway-.045*lift-.32*dodge*side+.091*hurtW+.044*attackLean+.02*speech*sin(t*1.3)-.75*leanX+.1*jolt*hitSide,'YXZ');
-   cq.copy(wq).multiply(b.chest.quaternion);
+     -.235*late+.021*sway+.17*look+.2*wander-.386*stance+.87*twist+.34*parry-.37*dodge*side+.141*knock+.3*jolt*hitSide+.05*show*(act?.s||1),
+     -.013*sway-.045*lift-.32*dodge*side+.091*hurtW+.044*attackLean+.02*speech*sin(t*1.3)-.75*leanX+.1*jolt*hitSide+.05*leg,'YXZ');
+   settle(1,b.chest);cq.copy(wq).multiply(b.chest.quaternion);
    // The head stays level and arrives a little after the shoulders.
    const nod=voice*(.045*sin(t*5.1)+.03*sin(t*2.3))+speech*(1-voice)*.05*max(0,sin(t*1.9))**6;
    const whip=spring('whip',jolt,95,9,delta),turnHead=spring('head',clamp(way.turn*.09,-.35,.35)*(1-stance*.6),60,12,delta);
    b.head.rotation.set(.018*cos(t*2.152)+nod-.15*run+.19*examining-.146*hurtW-.126*dodge+.42*knock+.62*tuck+.052*stance+.032*(p.warden?1:0)-.55*leanZ+.2*jolt-.42*whip-bounce*.9-.1*attackLean,
-     look*.798+.122*late-.65*twist+.127*stance+.05*sin(t*.718)*(1-.6*speech)+.05*speech*sin(t*1.45)*sin(t*.61)+turnHead-.3*whip*hitSide,.018*sway-.02*lift+.187*dodge*side+.045*speech*sin(1.31*t+line)+.5*leanX+(act?.tilt||0)*show,'YXZ');
+     look*.798+wander*.75+.122*late-.65*twist+.127*stance+.05*sin(t*.718)*(1-.6*speech)+.05*speech*sin(t*1.45)*sin(t*.61)+turnHead-.3*whip*hitSide,.018*sway-.02*lift+.187*dodge*side+.045*speech*sin(1.31*t+line)+.5*leanX+(act?.tilt||0)*show,'YXZ');
 
    // Faces: brows, eyes and the corners of the mouth.
    const bother=mind.nerves||0,think=sin(t*.83)*sin(t*.37+1);
@@ -250,23 +339,14 @@ function rig(c,p,b,mesh){
    if(knock)sample(values,fallen,knock);
    if(hurtW)sample(values,hurt,hurtW);
    if(healing)sample(values,heal,healing);
-   if(dodge)sample(values,[-.39,1.104,.391,-.909,.21,.328],dodge);
+   if(dodge)sample(values,[-.43,1.06,.47,-.909,.21,.328],dodge);
    if(!hit){values[1]-=.05*jolt;values[2]-=.07*jolt}
    for(const l of b.sides){
      const s=l.s,footPhase=-s*step;
-     gait(stride+(s>0?0:PI),run);
-     const go=foot.z*walkMix,pitch=foot.pitch*walkMix;
-     // Fighters step into a blow with the leading foot.
-     const strideIn=hit&&s<0?ramp(.24,.52,F)*(1-ramp(.76,.98,F)):0,hop=hit&&s<0?sin(PI*clamp((F-.24)/.28))*.055+sin(PI*clamp((F-.76)/.22))*.03:0;
-     const tread=shuffle*max(0,s*sin(way.shuffle*2.2));
-     const wide=stance*(1-.75*walkMix);
-     const footZ=s*.05*(1-walkMix)+go*way.dirZ+wide*(-s*.202)+(.09+.06*lunge)*strideIn+knock*(.57+.041*s)-.03*load*(s<0?1:0);
-     const heelUp=.115*sin(max(0,pitch))+.06*sin(max(0,-pitch));
+     const sole=soles[s<0?0:1];gait(stride+(s>0?0:PI),run);
      o.copy(l.thigh.position).applyQuaternion(wq).add(b.waist.position);
-     dest.set(s*((p.lady?.108:.134)+.085*abs(way.dirX)*walkMix-.05*walkMix*(1-stance*.5)+.07*wide+.049*knock)+go*way.dirX,.104+heelUp+foot.lift*walkMix+hop+.045*tread,footZ);
-     if(tuck){dest.x=mix(dest.x,s*.13,tuck);dest.y=mix(dest.y,height-.3,tuck);dest.z=mix(dest.z,.26,tuck)}
-     spin(rq,pitch*way.dirZ+hop*2-.62*knock+.25*tread,.102*s*(1-.5*walkMix)+.173*s*wide+.139*s*knock+.4*way.dirX*walkMix*max(0,way.dirZ),0);
-     limbs(wq,l.thigh,l.knee,l.foot,dest,f.set(.23*s*(1-.5*walkMix),0,1),rq);
+     dest.set(sole.x,sole.y,sole.z);spin(rq,sole.pitch,sole.yaw,0);
+     limbs(wq,l.thigh,l.knee,l.foot,dest,f.set(.23*s*(1-.5*walkMix)+sin(sole.yaw)*.4,0,1),rq);
      const n=s<0?0:1,tail=b.tails[n];
      if(p.lady)tail.rotation.set(.01*sin(t*1.7)+.3*leanZ,.018*sin(t*1.9)+spring('gown',-way.turn*.06,30,6,delta)*.5,.006*sin(t*1.42)+.3*leanX);
      else tail.rotation.set(
@@ -307,8 +387,8 @@ function rig(c,p,b,mesh){
          if(s<0&&holdingBoth){Y-=.047;Z-=.021}
          if(p.id==='barnaby'){Z+=.094;Y-=.056}
        }else{
-         Y+=.012*breath+.116*examining+.17*cheer;
-         Z+=.174*examining;
+         Y+=.012*breath+.116*examining+.17*cheer+.2*seek;X+=.05*seek;
+         Z+=.174*examining+.12*seek;
        }
        X+=s*.054*run;
        if(stance){
@@ -360,25 +440,15 @@ function rig(c,p,b,mesh){
         rel(b.lamp,armQ,rq);
      }
    }
-   // Hand over from the last pose. A blow is free of it well before it lands.
-   if(!delta){age=9}
-   else if(fresh&&lastKey){
-    age=0;span=hit?.14:action==='hurt'?.08:action==='roll'||action==='dodge'?.09:action==='parry'?.1:lastKey==='roll'?.16:.24;
-    joints.forEach((o,i)=>{drift[i].q.copy(shown[i].q).multiply(turnQ.copy(o.quaternion).invert());drift[i].p.copy(shown[i].p).sub(o.position)});
-    flipDrift=Math.atan2(sin(flipShown-flip),cos(flipShown-flip));
-   }
-   if(age<span){
-    const w=1-ramp(0,span,age);age+=delta;
-    joints.forEach((o,i)=>{turnQ.copy(still).slerp(drift[i].q,w);o.quaternion.premultiply(turnQ);o.position.addScaledVector(drift[i].p,w)});
-    flip+=flipDrift*w;
-   }
-   joints.forEach((o,i)=>{shown[i].q.copy(o.quaternion);shown[i].p.copy(o.position)});
+   joints.forEach((o,i)=>{if(i>1&&!legs.has(o))settle(i,o)});
+   if(renewed)flipDrift=Math.atan2(sin(flipShown-flip),cos(flipShown-flip));
+   flip+=flipDrift*fade;
    flipShown=flip;lastKey=key;lastProgress=progress;
    mesh.rotation.x=flip;mesh.position.set(0,middle*(1-cos(flip)),-middle*sin(flip));
  }
  const browY=b.brows[0].position.y,smileY=b.smile.position.y;
  update(0);
- return {root:xform,update,lantern,weapon,weaponTip,dispose(){mesh.skeleton.dispose();mesh.geometry.dispose()}};
+ return {root:xform,update,get step(){return (way.falls+footing.landed+.5)*PI},lantern,weapon,weaponTip,dispose(){mesh.skeleton.dispose();mesh.geometry.dispose()}};
 }
 export function createActor(id='player',whole=false){
  if(!Object.hasOwn(sets,id))throw new Error('Unsupported actor: '+id);

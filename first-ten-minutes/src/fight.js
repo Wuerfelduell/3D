@@ -4,9 +4,13 @@ import {lights} from './fight-fx.js';
 import {createHound,createMist} from './hound.js';
 import {bank} from './samples.js';
 import {fightHud} from './fight-hud.js';
+import {Walk} from './nav.js';
 const mix=(a,b,t)=>a+(b-a)*t,ramp=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 // Where the camera may stand: inside the walls, never behind the barrier.
 const room={holt:{x0:-8.8,x1:8.8,z0:-7.6,z1:8.8},hound:{x0:58.4,x1:84.4,z0:6.6,z1:19}};
+// Tall things in the yard that the camera must not look through: the two
+// leather bags, the training dummies and the lamp posts.
+const props=new Walk([[-8.2,.2,-6.6,1,3.1],[6.35,-2.95,7.95,-2.15,3.1],...[-1,1].flatMap(s=>[[s*5.75-1.65,-6.45,s*5.75+1.65,-5.35,2.3],[s*3.76-.15,-7.3,s*3.76+.15,-6.95,4],[s*8.22-.15,2.3,s*8.22+.15,2.65,4]])],true);
 // The blow lands at 58% of the figure's swing. Stretch each half to the rules.
 function swingPose([a,z],end,t,from=0){
  return t<a?.52*clamp((t-from)/(a-from),0,1):t<z?.52+.16*(t-a)/(z-a):.68+.32*clamp((t-z)/(end-z),0,1);
@@ -123,7 +127,8 @@ export function createFight({kind,root,view,world,hero,holt,noise,lang,items,lor
   at.set(p.x,1.5,p.z);
   goal.set(p.x-s*near-c*side,high,p.z-c*near+s*side);
   goal.x=clamp(goal.x,shots.x0,shots.x1);goal.z=clamp(goal.z,shots.z0,shots.z1);
-  if(hound){const q=goal.clone().sub(at),t=world.walk.ray(at.x,at.y,at.z,q.x,q.y,q.z,null,.2);goal.copy(at).addScaledVector(q,Math.max(.22,t))}
+  const q=look.copy(goal).sub(at),free=(hound?world.walk:props).ray(at.x,at.y,at.z,q.x,q.y,q.z,null,.2);
+  goal.copy(at).addScaledVector(q,Math.max(.22,free));if(!hound)goal.y+=(1-free)*.9;
   const w=clamp(.5-d*.012,.34,.5);
   look.set(mix(p.x,f.x,w)-c*.3,(hound?.92:1.06)+f.air*.25,mix(p.z,f.z,w)+s*.3);
   const k=snap?1:1-Math.exp(-dt*10);eye.lerp(goal,k);aim.lerp(look,snap?1:1-Math.exp(-dt*9));
