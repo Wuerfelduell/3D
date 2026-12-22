@@ -23,10 +23,10 @@ export const plans={
  },
  // The canal docks: warehouses in the north, the quay, two piers into the water in the south.
  docks:{
-  bounds:[2.2,6.35,57,26.9],step:(x,z)=>z>18.5?'wood':'stone',
+  bounds:[2.2,6.35,57,26.9],step:(x,z)=>z>18.5?'plank':'stone',
   at:{exit:[2.7,11.6],door7:[33,6.2],price_docks:[28.2,10.2],tobias:[41.8,16.2],ghost:[21,25.9],crane_note:[46.3,17]},
   reach:{exit:2.5,door7:2.5,ghost:2.3,crane_note:2.1},
-  high:{exit:2.2,door7:1.9,ghost:.5,crane_note:1.1},
+  high:{exit:2.2,door7:2.1,ghost:.5,crane_note:1.1},
   face:{price_docks:'left',tobias:'down'}
  },
  // Warehouse 7, one big timber hall. The gate is in the south, the altar in the north.

@@ -94,6 +94,8 @@ for(const [id,keys] of Object.entries(spots)){
  if(id==='ashgrove')m.npcs.push({...m.npcs.find(n=>n.id==='kit'),id:'kit_late',figure:'kit',visible_if:{requires_flags:['briefed_03','kit_informant']}});
  // While Hester lies in the infirmary the cot is hers.
  for(const o of m.interactables)if(o.id==='cot')o.visible_if={hide_if_flags:['hester_awake']};
+  // The scratched eye belongs to the third case here, and a locked door needs a name.
+  else if(o.id==='cell_sigil')o.visible_if={requires_flags:['briefed_03']};else if(o.id==='door7')o.title='Lagerhaus 7';
  m.npcs=m.npcs.filter(n=>np[n.id]&&!n.dialogue);
  m.interactables=m.interactables.filter(o=>keys.split(' ').includes(o.id));
  for(const o of m.interactables)if(o.talk)o.id=o.dialogue;

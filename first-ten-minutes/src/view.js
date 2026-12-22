@@ -167,6 +167,8 @@ export function createView(canvasNode){
    lampglow.material.color.copy(palm.color).lerp(pale,.5).lerp(wax,.45);lampglow.visible=true;
   }else {palm.intensity=0;lampglow.visible=false}
   // Faces need shape more than light: less from all sides in a talk.
+  // Candles can go out all at once: dim is how much of the lamplight is left.
+  const dim=api.dim;field.u.fieldTone.value.x=base.lamps*dim;field.u.fieldTone.value.y=base.up*dim;
   field.u.fieldTone.value.z=(base.fill??1)*(portrait?.25:1);hemi.intensity=base.hemi[2]*(portrait?.62:1);
   let idx=0;
   aim.copy(focus).addScaledVector(forward,2.646);
@@ -177,14 +179,14 @@ export function createView(canvasNode){
    // examining the lamp from below. Offset along this lamp's own sightline.
    a.glowball.position.copy(v).lerp(eye,Math.min(.52,off/Math.max(.05,v.distanceTo(eye))));
    // The frozen lamp only shimmers. It must not outshine the ones that burn.
-   a.glowball.material.opacity=(a.col===0x76dcff?.34:1)*clamp(eye.distanceTo(v)*.52-.265,0,1)*clamp((gap.subVectors(v,eye).dot(forward)-.6)*.45,0,1)*(world.room?.61:.844)*(.977+.023*Math.sin(time*5.61+idx));
+   a.glowball.material.opacity=(a.col===0x76dcff?.34:1)*clamp(eye.distanceTo(v)*.52-.265,0,1)*clamp((gap.subVectors(v,eye).dot(forward)-.6)*.45,0,1)*(world.room?.61:.844)*(.977+.023*Math.sin(time*5.61+idx))*dim;
    idx++;
   }
   if(force||frame%4===0)nearest(world.depths,eye);
   world.ranked.sort((a,b)=>a.d-b.d);
   for(let i=0;i<points.length;i++){
    const l=points[i],a=world.ranked[i];if(!a){l.intensity=0;continue}
-   l.position.set(a.x,a.y-.16,a.z);l.color.set(a.col);l.intensity=a.lum*(a.col===0x76dcff?.5:1)*(world.room?1.05:base.lamp)*(portrait?.38:1)*clamp((200-a.d)/80,0,1);
+   l.position.set(a.x,a.y-.16,a.z);l.color.set(a.col);l.intensity=a.lum*(a.col===0x76dcff?.5:1)*(world.room?1.05:base.lamp)*(portrait?.38:1)*clamp((200-a.d)/80,0,1)*dim;
   }
   if(force||frame%2===0){
    const b=world.room?1.5:3.2;
@@ -214,7 +216,7 @@ export function createView(canvasNode){
  }
  resize();
  const api={renderer,camera,material,scene,draw,resize,add,show,worlds,ground,
-  force(){force=true},adopt:field.adopt,noise,blaze:0,mood,get world(){return world},get height(){return lastHeight},
+  force(){force=true},adopt:field.adopt,noise,blaze:0,dim:1,mood,get world(){return world},get height(){return lastHeight},
   setHero(h){hero=h},street(){return worlds.ashgrove||add(buildStreet(material))}};
  return api;
 }

@@ -1910,7 +1910,12 @@
           ],
           "prompt": "Gitter untersuchen",
           "sprite": "seal",
-          "hidden": true
+          "hidden": true,
+          "visible_if": {
+            "requires_flags": [
+              "briefed_03"
+            ]
+          }
         },
         {
           "id": "medkit",
@@ -3900,7 +3905,8 @@
             "text": "Die Tür von Lagerhaus 7 ist verriegelt. Von drinnen hört man leisen Gesang. Das Schloss ist alt und ließe sich knacken.",
             "footer": "",
             "pick": true
-          }
+          },
+          "title": "Lagerhaus 7"
         },
         {
           "id": "ghost",

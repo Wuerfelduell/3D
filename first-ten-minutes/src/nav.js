@@ -1,5 +1,5 @@
 import {db,has,meets} from './case.js';
-import {plans} from './plans.js';
+import {plans,choirStands,choirKneels} from './plans.js';
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 export const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const sq=(a,b,c,d)=>(a-c)**2+(b-d)**2;
@@ -35,6 +35,7 @@ export function solids(map,extra=[]){
  if(map==='ebba')blocks.push([28.9,39.5,35.1,40.4,5]);
  // The warden keeps you at a distance, but he is no wall for the camera.
  if(map==='crypt'){blocks.push([11.5,18.95,14.5,20.5,5]);const [x,z]=plans.crypt.at.warden;blocks.push([x-2.4,z-2.4,x+2.4,z+2.4,.05,'warden'])}
+ if(map==='warehouse')for(const [list,id] of [[choirStands,'choir'],[choirKneels,'kneeling']])for(const [x,z] of list)blocks.push([x-.35,z-.35,x+.35,z+.35,id==='choir'?1.7:1.1,id]);
  for(let a of places(map))if(a.npc)blocks.push([a.x-.194,a.z-.194,a.x+.194,a.z+.194,1.69,a.id]);
  return blocks;
 }

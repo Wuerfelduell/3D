@@ -7,7 +7,7 @@ import {buildEbba} from './ebba.js';
 import {buildCrypt} from './crypt.js';
 import {buildDocks} from './docks.js';
 import {buildWarehouse} from './warehouse.js';
-import {plans} from './plans.js';
+import {plans,choirStands,choirKneels,rookSits} from './plans.js';
 import {buildTraces,views} from './evidence2.js';
 import {buildTraces as buildTraces3,views as views3} from './evidence3.js';
 import {createWarden,createChoir} from './warden.js';
@@ -27,14 +27,19 @@ const closeups={
  ...views,...views3
 };
 const endings={c1_good:[[47.3,1.55,28.9],[48.2,1.18,32],44],c1_half:[[46.1,1.62,27.6],[48.6,1.45,33],48],c1_drowned:[[38.2,1.7,10.6],[43.4,2.5,16.8],47],
- c2_perfect:[[37.3,1.62,36.2],[34.7,1.36,32.07],40],c2_good:[[37.3,1.62,36.2],[34.7,1.36,32.07],40],c2_runaway:[[33.5,1.5,24.6],[32.75,1.25,18.6],42],c2_anselm:[[31.2,1.75,16.6],[33.9,1.3,6],48]};
+ c2_perfect:[[37.3,1.62,36.2],[34.7,1.36,32.07],40],c2_good:[[37.3,1.62,36.2],[34.7,1.36,32.07],40],c2_runaway:[[33.5,1.5,24.6],[32.75,1.25,18.6],42],c2_anselm:[[31.2,1.75,16.6],[33.9,1.3,6],48],
+ c3_perfect:[[20.9,1.5,3.9],[17.5,1.12,7.6],46],c3_good:[[20.9,1.5,3.9],[17.5,1.12,7.6],46],c3_holt:[[26.3,1.62,13.6],[28.75,1.36,11.5],40]};
 // Before and after a fight: the foe waits, or you come to again.
-const gates={hound:[[53.9,1.72,12.9],[62,1.3,10.2],48],warden:[[14.7,1.85,18.6],[12.7,1.35,10.4],50],wardenlost:[[31.1,1.72,14.9],[35.3,1.05,9.9],48]};
+const gates={hound:[[53.9,1.72,12.9],[62,1.3,10.2],48],warden:[[14.7,1.85,18.6],[12.7,1.35,10.4],50],wardenlost:[[31.1,1.72,14.9],[35.3,1.05,9.9],48],
+ zealots:[[17.4,1.75,16.4],[14.7,1.35,10.4],48],zealotswon:[[17.8,1.7,13.4],[12.4,1.3,6.6],46],rook:[[14.9,1.62,10.3],[12.2,1.36,6.7],42],rookwon:[[11.6,1.62,9.2],[8.6,.86,5.8],44],
+ zealotslost:[[30.7,1.3,11.4],[27.7,1.5,9.9],46],rooklost:[[30.7,1.3,11.4],[27.7,1.5,9.9],46]};
+// Where the drowned docker rises at the end of the pier, and how you see him.
+const risen=[21.1,.1,26.7],pier=[[20.1,1.62,22.7],[21.25,1.16,26.5],42];
 
 
 const facings={down:0,up:PI,left:-PI/2,right:PI/2};
 const builders={ebba:buildEbba,crypt:buildCrypt,docks:buildDocks,warehouse:buildWarehouse};
-// People who don't stand: held under everything else they do.
+// People who don't stand.
 const poses={hester_awake:'sit'};
 function contact(){
  const map=canvas(128,128,c=>{
@@ -122,6 +127,7 @@ export class Stage{
    const actor=this.actors[a.id]=createActor(a.figure||a.id);a.actor=actor;
    actor.root.position.set(a.x,0,a.z);
    actor.root.rotation.y=facings[a.facing]||0;a.home=actor.root.rotation.y;
+   a.pose=poses[a.id];
    actor.root.add(contact());w.root.add(actor.root);w.npcs.push(a);
    actor.update(0,{time:0,action:'idle',speed:0,look:0,stride:0});
   }
@@ -139,6 +145,14 @@ export class Stage{
    // Hester as she wakes again, for the good endings.
    const h=this.awake=createActor('hester_awake');h.root.add(contact());h.root.position.set(33.4,0,32.5);h.root.visible=false;w.root.add(h.root);view.adopt(h.root);
   }
+  if(id==='warehouse'){
+   // The two of the choir, and Price as he comes in with the light.
+   const add=k=>{const a=createActor(k);a.root.add(contact());w.root.add(a.root);a.update(0,{time:0,action:'idle',speed:0,look:0,stride:0});return a};
+   this.pair=['zealot_a','zealot_b'].map(add);this.late=add('price_lamp');this.late.root.visible=false;this.flame=1;
+  }
+  if(id==='docks'){
+   const n=this.nate=createActor('nate');n.root.position.set(...risen);n.root.rotation.y=PI;n.root.visible=false;this.misty=0;w.root.add(n.root);
+  }
   w.ready=true;return w;
  }
  // Who is in the street right now. Nobody vanishes in the middle of a talk.
@@ -147,9 +161,26 @@ export class Stage{
    const here=a.id===keep||meets(s,a.visible_if);a.actor.root.visible=here;
    if(here)w.walk.away.delete(a.id);else w.walk.away.add(a.id);
   }
+  const hall=this.view.worlds.warehouse;
+  if(hall?.ready){
+   const [down,beaten,over]=['zealots_defeated','rook_defeated','case_03_closed'].map(f=>s.flags.includes(f)),{away}=hall.walk,rook=this.actors.rook_final,a=hall.places.find(p=>p.id==='rook_final');
+   this.pair.forEach(({root},i)=>{const [x,z]=(down?choirKneels:choirStands)[i];root.position.set(x,0,z);root.rotation.y=down?(i?-1:1)*1.25:0;root.visible=!over});
+   away[down?'add':'delete']('choir');away[down&&!over?'delete':'add']('kneeling');
+   [a.x,a.z]=beaten?rookSits:plans.warehouse.at.rook_final;a.pose=beaten?'sit':undefined;rook.root.position.set(a.x,0,a.z);if(beaten)away.add('rook_final');
+   this.out=over?-9:null;hall.gone=over;this.late.root.visible=false;
+  }
   const crypt=this.view.worlds.crypt;if(crypt?.ready)crypt.walk.away[s.flags.includes('warden_defeated')?'add':'delete']('warden');
  }
  hide(id){this.actors[id].root.visible=false}
+ // Miriam lifts her hand: every candle goes out, and in the dark she is gone.
+ snuff(){this.out??=this.clock+1.4}
+ // What Price finds when he comes in: Rook in irons, and the frame of the bell.
+ arrest(bell){
+  const w=this.view.worlds.warehouse,rook=this.actors.rook_final,{late}=this;
+  w.gone=!bell;this.out=-9;for(const a of this.pair)a.root.visible=false;
+  rook.root.visible=late.root.visible=true;rook.root.position.set(17.2,0,8);rook.root.rotation.y=2.5;late.root.position.set(16.3,0,7.4);late.root.rotation.y=2.2;
+  w.places.find(p=>p.id==='rook_final').pose=undefined;
+ }
  // Hester on the steps of the ruin, as Ivy finds her.
  lost(here){
   const w=this.view.worlds.ebba;if(!w)return;
@@ -235,6 +266,7 @@ export class Stage{
   let az=Math.atan2(hero.x-a.x,hero.z-a.z);
   if(id==='marlowe'||id==='holt'||id==='pimm')az=clamp(az,-1.05,1.05);
   if(id==='barnaby')az=PI*.5;
+  if(a.pose==='sit')az=a.home+clamp(delta(a.home,az),-.85,.85);
   let best=-1e9,bestView,choice=az;
   for(let offset of [-.42,.42,-.22,.22,0,-.96,.96,-1.34,1.34]){
    const b=az+offset,d=2.44;
@@ -248,9 +280,9 @@ export class Stage{
    if(score>best){best=score;bestView=[a.x+ex*t,1.585,a.z+ez*t];choice=b}
   }
   // Interview composition reserves the right side for the text column.
-  const wide=innerWidth/innerHeight>1.16,small=(a.figure||id)==='kit';this.talkFov=wide?31:53;
-  eye.set(...bestView);if(wide)eye.y=small?1.42:1.56;const side=wide?.262:0;
-  this.gazeGoal.set(a.x+cos(choice)*side,!wide?1.021:small?1.16:1.38,a.z-sin(choice)*side);
+  const wide=innerWidth/innerHeight>1.16,small=(a.figure||id)==='kit',low=a.pose==='sit';this.talkFov=wide?31:53;
+  eye.set(...bestView);if(wide)eye.y=low?1.34:small?1.42:1.56;if(low)eye.y=min(eye.y,1.4);const side=wide?.262:0;
+  this.gazeGoal.set(a.x+cos(choice)*side,!wide?(low?.86:1.021):low?1:small?1.16:1.38,a.z-sin(choice)*side);
   a.interview=choice;
  }
  // Before the fight he is only half a shape in a whirl of ash. He draws himself
@@ -264,13 +296,30 @@ export class Stage{
   this.choir.update(dt,o,down?0:9+9*near);
   this.glow=smooth(this.glow??1,box?.12:down?.6:.85+.15*sin(t*1.7),1.6,dt);this.active.eye?.(this.glow);
  }
+ // The hall by candlelight: the choir sings, kneels, or is gone, and the flames with them.
+ hush(s,dt,t,mode){
+  const w=this.active,step=this.snap?0:dt,down=s.flags.includes('zealots_defeated');
+  this.pair.forEach((a,i)=>{if(a.root.visible)a.update(step,{time:t+i*1.7,speed:0,stride:0,vision:0,look:0,talk:false,action:mode==='hound'?'ready':'idle',pose:down?'kneel':mode==='hound'?undefined:'sing',progress:.5,variant:0})});
+  if(this.late.root.visible)this.late.update(step,{time:t,speed:0,stride:0,vision:0,look:-.3,talk:false,action:'idle',progress:.5,variant:0});
+  const out=this.out!=null&&this.clock>=this.out;
+  this.flame=this.snap?+!out:smooth(this.flame,+!out,out?16:3,dt);w.candles?.(this.flame);this.view.dim=.16+.84*this.flame;
+  this.glow=smooth(this.glow??1,out?0:down?.55:.85+.15*sin(t*1.3),1.4,dt);w.eye?.(this.glow);
+  if(out&&this.out>0&&this.clock>this.out+.7){this.actors.vey.root.visible=false;w.gone=true}
+ }
+ // The drowned docker, as long as someone listens to him.
+ rise(dt,t,here){
+  const n=this.nate;this.misty=this.snap&&!here?0:smooth(this.misty,here&&!this.fading?1:0,here?1.5:3,dt);
+  n.root.visible=this.misty>.02;n.fade?.(this.misty);
+  if(n.root.visible){n.root.position.y=risen[1]-.5*(1-this.misty)+.03*sin(t*.9);n.update(this.snap?0:dt,{time:t,speed:0,stride:0,vision:0,look:.05*sin(t*.4),talk:here,action:here?'talk':'idle',progress:.5,variant:0})}
+ }
  frame(dt,t,s,mode,focusId,vision,calm=false){
   const w=this.active,h=this.hero,p=this.at,isTitle=mode==='title'||mode==='confirm';
-  const talking=mode==='talk'&&this.actors[focusId];
-  const inspect=(mode==='read'||mode==='open'||mode==='talk'&&!talking)&&!!closeups[focusId],gate=mode==='hound'||mode==='lost'||mode==='won',ending=mode==='ending';
+  const talking=mode==='talk'&&this.actors[focusId],spoken=mode==='talk'&&focusId==='ghost';
+  const inspect=(mode==='read'||mode==='open'||mode==='talk'&&!talking)&&(spoken||!!closeups[focusId]),gate=mode==='hound'||mode==='lost'||mode==='won',ending=mode==='ending';
   const walk=mode==='play';this.clock=t;
   this.vision=smooth(this.vision,vision?1:0,8.5,dt);
   if(!walk){this.speed=smooth(this.speed,0,26,dt);this.pace.set(0,0,0)}
+  this.view.dim=1;
   let pose={time:t,speed:this.speed,stride:this.stride,vision:this.vision,action:inspect?'inspect':this.speed>.77?'run':this.speed>.019?'walk':'idle',look:0,talk:false,progress:inspect?.64:0,variant:0};
   h.update(this.snap?0:dt,pose);
   const cam=this.camera,eye=this.camGoal,aim=this.gazeGoal;
@@ -291,7 +340,7 @@ export class Stage{
    const [e,a,f]=endings[focusId]||endings.c1_half;eye.set(e[0]+drift,e[1],e[2]);aim.set(...a);fov=f;
   }else if(gate){
    const drift=calm?0:.12*sin(t*.3);
-   const [e,a,f]=gates[focusId+(w.id==='ebba'?'lost':'')]||gates.hound;eye.set(e[0]+drift,e[1],e[2]);aim.set(...a);fov=f;
+   const [e,a,f]=gates[focusId+(w.id==='ebba'||w.id==='docks'?'lost':mode==='won'?'won':'')]||gates[focusId]||gates.hound;eye.set(e[0]+drift,e[1],e[2]);aim.set(...a);fov=f;
    if(w.id==='crypt'){
     // Over the shoulder, from whichever side of the grave the hero came.
     const o=this.warden.root.position,d=hypot(o.x-p.x,o.z-p.z)||1,x=(o.x-p.x)/d,z=(o.z-p.z)/d;
@@ -299,7 +348,7 @@ export class Stage{
    }
   }else if(inspect){
    hideHero=true;
-   const [e,a,f]=closeups[focusId];eye.set(...e);aim.set(...a);fov=f;
+   const [e,a,f]=spoken?pier:closeups[focusId];eye.set(...e);aim.set(...a);fov=f;
   }else{
    const a=this.yaw,b=this.pitch+this.vision*.154,sz=sin(a),cz=cos(a);
    const range=(w.room?3.364:3.766)*this.zoom;
@@ -320,15 +369,17 @@ export class Stage{
   for(const a of w.npcs){
    const actor=a.actor,rot=actor.root.rotation;
    const speaking=talking&&a.id===focusId;
-   const dy=a.static?a.home:speaking?a.interview:reach(p,a)<3.15&&a.id!=='barnaby'?Math.atan2(p.x-a.x,p.z-a.z):a.home;
+   const dy=a.static||a.pose?a.home:speaking?a.interview:reach(p,a)<3.15&&a.id!=='barnaby'?Math.atan2(p.x-a.x,p.z-a.z):a.home;
    rot.y+=delta(rot.y,dy)*(this.snap||speaking&&change?1:1-Math.exp(-dt*4.25));
-   actor.update(this.snap?0:dt,{time:t+a.x*.73,speed:0,stride:0,vision:0,look:speaking||a.static?.02*Math.sin(t):!talking&&reach(p,a)<4.4?clamp(delta(rot.y,Math.atan2(p.x-a.x,p.z-a.z)),-.9,.9):0,talk:speaking,action:speaking?'talk':'idle',pose:poses[a.id],progress:.5,variant:0});
+   actor.update(this.snap?0:dt,{time:t+a.x*.73,speed:0,stride:0,vision:0,look:speaking||a.static||a.pose?.02*Math.sin(t):!talking&&reach(p,a)<4.4?clamp(delta(rot.y,Math.atan2(p.x-a.x,p.z-a.z)),-.9,.9):0,talk:speaking,action:speaking?'talk':mode==='hound'&&a.id==='rook_final'?'ready':'idle',pose:a.pose,progress:.5,variant:0});
   }
   if(this.awake&&w.id==='ebba'){
    const h=this.awake,ivy=this.actors.ivy.root,here=h.root.visible=ending&&(focusId==='c2_good'||focusId==='c2_perfect');
    if(here){h.root.rotation.y=.9;ivy.rotation.y=-.55;h.update(this.snap?0:dt,{time:t,speed:0,stride:0,vision:0,look:.25+.1*sin(t*.5),talk:false,action:'idle',progress:.5,variant:0})}
   }
   if(w.id==='crypt')this.haunt(s,dt,t,mode==='hound');
+  if(w.id==='warehouse')this.hush(s,dt,t,mode);
+  if(w.id==='docks')this.rise(dt,t,spoken);
   if(this.found?.root.visible)this.found.update(this.snap?0:dt,{time:t,speed:0,stride:0,vision:0,look:.04*sin(t*.5),talk:true,action:'talk',progress:.5,variant:0});
   const saved=ending&&focusId==='c1_good';
   w.traces?.(s,this.vision,t,this.snap?0:dt,mode==='read'?focusId:null);
@@ -349,6 +400,6 @@ export class Stage{
   if(change||this.snap)this.view.force();
   this.snap=false;
   if(w.id==='ashgrove')this.glyph(t,this.vision,has(s,'wax_seal'),cam);
-  this.view.draw(dt,t,ending?v.set(this.aim.x,0,this.aim.z):talking||inspect?v.set(this.point(focusId).x,0,this.point(focusId).z):p,this.vision,this.hero,!!talking||ending&&!['c2_runaway','c2_anselm'].includes(focusId)||inspect&&!['lamp_bridge','seal'].includes(focusId),walk);
+  this.view.draw(dt,t,ending?v.set(this.aim.x,0,this.aim.z):talking||inspect?v.set(this.point(focusId).x,0,this.point(focusId).z):p,this.vision,this.hero,!!talking||ending&&!['c2_runaway','c2_anselm'].includes(focusId)||inspect&&!['lamp_bridge','seal','door7'].includes(focusId),walk);
  }
 }
