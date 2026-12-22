@@ -2,7 +2,7 @@
 // cloths, lattice windows, roof timbers. Written into Stone builders, like the docks.
 import {PI,TAU,tint} from './carve.js';
 import {iron,brass,crate,barrel} from './iron.js';
-import {sack,coil} from './life.js';
+import {sack,coil,drape} from './life.js';
 import {beam,bolt,timber,wet,rope,rust} from './docks-craft.js';
 const {sin,cos,sqrt,abs,max,min,floor,round,hypot}=Math;
 export const oak=0x6b523a,linen=0x8d8f78,robe=0x74827e;
@@ -44,9 +44,11 @@ export function gown(g,x,y,z,seed,c=robe){
  g.rod([x,y+.06,z-.03],[x,y+.03,z+.09],.012,iron,.6,5);g.rod([x,y+.03,z+.09],[x,y+.08,z+.12],.011,iron,.6,5);
 }
 // Hanging cloth with the choir's eye, torn along its lower edge. Faces +z.
-export function banner(g,w,h,{c=linen,ink=0x24403f,seed=1,scale=1}={}){
+export function banner(g,w,h,{c=linen,ink=0x24403f,seed=1,scale=1,air=.08}={}){
+ // The draught lifts it from below; its rail is this height.
+ const rail=g.m.elements[13];g.sway(drape(0,(x,y)=>air*(Math.max(0,rail-y)/h)**1.4,(x,y)=>x*2.1+(rail-y)*1.7),()=>{
  const fold=(x,y)=>.045*sin(x*5.2+seed)*(1+.8*(-y/h))+.02*sin(x*11+y*2),tear=x=>.12*abs(sin(x*7.3+seed))+.16*abs(sin(x*3.1+seed*2))**3;
- g.sway((a,b,d)=>[0,0],()=>g.sheet(26,12,(u,v)=>{const x=(u-.5)*w,y=-(h-tear(x))*(1-v);return [x,y,fold(x,y)]},c,.04,{ao:(u,v)=>{const x=(u-.5)*w;return .72+.3*cos(x*5.2+seed)*.6+.12*v-.25*max(0,.16-v)*3}}));
+ g.sheet(26,12,(u,v)=>{const x=(u-.5)*w,y=-(h-tear(x))*(1-v);return [x,y,fold(x,y)]},c,.04,{ao:(u,v)=>{const x=(u-.5)*w;return .72+.3*cos(x*5.2+seed)*.6+.12*v-.25*max(0,.16-v)*3}});
  g.sheet(26,1,(u,v)=>{const x=(u-.5)*w,y=-(h-tear(x))*(1-v);return [-x,y,fold(-x,y)-.004]},tint(c,.55),.04);
  const R=min(w,h)*.33*scale,cy=-h*.46,pt=(x,y)=>[x,cy+y,fold(x,cy+y)+.008];
  const stroke=(pts,t)=>{for(let i=1;i<pts.length;i++){const [a,b]=pts[i-1],[c2,d]=pts[i],l=hypot(c2-a,d-b)||1,u=-(d-b)/l*t/2,v=(c2-a)/l*t/2;g.face(pt(a+u,b+v),pt(c2+u,d+v),pt(c2-u,d-v),pt(a-u,b-v),ink,.04,{to:[0,0,1]})}};
@@ -55,6 +57,7 @@ export function banner(g,w,h,{c=linen,ink=0x24403f,seed=1,scale=1}={}){
  for(const s of [-1,1])stroke(Array.from({length:19},(_,i)=>{const u=i/9-1;return [u*R*.74,s*R*.36*(1-abs(u)**1.9)]}),R*.05);
  stroke(arc(R*.26,0,TAU,22),R*.05);for(let i=0;i<9;i++)stroke([[-R*.13+i*R*.0325,-R*.1*sqrt(max(0,1-((i-4)/4.4)**2))],[-R*.13+i*R*.0325,R*.1*sqrt(max(0,1-((i-4)/4.4)**2))]],R*.034);
  for(let i=0;i<16;i++){const a=i*TAU/16,q=i%4?1.16:1.34;stroke([[R*1.05*sin(a),R*1.05*cos(a)],[R*q*sin(a),R*q*cos(a)]],R*(i%4?.03:.06))}
+ });
 }
 // Tall round-headed lattice window in a wall that faces +z. The glass goes into
 // its own builder, because moonlight has to pass it.

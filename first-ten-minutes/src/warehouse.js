@@ -69,7 +69,7 @@ export function buildWarehouse(material){
  // --- Altar ---
  {const g=north;chest(g,14.15,0,5,1.62,.98,.92,.01);chest(g,15.85,0,5,1.62,.98,.92,-.015);g.box(MID,1.015,5,3.5,.07,1.06,tint(oak,1.05),-2);for(const z of [-.36,-.12,.12,.36])g.box(MID,1.05,5+z,3.46,.012,.22,tint(oak,.85+g.r()*.4),-2);
   // The cloth hangs over the front, with the eye and a frayed hem.
-  g.at(MID,1.075,5.54,0,()=>banner(g,1.5,.86,{seed:2,scale:.92}));g.sheet(6,2,(u,v)=>[MID-.75+1.5*u,1.068,5.56-1.02*v],tint(linen,.62),.04,{ao:()=>.95});
+  g.at(MID,1.075,5.54,0,()=>banner(g,1.5,.86,{seed:2,scale:.92,air:.012}));g.sheet(6,2,(u,v)=>[MID-.75+1.5*u,1.068,5.56-1.02*v],tint(linen,.62),.04,{ao:()=>.95});
   for(const s of [-1,1])for(const [x,z,n,q,tall] of [[1.42,.12,7,.19,.36],[1.0,-.22,5,.14,.3],[.62,.18,3,.09,.2]]){wax.cluster(MID+s*x,1.07,5+z,n,q,{tall});for(let i=0;i<2;i++)wax.drip(MID+s*(x+i*.09-.05),1.05,5.54,.06+.12*wax.r())}
   for(const s of [-1,1]){const x=MID+s*.36;g.turn(x,1.06,4.8,[[0,.11],[.025,.11],[.05,.045],[.12,.022],[.2,.045],[.26,.02],[.46,.018],[.5,.05],[.52,.06],[.54,.03]],brass,.9,10,0,true);wax.candle(x,1.6,4.8,.2,.021)}
   // The hymnal lies open.
