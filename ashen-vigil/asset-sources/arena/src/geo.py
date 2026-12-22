@@ -96,7 +96,7 @@ def rock(mat,r,rng,sub=1,squash=.7,col=(1,1,1),rough=.22):
     d=t/np.linalg.norm(t,axis=-1,keepdims=True); W=rng.standard_normal((9,3)); W/=np.linalg.norm(W,axis=1)[:,None]
     h=np.min(rng.uniform(1-rough*1.6,1,9)/np.maximum(d@W.T,.05),axis=-1); h=np.minimum(h,1.15)     # cut by random planes: angular boulder
     p=d*h[...,None]*r*np.array([1,squash,rng.uniform(.75,1.1)]); add(mat,p,col=col,smooth=52)
-def wall(mat,x,layers,depth,col=(1,1,1),dy=1.5,back=True,bev=0):
+def wall(mat,x,layers,depth,col=(1,1,1),dy=1.5,back=True,bev=0,stones=0,rng=None):
     """x: slice edges. layers(i)-> list of ((lo0,lo1),(hi0,hi1)). Slab centred on z=0."""
     t=[];h=depth/2; N=len(x)-1; LS=[layers(i) for i in range(N)]
     def q(a,b,c,d,n):
@@ -125,6 +125,23 @@ def wall(mat,x,layers,depth,col=(1,1,1),dy=1.5,back=True,bev=0):
                     m=max(1,int(round((r-p)/dy)))
                     for k in range(m): y0=p+(r-p)*k/m;y1=p+(r-p)*(k+1)/m; q((xe,y0,h),(xe,y0,-h),(xe,y1,-h),(xe,y1,h),(sd,0,0))
     add(mat,np.array(t,float),col=col,smooth=55,closed=False)
+    if stones: raised(x,LS,h,stones,rng)
+def raised(x,LS,h,share,rng,C=.375):
+    """Single stones that stand out of the front of a wall, on its courses. They give the flat face an outline and shadows."""
+    t=[];tone=[]
+    for k in range(int(max(L[1][j] for S_ in LS for L in S_ for j in(0,1))/C)):
+        y0,y1=k*C+.012,(k+1)*C-.012; a=x[0]+rng.uniform(0,.5)
+        while a<x[-1]-.35:
+            b=a+rng.uniform(.45,.95)
+            solid=b<x[-1] and all(any(max(L[0])<y0 and min(L[1])>y1+.05 for L in LS[i]) for i in range(len(LS)) if x[i+1]>a and x[i]<b)
+            if solid and rng.random()<share:
+                p=rng.uniform(.03,.085); e=rng.uniform(.018,.04); j=lambda:rng.uniform(-.012,.012); xa,xb=a+.012,b-.012
+                o=[(xa,y0,h-.01),(xb,y0,h-.01),(xb,y1,h-.01),(xa,y1,h-.01)]; f=[(xa+e,y0+e,h+p+j()),(xb-e,y0+e,h+p+j()),(xb-e,y1-e,h+p+j()),(xa+e,y1-e,h+p+j())]; n=len(t)
+                t+=[(f[0],f[1],f[2]),(f[0],f[2],f[3])]
+                for q in range(4): r=(q+1)%4; t+=[(o[q],o[r],f[r]),(o[q],f[r],f[q])]
+                tone+=[rng.uniform(.72,1.2)]*(len(t)-n)
+            a=b
+    if t: add('trim',np.array(t,float),col=np.array(tone)[:,None]*np.ones(3),smooth=25,closed=False)
 def garch(w,spring,k=1.0,n=8):
     """Pointed arch intrados points from left to right. k: radius/width (1 = equilateral)."""
     R_=w*k; c=w/2-R_; a=np.arccos((R_-w/2)/R_); th=np.linspace(0,a,n+1); r=np.stack([-(c+R_*np.cos(th)),spring+R_*np.sin(th)],-1)
@@ -166,7 +183,7 @@ def ao_part(occ,pts,nrm,part,jobs,dirs,cell=.16,bias=.26):
         vis=(p[k]@d.astype(np.float32))+bias>=Z[q[:,0]*w[1]+q[:,1]]; wt=c[k]*(1 if d[1]>0 else .5); A[k]+=vis*wt; W[k]+=wt
     return np.stack([A,W])
 class GLB:
-    def __init__(s): s.b=bytearray(); s.j=dict(asset=dict(version='2.0',generator='arena builder'),scene=0,scenes=[dict(nodes=[])],nodes=[],meshes=[],materials=[],accessors=[],bufferViews=[],textures=[],images=[],samplers=[dict(magFilter=9729,minFilter=9987,wrapS=10497,wrapT=10497)])
+    def __init__(s): s.b=bytearray(); s.j=dict(asset=dict(version='2.0',generator='arena builder'),scene=0,scenes=[dict(nodes=[])],nodes=[],meshes=[],materials=[],accessors=[],bufferViews=[])
     def view(s,data,target=None):
         while len(s.b)%4: s.b.append(0)
         v=dict(buffer=0,byteOffset=len(s.b),byteLength=len(data)); 
@@ -177,17 +194,15 @@ class GLB:
         if norm: d['normalized']=True
         if mm: d['min']=a.min(0).tolist(); d['max']=a.max(0).tolist()
         s.j['accessors'].append(d); return len(s.j['accessors'])-1
-    def tex(s,path):
-        s.j['images'].append(dict(bufferView=s.view(open(path,'rb').read()),mimeType='image/jpeg',name=os.path.basename(path)[:-4])); s.j['textures'].append(dict(sampler=0,source=len(s.j['images'])-1)); return len(s.j['textures'])-1
     def node(s,**k): s.j['nodes'].append(k); s.j['scenes'][0]['nodes'].append(len(s.j['nodes'])-1)
-    def mesh(s,name,mat,t,n,uv,col,uv2=None):
-        cols=[np.round(t.reshape(-1,3),4),np.round(n.reshape(-1,3),2),np.round(uv.reshape(-1,2),4),np.round(np.clip(col.reshape(-1,3),0,1)*255)]
-        if uv2 is not None: cols.append(uv2.reshape(-1,2))
-        V=np.concatenate(cols,1).astype(np.float32); u,idx=np.unique(V,axis=0,return_inverse=True); idx=idx.ravel().astype(np.uint32)
+    def mesh(s,name,mat,t,n,uv,col,ao=None,look=None):
+        """col: rgb per corner, ao: sky visibility per corner (stored as colour alpha), look: layer, gloss, metal, glow per triangle."""
+        k=len(t)*3; ao=np.ones(k) if ao is None else ao.reshape(-1); look=np.zeros((len(t),4)) if look is None else look
+        V=np.concatenate([np.round(t.reshape(-1,3),4),np.round(n.reshape(-1,3),2),np.round(uv.reshape(-1,2),4),np.round(np.clip(col.reshape(-1,3),0,1)**.5*255),np.round(np.clip(ao,0,1)*255)[:,None],np.repeat(look,3,0)],1).astype(np.float32)
+        u,idx=np.unique(V,axis=0,return_inverse=True); idx=idx.ravel().astype(np.uint32); u=u.astype(np.float32)
         nn=u[:,3:6]/np.linalg.norm(u[:,3:6],axis=1)[:,None]
         a=dict(POSITION=s.acc(u[:,:3],5126,'VEC3',34962,mm=True),NORMAL=s.acc(nn.astype(np.float32),5126,'VEC3',34962),TEXCOORD_0=s.acc(u[:,6:8].copy(),5126,'VEC2',34962))
-        a['COLOR_0']=s.acc(np.concatenate([u[:,8:11],np.full((len(u),1),255)],1).astype(np.uint8),5121,'VEC4',34962,norm=True)
-        if uv2 is not None: a['TEXCOORD_1']=s.acc(u[:,11:13].copy(),5126,'VEC2',34962)
+        a['COLOR_0']=s.acc(u[:,8:12].astype(np.uint8),5121,'VEC4',34962,norm=True); a['_LOOK']=s.acc(u[:,12:16].astype(np.uint8),5121,'VEC4',34962,norm=True)
         ix=idx.astype(np.uint16) if len(u)<65535 else idx
         s.j['meshes'].append(dict(name=name,primitives=[dict(attributes=a,indices=s.acc(ix,5123 if ix.dtype==np.uint16 else 5125,'SCALAR',34963),material=mat)])); s.node(name=name,mesh=len(s.j['meshes'])-1); return len(u)
     def write(s,path):

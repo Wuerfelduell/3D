@@ -1,0 +1,90 @@
+diff -ruN a/ashen-vigil/src/main.js b/ashen-vigil/src/main.js
+--- a/ashen-vigil/src/main.js	2026-12-22 00:03:59.921625035 +0000
++++ b/ashen-vigil/src/main.js	2026-12-22 00:03:59.950037855 +0000
+@@ -161,6 +161,8 @@
+     w.focus.lerpVectors(p.pos, b.pos, 0.4);
+     // In front of the chest, so the glow lights the floor and the knight more than the boss's own cape.
+     w.bossLight.position.set(b.pos.x + Math.sin(b.yaw) * 1.9, 1.1, b.pos.z + Math.cos(b.yaw) * 1.9); w.bossLight.intensity = b.glow * 2.2;
++    // Contact shadows of the fighters, fading while they are in the air.
++    w.look?.feet(0, p.pos.x, p.pos.z, 0.75, 0.6); w.look?.feet(1, b.pos.x, b.pos.z, 1.5, 0.65 / (1 + b.height * 2));
+     w.flash.intensity *= Math.exp(-14 * real);
+     w.hurt = Math.max(p.hp > 0 && p.hp < 30 ? 0.28 : 0, w.hurt - real * 1.6);
+     w.fade = Math.max(0, w.fade - real * 0.8);
+diff -ruN a/ashen-vigil/src/world.js b/ashen-vigil/src/world.js
+--- a/ashen-vigil/src/world.js	2026-12-22 00:03:59.921501321 +0000
++++ b/ashen-vigil/src/world.js	2026-12-22 00:04:46.690283438 +0000
+@@ -2,6 +2,7 @@
+ import * as THREE from 'three';
+ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
++import { dressArena } from '../assets/arena/arena-look.js';
+ import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+ 
+ const MOON_DIR = new THREE.Vector3(-12, 18, -14).normalize(); // where the moon is in the sky
+@@ -24,6 +25,7 @@
+   #endif
+   gl_FragColor.rgb = mix(gl_FragColor.rgb, hazeColor, fogFactor);
+ #endif`;
++const ARENA = 'ruins'; // folder in assets/arena
+ export const ARENA_RADIUS = 17.2;
+ 
+ const NOISE = /* glsl */`
+@@ -225,7 +227,7 @@
+   async #arena() {
+     let model = null;
+     try {
+-      const url = './assets/arena/arena.glb';
++      const url = `./assets/arena/${ARENA}/arena.glb`;
+       if ((await fetch(url, { method: 'HEAD' })).ok) model = (await new GLTFLoader().loadAsync(url)).scene;
+     } catch (e) { console.warn('arena.glb:', e.message); }
+     const macro = this.#macroTexture();
+@@ -234,10 +236,12 @@
+       model.updateMatrixWorld(true);
+       model.traverse((o) => {
+         if (/^LIGHT_fire/i.test(o.name)) this.fires.push(o.getWorldPosition(new THREE.Vector3()));
+-        if (!o.isMesh) return;
+-        if (/^floor/i.test(o.name) || /^floor/i.test(o.material.name)) { floor ??= o; o.receiveShadow = true; o.castShadow = false; } else { o.receiveShadow = true; o.castShadow = !/background/i.test(o.name); }
+       });
++      this.#mirrorTarget();
++      this.look = await dressArena(model, { name: ARENA, mirror: this.mirror.texture, mirrorMatrix: this.mirrorMatrix, time: this.time, sun: SUN });
+       this.scene.add(model);
++      this.floor = this.look.floor;
++      return;
+     } else floor = this.#standInArena();
+     if (!floor) {
+       floor = new THREE.Mesh(new THREE.CircleGeometry(24, 64).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x333333 }));
+@@ -255,9 +259,13 @@
+     return t;
+   }
+ 
+-  #wetFloor(mat, macro) {
++  #mirrorTarget() {
+     this.mirror = new THREE.WebGLRenderTarget(64, 64, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+     this.mirrorMatrix = new THREE.Matrix4();
++  }
++
++  #wetFloor(mat, macro) {
++    this.#mirrorTarget();
+     mat.envMapIntensity = 0.35;
+     mat.onBeforeCompile = (s) => {
+       Object.assign(s.uniforms, { tMirror: { value: this.mirror.texture }, mirrorMatrix: { value: this.mirrorMatrix }, tMacro: { value: macro }, uTime: this.time });
+@@ -496,6 +504,7 @@
+     const r = this.renderer, t = (this.time.value += dt);
+     r.info.reset();
+     this.fireLights.forEach((l, i) => { l.intensity = 62 * (0.8 + 0.13 * Math.sin(t * 11 + i * 5) + 0.12 * Math.sin(t * 17.3 + i * 9) + 0.08 * Math.sin(t * 5.1 + i)); });
++    this.look?.flicker(0.94 + 0.07 * Math.sin(t * 11) + 0.06 * Math.sin(t * 17.3 + 2) + 0.05 * Math.sin(t * 5.1));
+     // Phase two turns the air from cold mist to burning haze.
+     this.mood += (this.emberHeat.value - this.mood) * Math.min(1, dt * 0.7);
+     this.scene.fog.color.setHex(0x252d36).lerp(this.hotFog, this.mood);
+diff -ruN a/ashen-vigil/tools/sync-assets.mjs b/ashen-vigil/tools/sync-assets.mjs
+--- a/ashen-vigil/tools/sync-assets.mjs	2026-12-22 00:03:59.923426494 +0000
++++ b/ashen-vigil/tools/sync-assets.mjs	2026-12-22 00:03:59.950187983 +0000
+@@ -4,7 +4,7 @@
+ import { fileURLToPath } from 'node:url';
+ const game = fileURLToPath(new URL('..', import.meta.url));
+ const from = process.argv[2] || join(game, '..', 'soulslike-assets');
+-for (const f of ['characters/knight.glb', 'characters/boss.glb', 'characters/hits.json', 'arena/arena.glb', 'arena/sky.jpg', 'audio-ui/manifest.json', 'audio-ui/audio', 'audio-ui/ui']) {
++for (const f of ['characters/knight.glb', 'characters/boss.glb', 'characters/hits.json', 'arena/arena.glb', 'arena/sky.jpg', 'arena/tiles.jpg', 'arena/arena-look.js', 'arena/ruins', 'arena/schwellenring', 'audio-ui/manifest.json', 'audio-ui/audio', 'audio-ui/ui']) {
+   const src = join(from, f), dst = join(game, 'assets', f);
+   if (!existsSync(src)) { console.log('missing', f); continue; }
+   mkdirSync(dirname(dst), { recursive: true });
