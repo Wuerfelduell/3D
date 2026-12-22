@@ -27,7 +27,8 @@ const people={
  hester:{long:-.019,w:.935,jaw:.93,nose:.5,wing:.72,soft:1.1,brow:.15,slope:-.0024,thick:.72,open:1.06,iris:0x2f8d88,lips:.95,eye:1.32,blush:.5,gaunt:0,cheek:.85,chin:.65,corner:.0002,cols:40,mouth:.76,ear:.92,bare:1.77},
  // Case 3, at the canal docks.
  fenwick:{w:.955,jaw:.95,long:.002,nose:1.22,wing:1.08,hump:.5,cheek:1.4,gaunt:1.1,brow:1.3,slope:-.001,thick:1.5,lines:.9,open:.82,iris:0x5f7480,lips:.7,corner:-.0006,blush:.95,chin:1,age:.75,stubble:1.7,cols:40,bend:.0008,bare:1.776,shaggy:.55},
- miriam:{w:.94,jaw:.89,long:.001,nose:.9,wing:.84,hump:.15,cheek:1.3,gaunt:.65,brow:.45,slope:-.0006,thick:.72,lines:.4,open:.9,iris:0xa9c3cc,lips:.92,eye:1.1,corner:.0006,blush:.55,age:.42,cols:40,bare:1.772,chin:.9},
+ chorwaechter:{w:.98,jaw:.98,long:.002,nose:1.22,wing:1.15,hump:.6,cheek:1.35,gaunt:1.2,brow:1.4,slope:-.0004,thick:1.6,lines:1,open:.76,iris:0x6a7378,lips:.7,corner:-.0012,blush:.7,stubble:.5,age:.8,cols:32},
+ miriam:{w:.94,jaw:.89,long:.001,nose:.9,wing:.84,hump:.15,cheek:1.3,gaunt:.65,brow:.45,slope:-.0006,thick:.72,lines:.4,open:.9,iris:0xa9c3cc,lips:.92,eye:1.1,corner:.0006,blush:.55,age:.42,cols:34,bare:1.772,chin:.9},
  tobias:{w:1.0,jaw:1.07,long:.005,nose:1.14,wing:1.2,hump:.35,cheek:1.1,gaunt:.35,brow:1.35,slope:-.0012,thick:1.4,open:.82,iris:0x5c4530,lips:.95,corner:-.0008,blush:.9,stubble:.62,cols:40,bend:.0014,chin:1.15,ear:1.08},
  nate:{w:.96,jaw:.98,long:-.003,nose:.98,wing:1,hump:.1,cheek:1.2,gaunt:1.1,brow:.8,slope:-.0036,thick:1.1,open:.96,iris:0x7fc4c2,lips:.85,eye:1.1,corner:-.001,blush:0,cols:40,bare:1.768},
  zealot_a:{w:.92,jaw:.94,long:.006,nose:1.28,wing:.98,hump:.7,cheek:1.5,gaunt:1.7,brow:1.4,slope:.0006,thick:1.1,lines:.7,open:.68,iris:0x6d7f84,lips:.6,corner:-.001,blush:.3,stubble:.35,chin:1.2,cols:38,bend:-.001},
@@ -38,6 +39,8 @@ const people={
  maskenmacher:{w:.96,jaw:.95,long:.001,nose:1.02,wing:.95,hump:.15,brow:.85,slope:-.0008,thick:1.1,open:.9,iris:0x5a4a34,lips:.85,eye:1.05,corner:-.0004,blush:.8,gaunt:.55,cheek:1.15,cols:40,bare:1.77,stubble:.12},
  uhrmacherin:{w:.99,jaw:.9,long:-.006,nose:.98,wing:1,hump:.2,cheek:1.25,gaunt:.45,brow:.6,slope:.0006,thick:.85,lines:.8,open:.88,iris:0x4d7690,lips:.75,eye:1.08,corner:.0012,blush:1.15,age:.72,cols:40,bare:1.77},
  turmwaechter:{w:.9,jaw:.9,long:.009,nose:1.26,wing:1.05,hump:.65,cheek:1.65,gaunt:2,brow:1.25,slope:-.0032,thick:1.05,lines:1,open:.78,iris:0x6d7a6a,lips:.62,corner:-.0014,blush:.4,stubble:.35,chin:1.2,ear:1.15,age:.6,cols:40,bend:-.0012,bare:1.782},
+ crabb:{w:1.0,jaw:1.04,nose:1.12,wing:1.15,hump:.35,cheek:1.2,gaunt:.4,brow:1.1,slope:-.0016,thick:1.2,lines:.6,open:.92,iris:0x56684f,lips:.9,corner:-.0006,blush:1.9,stubble:.35,cols:28,chin:1.1},
+ lehrling:{long:-.012,w:1.02,jaw:.84,nose:.66,wing:.86,brow:.2,slope:-.0022,thick:.85,open:1.14,iris:0x5f6f4a,lips:.88,eye:1.22,blush:1.2,gaunt:0,cheek:.9,chin:.7,ear:1.2,freckles:40,cols:36},
  gaswerker:{w:1.05,jaw:1.1,nose:1.3,wing:1.35,hump:.4,cheek:1.3,gaunt:.5,brow:1.4,slope:-.001,thick:1.6,lines:1,open:.8,iris:0x5b6a70,lips:.75,corner:-.0006,blush:1.35,age:.65,cols:40,shaggy:.5,chin:1},
  astronom:{w:.97,jaw:.95,long:.006,nose:1.3,wing:1.1,hump:.6,cheek:1.5,gaunt:1.3,brow:1.6,slope:-.0004,thick:1.9,lines:1,open:.8,iris:0x7aa0b0,lips:.6,corner:-.0014,blush:.55,stubble:1.4,age:1,cols:40,bend:.0012,bare:1.782,shaggy:.9}
 };
@@ -306,12 +309,12 @@ const wigs={
   const from=c.pos.length/3,skull=(a,y,o)=>g.at(a,y,o);
   // Under layer, so nobody looks through between the locks.
   c.grid(10,20,(j,i,u)=>{const h=j/10,a=mix(1.5,tau-1.5,u),y=mix(1.72,1.21,h),r=mix(.092,.144,ramp(0,.5,h));return [r*sin(a)*(1+.05*h),y+.022*sin(i*2.3)*h,mix(.112,.128,h)*cos(a)-.012-.024*h+.006*sin(i*1.9+j)*h,.8]},shade(base,.45),false,true,(j,i)=>[i*.16,j*.06]);
-  for(let r=0;r<2;r++)for(let i=0;i<15;i++){const u=(i+.5*r)/14.5,a=mix(1.42,tau-1.42,u),s=sin(a),k=cos(a),K=min(k,-.55),l=1.05+.1*rnd()+.05*abs(s),o=1+.07*r,z=.012*r;
-   tress(c,[[-.008+.02*s,1.812,-.02],[...skull(a,1.788,.026+z)],[...skull(a,1.72,.034+z)],[.116*s*o,1.62,.124*mix(k,K,.4)*o-.018],[.138*s*o,1.5,.132*K*o-.036],[.15*s*o,1.38,.136*K*o-.04],[.15*s*o,1.25,.14*K*o-.034],[.14*s,l,.144*K-.024]],.0195,.0085,shade(base,tint()*(r?1.03:.9)),16,.017,u*5+r*1.2)}
+  for(let r=0;r<2;r++)for(let i=0;i<(p.bell?10:15);i++){const u=(i+.5*r)/(p.bell?9.5:14.5),a=mix(1.42,tau-1.42,u),s=sin(a),k=cos(a),K=min(k,-.55),l=1.05+.1*rnd()+.05*abs(s),o=1+.07*r,z=.012*r;
+   tress(c,[[-.008+.02*s,1.812,-.02],[...skull(a,1.788,.026+z)],[...skull(a,1.72,.034+z)],[.116*s*o,1.62,.124*mix(k,K,.4)*o-.018],[.138*s*o,1.5,.132*K*o-.036],[.15*s*o,1.38,.136*K*o-.04],[.15*s*o,1.25,.14*K*o-.034],[.14*s,l,.144*K-.024]],p.bell?.029:.0195,.0085,shade(base,tint()*(r?1.03:.9)),p.bell?11:16,.017,u*5+r*1.2)}
   // From the parting in an arch over the temples and forward over both shoulders.
-  for(const s of [-1,1])for(let r=0;r<2;r++)for(let i=0;i<8;i++){const h=i/7,o=.007*r+.003*rnd(),l=1.1+.13*rnd()+.04*h,d=.01*(rnd()-.5);
+  for(const s of [-1,1])for(let r=0;r<2;r++)for(let i=0;i<(p.bell?6:8);i++){const h=i/(p.bell?5:7),o=.007*r+.003*rnd(),l=1.1+.13*rnd()+.04*h,d=.01*(rnd()-.5);
    const P=[skull(-.09+s*(.02+.03*h),mix(1.774,1.808,h),.006),skull(s*mix(.32,.42,h)-.04*(1-h),mix(1.766,1.811,h),.02+o),skull(s*mix(.68,.9,h),mix(1.74,1.803,h),.028+o),skull(s*mix(1.02,1.34,h),mix(1.69,1.757,h),.028+o)];
-   tress(c,[...P,[s*(mix(.099,.114,h)+o),1.62,mix(.044,.024,h)+o],[s*(mix(.094,.132,h)+o),1.54,mix(.07,.064,h)+o],[s*(mix(.076,.122,h)+d),1.45,mix(.122,.112,h)+o],[s*(mix(.064,.116,h)+d),1.34,mix(.162,.13,h)+o],[s*(mix(.058,.108,h)+d),1.22,mix(.168,.146,h)+o],[s*(mix(.054,.1,h)+d),l,mix(.162,.146,h)+o]],.018,.0085,shade(base,tint()*(r?1.06:.9)),20,.017,h*1.8+s+r*1.1)}
+   tress(c,[...P,[s*(mix(.099,.114,h)+o),1.62,mix(.044,.024,h)+o],[s*(mix(.094,.132,h)+o),1.54,mix(.07,.064,h)+o],[s*(mix(.076,.122,h)+d),1.45,mix(.122,.112,h)+o],[s*(mix(.064,.116,h)+d),1.34,mix(.162,.13,h)+o],[s*(mix(.058,.108,h)+d),1.22,mix(.168,.146,h)+o],[s*(mix(.054,.1,h)+d),l,mix(.162,.146,h)+o]],p.bell?.024:.018,.0085,shade(base,tint()*(r?1.06:.9)),p.bell?14:20,.017,h*1.8+s+r*1.1)}
   for(const s of [-1,1])tress(c,[skull(s*.5,1.755,.02),[s*.073,1.735,.066],[s*.09,1.68,.064],[s*.084,1.62,.07],[s*.074,1.55,.084],[s*.06,1.45,.132]],.0062,.004,shade(base,1.12),11,.008,s*2);
   // Over a blanket the hair needs more room than over linen.
   if(p.wrapped)for(let i=from;i<c.pos.length/3;i++){const k=1-ramp(1.44,1.57,c.pos[i*3+1]),X=c.pos[i*3],Z=c.pos[i*3+2],d=Math.hypot(X,Z)||1;c.pos[i*3]+=X/d*.022*k;c.pos[i*3+2]+=Z/d*.036*k}
@@ -372,7 +375,7 @@ function hair(c,p,b,f,g){
  const crop=(rows,len,w,o=.007,from=1.2)=>{for(let r=p.helmet?1:0;r<rows;r++){const n=11;for(let i=0;i<n;i++){
   const a=mix(from,tau-from,(i+.5*(r%2))/(n-.5)),k=a>PI?a-tau:a,y=1.735-r*.034+.006*rnd(),e=max(line(k)-.004,y-len*(.8+.5*rnd()));
   lock([[k,y,o],[k+.03,mix(y,e,.5),o+.004],[k+.1*(rnd()-.5),e,o-.003]],w*(.85+.4*rnd()),tint(),.005,4)}}};
- const wig=harbourWigs(p.wig||p.id)||wigs[p.face||p.id];if(wig)return wig({c,p,b,f,g,base,rnd,tint,lock,crop});
+ const wig=harbourWigs(p.wig||p.id)||wigs[p.wig||p.face||p.id];if(wig)return wig({c,p,b,f,g,base,rnd,tint,lock,crop});
  if(p.id==='player'||p.id==='elias'){
   crop(3,.052,.0125);
   // A restless fringe under the peak and longer locks before the ears.
@@ -439,7 +442,7 @@ function glasses(c,p,b,f,g){
 
 function flatcap(c,p){
  // Eight panels gathered under a button, the crown sagging over the band.
- const hat=tweed(p.hat),dark=shade(hat,.55),kid=p.kid,patch=tweed(0x6d4632),size=kid?1.12:1.02;
+ const hat=tweed(p.hat),dark=shade(hat,.55),kid=p.kid,patch=tweed(0x6d4632),size=p.pail?1.27:kid?1.12:1.02;
  const back=kid?.02:0,tip=(x,y,z)=>[x,y+.004+(kid?.012:.004)-(kid?-.02:.1)*(z+.01)-.05*x,z-back*.6];
  c.grid(3,24,(j,i,u)=>{const a=tau*u,r=[.089,.0925,.0925,.09][j],y=[1.716,1.718,1.737,1.744][j];return [...tip(r*sin(a),y,r*1.13*cos(a)-.004),[.45,.6,.75,.6][j]]},dark);
  // Peak: curved down at the sides, stitched edge, dark underside.

@@ -31,7 +31,7 @@ sets.hester_awake={...sets.hester,trance:false,wrapped:true,grip:2,face:'hester'
 // Case 3, at the canal docks. dock: which pattern in cast-harbour.js. as: built like that person.
 Object.assign(sets,{
  fenwick:{dock:'fenwick',cut:'jacket',coat:0x402c2a,accent:0x523b36,pants:0x2b2829,vest:0x35332f,hair:0x91a1a7,beard:0x93a3a8,skin:0xdcb08c,scarf:0x1d1a20,stature:.972,bulk:.95,old:true,sides:28,crane:.014,sink:.012,nod:.04},
- miriam:{dock:'miriam',cut:'jacket',coat:0x5b646b,accent:0x6d777d,pants:0x3a3d44,vest:0x463834,hair:0xbcc2c4,skin:0xe6c3a4,lips:0xa35a4d,scarf:0xded6bf,stature:.95,lady:true,sides:30,grip:-1,crane:.004,sink:.006,nod:.01,slim:.8},
+ miriam:{dock:'miriam',cut:'jacket',coat:0x5b646b,accent:0x6d777d,pants:0x3a3d44,vest:0x463834,hair:0xbcc2c4,skin:0xe6c3a4,lips:0xa35a4d,scarf:0xded6bf,stature:.95,lady:true,sides:26,grip:-1,duet:'conductor',yields:2,crane:.004,sink:.006,nod:.01,slim:.8},
  tobias:{dock:'tobias',cut:'loose',coat:0x4a352b,accent:0x594236,pants:0x2d2c30,hair:0x4a3022,skin:0xc98f68,hat:0x4c5338,linen:0xb9ac8c,stature:1.01,bulk:1.15,knit:true,grip:-1,crane:.01,sink:.018,nod:.03},
  nate:{dock:'nate',cut:'loose',coat:0x3f5661,accent:0x4b6470,pants:0x30434c,hair:0x33464e,skin:0x9dbabc,linen:0x7f8f88,stature:.965,bulk:.93,ghost:true,crane:.02,sink:.022,nod:.12},
  zealot_a:{dock:'habit',cut:'habit',coat:0x33414f,accent:0x45576a,pants:0x22262e,hair:0x2c2320,skin:0xc9a184,hat:0x3f5062,stature:1.02,bulk:1,armed:true,hood:true,tool:'candlestick',candles:'three',yields:2,crane:.012,sink:.014,nod:.06},
@@ -48,7 +48,16 @@ Object.assign(sets,{
  uhrmacherin:{dock:'uhrmacherin',cut:'dress',coat:0x44352b,accent:0x5a4636,pants:0x3b2f2a,hair:0x73899a,skin:0xe0b184,shawl:0x4c4a38,stature:.885,lady:true,old:true,sides:28,crane:.024,sink:.018,nod:.08},
  turmwaechter:{dock:'turmwaechter',cut:'vest',coat:0x45312a,accent:0x55403a,pants:0x36322c,hair:0x6d7058,skin:0xcda37c,scarf:0x743a2c,sleeve:0x8d937c,stature:1.03,bulk:.84,old:true,slight:true,sides:28,longarm:1.07,crane:.026,sink:.02,nod:.08},
  gaswerker:{dock:'gaswerker',cut:'vest',coat:0x8b7352,accent:0x9b8462,pants:0x37322b,hair:0x9aa39c,skin:0xcf9c70,sleeve:0x8b7352,stature:.975,bulk:1.12,old:true,helm:true,sides:28,crane:.01,sink:.014,nod:.03},
+ // tool: a weapon of its own. cut and thrust: Crabb plays the villain with a real rapier.
+ crabb:{dock:'crabb',cut:'vest',coat:0x272a33,accent:0x3c404c,pants:0x3d3c2c,hair:0x241b19,skin:0xd99474,hat:0x5e3b22,sleeve:0xc9b993,cloak:0x5b3b24,stature:1.01,bulk:.99,sides:24,helm:true,masked:true,armed:true,tool:'rapier',yields:1,crane:.004,sink:.004,nod:.02},
+ lehrling:{dock:'lehrling',cut:'vest',coat:0x54483a,accent:0x66583f,pants:0x3b352f,hair:0x9a5a2c,skin:0xe9b68e,hat:0x565c49,sleeve:0xb5a482,stature:.765,kid:true,cap:true,pail:true,grip:1,sides:26,crane:.004,sink:.008,nod:.02},
  astronom:{dock:'astronom',cut:'great',coat:0x2b384c,accent:0x384a62,pants:0x2b2b33,hair:0xe4e0d2,beard:0xe6e2d4,skin:0xd8b092,stature:1.0,bulk:.97,old:true,sides:28,crane:.02,sink:.014,nod:.05}
+});
+
+ // Case 5, see cast-bells.js. duet: fights with both hands, by key poses.
+Object.assign(sets,{
+ miriam_bell:{...sets.miriam,dock:'miriam_bell',face:'miriam',wig:'hester',cut:'jacket',coat:0x474f3f,accent:0x5b6450,vest:0x3a2c2c,scarf:0xcfc6ac,bell:true,sides:26},
+ chorwaechter:{dock:'habit',cut:'habit',coat:0xa3a598,accent:0xa58a5c,mantle:0x7b5d3e,pants:0x37322c,hair:0x4d4138,beard:0x6f665a,skin:0xcf9f7c,hat:0x6a4d33,stature:1.0,bulk:1.04,old:true,stole:true,armed:true,tool:'bellstick',yields:2,crane:.012,sink:.016,nod:.05}
 });
 
 export const flesh=(p,k)=>{const q=shade(p.skin,k,.62,0,4);return {...q,g:q.g*.9,b:q.b*.78}};
@@ -382,8 +391,8 @@ export function outfit(c,p,b){
  torso(c,p,b,g);
  // Those of case 2 rest their arms in their own way, see parish().
  const own='crane' in p;
- for(const l of b.sides){(p.cut==='night'?barefoot:boots)(c,p,l,l.s,l.s*.096);if(!own)sleeve(c,p,b,l)}
- if(['night','cassock','habit'].includes(p.cut));else if(p.lady)gown(c,p,b);else{trousers(c,p,b);skirt(c,p,b,g)}
+ for(const l of b.sides){if(!p.bell)(p.cut==='night'?barefoot:boots)(c,p,l,l.s,l.s*.096);if(!own)sleeve(c,p,b,l)}
+ if(p.bell||['night','cassock','habit'].includes(p.cut));else if(p.lady)gown(c,p,b);else{trousers(c,p,b);skirt(c,p,b,g)}
  neckwear(c,p,b,g);
  if(p.cut==='great'&&!p.dock){great(c,p,b,g);satchel(c,b)}
  if(p.cut==='tunic'){tunic(c,p,b,g);epaulettes(c,p,b,p.edge);belt(c,p,b,g)}

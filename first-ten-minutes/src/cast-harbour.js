@@ -3,7 +3,8 @@
 import {PI,sin,cos,tau,abs,max,min,sqrt,exp,clamp,shade,brass,gilt,bronze,iron,pewter,coal,cloth,leather,tweed,bulb,mix,ramp,vec} from './cast-mesh.js';
 import {strap,button,strip,over,wrist,place,count,soil,grain,sleeve,hand,flesh,longskirts,epaulettes,belt,trail} from './cast-outfit.js';
 import {strand,whorl} from './cast-heads.js';
-import {north,northwear,northWigs} from './cast-north.js';
+import {rapier,north,northwear,northWigs} from './cast-north.js';
+import {bells,bellwear,bellWigs,bellstick,stole} from './cast-bells.js';
 
 const silk=cloth(0xd9ceb2),nut=leather(0x5c361f),umber=leather(0x3a2519),ink=cloth(0x17161b),lining=cloth(0x1f1a1c);
 
@@ -28,11 +29,11 @@ function miriam(c,p,b,g){
  c.body([[.795,.0045,.0045],[.806,.0095,.0095],[.85,.0105,.0105],[.885,.0075,.0075],[.893,.002,.002]].map(r=>[...r,z,x]),leather(0x7a4c2e),8);
  c.pipe([[x,.8,z,.0036],[x,.6,z,.0029],[x,.44,z,.0014]],.003,shade(0xe6d9b8,1,.4),5);
  sleeve(c,p,b,left);sleeveLace(c,left,lace);wrist(c,p,left);wrist(c,p,right);
- // The score lies against her, a few pages loose.
- c.bind(left.hand);const from=count(c);
+ // The score lies against her, a few pages loose. In a fight she lets it go.
+ c.bind(b.book);const from=count(c);
  for(const [t,s,o] of [[leather(0x3a3036),1,-.004],[cloth(0xd8c9a0),.95,.002],[cloth(0xcbb98d),.93,.006]]){const w=.17*s,h=.225*s;c.block(o*2,o*3,o,w,h,.003,t)}
  for(let k=0;k<6;k++)for(let l=0;l<3;l++)c.block(.012,.088-k*.029-l*.004+.018,.0082,.128,.0009,.0006,ink);
- for(let k=0;k<17;k++)c.ball(-.044+(k*.618%1)*.112,.1-(k%6)*.029+.004*sin(k*3),.009,.0032,.0024,.0008,ink,5,2);
+ for(let k=0;k<11;k++)c.block(-.044+(k*.618%1)*.112,.1-(k%6)*.029+.004*sin(k*3),.009,.0062,.0045,.0008,ink);
  place(c,from,[.197,.815,.05],[0,PI/2,PI/2+.1]);
  // High lace, a fall of silk, and the brooch with the eye.
  ruffle(c,b,lace,2,1.524);
@@ -166,7 +167,7 @@ function habit(c,p,b,g){
  // Cape over the shoulders with a scalloped, embroidered edge.
  c.bind(b.chest);
  const cape=(j,a,o=0)=>{const h=j/8,s=abs(sin(a)),k=cos(a),w=((1-2*abs(sin(a*6.5+.6))**.7)*.008+sin(a*15)*.002)*ramp(.25,1,h),q=over(p,h*(5.0+.7*max(0,-k)+.35*max(0,k)),a,.017+.02*h+w+o);return [...q,(1+w*22)*(j===0?.6:1),b.sides[sin(a)<0?0:1].arm.index,.5*ramp(.42,1,h)*s**3]};
- c.grid(8,46,(j,i,u)=>cape(j,u*tau),(j)=>j===8?p.edge:wool,true,true);
+ c.grid(8,46,(j,i,u)=>cape(j,u*tau),(j)=>j===8?p.edge:p.mantle?cloth(p.mantle):wool,true,true);
  c.grid(3,28,(j,i,u)=>{const q=cape(8-j,u*tau,-.009);q[3]*=.8;return q},dark,true,false);
  c.pipe(Array.from({length:47},(_,i)=>{const q=cape(7.35,i/46*tau,.003);return [q[0],q[1],q[2],.0024,1,q[4],q[5]]}),.0024,cord,3,false);
  const Y=p.lady?1.262:1.248;badge(c,b,Y,over(p,4.1,0,.052)[2],[-1,1].map(s=>Array.from({length:9},(_,i)=>{const t=i/8,q=over(p,mix(.5,4.85,t**1.1),s*mix(1.0,.03,t),.03+.022*t);return q.slice(0,3)})));
@@ -246,11 +247,12 @@ export function seat(c,b){
 }
 
 const wear={miriam,tobias,fenwick,patrol,habit,nate};
-export function harbour(c,p,b,g){(wear[p.dock]||north[p.dock])(c,p,b,g);trail(c,p)}
+export function harbour(c,p,b,g){(wear[p.dock]||north[p.dock]||bells[p.dock])(c,p,b,g);if(p.stole)stole(c,p,b,g);trail(c,p)}
 export function finishing(c,p,b){if(p.ghost)drown(c);if(p.seated)seat(c,b)}
 
 // ---- Weapons ------------------------------------------------------------------------
 export const tools={
+ rapier,bellstick,
  // A constable's truncheon: turned, blackened, with the crown on its band and a wrist strap.
  truncheon(c,p,b){
   const x=-.232,z=.015,wood=leather(0x5a3220),grip=leather(0x2b1912);c.bind(b.cane);
@@ -296,6 +298,7 @@ export function headwear(c,p,b,f,g){
  if(p.knit)knitted(c,p);
  if(p.hood)cowl(c,p,b);
  if(north[p.dock])northwear(c,p,b,f,g);
+ if(bells[p.dock])bellwear(c,p,b,f,g);
 }
 
 // ---- Hair -----------------------------------------------------------------------------
@@ -387,4 +390,4 @@ const under={
   for(let i=0;i<10;i++){const a=rnd()*tau;lock([[a,1.795,.006],[a+.2,1.806,.022],[a+.5,1.797,.026]],.015,tint(),.007,5)}
  }
 };
-export const harbourWigs=id=>under[id]||northWigs[id];
+export const harbourWigs=id=>under[id]||northWigs[id]||bellWigs[id];

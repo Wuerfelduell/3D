@@ -6,7 +6,7 @@ import {trim} from './cast-trim.js';
 import {finishing,wicks} from './cast-harbour.js';
 import {phialAt} from './cast-north.js';
 import {createFooting} from './footing.js';
-import {people5,moves5,sings5} from './people5.js';
+import {people5} from './people5.js';
 
 // The world owns heading and translation. Inside the mesh, distances and all
 // inverse-kinematic targets are in the same model space, independent of scale.
@@ -36,10 +36,10 @@ function makeBones(c,p){
  const lamp=j(sides[1].hand,.232,.839,.015,'gas lamp');
  // Things that keep their own balance: candle flames and a cap that changes places.
  const flames=(wicks[p.candles]||[]).map(([x,y])=>j(cane,-.232+x,y,.015,'flame'));
- const cap=p.dock==='patrol'?j(base,0,1.74,0,'cap'):null;
+ const cap=p.dock==='patrol'?j(base,0,1.74,0,'cap'):null,mask=p.masked?j(base,0,1.69,.1,'mask'):null;
  // Felix's book, his phial and the light in his glasses come and go.
- const own=p.duet?{book:j(sides[1].hand,.232,.839,.015,'prompt book'),lens:j(head,0,1.676,.09,'lenses'),phial:j(base,...phialAt,'phial')}:{};
- return {...own,flames,cap,waist,chest,head,pack,jaw,eyes,gaze,smile,brows,sides,cane,lamp,tails};
+ const own=p.duet==='conductor'?p.bell?{bell:j(base,0,1.0,0,'bronze')}:{book:j(sides[1].hand,.232,.839,.015,'score')}:p.tool==='bellstick'?{clapper:j(cane,-.232,.118,.167,'hand bell')}:p.duet?{book:j(sides[1].hand,.232,.839,.015,'prompt book'),lens:j(head,0,1.676,.09,'lenses'),phial:j(base,...phialAt,'phial')}:{};
+ return {...own,flames,cap,mask,waist,chest,head,pack,jaw,eyes,gaze,smile,brows,sides,cane,lamp,tails};
 }
 const down=vec(0,-1,0),E=new T.Euler();
 const scratch=Array.from({length:10},()=>vec());
@@ -88,7 +88,7 @@ const heal=[-.181,1.351,.25,-.46,-.19,.847];
 const temper={player:{slant:-.2},holt:{slant:-.5,smile:.25},marlowe:{slant:-.45,smile:-.1},greta:{slant:1,up:.25,smile:-.45,stoop:.6},kit:{slant:.1,up:.5,smile:.7},price:{slant:-.8,smile:-.5},
  ivy:{slant:.6,up:.15,smile:-.15},anselm:{slant:.65,smile:-.35,stoop:2.6},moll:{slant:-.3,smile:-.5,stoop:1.5,nerves:.5},agnes:{slant:.9,up:-.1,smile:-.1,stoop:6.4},hester:{slant:.3,up:.3},hester_awake:{slant:.95,up:.3,smile:-.2,stoop:1.2},
  fenwick:{slant:-.35,up:.1,smile:-.15,stoop:2.2},miriam:{slant:.35,up:.25,smile:.55},tobias:{slant:.55,smile:-.5,stoop:1.2},nate:{slant:1.2,up:.5,smile:-.6,stoop:3,nerves:.6},zealot_a:{slant:-.2,smile:-.3},zealot_b:{slant:.2,up:.3,smile:.1},rook_bare:{slant:.9,up:.1,smile:-.3},hester_bed:{slant:.95,up:.1,smile:-.1,stoop:2},
- souffleur:{slant:.8,up:.35,smile:-.2,nerves:.8,stoop:1.6},diva:{slant:-.1,up:.3,smile:-.15},maskenmacher:{slant:.1,smile:-.1,stoop:.4},uhrmacherin:{slant:-.2,up:.2,smile:.6,stoop:2.4},turmwaechter:{slant:.7,smile:-.4,stoop:3.4},gaswerker:{slant:.3,up:.2,smile:.1,stoop:1.2},astronom:{slant:-.2,up:.4,smile:-.25,stoop:2,nerves:.3},
+ souffleur:{slant:.8,up:.35,smile:-.2,nerves:.8,stoop:1.6},diva:{slant:-.1,up:.3,smile:-.15},maskenmacher:{slant:.1,smile:-.1,stoop:.4},uhrmacherin:{slant:-.2,up:.2,smile:.6,stoop:2.4},crabb:{slant:.25,up:.6,smile:.2,nerves:.4},lehrling:{slant:.3,up:.6,smile:.4},turmwaechter:{slant:.7,smile:-.4,stoop:3.4},gaswerker:{slant:.3,up:.2,smile:.1,stoop:1.2},astronom:{slant:-.2,up:.4,smile:-.25,stoop:2,nerves:.3},
  halloway:{slant:.75,up:.2,smile:-.5,nerves:1,stoop:1.6},elias:{slant:.8,smile:-.4,stoop:1.6},rook:{up:.2,smile:.2},pimm:{up:.4,smile:.4},barnaby:{slant:.4,stoop:1},pip:{up:.4,smile:.6}};
 for(const m of Object.values(temper))m.stoop??=0;
 // Gestures while talking. A hand: side (0 both), place, finger direction, turn.
@@ -120,6 +120,8 @@ const open=[.3,1.13,.33],talks={
  maskenmacher:[{hands:[[-1,[.24,1.24,.38],[.0,.2,1],.4],[1,[.27,1.12,.33],[.25,.1,1],1.25]],up:.4,s:-1},{hands:[[1,[.12,1.47,.235],[-.4,.85,-.1],0]],slant:.4,tilt:.05,s:1},{hands:[[0,[.3,1.2,.33],[.3,.35,.9],.9]],up:.8,s:-1}],
  uhrmacherin:[{hands:[[-1,[.16,1.29,.36],[-.15,.6,.8],0]],up:.5,smile:.3,s:-1},{hands:[[0,[.13,1.17,.36],[-.35,.1,.95],.2]],slant:-.5,s:1},{hands:[[1,[.32,1.14,.33],[.3,.1,1],1.25]],up:.7,smile:.4,tilt:-.05,s:1}],
  turmwaechter:[{hands:[[0,[.17,1.5,.25],[-.2,.9,-.4],.2]],slant:.6,up:.4},{hands:[[-1,[.36,1.08,.4],[.3,-.1,1],.9]],up:.6,s:-1},{hands:[[1,[.26,1.56,.42],[-.0,.95,.3],0]],up:.9,tilt:.06,s:1}],
+ crabb:[{hands:[[-1,[.5,1.2,.3],[.7,.35,.6],1.2]],up:.8,s:-1},{hands:[[1,[.16,1.33,.24],[-.8,.35,.1],1.2]],slant:.3,tilt:-.06,s:1},{hands:[[1,[.46,1.42,.24],[.55,.8,.25],1.1]],up:.9,smile:.4,s:1}],
+ lehrling:[{hands:[[-1,[.34,1.2,.3],[.3,.35,.9],1.2]],up:.8,s:-1},{hands:[[-1,[.12,1.45,.24],[-.35,.9,.1],.4]],up:.4,tilt:.07,s:-1},{hands:[[-1,[.4,1.38,.28],[.4,.75,.5],.4]],up:.9,smile:.5,s:-1}],
  gaswerker:[{hands:[[1,[.3,1.14,.34],[.25,.1,1],1.2]],up:.6,s:1},{hands:[[-1,[.2,1.02,.36],[-.1,-.7,.7],0]],slant:-.6,s:-1},{hands:[[-1,[.1,1.4,.27],[-.65,.65,-.05],.9]],slant:.4,tilt:.05,s:-1}],
  astronom:[{hands:[[-1,[.24,1.62,.34],[.0,.95,.3],0]],up:1,s:-1},{hands:[[0,[.3,1.2,.32],[.35,.4,.9],1.2]],up:.6,slant:.3},{hands:[[1,[.09,1.5,.24],[-.5,.8,-.1],0]],slant:-.5,tilt:-.06,s:1}],
  holt:[{hands:[[1,[.3,1.16,.33],[.25,.12,1],1.3]],up:.6,smile:.4,s:1},{hands:[[1,[.19,1.32,.36],[-.1,.5,1],0]],slant:-.4,s:1},{hands:[[1,[.17,1.05,.24],[-.85,-.1,.3],0]],smile:.3,s:1}]
@@ -143,7 +145,7 @@ const rests={
  astronom:{1:[[.15,1.21,.24],[-.8,.4,.0],1.3]}
 };
 // The choir carries its candles upright. Other weapons hang.
-const carries={zealot_a:[-.235,1.1,.31,.02,1,.13],zealot_b:[-.215,1.12,.3,.02,1,.12]};
+const carries={chorwaechter:[-.33,1.06,.28,-.3,1,.12],crabb:[-.3,.93,.2,-.22,-.62,.75],zealot_a:[-.235,1.1,.31,.02,1,.13],zealot_b:[-.215,1.12,.3,.02,1,.12]};
 // Blows of case 3 as key poses: from, to (progress), grip and direction as in
 // `attacks`, and how far the shoulders turn. All land between .52 and .68.
 const above=[[0,.35,[-.16,1.88,.06,.04,.72,-.68],-.2],[.36,.58,[-.13,1.43,.58,.1,-.2,.97],.28],[.58,.8,[-.07,1.0,.48,.12,-.86,.4],.34]];
@@ -154,7 +156,18 @@ const choir={attack:[right],chorus:[left,right,above],
  delay:[[[0,.14,[-.1,1.86,.13,.03,.86,-.5],-.12],[.34,.45,[-.1,1.93,.03,.03,.64,-.77],-.2],[.452,.575,[-.1,1.43,.6,.06,-.18,.98],.26],[.575,.76,[-.06,.98,.5,.08,-.88,.42],.34]]]};
 const watch={attack:[[[0,.35,[-.46,1.7,.02,-.62,.68,-.4],-.64],[.342,.58,[-.19,1.39,.58,.19,-.2,.96],.42],[.58,.8,[.17,1.08,.4,.84,-.4,.05],.84]],left,above],
  feint:[[[0,.1,[-.55,1.6,.0,-.7,.62,-.35],-.6],[.1,.17,[-.32,1.42,.43,-.3,.35,.88],.05],[.24,.4,[.22,1.5,.14,.72,.62,-.32],.78],[.415,.58,[-.16,1.3,.61,-.02,.0,1],-.12],[.58,.8,[-.58,1.2,.32,-.95,.02,.24],-.6]]]};
-const moves={zealot_a:choir,zealot_b:choir,rook_bare:watch,souffleur:{aria:[[],[]],whisper:[[]]},...moves5,chorwaechter:{...choir,...moves5.chorwaechter}};
+// Crabb fences: the point leads, the other arm keeps the balance. The grand
+// entrance starts with a bow and a flourish. ahead: how the body goes with it,
+// like the third list of Felix's poses.
+const fence={attack:[[[0,.34,[-.42,1.27,-.04,.12,.05,1],-.72],[.345,.55,[-.12,1.3,.7,.05,.02,1],.52],[.61,.82,[-.28,1.2,.42,.05,.2,1],.12]],
+  [[0,.34,[-.3,1.53,.13,.12,-.32,1],-.4],[.345,.55,[-.2,1.17,.7,.12,.06,1],.2],[.61,.82,[-.32,1.14,.42,.05,.25,1],.05]]],
+ finale:[[[0,.17,[-.62,.98,.14,-.93,-.3,.2],-.3],[.27,.36,[-.38,1.78,.12,.1,.98,.1],-.35],[.34,.43,[-.12,1.92,.02,.86,.42,-.3],-.1],[.42,.505,[-.44,1.44,-.1,.06,-.04,1],-.8],[.51,.57,[-.1,1.27,.72,.04,.02,1],.56],[.64,.84,[-.28,1.12,.44,.0,.05,1],.15]]]};
+const ahead={crabb:{attack:[[[0],[.36,[-.03,-.04,0,0,-.07,0]],[.54,[-.1,.16,0,-.12,.2,0]],[.68,[-.09,.14,0,-.1,.18,0]],[1]],[[0],[.36,[-.01,-.02,0,0,-.05,0]],[.54,[-.13,.22,0,-.18,.2,0]],[.68,[-.12,.2,0,-.16,.18,0]],[1]]],
+ finale:[[[0],[.13,[-.05,.72,0,.3,-.06,0]],[.25,[-.06,.8,0,.34,-.06,0]],[.36,[.02,-.12,0,-.16,-.02,.03]],[.5,[-.05,-.1,0,0,-.1,0]],[.565,[-.17,.24,0,-.2,.26,0]],[.72,[-.16,.22,0,-.18,.24,0]],[1]]]}};
+const course=Array(6);
+function going(keys,F){let i=0;while(i<keys.length-2&&keys[i+1][0]<=F)i++;const [a,b]=[keys[i],keys[i+1]],t=ramp(a[0],b[0],F);for(let e=0;e<6;e++)course[e]=mix(a[1]?.[e]||0,b[1]?.[e]||0,t);return course}
+const poised={attack:[[],[]],voices:[[],[],[],[]],toll:[[]]};
+const moves={miriam:poised,miriam_bell:poised,chorwaechter:choir,crabb:fence,zealot_a:choir,zealot_b:choir,rook_bare:watch,souffleur:{aria:[[],[]],whisper:[[]]}};
 // Felix fights with his voice and both hands. Key poses over the progress: right
 // hand, left hand (place, fingers, turn), then how far he stands higher, bends,
 // turns, tips his head, moves ahead, and stands on his toes. An eighth number
@@ -174,15 +187,34 @@ const fists={
  down:[[[0,,,,],[.35,[-.3,.95,.3,-.1,-.5,.8,.4],[.3,.98,.34,.1,-.1,1,.9],[0,.15,0,.1,0,0]],[.75,[-.15,.63,.27,.35,-.65,.6,.4],[.17,.6,.28,-.3,-.6,.7,.4],[-.06,.22,.05,.25,0,0]],[1,[-.13,.6,.25,.45,-.65,.55,.4],[.15,.57,.27,-.4,-.6,.65,.4],[-.1,.3,.08,.3,-.02,0]]]]
 };
 fists.ready=[fists.ready];fists.hurt=[fists.hurt];
-for(const parts of Object.values(fists))for(const keys of parts)for(const k of keys)if(!k[1])k.splice(1,3,...fists.ready[0][0].slice(1));
+// Miriam conducts: the baton in the right hand, the left one open. In the bell
+// she sinks into the bronze when she is beaten.
+const beat0=[[-.1,1.23,.8,.05,-.1,1,.4],[.44,1.12,-.02,.5,-.2,.6,1],[-.05,.2,.4,-.1,.14,0]],beat1=[[-.2,1.12,.8,-.06,.02,1,.4],[.42,1.3,.0,.5,.3,.5,1],[-.06,.22,.12,-.12,.14,0]];
+const voice0=[[-.4,1.3,.05,-.2,.7,.4,.4],[.06,1.3,.76,-.1,.75,.65,.2],[-.02,.14,-.42,-.08,.1,0]],voice1=[[-.06,1.26,.8,.08,-.1,1,.4],[.4,1.25,.06,.4,.5,.5,.6],[-.04,.16,.4,-.08,.12,0]],voice2=[[-.42,1.45,.04,-.3,.85,.1,.4],[.0,1.1,.74,-.2,.55,.8,.3],[-.06,.22,-.44,-.1,.12,0]],voice3=[[-.12,1.05,.74,.05,-.5,.85,.4],[.6,1.5,.12,.75,.55,.2,.5],[-.09,.3,.3,-.05,.14,0]];
+const rocking=[[.1,1.03,.3,.86,.3,.3,1.1],[.02,1.13,.3,-.9,.28,.2,1.5],[-.02,.1,0,.26,0,0]],raised=[[-.2,2.0,.14,.16,1,.0,.4],[.2,2.0,.14,-.16,1,.0,.3],[.03,-.2,0,-.4,-.02,.06]],fallen5=[[-.32,.98,.46,-.05,-.75,.65,.4],[.32,.98,.46,.05,-.75,.65,.3],[-.13,.42,0,.3,.06,0]];
+const batons={
+ ready:[[[0,[-.24,1.2,.36,.12,.5,.85,.4],[.33,1.12,.32,.15,.25,1,.8],[0,.02,0,0,0,0]]]],
+ hurt:[[[0,[-.34,1.1,.28,-.3,.1,.9,.4],[.1,1.38,.31,-.5,.8,.2,1.2],[-.03,-.06,-.2,.1,-.05,0]]]],
+ attack:[[[0],[.33,[-.44,1.62,.05,-.12,.85,-.35,.4],[.24,1.24,.42,-.1,.5,.9,.8],[.01,-.06,-.42,-.06,-.04,.01]],[.48,[-.46,1.66,-.02,-.12,.75,-.5,.4],[.22,1.26,.43,-.1,.5,.9,.8],[.01,-.1,-.5,-.08,-.06,.015]],[.56,...beat0],[.7,...beat0],[1]],
+  [[0,...beat0],[.34,[.06,1.5,.34,-.35,.8,.3,.4],[.45,1.15,.1,.4,.1,.8,.9],[0,-.04,.42,-.06,-.03,.01]],[.48,[.08,1.54,.32,-.45,.8,.15,.4],[.46,1.15,.06,.4,.1,.8,.9],[0,-.07,.5,-.08,-.05,.015]],[.56,...beat1],[.7,...beat1],[1]]],
+ voices:[[[0],[.4,[-.3,1.24,.3,.0,.6,.7,.4],[.3,1.42,.14,-.2,1,.1,.6],[0,-.06,.34,-.06,-.04,0]],[.56,...voice0],[.7,...voice0],[1]],[[0,...voice0],[.4,[-.42,1.5,.02,-.1,.85,.1,.4],[.2,1.3,.4,.1,.7,.6,.4],[0,-.05,-.36,-.06,-.04,0]],[.56,...voice1],[.7,...voice1],[1]],[[0,...voice1],[.4,[-.32,1.32,.26,-.1,.8,.5,.4],[.34,1.3,.1,0,1,.2,.6],[0,-.05,.36,-.06,-.04,0]],[.56,...voice2],[.7,...voice2],[1]],[[0,...voice2],[.4,[-.24,1.82,.06,-.05,.9,-.3,.4],[.2,1.5,.36,-.1,.9,.3,.4],[.02,-.14,-.1,-.2,-.05,.03]],[.56,...voice3],[.7,...voice3],[1]]],
+ song:[[[0],[.12,...rocking],[.88,...rocking],[1]]],
+ toll:[[[0],[.2,[-.52,1.28,.26,-.5,.35,.7,.4],[.52,1.28,.26,.5,.35,.7,.3],[-.02,.05,0,.05,0,0]],[.45,...raised],[.5,[-.19,2.04,.08,.12,1,-.1,.4],[.19,2.04,.08,-.12,1,-.1,.3],[.04,-.25,0,-.46,-.04,.07]],[.565,...fallen5],[.74,...fallen5],[1]]],
+ mask:[[[0],[.26,[-.3,1.08,.26,.0,.3,1,.4],[.1,1.78,.23,-.42,.9,.05,1.5,.9],[-.01,.06,0,.1,0,0]],[.6,[-.3,1.06,.26,.0,.3,1,.4],[.07,1.5,.26,-.5,.8,.1,1.5,.9],[-.01,.02,-.1,-.06,0,0]],[.8,[-.3,1.1,.28,.0,.4,1,.4],[.36,1.34,.34,.3,.7,.6,.6],[0,-.06,-.12,-.12,0,0]],[1]]],
+ open:[[[0],[.14,[-.3,.98,.36,-.1,-.4,.8,.4],[.1,1.44,.28,-.5,.8,.1,1.2,1],[-.1,.4,0,.28,0,0]],[.86,[-.3,.96,.36,-.1,-.4,.8,.4],[.1,1.42,.28,-.5,.8,.1,1.2,1],[-.12,.44,0,.32,0,0]],[1]]],
+ down:fists.down
+};
+const bellpoem={...batons,down:[[[0],[.4,[-.3,1.0,.3,-.1,-.4,.8,.4],[.3,1.0,.34,.1,-.2,1,.9],[0,.2,0,.15,0,0]],[1,[-.27,.86,.36,-.1,-.6,.6,.4],[.25,.86,.38,-.1,-.6,.7,.5],[-.02,.62,.12,.45,.05,0]]]]};
+const scoreOf=p=>p.duet==='conductor'?p.bell?bellpoem:batons:fists;
+for(const set of [fists,batons,bellpoem])for(const parts of Object.values(set))for(const keys of parts)for(const k of keys)if(!k[1])k.splice(1,3,...set.ready[0][0].slice(1));
 const played=[Array(8),Array(8),Array(6)];
-function perform(action,variant,F){
+function perform(fists,action,variant,F){
  const parts=fists[action]||fists.ready,keys=parts[min(abs(variant),parts.length-1)];let i=0;while(i<keys.length-2&&keys[i+1][0]<=F)i++;
  const a=keys[i],b=keys[i+1]||a,t=a===b?0:ramp(a[0],b[0],F);
  for(let n=0;n<3;n++)for(let e=0;e<played[n].length;e++)played[n][e]=mix(a[n+1][e]||0,b[n+1][e]||0,t);
  return played;
 }
-const ward=[-.2,1.315,.41,.96,.2,.12],spent=[-.34,.79,.34,-.12,-.98,.16],beaten={1:[-.3,.63,.37,-.05,-1,.1],2:[-.34,.5,.33,-.2,-.5,.84]};
+const ward=[-.2,1.315,.41,.96,.2,.12],spent=[-.34,.79,.34,-.12,-.98,.16],beaten={rapier:[-.36,.6,.33,-.62,-.5,.6],1:[-.3,.63,.37,-.05,-1,.1],2:[-.34,.5,.33,-.2,-.5,.84]};
 const sample=(values,other,t)=>{for(let i=0;i<6;i++)values[i]=mix(values[i],other[i],t)};
 function rig(c,p,b,mesh,id,name=id){
  const phase=(Object.keys(sets).indexOf(id)+1)*1.972,arts=moves[name]||moves[id],hold=carries[id]||rest,resting=rests[id]||{};
@@ -199,12 +231,13 @@ function rig(c,p,b,mesh,id,name=id){
  if(p.longarm)for(const l of b.sides){l.elbow.position.y*=p.longarm;l.hand.position.y*=p.longarm}
  const weapon=p.armed?b.cane:p.duet?b.sides[0].hand:null;
  const weaponTip=weapon?new T.Object3D():null;
- if(weaponTip){weaponTip.position.y=p.duet?-.16:p.hero?-.863:p.tool?p.tool==='truncheon'?-.63:-.65:-.726;weapon.add(weaponTip)}
+ if(weaponTip){weaponTip.position.y=p.duet?p.duet==='conductor'?-.4:-.16:p.hero?-.863:p.tool?({truncheon:-.63,rapier:-.86}[p.tool]||-.65):-.726;weapon.add(weaponTip)}
  // Shoulders sit closer than the pattern pieces were cut.
  for(const l of b.sides)l.arm.position.x-=l.s*(p.lady?.048:p.kid?.03:.02);
 
+ const twohanded=['candlestick','bellstick'].includes(p.tool);
  const values=[...rest],mind=temper[id]||temper[p.id]||{};
- let gripped=0,wound=0,yielding=0,sat=0,knelt=0,sung=0,capped=0,kindle=0,walk=0,speech=0,look=0,stance=0;
+ let gripped=0,wound=0,yielding=0,sat=0,knelt=0,sung=0,capped=0,masked=1,kindle=0,walk=0,speech=0,look=0,stance=0;
  // Springs carry everything that hangs, lags or recovers.
  const springs={};
  const spring=(k,target,stiff,damp,dt)=>{
@@ -266,15 +299,15 @@ function rig(c,p,b,mesh,id,name=id){
  const [SX,SZ]=[mesh.scale.x,mesh.scale.z];
  let walking=0,strode=false,loose=0,lastFall=0;
  // A change of action starts from the pose on screen and lets go of it quickly.
- const legs=new Set(b.sides.flatMap(l=>[l.thigh,l.knee,l.foot])),joints=[b.waist,b.chest,...c.bones.filter(o=>![c.bones[0],b.waist,b.chest,b.cap,b.phial,b.lens,b.book,...b.flames].includes(o))],shown=joints.map(b=>({q:b.quaternion.clone(),p:b.position.clone()})),drift=joints.map(()=>({q:Q(),p:vec()}));
+ const legs=new Set(b.sides.flatMap(l=>[l.thigh,l.knee,l.foot])),joints=[b.waist,b.chest,...c.bones.filter(o=>![c.bones[0],b.waist,b.chest,b.cap,b.mask,b.phial,b.lens,b.book,b.bell,b.clapper,...b.flames].includes(o))],shown=joints.map(b=>({q:b.quaternion.clone(),p:b.position.clone()})),drift=joints.map(()=>({q:Q(),p:vec()}));
  const still=Q(),turnQ=Q();
  let lastKey='',lastProgress=0,age=9,span=.2,flipShown=0,flipDrift=0,hits=0,talkAge=0;
  const hash=n=>{const v=sin(n*127.1+phase*31.7)*43758.5453;return v-Math.floor(v)};
  function update(dt=1/60,state={}){
    const {action='idle',progress=0,variant=0,speed=0,look:turn=0,time=0,stride:given=0,talk=false,flinch=0,pose=p.seated?'sit':''}=state;
    const art=arts?.[action],hit=!!art||action==='attack'||action==='heavy'||action==='lunge',strokes=art&&art[abs(variant)%art.length];
-   const ready=hit||['ready','hurt','heal','parry','dodge','roll','down','victory','guard','open'].includes(action)||!!p.duet&&action in fists;
-   const part=p.duet?perform(action,variant,clamp(progress)):null;
+   const ready=hit||['ready','hurt','heal','parry','dodge','roll','down','victory','guard','open'].includes(action)||!!p.duet&&action in scoreOf(p);
+   const part=p.duet?perform(scoreOf(p),action,variant,clamp(progress)):null;
    const vMove=action==='walk'||action==='run';
    const delta=clamp(dt,0,.1);
    const follow=k=>delta?1-Math.exp(-delta*k):1,ease=follow(15);
@@ -301,11 +334,13 @@ function rig(c,p,b,mesh,id,name=id){
    const t=time+phase,F=clamp(progress);
    // Lasting poses: on a seat, on both knees, singing.
    sat=mix(sat,pose==='sit'?1:0,follow(8));knelt=mix(knelt,pose==='kneel'?1:0,follow(6));sung=mix(sung,pose==='sing'?1:0,follow(4));
+   // One long note, sung or hummed with closed eyes.
+   const hum=action==='song'?ramp(0,.1,F)*(1-ramp(.9,1,F)):0,singing=p.duet?0:hum;
    const yielded=yielding=action==='down'&&p.yields?ramp(0,.73,F):pose==='kneel'&&delta&&knelt<.96?yielding:mix(yielding,0,follow(7)),knees=max(knelt,yielded),single=p.yields===1&&!knelt,laid=max(sat,knelt);
    // A blow that is held or feigned keeps the body loaded until it is meant.
-   const G=action==='delay'||action==='feint'?F<.42?.29*ramp(0,.13,F):mix(.29,.58,clamp((F-.42)/.16))+max(0,F-.58):F;
+   const G=action==='delay'||action==='feint'||action==='finale'?F<.42?.29*ramp(0,.13,F):mix(.29,.58,clamp((F-.42)/.16))+max(0,F-.58):F;
    const warding=action==='guard'?F:0,gasp=action==='open'?ramp(0,.14,F)*(1-ramp(.86,1,F)):0;
-   const walkMix=ramp(0,.29,walk),run=ramp(.43,.92,walk);
+   const walkMix=p.bell?0:ramp(0,.29,walk),run=p.bell?0:ramp(.43,.92,walk);
    const step=sin(stride)*walkMix,late=sin(stride-.32)*walkMix;
    const breath=sin(t*2.15)*(1+.8*stance),sway=sin(t*1.163)*.75+.25*sin(t*.47);
    // Walking lifts the body over the standing leg, running throws it between steps.
@@ -354,8 +389,8 @@ function rig(c,p,b,mesh,id,name=id){
    const stress=voice*sin(t*4.1)*(.6+.4*sin(t*1.7));
 
    let height=.942+bounce-.034*walkMix-.024*run-.069*stance-.205*dodge-.052*hurtW-.109*examining-.41*knock-.4*tuck-low-.035*load-.03*drive-.03*jolt-.013*pulse-.012*abs(leg)-.03*gasp;
-   const bodily=part?part[2].map(v=>v*stance):[0,0,0,0,0,0],toes=bodily[5];height+=toes;
-   if(sat)height=mix(height,(p.lady?.5:.46)/p.stature+.105,sat);if(knees)height=mix(height,single?.56:.52,knees);height+=bodily[0];
+   const bodily=part?part[2].map(v=>v*stance):strokes&&ahead[id]?going(ahead[id][action][abs(variant)%art.length],F):[0,0,0,0,0,0],toes=bodily[5];height+=toes;
+   if(sat)height=mix(height,(p.lady?.5:.46)/p.stature+.105,sat);if(knees)height=mix(height,p.bell?.7:single?.56:.52,knees);height+=bodily[0];
    const lift=cos(stride)*walkMix;
 
    // Feet first. Three ways to move them: walking, standing and stepping where
@@ -363,10 +398,10 @@ function rig(c,p,b,mesh,id,name=id){
    const carried=action==='roll'||action==='dodge'||action==='down'&&F>.12||pose==='sit'||pose==='kneel',r0=xform.position,cy=cos(xform.rotation.y),sy=sin(xform.rotation.y);
    const v=way.real?way.v:wish*4.1,braking=way.real&&v<2.4&&way.pushX*way.side+way.pushZ*way.ahead<-4*v*v/max(v,.6);
    const goes=!hit&&!hurtW&&!carried&&action!=='hurt'&&!braking&&v>(walking?.3:.55)&&(v>2.1||abs(way.turn)<5);
-   const wide=stance*(1-.75*walkMix),toe=b.sides.map(l=>.102*l.s*(1-.5*walkMix)+.173*l.s*wide+.139*l.s*knock);
-   const strideIn=hit?ramp(.24,.5,G)*(1-ramp(.76,.98,G)):0;
+   const narrow=p.duet==='conductor'?.2:1,wide=stance*(1-.75*walkMix)*narrow,toe=b.sides.map(l=>.102*l.s*(1-.5*walkMix)+.173*l.s*wide+.139*l.s*knock);
+   const strideIn=hit?ramp(.24,.5,G)*(1-ramp(.76,.98,G))*narrow:0;
    b.sides.forEach((l,i)=>{
-    const s=l.s,h=homes[i],x=s*((p.lady?.108:.134)+.07*wide),z=s*.05+wide*(-s*.202)+(s<0?(.09+.06*lunge)*strideIn-.03*load:0);
+    const s=l.s,h=homes[i],x=s*((p.lady?.108:.134)+.07*wide),z=s*.05+wide*(-s*.202)+(s<0?(.09+.06*lunge+(p.tool==='rapier'?.27:0))*strideIn-.03*load:0);
     h.x=r0.x+x*SX*cy+z*SZ*sy;h.z=r0.z-x*SX*sy+z*SZ*cy;h.yaw=xform.rotation.y+toe[i];
    });
    const hop=action==='dodge'?sin(PI*clamp((F-.2)/.5)):0,sink=height-.3;
@@ -381,7 +416,7 @@ function rig(c,p,b,mesh,id,name=id){
     }
     if(!goes&&strode||loose>.5&&loosen<=.5)b.sides.forEach((l,i)=>{const q=soles[i];const oc=cos(was.yaw),os=sin(was.yaw);footing.place(i,was.x+q.x*SX*oc+q.z*SZ*os,was.z-q.x*SX*os+q.z*SZ*oc,was.yaw+q.yaw,q.lift);walking=0});
     strode=goes;loose=loosen;walking=goes?min(1,walking+delta/.2):0;
-    const push=action==='delay'||action==='feint'?.4:.2;if(hit&&F>=push&&lastProgress<push){const rate=(F-lastProgress)/delta;footing.step(0,clamp(.3/max(rate,.2),.12,.34))}
+    const push=action==='delay'||action==='feint'||action==='finale'?.4:.2;if(hit&&F>=push&&lastProgress<push){const rate=(F-lastProgress)/delta;footing.step(0,clamp(.3/max(rate,.2),.12,.34))}
     footing.update(delta,homes,way.side*cy+way.ahead*sy,-way.side*sy+way.ahead*cy);
    }
    const pull=ramp(0,1,walking),beatNow=Math.floor((way.phase+PI*way.share*way.sign)/PI);
@@ -404,7 +439,7 @@ function rig(c,p,b,mesh,id,name=id){
      lift=mix(lift,.13*kick,loose);pitch=mix(pitch,.35*kick-.62*knock,loose);
      if(sat){x=mix(x,s*(p.lady?.085:.15),sat);z=mix(z,.37+.03*s,sat);yaw=mix(yaw,s*(p.lady?.04:.2),sat)}
      const down=s>0&&single?0:knees;
-     if(down){x=mix(x,s*.125,down);z=mix(z,-.42,down);yaw=mix(yaw,-s*.06,down);pitch=mix(pitch,1.42,down)}else if(knees){x=mix(x,s*.17,knees);z=mix(z,.27,knees);pitch=mix(pitch,0,knees)}
+     if(down){x=mix(x,s*.125,down);z=mix(z,narrow<1?-.27:-.42,down);yaw=mix(yaw,-s*.06,down);pitch=mix(pitch,1.42,down)}else if(knees){x=mix(x,s*.17,knees);z=mix(z,.27,knees);pitch=mix(pitch,0,knees)}
     }
     if(toes)pitch+=toes*7.5*(1-knees);
     q.x=x;q.z=z;q.yaw=yaw;q.lift=lift;q.pitch=pitch;
@@ -412,8 +447,8 @@ function rig(c,p,b,mesh,id,name=id){
     if(knees&&!(s>0&&single))q.y=mix(q.y,.09,knees*loose);
     if(!tuck&&!knees&&!sat)reachable=min(reachable,q.y+3*lift+sqrt(max(.1,.822**2-(x-s*.096)**2-z*z))+.019);
    });
-   midX=clamp(midX*.55,-.1,.1);midZ=clamp(midZ*.55,-.14,.14);
-   if(!knock&&!tuck)height=min(height,reachable);
+   midX=p.bell?0:clamp(midX*.55,-.1,.1);midZ=p.bell?0:clamp(midZ*.55,-.14,.14);
+   if(!knock&&!tuck&&!p.bell)height=min(height,reachable);
    b.waist.position.set((p.armed?.007:.019)*sway*(1-walkMix)+.017*lift*(1-.5*run)+.117*dodge*side+.018*load+.03*leg+midX,height+.05*hop,.011+.022*walkMix+.014*pulse+midZ+.09*lunge-.222*knock-.05*load+.07*drive-.045*jolt);
    if(sat||knees){b.waist.position.z+=-.02*sat-.03*knees}
    const song=sung*sin(time*1.05),gasps=gasp*sin(time*7.5);
@@ -423,14 +458,14 @@ function rig(c,p,b,mesh,id,name=id){
    b.chest.rotation.set(.013+.012*breath+.121*run+.21*examining+.19*attackLean-.08*load+.33*dodge-.272*hurtW-.219*knock+1.02*tuck+low*1.6+.035*stress+.75*leanZ-.26*jolt+.035*(mind.stoop||0)+.5*gasp+.05*gasps+(p.dock==='patrol'?.42:.1)*sat+(single?.3:.2)*knees-.05*sung,
      -.235*late+.021*sway+.17*look+.2*wander-.386*stance+.87*twist+.34*parry-.37*dodge*side+.141*knock+.3*jolt*hitSide+.05*show*(act?.s||1),
      -.013*sway-.045*lift-.32*dodge*side+.091*hurtW+.044*attackLean+.02*speech*sin(t*1.3)+.045*song-.75*leanX+.1*jolt*hitSide+.05*leg,'YXZ');
-   b.chest.rotation.x+=.8*bodily[1];b.chest.rotation.y+=.65*bodily[2];
+   b.chest.rotation.x+=.8*bodily[1]-.13*singing;if(p.duet&&hum){b.chest.rotation.z+=.085*hum*sin(time*1.7);b.chest.rotation.y+=.1*hum*sin(time*1.7+.4)}b.chest.rotation.y+=.65*bodily[2];
    settle(1,b.chest);cq.copy(wq).multiply(b.chest.quaternion);
    // The head stays level and arrives a little after the shoulders.
    const nod=voice*(.045*sin(t*5.1)+.03*sin(t*2.3))+speech*(1-voice)*.05*max(0,sin(t*1.9))**6;
    const whip=spring('whip',jolt,95,9,delta),turnHead=spring('head',clamp(way.turn*.09,-.35,.35)*(1-stance*.6),60,12,delta);
    b.head.rotation.set(.018*cos(t*2.152)+nod-.15*run+.19*examining-.146*hurtW-.126*dodge+.42*knock+.62*tuck+.052*stance+.032*(p.warden?1:0)-.55*leanZ+.2*jolt-.42*whip-bounce*.9-.1*attackLean+.1*gasp+(p.dock==='patrol'?.3:.12)*sat+(single?.18:.42)*knees-.1*sung-.12*(p.dock==='habit'?load:0),
      look*.798+wander*.75+.122*late-.65*twist+.127*stance+.05*sin(t*.718)*(1-.6*speech)+.05*speech*sin(t*1.45)*sin(t*.61)+turnHead-.3*whip*hitSide,.018*sway-.02*lift+.187*dodge*side+.045*speech*sin(1.31*t+line)+.5*leanX+(act?.tilt||0)*show-.03*song,'YXZ');
-   b.head.rotation.x+=bodily[3];b.head.rotation.y-=.7*bodily[2];
+   b.head.rotation.x+=bodily[3]-.34*singing;if(p.duet&&hum)b.head.rotation.z+=.1*hum*sin(time*1.7);b.head.rotation.y-=.7*bodily[2];
 
    // Faces: brows, eyes and the corners of the mouth.
    const bother=mind.nerves||0,think=sin(t*.83)*sin(t*.37+1);
@@ -440,13 +475,13 @@ function rig(c,p,b,mesh,id,name=id){
    b.brows.forEach((o,i)=>{const s=i?1:-1;o.position.y=browY+.0026*up+(i?.0009:-.0009)*think;o.rotation.z=-s*(.13*slant)});
    const smile=spring('smile',(mind.smile||0)*(1-.5*stance)+(act?.smile||0)*show-.9*pain-.4*effort,60,14,delta);
    b.smile.position.y=smileY+.0024*smile;b.smile.scale.x=1+.05*smile+voice*(.09*sin(t*6.7)-.05);
-   b.jaw.rotation.x=(.014+.118*syllable)*voice+.13*hurtW+.1*clamp(jolt)+.055*phaseLean*(action==='heavy'||action==='lunge'?1.6:1)+.02*run*(1+breath)+.12*gasp*(1+.4*sin(time*7.5))+sung*(.115+.07*sin(time*2.1)+.035*sin(time*3.3))+(action==='chorus'||sings5.has(action)?.17*ramp(.05,.3,F)*(1-ramp(.7,1,F)):0);
-   if(part&&stance>.1){const cry={aria:.13,choir:.2,high:.27,whisper:.05}[action];if(cry)b.jaw.rotation.x+=cry*ramp(.47,.55,F)*(1-ramp(.72,.95,F))+(action==='high'?.1*ramp(.14,.26,F)*(1-ramp(.72,.95,F)):0)}
+   b.jaw.rotation.x=(.014+.118*syllable)*voice+.13*hurtW+.1*clamp(jolt)+.055*phaseLean*(action==='heavy'||action==='lunge'?1.6:1)+.02*run*(1+breath)+.12*gasp*(1+.4*sin(time*7.5))+sung*(.115+.07*sin(time*2.1)+.035*sin(time*3.3))+.2*singing*(1+.12*sin(time*11))+(action==='chorus'?.17*ramp(.05,.3,F)*(1-ramp(.7,1,F)):0);
+   if(part&&stance>.1){const cry={aria:.13,choir:.2,high:.27,whisper:.05,voices:.17,toll:.22}[action];if(cry)b.jaw.rotation.x+=cry*ramp(.47,.55,F)*(1-ramp(.72,.95,F))+(action==='high'?.1*ramp(.14,.26,F)*(1-ramp(.72,.95,F)):0)}
    if(p.mute)b.jaw.rotation.x=0;
    // Blinks come irregularly, sometimes twice, and often with a turn of the head.
    const rhythm=mind.nerves?1.9:3.3,beat=Math.floor(t/rhythm),since=t-(beat+.15+.7*hash(beat))*rhythm,double=hash(beat+50)>.74?1-ramp(0,.075,abs(since-.24)):0;
    const blink=max(1-ramp(.015,.085,abs(since)),double);
-   b.eyes.scale.y=max(.034,(1-.17*effort-.3*pain+.05*up-.05*smile)*(1-blink)-.932*knock-.42*sung*(1-blink)-.35*sat*(p.dock?1:.3)*(1-blink)-.3*knees);
+   b.eyes.scale.y=max(.034,(1-.17*effort-.3*pain+.05*up-.05*smile)*(1-blink)-.932*knock-.42*sung*(1-blink)-.93*hum*(1-blink)*(p.duet?1:.8)-.35*sat*(p.dock?1:.3)*(1-blink)-.3*knees);
    const glance=Math.floor(t*(.55+bother*.7)),dart=(hash(glance+7)-.5)*(speech?1.1+bother*1.6:1.5)*(hash(glance+90)>(speech?.62-bother*.35:.4)?1:.12);
    b.gaze.position.x=spring('gaze',.0021*clamp(dart+turnHead*2.5,-1,1),420,34,delta);b.gaze.position.y=.0006*sin(glance*2.3)-.0008*examining;
    b.pack.rotation.set(.043+spring('packX',.05*abs(step)+.033*sway+.15*run*(1+.5*cos(2*stride))+way.pushZ*.02,85,7,delta),.022*step,spring('packZ',.06*step-way.turn*.05+way.pushX*.012,85,7,delta));
@@ -468,8 +503,9 @@ function rig(c,p,b,mesh,id,name=id){
    if(knock)sample(values,fallen,knock);
    if(hurtW)sample(values,hurt,hurtW);
    if(healing)sample(values,heal,healing);
-   if(warding)sample(values,ward,warding);if(gasp)sample(values,spent,gasp);if(knees)sample(values,beaten[p.yields]||beaten[2],knees);
+   if(warding)sample(values,ward,warding);if(gasp)sample(values,p.tool==='rapier'?beaten.rapier:spent,gasp);if(knees)sample(values,beaten[p.tool]||beaten[p.yields]||beaten[2],knees);
    b.cane.scale.setScalar(max(.001,1-ramp(.1,.5,laid)));
+   if(singing)sample(values,[-.6,1.16,.2,-.42,.88,.2],singing);
    if(dodge)sample(values,[-.43,1.06,.47,-.909,.21,.328],dodge);
    if(!hit){values[1]-=.05*jolt;values[2]-=.07*jolt}
    for(const l of b.sides){
@@ -540,6 +576,12 @@ function rig(c,p,b,mesh,id,name=id){
        dest.x+=.07*stance;dest.z+=.05*stance;
        aq.setFromUnitVectors(down,f.set(-s*.3,.8,.5).normalize());armQ.slerp(aq,stance*(1-knock));
      }
+     // A fencer's free arm stands high behind him and drops as he lunges.
+     if(p.tool==='rapier'&&!activeHand&&stance){
+       const k=stance*(1-knock)*(1-gasp),l=hit?ramp(.4,.55,F)*(1-ramp(.72,.95,F)):0,low=action==='finale'?ramp(.02,.15,F)*(1-ramp(.27,.42,F)):0;
+       f.set(mix(.47,.62,l),mix(1.47,1.2,l)+.01*breath,mix(-.08,-.24,l));if(low)f.lerp(g.set(.12,1.02,.44),low);dest.lerp(f,k);
+       f.set(mix(.25,.9,l),mix(1,-.05,l),mix(.1,-.5,l));if(low)f.lerp(g.set(-.75,-.1,.35),low);armQ.slerp(aq.setFromUnitVectors(down,f.normalize()),k);
+     }
      // Free hands of case 3 rest on rope, score or badge, or help with the weapon.
      const easy=!activeHand&&resting[s];
      if(easy){
@@ -547,9 +589,10 @@ function rig(c,p,b,mesh,id,name=id){
        f.set(s*to[0],to[1]+bounce+.006*breath+(p.lamp?.012*sin(t*.9):0),to[2]+.004*breath);dest.lerp(f,k);
        aq.setFromUnitVectors(down,f.set(s*fingers[0],fingers[1],fingers[2]).normalize()).multiply(bq.setFromAxisAngle(down,s*roll));armQ.slerp(aq,k);
      }
+     if(singing&&!activeHand){dest.lerp(f.set(.6,1.3+.02*sin(time*1.4),.24),singing);armQ.slerp(aq.setFromUnitVectors(down,f.set(.8,.35,.45).normalize()).multiply(bq.setFromAxisAngle(down,1.5)),singing)}
      // Both hands of the prompter, the left one with the phial.
      if(part){
-       const a=part[s<0?0:1],k=s<0?stance:max(stance,ramp(0,.4,kindle));
+       const a=part[s<0?0:1],k=s<0||p.duet!==true?stance:max(stance,ramp(0,.4,kindle));
        f.set(a[0],a[1]+.008*breath,a[2]);
        if(a[7]){g.copy(f).sub(axis.set(0,1.077,0)).applyQuaternion(cq);g.add(axis.copy(b.chest.position).applyQuaternion(wq)).add(b.waist.position);f.lerp(g,a[7])}
        else f.y+=.012*sway*(1-knees);
@@ -561,7 +604,7 @@ function rig(c,p,b,mesh,id,name=id){
        if(warding){f.set(values[0],values[1],values[2]).addScaledVector(q,.47);dest.lerp(f,warding);armQ.slerp(aq.setFromUnitVectors(down,q).multiply(bq.setFromAxisAngle(down,2.6)),warding)}
        else if(gasp){dest.lerp(f.set(.2,.74,.36),gasp);armQ.slerp(aq.setFromUnitVectors(down,f.set(-.25,-.75,.6).normalize()),gasp)}
        else if(yielded){dest.lerp(single?f.set(.17,.66,.3):f.set(.12,.62,.3),yielded);armQ.slerp(aq.setFromUnitVectors(down,f.set(-.35,-.6,.7).normalize()),yielded)}
-       else if(p.tool==='candlestick'){f.set(values[0],values[1],values[2]).addScaledVector(q,-.105);const k=gripped=mix(gripped,(1-ramp(.5,.66,f.distanceTo(o)))*ramp(0,.2,G)*(1-ramp(.85,1,F)),follow(16));dest.lerp(f,k);armQ.slerp(aq.setFromUnitVectors(down,q),k)}
+       else if(twohanded&&!singing){f.set(values[0],values[1],values[2]).addScaledVector(q,-.105);const k=gripped=mix(gripped,(1-ramp(.5,.66,f.distanceTo(o)))*ramp(0,.2,G)*(1-ramp(.85,1,F)),follow(16));dest.lerp(f,k);armQ.slerp(aq.setFromUnitVectors(down,q),k)}
      }
      // On a seat or on the knees the hands go with the body.
      if(laid&&!p.wrapped&&!p.scribe&&!p.duet){
@@ -596,7 +639,7 @@ function rig(c,p,b,mesh,id,name=id){
      const bent=p.id==='price'&&own&&!(p.lamp&&s>0)?1-.75*(mine?show:0):0;
      // Overhead the elbow points outward, so the arm never snaps over.
      const over=ramp(1.4,1.72,dest.y);
-     if(p.tool==='candlestick'&&s>0){
+     if(twohanded&&s>0){
        // The free hand follows the grip, but never through its own shoulder
        // and never faster than a wrist can turn.
        if(delta&&palm.known){f.subVectors(dest,freeAt);dest.copy(freeAt).add(f.clampLength(0,delta*5.5))}freeAt.copy(dest);
@@ -604,11 +647,12 @@ function rig(c,p,b,mesh,id,name=id){
        if(delta&&palm.known){palm.rotateTowards(armQ,delta*16);armQ.copy(palm)}else{palm.copy(armQ);palm.known=true}
      }
      if(part&&!part[s<0?0:1][7]){f.subVectors(dest,o);f.z=max(f.z,-.12+.3*(1-ramp(.12,.3,abs(f.x))));const near=f.length();if(near<.27)f.multiplyScalar(.27/near);dest.copy(o).add(f)}
-     limbs(cq,l.arm,l.elbow,l.hand,dest,f.set(s*mix(mix(.289,.95,bent),1.25,over),mix(-.73,-.3,over),mix(mix(-1,-.45,bent),.15,over)).lerp(p.duet?axis.set(s*1.15,-.65,-.3):elbowOut,p.duet?stance:s>0&&p.tool==='candlestick'?gripped:0),armQ,p.tool||p.duet||p.longarm?grips[s<0?1:2]:null,delta?1-Math.exp(-delta*7):1);
+     limbs(cq,l.arm,l.elbow,l.hand,dest,f.set(s*mix(mix(.289,.95,bent),1.25,over),mix(-.73,-.3,over),mix(mix(-1,-.45,bent),.15,over)).lerp(p.duet?axis.set(s*1.15,-.65,-.3):elbowOut,p.duet?stance:s>0&&p.tool==='rapier'?stance:s>0&&twohanded?gripped:0),armQ,p.tool||p.duet||p.longarm?grips[s<0?1:2]:null,delta?1-Math.exp(-delta*7):1);
      if(activeHand)b.flames.forEach(torch=>upright(torch,armQ));
+     if(activeHand&&b.clapper)rel(b.clapper,armQ,spin(rq,1.5*lean.x+.05*sin(t*2.3),0,1.5*lean.z+.06*sin(t*1.9)));
      if(activeHand){
         b.cane.rotation.set(0,0,0);
-     }else if(p.hero||p.lamp&&s>0){
+     }else if(p.hero||(p.lamp||p.pail)&&s>0){
         // The lantern is a pendulum: it hangs back, overtakes and settles.
         const swingX=spring('lampX',-.3*armPhase+.22*run*cos(stride)-.29*phaseLean-.156*dodge+clamp(way.pushZ*.05,-.5,.6)+.5*jolt,42,3.6,delta);
         const swingZ=spring('lampZ',.12*step-.249*dodge*side-clamp(way.pushX*.045,-.45,.45)+way.turn*.05,42,3.6,delta);
@@ -618,7 +662,9 @@ function rig(c,p,b,mesh,id,name=id){
    }
    joints.forEach((o,i)=>{if(i>1&&!legs.has(o))settle(i,o)});
    if(b.cap)headgear();
-   if(b.phial)prompter(action,F);
+   if(b.mask)unmask(action,F);
+   if(b.phial)prompter(action,F);else if(b.book)b.book.scale.setScalar(max(.001,1-ramp(.02,.4,stance)));
+   if(b.bell)toll(delta,bodily,hurtW,knees);
    if(renewed)flipDrift=Math.atan2(sin(flipShown-flip),cos(flipShown-flip));
    flip+=flipDrift*fade;
    flipShown=flip;lastKey=key;lastProgress=progress;
@@ -638,7 +684,7 @@ function rig(c,p,b,mesh,id,name=id){
  let doused=0;
  function breeze(dt,state){
   flameTime=state.time||0;doused=state.action==='down'?clamp(state.progress||0):0;
-  if(!b.flames.length)return;
+  if(!b.flames.length&&!b.clapper)return;
   trace(b.cane,seen,chainQ);seen.add(xform.position);if(dt){chain.subVectors(seen,blown).divideScalar(dt);const k=1-Math.exp(-dt*22);lean.x=mix(lean.x,clamp(-chain.z*.28,-1.2,1.2),k);lean.z=mix(lean.z,clamp(chain.x*.28,-1.2,1.2),k)}else lean.set(0,0,0);blown.copy(seen);
  }
  // The cap travels between the left hand and the head.
@@ -647,6 +693,19 @@ function rig(c,p,b,mesh,id,name=id){
   trace(b.sides[1].hand,capAt,capQ);capAt.add(worn.set(-.055,-.085,.045).applyQuaternion(capQ));capQ.multiply(held);
   trace(b.head,capTo,capToQ);capTo.add(worn.set(0,.203,0).multiply(b.head.scale).applyQuaternion(capToQ));
   const k=ramp(0,1,capped);b.cap.position.lerpVectors(capAt,capTo,k);b.cap.position.z+=.12*sin(PI*k);b.cap.quaternion.copy(capQ).slerp(capToQ,k);b.cap.scale.copy(b.head.scale);
+ }
+ // The mask sits on the face or hangs in the left hand. Beaten, he takes it off.
+ const faceAt=vec(0,1.69-1.537,.1),dangling=Q().setFromEuler(new T.Euler(.25,1.5,.1,'YXZ'));
+ function unmask(action,F){
+  const k=ramp(0,1,masked*(1-(action==='down'?ramp(.3,.75,F):0)));
+  trace(b.sides[1].hand,capAt,capQ);capAt.add(worn.set(-.03,-.115,.055).applyQuaternion(capQ));capQ.multiply(dangling);
+  trace(b.head,capTo,capToQ);capTo.add(worn.copy(faceAt).multiply(b.head.scale).applyQuaternion(capToQ));
+  b.mask.position.lerpVectors(capAt,capTo,k);b.mask.position.z+=.16*sin(PI*k);b.mask.quaternion.copy(capQ).slerp(capToQ,k);b.mask.scale.copy(b.head.scale);
+ }
+ // The bell stands by itself. It leans after her when she glides and swings with her blows.
+ function toll(dt,bodily,pain,sunk){
+  const x=spring('bellX',clamp(-way.ahead*.075-.16*bodily[1]+.05*pain+.012*sin(flameTime*1.1),-.24,.24),38,3.2,dt),z=spring('bellZ',clamp(way.side*.075+.1*bodily[2],-.22,.22)+.012*sin(flameTime*.9),38,3.2,dt);
+  b.bell.position.set(b.waist.position.x*(1-sunk),1+.42*Math.hypot(sin(x),sin(z)),b.waist.position.z*(1-sunk)+.02);b.bell.rotation.set(x,.12*b.waist.rotation.y,z,'YXZ');
  }
  // Book and phial take turns. When he goes down the phial drops and rolls away.
  const inHand=vec(),handQ=Q();
@@ -660,7 +719,7 @@ function rig(c,p,b,mesh,id,name=id){
  }
  const browY=b.brows[0].position.y,smileY=b.smile.position.y;
  update(0);
- return {root:xform,update,get step(){return (way.falls+footing.landed+.5)*PI},lantern,weapon,weaponTip,...(b.cap?{cap(k){capped=clamp(k)}}:{}),...(p.duet?{glow(k){kindle=clamp(k);mesh.material.userData.glow.value=kindle}}:{}),...(p.ghost?{fade(k){mesh.material.userData.fade.value=clamp(k);mesh.visible=k>.004}}:{}),dispose(){mesh.skeleton.dispose();mesh.geometry.dispose()}};
+ return {root:xform,update,get step(){return (way.falls+footing.landed+.5)*PI},lantern,weapon,weaponTip,...(b.cap?{cap(k){capped=clamp(k)}}:{}),...(b.mask?{mask(k){masked=clamp(k)}}:{}),...(p.duet===true||p.bell?{glow(k){kindle=clamp(k);mesh.material.userData.glow.value=kindle}}:{}),...(p.ghost?{fade(k){mesh.material.userData.fade.value=clamp(k);mesh.visible=k>.004}}:{}),dispose(){mesh.skeleton.dispose();mesh.geometry.dispose()}};
 }
 let borrowed;
 export function createActor(id='player',whole=false){
@@ -672,6 +731,6 @@ export function createActor(id='player',whole=false){
  outfit(c,p,b);
  visage(c,p,b);
  props(c,p,b);finishing(c,p,b);
- const mesh=c.finish(p.ghost,p.duet);if(!whole)trim(like,mesh.geometry);
- return rig(c,p,b,mesh,like,id);
+ const mesh=c.finish(p.ghost,p.duet===true||!!p.bell);if(!whole)trim(id,mesh.geometry);
+ return rig(c,p,b,mesh,id);
 }

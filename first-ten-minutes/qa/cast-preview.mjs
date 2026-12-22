@@ -32,7 +32,7 @@ function draw(poses,mode='full'){
  const spacing=mode==='head'?.4:mode==='torso'?.915:1.174;
  camera.position.set(0,focus+(mode==='full'?.28:.06),dist);camera.lookAt(0,focus,0);
  poses.forEach(([id,angle,action,progress,extra],i)=>{
-    const actor=actors[id+i]??=createActor(id);actor.cap?.(['idle',undefined].includes(action)?0:1);actor.glow?.(extra?.glow||0);
+    const actor=actors[id+i]??=createActor(id);actor.cap?.(['idle',undefined].includes(action)?0:1);actor.glow?.(extra?.glow||0);actor.mask?.(extra?.mask??1);
     const {root}=actor;
     const s=root.children[0].scale.y;const gap=id==='hound'||poses.some(p=>p[0]==='hound')?2:1;
     if(actor.lantern&&!actor.lantern.children.length)actor.lantern.add(new T.PointLight(0xff8a30,.113,1.3));
@@ -93,6 +93,15 @@ try{
    northheads1:[[['souffleur',.35],['diva',-.3],['maskenmacher',.3]],'head'],
    northheads2:[[['uhrmacherin',.35],['turmwaechter',-.35],['gaswerker',-.35]],'head'],
    northheads3:[[['astronom',.3],['astronom',2.4],['diva',2.4]],'head'],
+   north5:[[['crabb',.35],['crabb',2.7],['crabb',-.4,'idle',0,{mask:0}],['lehrling',-.3],['lehrling',2.7]]],
+   northheads4:[[['crabb',.35],['crabb',-.3,'idle',0,{mask:0}],['lehrling',-.3]],'head'],
+   crabb1:[[['crabb',1.1,'ready'],['crabb',1.1,'attack',.34],['crabb',1.1,'attack',.58],['crabb',1.1,'attack',.34,{variant:1}],['crabb',1.1,'attack',.58,{variant:1}]]],
+   crabb2:[[['crabb',1.1,'finale',.2],['crabb',1.1,'finale',.36],['crabb',1.1,'finale',.5],['crabb',1.1,'finale',.58],['crabb',.5,'down',1]]],
+   bells1:[[['miriam_bell',.35,'idle',0,{glow:1}],['miriam_bell',2.7,'idle',0,{glow:1}],['chorwaechter',.3],['chorwaechter',2.8]]],
+   bellheads1:[[['miriam_bell',.35,'idle',0,{glow:1}],['chorwaechter',-.3]],'head'],
+   bells2:[[['miriam',.6,'attack',.48],['miriam',.6,'attack',.58],['miriam',.6,'attack',.48,{variant:1}],['miriam',.6,'attack',.58,{variant:1}],['miriam',.3,'song',.5]]],
+   bells3:[[['miriam',.6,'voices',.58],['miriam',.6,'voices',.58,{variant:1}],['miriam',.6,'voices',.58,{variant:2}],['miriam',.6,'voices',.58,{variant:3}],['miriam',.3,'mask',.4]]],
+   bells4:[[['miriam_bell',.4,'toll',.48,{glow:1}],['miriam_bell',.4,'toll',.58,{glow:1}],['miriam_bell',.4,'down',1],['chorwaechter',.4,'song',.5],['chorwaechter',.8,'attack',.58]]],
    felix1:[[['souffleur',1.3,'ready',0,{glow:1}],['souffleur',1.3,'aria',.49,{glow:1}],['souffleur',1.3,'aria',.58,{glow:1}],['souffleur',1.3,'aria',.49,{variant:1,glow:1}],['souffleur',1.3,'aria',.58,{variant:1,glow:1}]]],
    felix2:[[['souffleur',.4,'choir',.45,{glow:1}],['souffleur',.4,'choir',.58,{glow:1}],['souffleur',.4,'choir',.34,{variant:1,glow:1}],['souffleur',.8,'high',.42,{glow:1}],['souffleur',.8,'high',.6,{glow:1}]]],
    felix3:[[['souffleur',1.3,'whisper',.45,{glow:1}],['souffleur',1.3,'whisper',.58,{glow:1}],['souffleur',.4,'open',.5,{glow:1}],['souffleur',.4,'hurt',.18,{glow:1}],['souffleur',.4,'down',1,{glow:.3}]]],

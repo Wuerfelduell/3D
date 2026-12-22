@@ -5,9 +5,9 @@ import {createActor} from '../src/cast.js';
 
 const ids=['player','holt','marlowe','pimm','greta','pip','rook','barnaby','ivy','anselm','moll','agnes','hester','hester_awake',
  'fenwick','hester_bed','miriam','tobias','nate','zealot_a','zealot_b','rook_bare','price_lamp',
- 'souffleur','diva','maskenmacher','uhrmacherin','turmwaechter','gaswerker','astronom'];
-const choir=['zealot_a','zealot_b'],armed=[...choir,'rook_bare'];
-const strikes={zealot_a:['attack','chorus','delay'],zealot_b:['attack','chorus','delay'],rook_bare:['attack','feint']};
+ 'souffleur','diva','maskenmacher','uhrmacherin','turmwaechter','gaswerker','astronom','crabb','lehrling','miriam_bell','chorwaechter'];
+const choir=['zealot_a','zealot_b'],armed=[...choir,'rook_bare','crabb','chorwaechter'];
+const strikes={zealot_a:['attack','chorus','delay'],zealot_b:['attack','chorus','delay'],rook_bare:['attack','feint'],crabb:['attack','finale'],chorwaechter:['attack','delay']};
 const full=['idle','talk','walk','run','ready','heavy','parry','attack','lunge','hurt','heal','down','dodge','inspect','victory'];
 const vec=()=>new T.Vector3();
 for(const id of ids)test('Articulated actor · '+id,()=>{
@@ -54,7 +54,7 @@ for(const id of ids)test('Articulated actor · '+id,()=>{
     }
    }
  }
- if(strikes[id])for(const action of strikes[id])for(const variant of action==='delay'||action==='feint'?[0]:[0,1,2]){
+ if(strikes[id])for(const action of strikes[id])for(const variant of action==='delay'||action==='feint'||action==='finale'?[0]:[0,1,2]){
   let reach=0;
   for(let progress=.52;progress<=.68;progress+=.01){pose(action,progress,variant);reach=Math.max(reach,actor.weaponTip.getWorldPosition(vec()).z)}
   assert.ok(reach>1.05&&reach<1.79,id+' '+action+variant+' reach '+reach);
@@ -66,6 +66,13 @@ for(const id of ids)test('Articulated actor · '+id,()=>{
   for(const [bone,action,variant] of [[right,'aria',0],[left,'aria',1],[right,'whisper',0]])assert.ok(ahead(bone,action,.6,variant)-ahead(bone,action,.45,variant)>.3,action+variant);
   pose('high',.42);assert.ok(left.getWorldPosition(vec()).y>1.55,'phial held high');
   for(const action of ['aria','choir','high','whisper','open','down'])for(let k=0;k<=12;k++)pose(action,k/12,k%4);
+ }
+ // Miriam reaches out with the baton, and with the open hand in between.
+ if(id==='miriam'||id==='miriam_bell'){
+  const hands=mesh.skeleton.bones.filter(b=>b.name==='fist'),ahead=(b,a,q,v)=>{pose(a,q,v);return b.getWorldPosition(vec()).z};
+  for(const [n,action,variant] of [[0,'attack',0],[0,'attack',1],[1,'voices',0],[0,'voices',1],[1,'voices',2]])assert.ok(ahead(hands[n],action,.58,variant)-ahead(hands[n],action,.42,variant)>.25,action+variant);
+  pose('toll',.48);assert.ok(hands.every(h=>h.getWorldPosition(vec()).y>1.6),'both arms up');
+  for(const action of ['attack','voices','toll','song','mask','open','down'])for(let k=0;k<=12;k++)pose(action,k/12,k%4);
  }
  for(const lasting of ['sit','kneel','sing']){
   actor.update(0,{time:2,pose:lasting});actor.root.updateMatrixWorld(true);mesh.skeleton.update();
