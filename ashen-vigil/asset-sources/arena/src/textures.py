@@ -1,7 +1,7 @@
-"""Procedural tiling textures (numpy + pillow). Run: python textures.py [size]"""
+"""Procedural tiling textures (numpy + pillow). Run: python textures.py tiles|sky"""
 import numpy as np, os, sys
 from PIL import Image
-OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','tex')
+OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
 def fnoise(n,beta=1.8,seed=0,lo=1,hi=1e9,aniso=(1,1)):
     """Tileable fractal noise by spectral filtering, zero mean, unit std."""
     r=np.random.default_rng(seed); f=np.fft.rfft2(r.standard_normal((n,n)).astype(np.float32))
@@ -25,10 +25,6 @@ def blocks(n,size,rows,wmin,wmax,seed,warp):
         dx=np.minimum(x-e[i],e[i+1]-x); D[m]=np.minimum(dx,np.minimum(fy[m],rh-fy[m]))
         I[m]=base+i; U[m]=(x-e[i])/(e[i+1]-e[i])-.5; base+=k
     return D,I,U,fy/rh-.5,base
-def normal(h,size,strength=1):
-    n=h.shape[0]; px=size/n
-    dx=(np.roll(h,-1,1)-np.roll(h,1,1))/(2*px)*strength; dy=(np.roll(h,-1,0)-np.roll(h,1,0))/(2*px)*strength
-    l=np.sqrt(dx*dx+dy*dy+1); return np.stack([-dx/l,dy/l,1/l],-1)*.5+.5
 def save(name,a,q=91):
     a=np.clip(a*255+.5,0,255).astype(np.uint8); Image.fromarray(a).save(os.path.join(OUT,name),quality=q,subsampling=0)
 def col(base,*layers):
@@ -48,20 +44,16 @@ def stone(prefix,n,size,rows,wmin,wmax,seed,gap,floor):
     tone=r.normal(0,1,k)[I]; lift=r.uniform(-1,1,k)[I]; tx=r.normal(0,1,k)[I]; ty=r.normal(0,1,k)[I]
     edge=ss(gap*.4,gap*.4+(.03 if floor else .035)*(1+.35*np.clip(mid,-1,1.5)),D)
     chips=ss(1.1,1.9,mid)*(1-ss(.02,.12,D))
-    h=edge*.018+edge*(lift*.004+(U*tx+V*ty)*(.006 if floor else .008)+mid*.0011+fine*.00022)-chips*.008-cr*.006+(1-edge)*(fine*.0008+mid*.0012)
+    h=edge*(.026 if floor else .018)+edge*(lift*.004+(U*tx+V*ty)*(.011 if floor else .008)+mid*.0011+fine*.00022)-chips*.008-cr*.006+(1-edge)*(fine*.0008+mid*.0012)
     cav=np.clip(cavity(h,n,40)/.008,-1,1)
     if floor:
-        wet=ss(-.1,.9,big*.75+(-lift)*.35-cav*.5)
         c=col((.235,.232,.236),((.33,.315,.29),ss(-.5,2,tone)),((.15,.155,.17),ss(.2,2,-tone)),((.1,.1,.095),(1-edge)*.85),((.16,.17,.10),(1-edge)*ss(.2,1.5,mid)*.6),((.07,.07,.07),cr*.8))
-        c*=(1+.10*mid+.06*fine+.18*cav)[...,None]; c*=(1-.42*wet)[...,None]
-        ro=np.clip(.66+.05*mid+.05*fine-.1*cav,.4,.95); ro=ro*(1-wet)+(.10+.025*np.abs(fine)+.12*(1-edge))*wet
+        c*=(1+.10*mid+.06*fine+.18*cav)[...,None]
     else:
-        streak=fnoise(n,1.3,seed+7,2,120,(1,.12)) if False else fnoise(n,1.3,seed+7,2,120,(.25,3))
+        streak=fnoise(n,1.3,seed+7,2,120,(.25,3))
         c=col((.45,.425,.385),((.57,.53,.455),ss(-.4,2,tone)),((.34,.33,.32),ss(.1,2,-tone)),((.15,.145,.135),(1-edge)*.8),((.2,.215,.13),ss(.5,2,big+.4*mid)*.5),((.17,.165,.16),ss(.3,2,streak)*.55),((.1,.1,.1),cr*.8))
         c*=(1+.11*mid+.07*fine+.22*cav)[...,None]
-        ro=np.clip(.82+.05*mid+.04*fine-.25*ss(.5,2,streak)*.8,.38,1)
-    save(prefix+'_color.jpg',np.clip(c,0,1)**.76); save(prefix+'_normal.jpg',normal(h,size,1.0 if floor else 1.05),93)
-    save(prefix+'_orm.jpg',np.stack([np.ones_like(ro),ro,np.zeros_like(ro)],-1),88)
+    return pack(h,size,c)
 
 def trim(n=1024,size=2.5,seed=400):
     big=fnoise(n,1.8,seed,1,10); mid=fnoise(n,1.4,seed+1,6,150); fine=fnoise(n,.6,seed+2,60)
@@ -70,8 +62,23 @@ def trim(n=1024,size=2.5,seed=400):
     h=mid*.0014+fine*.00022-pits*.0028-cr*.005; cav=np.clip(cavity(h,n,40)/.004,-1,1)
     c=col((.47,.445,.40),((.60,.555,.475),ss(-.3,2,big)),((.23,.23,.235),ss(-.2,2,streak)*.7),((.2,.22,.13),ss(.7,2.2,mid*.6-big)*.55),((.13,.13,.13),np.maximum(pits*.6,cr*.8)))
     c*=(1+.08*mid+.07*fine+.18*cav)[...,None]
-    ro=np.clip(.78+.06*mid+.04*fine-.28*ss(.4,2,streak),.35,1)
-    save('trim_color.jpg',np.clip(c,0,1)**.8); save('trim_normal.jpg',normal(h,size,1.0),93); save('trim_orm.jpg',np.stack([np.ones_like(ro),ro,ro*0],-1),88)
+    return pack(h,size,c)
+
+def grain(n=1024,size=1.0,seed=700):
+    """Fine lengthwise grain for metal, wood, bark and cloth."""
+    long=fnoise(n,1.1,seed,4,300,(1,.10)); mid=fnoise(n,1.3,seed+1,4,120); fine=fnoise(n,.5,seed+2,60)
+    h=long*.00035+mid*.0003+fine*.00004; c=col((.5,.5,.5),((.25,.25,.25),ss(.4,2,-long)*.6),((.72,.72,.72),ss(.6,2,mid)*.5)); return pack(h,size,c*(1+.05*fine)[...,None])
+
+def pack(h,size,c):
+    """One tile in one picture, so a pixel needs a single texture read:
+    red and green are the slope of the surface along u and v, blue is the brightness (square root, average .5)."""
+    n=h.shape[0]; px=size/n; dx=(np.roll(h,-1,1)-np.roll(h,1,1))/(2*px); dy=(np.roll(h,-1,0)-np.roll(h,1,0))/(2*px)
+    l=np.sqrt(dx*dx+dy*dy+1); b=np.sqrt(np.clip(c,0,1)@np.array([.3,.6,.1],np.float32)); b*=.5/b.mean()
+    return np.stack([-dx/l*.5+.5,-dy/l*.5+.5,b],-1)
+def tiles():
+    """The four layers of tiles.jpg from top to bottom: wall, trim, floor, grain."""
+    L=[stone('wall',1024,3.0,8,.5,1.0,200,.010,False),trim(),stone('floor',1024,4.0,8,.45,1.1,100,.016,True),grain()]
+    save('tiles.jpg',np.concatenate(L),92)
 
 def sky(w=2048,seed=900):
     hh=w//2; yy,xx=np.mgrid[0:hh,0:w].astype(np.float32); u=(xx+.5)/w; v=1-(yy+.5)/hh
@@ -95,10 +102,8 @@ def sky(w=2048,seed=900):
     disc=1-ss(.036,.039,ang); tex=.86+.1*samp(N2,d[...,0]*1.5,d[...,1]*1.5)
     c=c*(1-disc[...,None])+np.array([1,.97,.9])*(disc*tex*(1-.35*cl))[...,None]
     c=np.where(d[...,1:2]<0,c*np.exp(d[...,1:2]*4),c)
-    Image.fromarray(np.clip(np.clip(c,0,1)**(1/2.2)*255+r.random((hh,w,1)),0,255).astype(np.uint8)).save(os.path.join(OUT,'..','sky.jpg'),quality=93,subsampling=0)
+    Image.fromarray(np.clip(np.clip(c,0,1)**(1/2.2)*255+r.random((hh,w,1)),0,255).astype(np.uint8)).save(os.path.join(OUT,'sky.jpg'),quality=93,subsampling=0)
 if __name__=='__main__':
     job=sys.argv[1]
-    if job=='floor': stone('floor',2048,4.0,8,.45,1.1,100,.012,True)
-    if job=='wall': stone('wall',1024,3.0,8,.5,1.0,200,.010,False)
-    if job=='trim': trim()
+    if job=='tiles': tiles()
     if job=='sky': sky()
