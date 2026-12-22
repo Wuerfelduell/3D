@@ -22,7 +22,7 @@ export function createFight({kind,root,view,world,hero,holt,noise,lang,items,lor
  const bout=new Bout({kind,arena:set.arena,start:set.start,items,lore,event:onEvent});
  const hud=fightHud(root,bout,lang,cmd=>press(cmd));
  const p=bout.p,f=bout.f,eye=new T.Vector3(),aim=new T.Vector3(),goal=new T.Vector3(),look=new T.Vector3(),at=new T.Vector3();
- let yaw=heading(p,f),stop=0,shake=0,stride=0,foeStride=0,clock=0,ended=0,done=false,snap=true,near=5,flash=0,orbit=0;
+ let yaw=heading(p,f),stop=0,shake=0,stride=0,foeStride=0,clock=0,ended=0,done=false,snap=true,near=5,flash=0,swing=0,wide=0;
  const say=(k,extra)=>hud.say(k,extra);
  function onEvent(id,v){
   const s=bank_;
@@ -114,8 +114,10 @@ export function createFight({kind,root,view,world,hero,holt,noise,lang,items,lor
   holt.update(dt,{time,speed:clamp(v/4.2,0,1),stride:foeStride*along,talk:false,look:0,vision:0,action,progress,variant});
  }
  function film(dt){
-  const d=flat(p,f),over=bout.over,rate=snap?1:1-Math.exp(-dt*(f.state==='lurk'?6.5:d<1.9?2.6:5));
-  yaw+=wrap(heading(p,f)-yaw)*rate;
+  const d=flat(p,f),over=bout.over,rate=f.state==='lurk'?6.5:mix(2.6,5,clamp((d-1.4)/1.2,0,1));
+  // The view gathers speed and slows down again, so quick side steps never jerk it.
+  if(snap){yaw=heading(p,f);swing=0}else{swing=mix(swing,wrap(heading(p,f)-yaw)*rate,1-Math.exp(-dt*16));yaw+=swing*dt}
+  wide=mix(wide,!calm&&p.run?1.6:0,snap?1:1-Math.exp(-dt*6));
   near=mix(near,over==='won'?3.4:clamp(3.35+d*.13,3.55,4.6),snap?1:1-Math.exp(-dt*3));
   const s=Math.sin(yaw),c=Math.cos(yaw),side=mix(1.62,1.05,clamp((d-2)/6,0,1)),high=hound?2.42:2.34;
   at.set(p.x,1.5,p.z);
@@ -127,7 +129,7 @@ export function createFight({kind,root,view,world,hero,holt,noise,lang,items,lor
   const k=snap?1:1-Math.exp(-dt*10);eye.lerp(goal,k);aim.lerp(look,snap?1:1-Math.exp(-dt*9));
   shake*=Math.exp(-dt*9);const j=calm?0:shake*.13;
   camera.position.set(eye.x+Math.sin(clock*91)*j,eye.y+Math.cos(clock*77)*j,eye.z+Math.sin(clock*63)*j);
-  camera.lookAt(aim);camera.fov=52+(calm?0:p.run?1.6:0);camera.updateProjectionMatrix();camera.updateMatrixWorld();snap=false;
+  camera.lookAt(aim);camera.fov=52+wide;camera.updateProjectionMatrix();camera.updateMatrixWorld();snap=false;
  }
  function update(dt,time){
   if(done)return;

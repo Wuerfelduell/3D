@@ -81,8 +81,10 @@ export class Stage{
   this.stride=0;this.speed=0;this.walkStride=0;this.vision=0;this.clock=0;
   this.eye=vector();this.aim=vector();this.camGoal=vector();this.gazeGoal=vector();this.shot='';
   this.camera=view.camera;this.pace=vector();this.range=3.68;this.route=null;this.lastInteraction=0;
-  this.hero.root.rotation.y=this.yaw;
+  this.hero.root.rotation.y=this.yaw;this.settle();
  }
+ // Forget every motion that is still running.
+ settle(){this.pace.set(0,0,0);this.speed=this.cruise=this.spin=this.turning=this.tilting=0;this.want=this.hero.root.rotation.y;this.looked=-9}
  get active(){return this.view.world}
  setup(id){
   const view=this.view;
@@ -121,7 +123,7 @@ export class Stage{
   const w=this.setup(id);
   this.view.show(w);this.view.scene.add(this.hero.root);this.hero.root.visible=true;
   this.at.set(x,0,z);this.yaw=yaw;this.pitch=w.room?.18:.139;this.hero.root.rotation.y=yaw;
-  this.snap=snap;this.pace.set(0,0,0);this.speed=0;this.route=null;this.shot='';this.vision=0;
+  this.snap=snap;this.settle();this.route=null;this.shot='';this.vision=0;
   if(!w.walk.valid(x,z)){
    for(let r=.08;r<2;r+=.12)for(let k=0;k<16;k++){
     const u=x+r*sin(k*PI/8),v=z+r*cos(k*PI/8);if(w.walk.valid(u,v)){this.at.set(u,0,v);return}
@@ -136,14 +138,17 @@ export class Stage{
   this.route={a,pts};return true;
  }
  rotate(dx,dy){
-  this.route=null;this.yaw-=dx*.0046;this.pitch=clamp(this.pitch+dy*.004,-.51,1.006);
+  this.route=null;this.looked=this.clock;this.yaw-=dx*.0046;this.pitch=clamp(this.pitch+dy*.004,-.51,1.006);
  }
  step(dt,keys){
   const p=this.at,walk=this.active.walk,room=this.active.room;
   let f=+keys.has('KeyW')-keys.has('KeyS'),s=+keys.has('KeyD')-keys.has('KeyA');
   const turn=+keys.has('ArrowLeft')-keys.has('ArrowRight'),tilt=+keys.has('ArrowDown')-keys.has('ArrowUp');
   if(f||s||turn||tilt)this.route=null;
-  this.yaw+=turn*dt*2.54;this.pitch=clamp(this.pitch+tilt*dt*1.21,-.51,1.006);
+  this.turning=smooth(this.turning,turn*2.54,13,dt);this.tilting=smooth(this.tilting,tilt*1.21,13,dt);
+  // Walking sideways, the view swings round by itself unless the player is looking about.
+  const swing=s&&f>=0&&!turn&&this.clock-this.looked>1.1?-s*.62:0;this.swing=smooth(this.swing||0,swing,3,dt);
+  this.yaw+=(this.turning+this.swing)*dt;this.pitch=clamp(this.pitch+this.tilting*dt,-.51,1.006);
   const sprint=keys.has('ShiftLeft')||keys.has('ShiftRight');
   let dx=f*sin(this.yaw)-s*cos(this.yaw),dz=f*cos(this.yaw)+s*sin(this.yaw);
   const pace=(sprint?1.66:1)*(room?2.206:2.796);
@@ -153,22 +158,28 @@ export class Stage{
    while(pts.length&&reach(p,pts[0])<.122)pts.shift();
    if(pts.length){
     dx=pts[0].x-p.x;dz=pts[0].z-p.z;
-    speed=min(room?2.944:4.021,hypot(dx,dz)/dt);
+    const left=hypot(dx,dz);speed=min(room?2.944:4.021,pts.length>1?9:1.3+left*3.6);
     this.yaw+=delta(this.yaw,Math.atan2(dx,dz))*(1-Math.exp(-5.4*dt));
     this.pitch=smooth(this.pitch,.169,5,dt);
    }else{
     arrival=a;this.route=null;speed=0;
     this.pace.set(0,0,0);this.yaw+=delta(this.yaw,Math.atan2(a.x-p.x,a.z-p.z));
-    this.hero.root.rotation.y=this.yaw;
+    this.hero.root.rotation.y=this.want=this.yaw;this.spin=this.cruise=0;
    }
   }
-  const len=hypot(dx,dz)||1,ox=p.x,oz=p.z;
-  this.pace.lerp(v.set(dx/len*speed,0,dz/len*speed),this.route?1:1-Math.exp(-dt*(speed?15:23)));
+  const len=hypot(dx,dz)||1,ox=p.x,oz=p.z,rot=this.hero.root.rotation;
+  // The body turns with weight, and only strides out once it faces the way.
+  if(speed>.019)this.want=Math.atan2(dx,dz);
+  for(let left=min(dt,.1);left>1e-5;left-=.0125){const h=min(left,.0125);this.spin+=(delta(rot.y,this.want)*330-this.spin*33)*h;rot.y+=this.spin*h}
+  const grip=clamp(.12+.95*(cos(delta(rot.y,this.want))+.12),.12,1);
+  if(this.route){
+   this.cruise=smooth(this.cruise,speed*grip,9,dt);const go=min(this.cruise,len/dt);this.pace.set(dx/len*go,0,dz/len*go);
+  }else{
+   this.pace.lerp(v.set(dx/len*speed*grip,0,dz/len*speed*grip),1-Math.exp(-dt*(speed?18-8*grip:12)));
+   if(!speed&&this.pace.lengthSq()<.0009)this.pace.set(0,0,0);this.cruise=this.pace.length();
+  }
   walk.move(p,this.pace.x*dt,this.pace.z*dt);
   const moved=hypot(p.x-ox,p.z-oz);
-  if(speed>.019){
-   const rot=this.hero.root.rotation;rot.y+=delta(rot.y,Math.atan2(dx,dz))*(1-Math.exp(-dt*15.3));
-  }
   this.speed=smooth(this.speed,min(1,moved/dt/4.008),18,dt);
   this.stride+=moved*(this.speed>.74?3.84:4.559);
   const foot=Math.floor((this.stride+.44)/PI);
