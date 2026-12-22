@@ -5,9 +5,9 @@ import {createActor} from '../src/cast.js';
 
 const ids=['player','holt','marlowe','pimm','greta','pip','rook','barnaby','ivy','anselm','moll','agnes','hester','hester_awake',
  'fenwick','hester_bed','miriam','tobias','nate','zealot_a','zealot_b','rook_bare','price_lamp',
- 'souffleur','diva','maskenmacher','uhrmacherin','turmwaechter','gaswerker','astronom'];
-const choir=['zealot_a','zealot_b'],armed=[...choir,'rook_bare'];
-const strikes={zealot_a:['attack','chorus','delay'],zealot_b:['attack','chorus','delay'],rook_bare:['attack','feint']};
+ 'souffleur','diva','maskenmacher','uhrmacherin','turmwaechter','gaswerker','astronom','crabb','lehrling'];
+const choir=['zealot_a','zealot_b'],armed=[...choir,'rook_bare','crabb'];
+const strikes={zealot_a:['attack','chorus','delay'],zealot_b:['attack','chorus','delay'],rook_bare:['attack','feint'],crabb:['attack','finale']};
 const full=['idle','talk','walk','run','ready','heavy','parry','attack','lunge','hurt','heal','down','dodge','inspect','victory'];
 const vec=()=>new T.Vector3();
 for(const id of ids)test('Articulated actor · '+id,()=>{
@@ -54,7 +54,7 @@ for(const id of ids)test('Articulated actor · '+id,()=>{
     }
    }
  }
- if(strikes[id])for(const action of strikes[id])for(const variant of action==='delay'||action==='feint'?[0]:[0,1,2]){
+ if(strikes[id])for(const action of strikes[id])for(const variant of action==='delay'||action==='feint'||action==='finale'?[0]:[0,1,2]){
   let reach=0;
   for(let progress=.52;progress<=.68;progress+=.01){pose(action,progress,variant);reach=Math.max(reach,actor.weaponTip.getWorldPosition(vec()).z)}
   assert.ok(reach>1.05&&reach<1.79,id+' '+action+variant+' reach '+reach);

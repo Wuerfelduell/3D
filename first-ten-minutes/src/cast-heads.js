@@ -38,6 +38,8 @@ const people={
  maskenmacher:{w:.96,jaw:.95,long:.001,nose:1.02,wing:.95,hump:.15,brow:.85,slope:-.0008,thick:1.1,open:.9,iris:0x5a4a34,lips:.85,eye:1.05,corner:-.0004,blush:.8,gaunt:.55,cheek:1.15,cols:40,bare:1.77,stubble:.12},
  uhrmacherin:{w:.99,jaw:.9,long:-.006,nose:.98,wing:1,hump:.2,cheek:1.25,gaunt:.45,brow:.6,slope:.0006,thick:.85,lines:.8,open:.88,iris:0x4d7690,lips:.75,eye:1.08,corner:.0012,blush:1.15,age:.72,cols:40,bare:1.77},
  turmwaechter:{w:.9,jaw:.9,long:.009,nose:1.26,wing:1.05,hump:.65,cheek:1.65,gaunt:2,brow:1.25,slope:-.0032,thick:1.05,lines:1,open:.78,iris:0x6d7a6a,lips:.62,corner:-.0014,blush:.4,stubble:.35,chin:1.2,ear:1.15,age:.6,cols:40,bend:-.0012,bare:1.782},
+ crabb:{w:1.0,jaw:1.04,nose:1.12,wing:1.15,hump:.35,cheek:1.2,gaunt:.4,brow:1.1,slope:-.0016,thick:1.2,lines:.6,open:.92,iris:0x56684f,lips:.9,corner:-.0006,blush:1.9,stubble:.35,cols:28,chin:1.1},
+ lehrling:{long:-.012,w:1.02,jaw:.84,nose:.66,wing:.86,brow:.2,slope:-.0022,thick:.85,open:1.14,iris:0x5f6f4a,lips:.88,eye:1.22,blush:1.2,gaunt:0,cheek:.9,chin:.7,ear:1.2,freckles:40,cols:36},
  gaswerker:{w:1.05,jaw:1.1,nose:1.3,wing:1.35,hump:.4,cheek:1.3,gaunt:.5,brow:1.4,slope:-.001,thick:1.6,lines:1,open:.8,iris:0x5b6a70,lips:.75,corner:-.0006,blush:1.35,age:.65,cols:40,shaggy:.5,chin:1},
  astronom:{w:.97,jaw:.95,long:.006,nose:1.3,wing:1.1,hump:.6,cheek:1.5,gaunt:1.3,brow:1.6,slope:-.0004,thick:1.9,lines:1,open:.8,iris:0x7aa0b0,lips:.6,corner:-.0014,blush:.55,stubble:1.4,age:1,cols:40,bend:.0012,bare:1.782,shaggy:.9}
 };
@@ -439,7 +441,7 @@ function glasses(c,p,b,f,g){
 
 function flatcap(c,p){
  // Eight panels gathered under a button, the crown sagging over the band.
- const hat=tweed(p.hat),dark=shade(hat,.55),kid=p.kid,patch=tweed(0x6d4632),size=kid?1.12:1.02;
+ const hat=tweed(p.hat),dark=shade(hat,.55),kid=p.kid,patch=tweed(0x6d4632),size=p.pail?1.27:kid?1.12:1.02;
  const back=kid?.02:0,tip=(x,y,z)=>[x,y+.004+(kid?.012:.004)-(kid?-.02:.1)*(z+.01)-.05*x,z-back*.6];
  c.grid(3,24,(j,i,u)=>{const a=tau*u,r=[.089,.0925,.0925,.09][j],y=[1.716,1.718,1.737,1.744][j];return [...tip(r*sin(a),y,r*1.13*cos(a)-.004),[.45,.6,.75,.6][j]]},dark);
  // Peak: curved down at the sides, stitched edge, dark underside.
