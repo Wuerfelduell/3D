@@ -46,7 +46,7 @@ function views(id){
  for(const s of [.4,1.6,2.7,3.8,5,6])add('walk',0,s,{speed:.4,stride:s},far);
  if(id==='player')for(const s of [.4,1.6,2.7,3.8,5,6])add('run',0,s,{speed:1,stride:s},far);
  if(fights){for(const a of ['attack','heavy','lunge'])for(const p of [.2,.35,.58,.75])add(a,p,1,{},far);
-  for(const [a,p] of [['parry',.5],['dodge',.45],['hurt',.18],['heal',.5],['inspect',.5],['victory',.5],['down',.5],['down',1],['roll',.15],['roll',.35],['roll',.5],['roll',.7]])add(a,p,1,{},far)}
+  for(const [a,p] of [['parry',.5],['dodge',.45],['hurt',.18],['heal',.3],['heal',.5],['heal',.7],['heal',1],['inspect',.5],['victory',.5],['down',.5],['down',1],['roll',.15],['roll',.35],['roll',.5],['roll',.7]])add(a,p,1,{},far)}
  if(moves[id])for(const [action,steps,extra] of moves[id])for(const p of steps)add(action,p,1,extra||{},far);
  return list;
 }
