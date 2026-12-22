@@ -54,7 +54,7 @@ export const arenas5={
  angel:{arena:{...ring5},start:[13,17.4,13,12]},
  miriam:{arena:{...ring5},start:[13,16.4,13,8.8]}
 };
-export const rooms5={giesserei:[3,3,31,19.6],haus_vey:[13.8,3.4,24,14.9],resonanzkammer:[4.4,3,21.6,20]};
+export const rooms5={guard:{x0:3.2,x1:30,z0:10.9,z1:19.6},eater:{x0:13.7,x1:24,z0:3.6,z1:14.8},angel:{x0:5.2,x1:20.8,z0:3.6,z1:19.9},miriam:{x0:5.2,x1:20.8,z0:3.6,z1:19.9}};
 export const foes5={};
 // Facts of side stories that belong to this case in the notebook.
 export const side5={};

@@ -1,7 +1,7 @@
 // The fourth case: how it starts, and the guided order through it.
 import {thirdCase} from './case3.js';
 export function fourthCase(){return thirdCase()}
-export function fourthStep(s,lang='de'){return {target:'finish',text:'',hint:''}}
+export function fourthStep(s,lang='de'){return s.flags.includes('epilogue4_seen')?s.map==='revier'?{target:'marlowe',text:'',hint:''}:{target:'exit',text:'',hint:'',to:'revier'}:{target:'finish',text:'',hint:''}}
 // Before a fight: what the player should know, and what a win brings.
 export const notes4={};
 // Said once on the way in: [flag, place, German, English, icon].
