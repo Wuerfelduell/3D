@@ -109,6 +109,12 @@ export function surfaces(renderer,noise){
        wet=.34+.29*wax;
        stone=vec3(.34,.15,.062)*flag.b*(.84+.25*wax);
        n*=.32;
+      #elif defined(SAND_PASS)
+       // Trodden sand and sawdust, dry.
+       vec3 drift=texture2D(grain,p*vec2(.21,.33)).rgb,bits=texture2D(grain,p*1.7).rgb;
+       n=.09*(drift.rg-.5)+.13*(bits.rg-.5);wet=.05;
+       stone=mix(vec3(.2,.125,.062),vec3(.33,.225,.12),drift.b)*(.68+.62*bits.b)*(.8+.4*wax);
+       stone=mix(stone,vec3(.42,.3,.15),smoothstep(.71,.8,bits.g)*.5);
       #else
        high=smoothstep(.02,.42,flag.b);
        // Water stands in hollows and in the gutters beside the kerbs.
