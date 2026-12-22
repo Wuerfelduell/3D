@@ -13,7 +13,7 @@
 .ft-foes.duo{position:absolute;left:50%;bottom:12.5vh;transform:translateX(-50%);width:min(52rem,72vw);display:grid;grid-template-columns:1fr 1fr;gap:0 1.6rem;text-align:center}
 .duo>header{grid-column:1/3;font-size:1.02rem;letter-spacing:.09em}.duo .ft-foe{position:static;transform:none;width:auto;opacity:.62;transition:opacity .2s}.duo .ft-foe header{font-size:.8rem;color:#d9c7a8}
 .duo .ft-foe.aim{opacity:1}.duo .ft-foe.aim header::before{content:'◆ ';color:#ffd28a}.duo .ft-foe.gone{opacity:.25}
-.ft-say{position:absolute;left:50%;top:19%;transform:translateX(-50%);font:500 1.35rem var(--headline);letter-spacing:.05em;color:#ffe6b5;opacity:0;transition:opacity .16s;text-align:center;width:80%}
+.ft-say{position:absolute;left:50%;top:13.5%;transform:translateX(-50%);font:500 1.35rem var(--headline);letter-spacing:.05em;color:#ffe6b5;opacity:0;transition:opacity .16s;text-align:center;width:max-content;max-width:86%;box-sizing:border-box;padding:.38em 3.4em .42em;background:linear-gradient(90deg,transparent,#050912b8 22%,#050912b8 78%,transparent);text-shadow:0 0 .4em #000,0 1px 3px #000}
 .ft-say.show{opacity:1}.ft-say.parry,.ft-say.dodge,.ft-say.blind,.ft-say.blindlore,.ft-say.salt{color:#a9efe2}.ft-say.broken,.ft-say.tired{color:#f0a184}
 .ft-keys{position:absolute;bottom:3.4vh;left:0;right:0;display:flex;justify-content:center;gap:1.15rem;flex-wrap:wrap}
 .ft-keys button{pointer-events:auto;display:flex;align-items:center;gap:.4rem;font-size:.95rem;padding:.3rem;touch-action:none}
