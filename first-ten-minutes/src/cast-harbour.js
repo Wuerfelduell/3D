@@ -239,9 +239,9 @@ function nate(c,p,b,g){
  for(const [a,y,l] of [[-1.1,1.49,.2],[-.8,1.475,.13],[1.25,1.49,.26],[2.6,1.47,.2],[3.6,1.46,.28]])strap(c,g,[[a,y,.012],[a+.05,y-l*.5,.022],[a-.04,y-l,.024]],weed,.008,.003,8);
 }
 // Cold light runs through all of him and thins out towards the water.
-function drown(c){
+function drown(c,k){
  const n=count(c);
- for(let i=0;i<n;i++){const r=c.colors[i*3],g=c.colors[i*3+1],b=c.colors[i*3+2],l=.3*r+.59*g+.11*b;c.colors[i*3]=mix(r,l*.55,.75);c.colors[i*3+1]=mix(g,l*1.12,.75);c.colors[i*3+2]=mix(b,l*1.28,.75);c.trim[i*4]=min(c.trim[i*4],.38);c.trim[i*4+3]+=.34*(1-.7*clamp(l*1.6))}
+ for(let i=0;i<n;i++){const r=c.colors[i*3],g=c.colors[i*3+1],b=c.colors[i*3+2],l=max(k,.3*r+.59*g+.11*b);c.colors[i*3]=mix(r,l*.55,.75);c.colors[i*3+1]=mix(g,l*1.12,.75);c.colors[i*3+2]=mix(b,l*1.28,.75);c.trim[i*4]=min(c.trim[i*4],.38);c.trim[i*4+3]+=.34*(1-.7*clamp(l*1.6))}
 }
 
 // Sitting bends the cloth over both thighs and lets it fall from the knees.
@@ -257,7 +257,7 @@ export function seat(c,b){
 
 const wear={miriam,tobias,fenwick,patrol,habit,nate};
 export function harbour(c,p,b,g){(wear[p.dock]||north[p.dock]||bells[p.dock])(c,p,b,g);if(p.stole)stole(c,p,b,g);trail(c,p)}
-export function finishing(c,p,b){if(p.ghost)drown(c);if(p.seated)seat(c,b)}
+export function finishing(c,p,b){if(p.ghost)drown(c,p.young?.075:0);if(p.seated)seat(c,b)}
 
 // ---- Weapons ------------------------------------------------------------------------
 export const tools={
