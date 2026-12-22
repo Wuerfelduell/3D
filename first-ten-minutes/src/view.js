@@ -59,13 +59,13 @@ function atmosphere(w,noise){
       vec2 at=fract(drop.xy+vec2(n*.618,n*.3819+drop.z))*16.;at=mod(at-cameraPosition.xz,16.)-8.+cameraPosition.xz;
       float inside=step(canal.x,at.y)*step(at.y,canal.y);vec3 p=vec3(at.x,mix(.034,canal.z+.012,inside),at.y);
       vec4 m=viewMatrix*vec4(p+vec3(q.x,0.,-q.y)*(.02+k*mix(.075,.17,inside)),1.);
-      ink=vec4(vec3(.09,.12,.17)+lamplight(p)*.28,-(1.-k)*(1.-smoothstep(5.,8.,-m.z))*mix(.3,.95,inside)-.0001);gl_Position=projectionMatrix*m;
+      ink=vec4(vec3(.09,.12,.17)+lamplight(p)*.28,-(1.-k)*(1.-smoothstep(5.,8.,-m.z))*mix(.3,.72,inside)-.0001);gl_Position=projectionMatrix*m;
      }
      if(abs(ink.a)<.003)gl_Position=vec4(2.,2.,2.,1.);
     }`,
    fragmentShader:`varying vec2 q;varying vec4 ink;void main(){float a;
     if(ink.a>0.)a=(1.-abs(q.x))*(.35+.65*smoothstep(1.,-.7,q.y))*ink.a;
-    else{float d=length(q);a=-ink.a*(smoothstep(.62,.84,d)*(1.-smoothstep(.86,1.,d))+.35*(1.-smoothstep(.1,.3,abs(d-.42))));}
+    else{float d=length(q);a=-ink.a*(.4+.6*smoothstep(-.7,.9,q.y+.5*q.x))*(smoothstep(.4,.82,d)*(1.-smoothstep(.8,1.,d))+.3*(1.-smoothstep(.0,.26,abs(d-.36))));}
     gl_FragColor=vec4(ink.rgb*a,1.);}`}));
   rain.name='Drizzle';rain.frustumCulled=false;rain.renderOrder=3;rain.layers.set(1);w.root.add(rain);
  }else{
