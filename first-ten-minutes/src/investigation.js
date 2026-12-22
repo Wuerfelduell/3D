@@ -111,6 +111,8 @@ export class Stage{
   this.camera=view.camera;this.pace=vector();this.range=3.68;this.route=null;this.lastInteraction=0;
   this.hero.root.rotation.y=this.yaw;this.settle();
  }
+ // The soft shadow under everyone's feet, for figures that later cases add.
+ shade(root){root.add(contact());return root}
  // Forget every motion that is still running.
  settle(){this.pace.set(0,0,0);this.speed=this.cruise=this.spin=this.turning=this.tilting=0;this.want=this.hero.root.rotation.y;this.looked=-9;this.walkStride=Math.floor(this.hero.step/PI)}
  get active(){return this.view.world}
