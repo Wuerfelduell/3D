@@ -7,7 +7,7 @@ import {paint,keys} from './menu.js';
 import {choose,db,tr,talk,flag,evidence,facts,link,nextStep,newCase,conclude,consequences,meets,loadCase,checkpoint} from './case.js';
 import {arrivals,destinations,doors,secondCase} from './case2.js';
 import {thirdCase} from './case3.js';
-import {extras} from './voices.js';
+import {extras,foes} from './voices.js';
 import {reach} from './nav.js';
 import {crest,icon} from './icons.js';
 const $=q=>document.querySelector(q);
@@ -24,6 +24,8 @@ const rivals={hound:{encounter:'fog_hound',map:'ashgrove',at:[55.6,11.2,Math.PI*
  rook:{encounter:'rook_fight',map:'warehouse',at:[11.2,9.4,-2.6],lost:{map:'docks',at:[30.4,10.8,-1.9]}}};
 // Doors that open before your eyes the first time: the flag they set, seconds, sounds.
 const opening={crypt_door:{flag:'crypt_open',time:2.9,run:g=>g.extra.slab(2.1)},door7:{flag:'raid_open',time:2.5,run:g=>{g.audio.play('whistle');setTimeout(()=>g.audio.play('burst'),700)}}};
+// Volume steps of the settings: full, half, quiet, off.
+const louder=v=>({1:.5,.5:.25,.25:0})[v]??1;
 function read(key){try{return localStorage.getItem(key)}catch{return null}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
 function failure(e){
@@ -37,7 +39,7 @@ class Game{
  constructor(){
   let pref={};try{pref=JSON.parse(read(prefs))||{}}catch{}
   this.lang=pref.lang==='en'?'en':'de';this.quality=modes.includes(pref.quality)?pref.quality:'auto';
-  this.audio=new Sound(pref.sound!==false);this.extra=extras(this.audio);this.pressed=new Set();
+  this.audio=new Sound(pref.sound!==false,pref.level);this.extra=extras(this.audio);this.rook=foes(this.audio).rook();this.pressed=new Set();
   this.fightNode=$('#fight');this.ui=$('#ui');this.modal=$('#modal');this.hud=$('#hud');this.tools=$('#tools');
   this.clock=0;this.lastSave=0;this.now=0;this.s=newCase();this.paused=false;this.mode='boot';this.busy=false;this.vision=false;
   this.saved=loadCase(read(slot));this.storageOK=true;this.calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -86,7 +88,7 @@ class Game{
   const copy=this.saved=checkpoint(this.s);
   this.storageOK=write(slot,copy);this.lastSave=this.clock;
  }
- preference(){write(prefs,{lang:this.lang,quality:this.quality,sound:this.audio.enabled})}
+ preference(){write(prefs,{lang:this.lang,quality:this.quality,sound:this.audio.enabled,level:this.audio.level})}
  async fade(action){
   if(this.busy)return;this.busy=true;this.pressed.clear();this.drag=null;
   $('#toast').classList.remove('show');$('#veil').classList.add('active');
@@ -156,7 +158,7 @@ class Game{
   if(id==='ghost'){this.stage.fading=this.convo.key==='rest';if(this.convo.key==='start')this.audio.play('cold')}
   if(id==='barnaby'&&this.convo.key==='knock')this.audio.play('knocks');
   if(this.convo.key==='end_perfect')this.audio.play('sootbell');
-  if(id==='rook_final'&&this.convo.key==='beaten')this.audio.play('hum');
+  if(id==='rook_final'&&this.convo.key==='beaten')this.rook.beaten();
   this.stage.cast(this.s,id);
   if(this.convo.node.combat==='holt_training'){this.s.stage='training';this.save()}
   this.show('talk',id);
@@ -172,7 +174,7 @@ class Game{
    this.fade(()=>this.fight('holt'));return;
   }
   if(this.after==='travel'){
-   this.after=null;this.s.stage='free';this.show('travel');this.save();return;
+   this.after=null;this.s.stage='free';this.audio.play('map');this.show('travel');this.save();return;
   }
   const brief=this.s.stage==='brief';
   this.free(brief);
@@ -183,7 +185,7 @@ class Game{
   if(s.map==='revier'&&!s.flags.includes('training_done')&&!s.flags.includes('training_abgelehnt')){
    this.begin('holt','training_ausgang','travel');return;
   }
-  this.vision=false;this.show('travel');
+  this.vision=false;this.audio.play('map');this.show('travel');
  }
  // Where the case leads from here, otherwise back to the station.
  get course(){const list=destinations(this.s),to=this.objective.to;return list.includes(to)?to:list.includes('revier')?'revier':list[0]}
@@ -268,7 +270,7 @@ class Game{
  }
  ending(id){
   const end=conclude(this.s,id);this.end=end;this.endId=id;
-  this.audio.play(['c1_good','c2_good','c2_perfect','c3_good','c3_perfect'].includes(id)?'link':'bell');
+  this.audio.play(['c1_good','c2_good','c2_perfect','c3_good','c3_perfect'].includes(id)?'solved':'dark');
   if(end.case==='case_03'){
    // Sergeant Holt hands in his badge right here. Otherwise the constables take over the hall.
    const at=this.stage.at;this.back=id==='c3_holt'?[this.s.map,[at.x,at.z,this.stage.yaw]]:['docks',[31.2,8.9,.5]];
@@ -359,6 +361,7 @@ class Game{
    p.catch(()=>this.popup('F11'));return;
   }
   if(cmd==='lang'){this.lang=this.lang==='de'?'en':'de';this.preference();this.render();return}
+  if(cmd==='music'||cmd==='world'){this.audio.mix(cmd,louder(this.audio.level[cmd]));this.preference();this.render();return}
   if(cmd==='sound'){this.audio.set(!this.audio.enabled);this.preference();this.render();return}
   if(cmd==='quality'){this.quality=modes[(modes.indexOf(this.quality)+1)%modes.length];this.preference();this.view.resize(this.quality,this.mode==='title');this.render();return}
   if(cmd==='resume'){this.pause(false);return}
@@ -562,7 +565,7 @@ class Game{
   }else if(this.mode==='open'){
    this.opening+=dt;stage.active.door?.(trim((this.opening-.35)/1.9,0,1)**1.4);
    if(this.door&&this.opening>opening[this.door.id].time){const a=this.door;this.door=null;this.through(a)}
-  }else if(this.mode==='fight'&&this.bout)this.bout.update(dt,this.clock);
+  }else if(this.mode==='fight'&&this.bout){this.bout.update(dt,this.clock);this.audio.tread(this.bout?.bout,dt)}
   this.tune(stage);
  }
  // Whoever walks straight at the warden has to face him, and nobody passes the two of the choir.
@@ -597,7 +600,7 @@ class Game{
     if(!this.paused&&!this.busy){
      this.clock+=dt;this.tick(dt);
     }
-    this.audio.step(dt,this.view.world.id,this.vision,this.paused);
+    this.audio.hear(this.mode,this.stage);this.audio.step(dt,this.view.world.id,this.vision,this.paused);
     if(!this.busy)this.draw(this.paused?0:dt);
    }
    requestAnimationFrame(this.loop);

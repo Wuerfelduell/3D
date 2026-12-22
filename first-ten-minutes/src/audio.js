@@ -1,97 +1,208 @@
-// Short, locally synthesized effects and a sparse chamber score. Nothing is streamed.
+// Everything you hear. Recordings lie in sound/, src/sounds.js says how loud each
+// of them is, and here every sound is asked for by the loudness it should have
+// in the game (LUFS). So a new recording never needs a new volume.
+import {sounds} from './sounds.js';
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),amp=db=>10**(db/20),pick=a=>a[Math.floor(Math.random()*a.length)];
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+// Variants of one sound end in _1, _2, ...
+const groups={};for(const k in sounds)(groups[k]??=[]).push(k),/_\d$/.test(k)&&(groups[k.slice(0,-2)]??=[]).push(k);
+// What each place sounds like. bed: what never stops. near: [bed, x0, z0, x1, z1,
+// how far it carries, loudness close by]. far: [sound, seconds between, loudness].
+const places={
+ ashgrove:{tune:'tune_ashgrove',room:'street',bed:{bed_night:-35,bed_wind:-40},near:[['bed_canal',-30,16.6,120,23,11,-32]],
+  far:[['glocke_fern',80,-37],['hund_fern',50,-40],['eule',62,-41],['fensterladen',38,-41],['tropfen_rinne',9,-42],['hufe_vorbei',110,-38],['turmuhr_schlag',210,-39],['ratte',75,-44]]},
+ yard:{tune:'tune_revier',room:'street',bed:{bed_night:-37,bed_wind:-41},far:[['fensterladen',30,-41],['hund_fern',45,-41]]},
+ revier:{tune:'tune_revier',room:'hall',bed:{bed_room:-38},near:[['bed_stove',21.75,18.02,21.75,18.02,8,-33]],far:[['dielen_knarren',26,-41],['ui_schreiben',19,-43],['ui_seite',31,-43],['hufe_vorbei',120,-45]]},
+ ebba:{tune:'tune_ebba',room:'yard',bed:{bed_wind:-33},far:[['eule',28,-38],['kraehe',47,-41],['glocke_fern',95,-41],['ds_kalk_rieseln',40,-43]]},
+ crypt:{tune:'tune_crypt',room:'crypt',bed:{bed_crypt:-33},far:[['tropfen_rinne',7,-38],['ds_kalk_rieseln',24,-39],['ratte',50,-43]]},
+ docks:{tune:'tune_docks',room:'yard',bed:{bed_harbour:-36,bed_wind:-41},near:[['bed_canal',-20,19,80,30,13,-31]],
+  far:[['vm_tau_spannt',21,-39],['vm_wrack_knarren',27,-39],['vm_faehre_horn',95,-37],['wasser_platsch',33,-40],['glocke_fern',120,-41],['ratte',60,-43]]},
+ warehouse:{tune:'tune_docks',quiet:-6,room:'hall',bed:{bed_hull:-37,bed_wind:-43},near:[['bed_canal',13.6,2.6,16.4,4,9,-34]],far:[['dielen_knarren',22,-39],['vm_tau_spannt',31,-41],['tropfen_rinne',16,-41]]}
+};
+// Echo: length in seconds, how fast the high tones die, share of the sound.
+const rooms={street:[.9,.5,.16],yard:[1.3,.62,.12],hall:[1.5,.5,.2],crypt:[3.4,.42,.36]};
+const steps={stone:['schritt_pflaster',0,'schritt_nass',-7],wet:['schritt_nass',1],tile:['schritt_fliese',0],wood:['schritt_holz',0],plank:['vm_schritt_steg',1],grass:['schritt_gras',0],gravel:['schritt_kies',0]};
+// Short sounds of the page and the story: [sound, loudness, share of echo, delay].
+const cues={
+ hover:[['ui_hover',-43,0]],click:[['ui_klick',-33,0]],paper:[['ui_seite',-30,.3]],map:[['ui_karte',-28,.3]],
+ door:[['tuer_auf',-27,1],['tuer_zu',-26,1,.75]],gate:[['tuer_metall',-29,1],['tuer_zu',-29,1,.95]],
+ clue:[['ui_hinweis_neu',-26,.5],['ui_schreiben',-31,.2,.42]],link:[['ui_spur_klick',-25,.4],['ui_schlussfolgerung',-24,1,.45]],
+ spirit:[['geistsicht_an',-26,1]],off:[['geistsicht_aus',-28,1]],deny:[['ui_tuer_gesperrt',-29,.4]],
+ bell:[['ui_kapitel',-27,1],['turmuhr_schlag',-29,1,.15]],bandage:[['verband',-27,.2]],heart:[['nerven',-29,0]],
+ whistle:[['polizei_pfeife',-21,1],['polizei_pfeife',-24,1,1]],crate:[['truhe_auf',-27,1]],splash:[['wasser_platsch',-25,1]]
+};
+const calm=['talk','read','journal','link','travel','intro','open','hound','lost','won'];
 export class Sound{
- constructor(enabled=true){this.enabled=enabled;this.idx=0;this.next=0;this.spatial={}}
+ constructor(enabled=true,level={}){this.enabled=enabled;this.level={music:1,world:1,...level};this.buffers=new Map();this.boxed=0;this.scene='title';this.at={x:0,z:0};this.yaw=0;this.reset()}
+ // Forgets what is playing. The next activate() starts afresh.
+ reset(){this.beds=new Map();this.playing=null;this.place='';this.due=[];this.tick=0;this.tune=null;this.hush=this.tuneFrom=0;this.last={};this.kept={}}
  activate(){
   try{
    if(!this.ctx){
-    const c=this.ctx=new AudioContext(),out=this.master=c.createGain();
-    out.gain.value=this.enabled?.59:0;
-    const limiter=c.createDynamicsCompressor();limiter.threshold.value=-16;limiter.ratio.value=4;
-    out.connect(limiter);limiter.connect(c.destination);
+    this.reset();
+    const c=this.ctx=new AudioContext({latencyHint:'interactive'}),out=this.out=c.createGain(),limit=c.createDynamicsCompressor(),after=c.createGain();
+    out.gain.value=this.enabled?1:0;
+    // Only the loudest moments of a fight reach the limiter. It adds 3.4 dB by itself, which 'after' takes back.
+    limit.threshold.value=-6;limit.knee.value=2;limit.ratio.value=20;limit.attack.value=.002;limit.release.value=.16;after.gain.value=amp(-3.4);
+    out.connect(limit);limit.connect(after);after.connect(c.destination);
+    const bus=(to,v=1)=>{const g=c.createGain();g.gain.value=v;g.connect(to);return g};
+    this.world=bus(out,this.level.world);this.score=bus(out,this.level.music);
+    // Spirit sight and menus put a veil over music and surroundings.
+    const veil=to=>{const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=18000;f.Q.value=.3;f.connect(to);return f};
+    this.scoreVeil=veil(this.score);this.bedVeil=veil(this.world);
+    this.master=bus(this.world);this.echoes={};this.echoIn=this.room=c.createGain();
     this.noise=c.createBuffer(1,c.sampleRate*3,c.sampleRate);
     const data=this.noise.getChannelData(0);for(let j=0;j<data.length;j++)data[j]=Math.random()*2-1;
-    this.room=c.createConvolver();const ir=c.createBuffer(2,Math.floor(c.sampleRate*2.7),c.sampleRate);
-    for(let n=0;n<2;n++){const a=ir.getChannelData(n);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,3.98)}
-    this.room.buffer=ir;let wet=c.createGain();wet.gain.value=.185;this.room.connect(wet);wet.connect(out);
-    this.wind=this.rumble(272);this.tide=this.rumble(1176);this.ticks=this.rumble(6590);
+    this.echo('street');this.warm();
    }
    if(this.ctx.state==='suspended'&&this.enabled)this.ctx.resume().catch(()=>{});
-  }catch{this.enabled=false}
+  }catch(e){console.warn('Sound',e.message);this.enabled=false}
  }
  set(enabled){
-  this.enabled=enabled;this.activate();if(this.master)this.master.gain.setTargetAtTime(this.enabled?.59:0,this.ctx.currentTime,.042);
+  this.enabled=enabled;this.activate();if(this.out)this.out.gain.setTargetAtTime(this.enabled?1:0,this.ctx.currentTime,.042);
  }
+ // music or world, 0 to 1.
+ mix(which,v){this.level[which]=v;const g=which==='music'?this.score:this.world;if(this.ctx)g.gain.setTargetAtTime(v,this.ctx.currentTime,.05)}
  visibility(on){if(!this.ctx)return;if(on&&this.enabled)this.ctx.resume().catch(()=>{});else this.ctx.suspend().catch(()=>{})}
- rumble(freq){
-  const c=this.ctx,src=c.createBufferSource(),filter=c.createBiquadFilter(),amp=c.createGain();
-  src.buffer=this.noise;src.loop=true;src.playbackRate.value=.42+Math.random()*.56;
-  filter.type='bandpass';filter.frequency.value=freq;filter.Q.value=.8;amp.gain.value=0;
-  src.connect(filter);filter.connect(amp);amp.connect(this.master);src.start();return amp;
+ get live(){return this.enabled&&this.ctx?.state==='running'}
+ // Every room answers differently: the echo is noise that loses its high tones.
+ echo(name){
+  if(this.echoName===name&&this.echoes[name])return;const c=this.ctx,t=c.currentTime;this.echoName=name;
+  if(!this.echoes[name]){
+   const [sec,dull,wet]=rooms[name],n=Math.floor(sec*c.sampleRate),ir=c.createBuffer(2,n,c.sampleRate);
+   for(let k=0;k<2;k++){const a=ir.getChannelData(k);let y=0,z=0;for(let i=0;i<n;i++){const u=i/n,cut=.75*(1-u)**2*(1-dull)+.03;y+=((Math.random()*2-1)-y)*cut;z+=(y-z)*.02;a[i]=(y-z)*Math.exp(-6.2*u)/Math.sqrt(cut)}}
+   const conv=c.createConvolver(),g=c.createGain();conv.buffer=ir;this.echoIn.connect(g);g.connect(conv);conv.connect(this.world);this.echoes[name]=[g,wet];g.gain.value=0;
+  }
+  for(const k in this.echoes)this.echoes[k][0].gain.setTargetAtTime(k===name?this.echoes[k][1]*3:0,t,.12);
  }
- tone(f,vol,length,delay=0,mode='sine',rise=.012,bend=1){
+ // Recordings are unpacked once. Long ones only when they are needed.
+ load(k){
+  if(!sounds[k])return Promise.resolve(null);
+  if(!this.buffers.has(k)){
+   const s=sounds[k][0],text=atob(s.slice(s.indexOf(',')+1)),a=new Uint8Array(text.length);for(let i=0;i<text.length;i++)a[i]=text.charCodeAt(i);
+   this.buffers.set(k,this.ctx.decodeAudioData(a.buffer).catch(e=>{console.warn('Sound '+k,e.message);return null}));
+  }
+  return this.buffers.get(k);
+ }
+ async warm(){for(const k in sounds)if(!/^(tune|bed|end)_/.test(k))await this.load(k)}
+ // Plays one recording at the loudness given. Returns something with stop().
+ sample(name,loudness,{delay=0,rate=0,pan=0,echo=0,dull=0,to=this.master,late=.25}={}){
+  if(!this.live)return;const list=groups[name];if(!list)return;
+  let k=pick(list);if(list.length>1&&k===this.last[name])k=list[(list.indexOf(k)+1)%list.length];this.last[name]=k;
+  const c=this.ctx,due=c.currentTime+delay,g=c.createGain(),src=c.createBufferSource();g.gain.value=amp(loudness-sounds[k][1]);
+  src.playbackRate.value=rate||.96+Math.random()*.08;let end=src;
+  if(dull){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=dull;end.connect(f);end=f}
+  end.connect(g);end=g;if(pan){const p=c.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p);end=p}
+  end.connect(to);if(echo){const e=c.createGain();e.gain.value=echo;end.connect(e);e.connect(this.echoIn)}
+  let gone=false;
+  this.load(k).then(b=>{if(!b||gone||c!==this.ctx||c.currentTime-due>late)return;src.buffer=b;src.start(Math.max(due,c.currentTime))});
+  return {stop(sec=.05){if(gone)return;gone=true;g.gain.setTargetAtTime(0,c.currentTime,sec);try{src.stop(c.currentTime+sec*6)}catch{}}};
+ }
+ // A recording that runs into itself. twin plays it a second time, slower and
+ // on the other side, so it is wide and its repeats don't line up.
+ loop(name,to,{twin=false,offset=0}={}){
+  const c=this.ctx,g=c.createGain(),src=[],[,,,[a,b]]=sounds[name];let gone=false,began=0;g.gain.value=0;g.connect(to);
+  this.load(name).then(buf=>{
+   if(!buf||gone||c!==this.ctx)return;began=c.currentTime;
+   for(let i=0;i<(twin?2:1);i++){
+    const s=c.createBufferSource();s.buffer=buf;s.loop=true;s.loopStart=a;s.loopEnd=b;let end=s;
+    if(twin){s.playbackRate.value=i?.93:1;const p=c.createStereoPanner();p.pan.value=i?.65:-.65;s.connect(p);end=p}
+    end.connect(g);s.start(c.currentTime,offset||(twin?a+(b-a)*Math.random():0));src.push(s);
+   }
+  });
+  return {gain:g.gain,name,spot(){const t=(began?c.currentTime-began:0)+offset;return t<b?t:a+(t-a)%(b-a)},get since(){return began?c.currentTime-began:0},
+   stop(sec){gone=true;g.gain.setTargetAtTime(0,c.currentTime,sec/3);for(const s of src)s.stop(c.currentTime+sec*2)}};
+ }
+ // One of the places named above, on the left or right of where you look.
+ side(x,z){const dx=x-this.at.x,dz=z-this.at.z,d=Math.hypot(dx,dz);return d<.3?0:(-dx*Math.cos(this.yaw)+dz*Math.sin(this.yaw))/d*Math.min(1,d/3)*.8}
+ tone(f,vol,length,delay=0,mode='sine',rise=.012,bend=1,pan=0){
   if(!this.ctx||!this.enabled)return;
-  const c=this.ctx,t=c.currentTime+delay,amp=c.createGain(),o=c.createOscillator();
+  const c=this.ctx,t=c.currentTime+delay,g=c.createGain(),o=c.createOscillator();
   o.type=mode;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*bend,t+length);
-  amp.gain.setValueAtTime(.00001,t);amp.gain.exponentialRampToValueAtTime(vol,t+rise);
-  amp.gain.exponentialRampToValueAtTime(.00001,t+length);
-  o.connect(amp);amp.connect(this.master);amp.connect(this.room);o.start(t);o.stop(t+length+.01);
+  g.gain.setValueAtTime(.00001,t);g.gain.exponentialRampToValueAtTime(vol,t+rise);
+  g.gain.exponentialRampToValueAtTime(.00001,t+length);
+  o.connect(g);let end=g;if(pan){end=c.createStereoPanner();end.pan.value=pan;g.connect(end)}
+  end.connect(this.master);end.connect(this.echoIn);o.start(t);o.stop(t+length+.01);
  }
  brush(freq,duration,vol,delay=0,rate=1){
   if(!this.ctx||!this.enabled)return;
   const c=this.ctx,t=c.currentTime+delay,o=c.createBufferSource(),b=c.createBiquadFilter(),a=c.createGain();
-  o.buffer=this.noise;o.playbackRate.value=rate;b.type='bandpass';b.frequency.value=freq;b.Q.value=.76;
-  a.gain.setValueAtTime(.00001,t);a.gain.linearRampToValueAtTime(vol,t+.016);a.gain.exponentialRampToValueAtTime(.00001,t+duration);
-  o.connect(b);b.connect(a);a.connect(this.master);o.start(t,Math.random());o.stop(t+duration);
+  o.buffer=this.noise;o.loop=true;o.playbackRate.value=rate;b.type='bandpass';b.frequency.value=freq;b.Q.value=.76;
+  a.gain.setValueAtTime(.00001,t);a.gain.linearRampToValueAtTime(vol,t+Math.min(.016,duration*.3));a.gain.exponentialRampToValueAtTime(.00001,t+duration);
+  o.connect(b);b.connect(a);a.connect(this.master);const e=c.createGain();e.gain.value=.4;a.connect(e);e.connect(this.echoIn);o.start(t,Math.random());o.stop(t+duration);
  }
- foot(ground,speed){
-  if(ground==='grass'){const f=.9+.2*Math.random();this.brush(420*f,.2,.2*speed,0,.8);this.brush(2600*f,.24,.05*speed,.03,.8);this.tone(74*f,.08*speed,.15,0,'sine',.012,.5);return}
-  const station=ground==='wood';
-  const f=.925+.13*Math.random();
-  this.brush((station?314:603)*f,.192,.295*speed);this.brush(station?1420:3157,.132,.066*speed,.026);
-  this.tone((station?118:89)*f,.109*speed,.162,0,'sine',.009,.42);
-  if(!station)this.brush(4260,.096,.033,.059);
+ // One step. ground: stone, wet, tile, wood, plank, grass or gravel. speed 0 to 1.
+ foot(ground,speed=.6,{loudness=0,pan=0,rate=0}={}){
+  if(!this.live)return;const [a,x,b,y]=steps[ground==='stone'&&this.place==='crypt'?'tile':ground]||steps.stone;
+  const l=-37+7*clamp(speed)+loudness-Math.random()*1.5,o={pan:pan||(this.left=!this.left)?pan-.07:pan+.07,echo:.7,rate:rate?rate*(.97+.06*Math.random()):0};
+  this.sample(a,l+x,o);if(b)this.sample(b,l+y,o);
+ }
+ // Steps of everyone in a fight, and your own heart when it gets close.
+ tread(bout,dt){
+  if(!bout||!this.live)return;const p=bout.p,all=bout.foes||[bout.f],ground=bout.kind==='holt'?'wood':['warehouse'].includes(this.place)?'wood':'stone';
+  this.at=p;this.yaw=Math.atan2(bout.f.x-p.x,bout.f.z-p.z);if(this.walked?.of!==bout)this.walked={of:bout,p:0,f:all.map(()=>0),heart:0};const w=this.walked;
+  if(p.state==='move'||p.state==='block'){w.p+=p.speed*dt/(p.speed>4?1.15:.74);if(w.p>1){w.p%=1;this.foot(ground,p.speed/6,{loudness:2})}}
+  all.forEach((f,i)=>{
+   if(bout.kind==='warden'||f.hidden||f.state==='down')return;const hound=bout.kind==='hound';
+   w.f[i]+=f.speed*dt/(hound?f.speed>4?.95:.5:.76);if(w.f[i]<1)return;w.f[i]%=1;const pan=this.side(f.x,f.z);
+   if(hound)this.sample('kf_stumpf',-35,{rate:1.5,pan,echo:.6});else this.foot(ground,f.speed/5,{loudness:1,pan,rate:.88});
+  });
+  w.heart-=dt;if(p.hp>0&&p.hp<30&&!bout.over&&w.heart<0){w.heart=1.15-.25*(1-p.hp/30);this.sample('nerven',-27)}
  }
  play(key){
-  if(!this.enabled||!this.ctx)return;
+  if(!this.live)return;
+  for(const [name,l,echo,delay=0] of cues[key]||[])this.sample(name,l,{echo,delay,late:.6});
   switch(key){
-   case 'hover': this.tone(681,.013,.105);break;
-   case 'click': this.brush(1172,.104,.116);this.tone(422,.078,.197,0,'sine',.004,.86);break;
-   case 'paper':this.brush(2482,.41,.097,.012,.72);this.brush(1233,.17,.138,.101);break;
-   case 'door':this.brush(166,.57,.34);this.tone(218,.046,.64,.027,'triangle',.11,.48);this.tone(75,.19,.74,.437,'sine',.008,.55);break;
-   case 'clue':this.brush(5105,.512,.045);[440,659.26,880,1318.51].forEach((f,i)=>this.tone(f,.081/(1+i*.36),2.82,.082*i));break;
-   case 'link': [146.83,220,293.66,349.23,440,523.25,659.26].forEach((f,i)=>this.tone(f,.099,3.94,i*.067,'sine',.084));break;
-   case 'spirit':this.brush(2337,.982,.075,.076);this.tone(73,.134,1.87,0,'sine',.051,2.01);this.tone(440,.055,2.19,0,'sine',.23,1.5);break;
-   case 'off':this.tone(195,.095,.64,.015,'sine',.03,.49);break;
-   case 'deny':this.tone(123,.114,.315,0,'triangle',.015,.716);break;
-   case 'bell':for(let [f,v] of [[146.83,.158],[293.66,.102],[441,.078],[697,.022],[1073,.011]])this.tone(f,v,6.1,0,'sine',.024,.994);break;
-   case 'song':for(let [i,n] of [69,65,67,62,null,64,65,62].entries())if(n)this.tone(440*2**((n-69)/12),.087,2.53,i*.51,'triangle',.117);break;
+   case 'song':for(const [i,n] of [69,65,67,62,null,64,65,62].entries())if(n){const f=440*2**((n-69)/12);this.tone(f,.05,2.5,i*.51,'triangle',.1);this.tone(f*2,.012,1.6,i*.51,'sine',.06)}break;
+   // The double door of warehouse 7 gives way.
+   case 'burst':this.sample('schloss_brecheisen',-22,{echo:1});this.sample('hit_heavy',-22,{delay:.5,rate:.62,echo:1});this.sample('tuer_auf',-22,{delay:.55,rate:.8,echo:1});this.brush(420,.5,.3,.5,.6);this.tone(58,.3,.9,.5,'sine',.006,.6);break;
+   // All candles go out at once, then something slips into the canal.
+   case 'candles':this.sample('s4la_laterne_aus',-25,{echo:1,rate:.8});this.sample('s4la_laterne_aus',-28,{echo:1,delay:.07,rate:1.1,pan:-.5});this.sample('s4la_laterne_aus',-28,{echo:1,delay:.12,rate:.95,pan:.5});this.brush(700,1.1,.16,.02,.7);this.tone(70,.12,1.6,.1,'sine',.2,.6);this.play('surge');break;
+   case 'surge':this.sample('wasser_platsch',-24,{echo:1,delay:1.2,rate:.7});for(let i=0;i<4;i++)this.brush(300+60*i,1.1,.14*.72**i,1.65+i*.95,.5);this.sample('vm_wrack_knarren',-30,{echo:1,delay:2.1});break;
+   case 'cold':for(let i=0;i<3;i++){this.brush(2400-500*i,1.9,.035,i*.5,.5);this.tone(620-90*i,.012,2.6,i*.45,'sine',.9,.94)}break;
+   // A small bell that hums in your arms: five partials, each beating softly.
+   case 'sootbell':for(const [m,v] of [[.5,.05],[1,.075],[1.19,.04],[1.5,.022],[2,.03],[2.74,.008]]){this.tone(392*m,v,6.5-m,0,'sine',.25,1);this.tone(392*m*1.0035,v*.7,6.2-m,.05,'sine',.4,1)}break;
+   case 'knocks':for(let i=0;i<3;i++){this.sample('schritt_holz',-23,{delay:i*1.05,rate:.62,echo:1});this.tone(118,.16,.2,i*1.05,'sine',.003,.7)}break;
+   case 'chain':for(let i=0;i<9;i++){const d=i*.085+Math.random()*.03;for(const f of [2130,3170,4480])this.tone(f*(.9+.2*Math.random()),.012,.09,d,'triangle',.002,.98)}this.brush(3800,.8,.03);break;
+   // The case is closed, well or badly: a piece of the original's score.
+   case 'solved':this.interlude('end_bright',-22,27);break;
+   case 'dark':this.interlude('end_dark',-23,22);break;
   }
  }
+ interlude(name,loudness,seconds){this.end?.stop(.4);this.end=this.sample(name,loudness,{to:this.score,rate:1,late:2});this.hush=this.ctx.currentTime+seconds}
+ // Fights choose their own music. null gives it back to the place, after a moment of quiet.
+ fightTune(name){const had=this.tune;this.tune=name;if(had&&!name&&this.ctx)this.hush=Math.max(this.hush,this.ctx.currentTime+9)}
+ // Where you are and what is going on, once per frame.
+ hear(scene,stage){
+  if(this.end&&!['ending','result'].includes(scene)&&scene!==this.scene)this.leave();this.scene=scene;
+  if(stage){this.at=stage.at;this.yaw=stage.yaw}
+ }
+ leave(){if(this.end){this.end.stop(1.2);this.end=null;this.hush=Math.min(this.hush,this.ctx.currentTime+2)}}
  step(dt,location,vision,paused){
-  if(!this.enabled||!this.ctx||this.ctx.state!=='running')return;
-  const c=this.ctx,t=c.currentTime,ext=location!=='revier'&&location!=='crypt';
-  if(t>(this.soundTick||0)){
-   this.soundTick=t+.245;
-   this.wind.gain.setTargetAtTime(paused?.026:vision?.127:ext?.12:.057,t,.291);
-   this.tide.gain.setTargetAtTime(paused?.002:ext?.021:.008,t,.296);
-   this.ticks.gain.setTargetAtTime(ext?.006:.001,t,.057);
+  if(!this.live)return;const c=this.ctx,t=c.currentTime;if(t<this.tick)return;this.tick=t+.2;
+  const home=this.scene==='title'||this.scene==='confirm',fight=this.scene==='fight',here=places[location]||places.ashgrove,soft=calm.includes(this.scene);
+  if(location!==this.place){
+   this.place=location;this.echo(here.room);this.due=(here.far||[]).map(([,every])=>t+every*(.15+.7*Math.random()));
+   if(!this.kept[here.tune])this.tuneFrom=t+1.2;
   }
-  if(t<this.next||paused)return;
-  const k=this.idx++,base=[38,38,34,36,38,31,34,33][(k>>2)%8];
-  const note=n=>440*2**((n-69)/12);
-  if(k%4===0){
-   const b=note(base);
-   this.tone(b,.113,9.52,0,'sine',1.076);this.tone(b*1.005,.051,10.66,0,'triangle',1.497,.997);
-   this.tone(b*3,.033,6.75,.259,'sine',1.043);
-  }
-  const high=[69,65,67,62,null,null,60,62,69,72,76,null,70,69,67,null];
-  // Where the music box plays, the score leaves the melody to it.
-  if(high[k%16]&&location!=='yard'&&!(this.boxed>.3)){
-   const f=note(high[k%16]+(vision?12:0));
-   this.tone(f,.034,3.91,.083,'sine',.097);this.tone(f*2.013,.008,1.89,.084);
-  }
-  if(location==='revier'){this.brush(1800,.058,.052);this.tone(1323,.011,.094)}
-  if(location==='crypt'&&Math.random()<.3){const f=900+700*Math.random();this.tone(f,.02,.16,0,'sine',.003,1.5);this.tone(f*1.02,.009,.14,.23,'sine',.003,1.5)}
-  this.next=t+(location==='yard'?.67:1.168);
+  // Surroundings.
+  const want=new Map(home?[]:Object.entries(here.bed));if(home){want.set('bed_night',-39);want.set('bed_wind',-42)}
+  if(vision)want.set('bed_spirit',-30);
+  const down=(paused?-9:0)+(fight?-5:0),near=new Map();
+  if(!home)for(const [k,x0,z0,x1,z1,far,l] of here.near||[]){const d=Math.hypot(this.at.x-clamp(this.at.x,x0,x1),this.at.z-clamp(this.at.z,z0,z1)),v=clamp(1-d/far);if(v>.01){want.set(k,l+20*Math.log10(v));near.set(k,1)}}
+  for(const [k,l] of want){let b=this.beds.get(k);if(!b)this.beds.set(k,b=this.loop(k,k==='bed_spirit'?this.world:this.bedVeil,{twin:true}));b.gain.setTargetAtTime(amp(l+down-3-sounds[k][1]),t,near.has(k)?.25:.8)}
+  for(const [k,b] of this.beds)if(!want.has(k)){b.stop(2.4);this.beds.delete(k)}
+  this.bedVeil.frequency.setTargetAtTime(vision?520:paused?900:18000,t,.2);
+  this.scoreVeil.frequency.setTargetAtTime(vision?620:paused?1100:18000,t,.2);
+  if(!home&&!paused&&!fight)for(const [i,[k,every,l]] of (here.far||[]).entries())if(t>this.due[i]){this.due[i]=t+every*(.55+.9*Math.random());this.sample(k,l,{pan:(Math.random()*2-1)*.8,echo:1.3,dull:2600+2500*Math.random(),to:this.bedVeil})}
+  // Music. A place plays its piece for about two minutes, then lets the night be heard.
+  let name=this.tune||(home?'tune_title':here.tune),level=this.tune?-24:home?-23:-28+(here.quiet||0);
+  if(!this.tune&&(t<this.hush||!home&&t<this.tuneFrom))name=null;
+  if(fight&&!this.tune)level-=location==='yard'?1:9;
+  if(paused)level-=5;else if(soft)level-=2.5;level-=11*clamp(this.boxed*2);
+  if(this.playing&&this.playing.name!==name){if(!this.tune||!this.playing.name.startsWith('tune_fight'))this.kept[this.playing.name]=this.playing.spot();this.playing.stop(this.tune?1.2:2.6);this.playing=null}
+  if(name&&!this.playing){this.playing=this.loop(name,this.scoreVeil,{offset:this.tune||home?0:this.kept[name]||0});this.fresh=true}
+  if(this.playing){this.playing.gain.setTargetAtTime(amp(level-sounds[name][1]),t,this.fresh?this.tune?.12:1.1:.5);if(this.playing.since>2)this.fresh=false;
+   if(!this.tune&&!home&&this.playing.since>125){this.tuneFrom=t+28+20*Math.random()}}
  }
 }
