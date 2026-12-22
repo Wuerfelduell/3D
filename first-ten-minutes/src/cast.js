@@ -828,7 +828,7 @@ function rig(c,p,b,mesh,id){
  update(0);
  return {root:xform,update,get step(){return (way.falls+footing.landed+.5)*PI},lantern,weapon,weaponTip,...(b.cap?{cap(k){capped=clamp(k)}}:{}),...(b.mask?{mask(k){masked=clamp(k)}}:{}),...(p.duet===true||p.bell?{glow(k){kindle=clamp(k);mesh.material.userData.glow.value=kindle}}:{}),...(p.ghost?{fade(k){mesh.material.userData.fade.value=clamp(k);mesh.visible=k>.004}}:{}),dispose(){mesh.skeleton.dispose();mesh.geometry.dispose()}};
 }
-const standIn={finch:'pimm',erbe:'halloway',matrose:'tobias',sufragette:'ivy',rattenfaenger:'rook',gouvernante:'miriam_bell',molly:'kit',benji:'kit'};
+const standIn={gouvernante:'miriam_bell',molly:'kit',benji:'kit'};
 export function createActor(id='player',whole=false){
  if(!Object.hasOwn(sets,id)&&standIn[id])id=standIn[id];
  if(!Object.hasOwn(sets,id))throw new Error('Unsupported actor: '+id);
