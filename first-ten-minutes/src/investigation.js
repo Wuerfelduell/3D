@@ -5,8 +5,11 @@ import {buildStation} from './station.js';
 import {buildYard} from './yard.js';
 import {buildEbba} from './ebba.js';
 import {buildCrypt} from './crypt.js';
+import {buildDocks} from './docks.js';
+import {buildWarehouse} from './warehouse.js';
 import {plans} from './plans.js';
 import {buildTraces,views} from './evidence2.js';
+import {buildTraces as buildTraces3,views as views3} from './evidence3.js';
 import {createWarden,createChoir} from './warden.js';
 import {places,solids,Walk,delta,reach,nearby} from './nav.js';
 import {has,meets} from './case.js';
@@ -21,7 +24,7 @@ const closeups={
  pole:[[49.32,1.26,27.49],[50.85,0.03,25.99],31],scratches:[[33.37,1.4,25.91],[33.97,0.03,24.47],31],
  bottle:[[47.72,1.12,10.58],[47.71,0.05,9.13],23],prints:[[43.9,1.95,26.9],[45.75,.3,31.6],50],
  coat:[[51.5,1.5,30.35],[50.72,1.13,32.42],44],coins:[[27.2,1.11,13.41],[28.32,-0.02,12.10],31],
- ...views
+ ...views,...views3
 };
 const endings={c1_good:[[47.3,1.55,28.9],[48.2,1.18,32],44],c1_half:[[46.1,1.62,27.6],[48.6,1.45,33],48],c1_drowned:[[38.2,1.7,10.6],[43.4,2.5,16.8],47],
  c2_perfect:[[37.3,1.62,36.2],[34.7,1.36,32.07],40],c2_good:[[37.3,1.62,36.2],[34.7,1.36,32.07],40],c2_runaway:[[33.5,1.5,24.6],[32.75,1.25,18.6],42],c2_anselm:[[31.2,1.75,16.6],[33.9,1.3,6],48]};
@@ -30,6 +33,9 @@ const gates={hound:[[53.9,1.72,12.9],[62,1.3,10.2],48],warden:[[14.7,1.85,18.6],
 
 
 const facings={down:0,up:PI,left:-PI/2,right:PI/2};
+const builders={ebba:buildEbba,crypt:buildCrypt,docks:buildDocks,warehouse:buildWarehouse};
+// People who don't stand: held under everything else they do.
+const poses={hester_awake:'sit'};
 function contact(){
  const map=canvas(128,128,c=>{
   const g=c.createRadialGradient(64,64,1,64,64,64);g.addColorStop(0,'rgba(9,6,9,.78)');g.addColorStop(.37,'rgba(8,6,8,.50)');g.addColorStop(1,'rgba(8,6,8,0)');c.fillStyle=g;c.fillRect(0,0,128,128);
@@ -106,7 +112,7 @@ export class Stage{
   }else if(id==='revier'){
    w=buildStation();w.id=id;w.room=true;w.shades=w.blocks.slice();view.add(w);
   }else if(plans[id]){
-   w=(id==='ebba'?buildEbba:buildCrypt)(view.material);w.id=id;w.shades??=w.blocks.slice();view.add(w);
+   w=builders[id](view.material);w.id=id;w.shades??=w.blocks.slice();view.add(w);
   }else{
    w=view.add(buildYard(view.material));w.ready=true;return w;
   }
@@ -123,7 +129,9 @@ export class Stage{
    this.traces=buildEvidence(w,view.material);
    this.elias=createActor('elias');this.elias.root.add(contact());this.elias.root.visible=false;w.root.add(this.elias.root);
   }
-  if(plans[id])w.traces=buildTraces(w,view.material);
+  const traces=[];if(id==='ebba'||id==='crypt')traces.push(buildTraces(w,view.material));
+  if(id==='revier'||id==='ebba'||id==='docks'||id==='warehouse')traces.push(buildTraces3(w,view.material));
+  if(traces.length)w.traces=(...a)=>{for(const f of traces)f(...a)};
   if(id==='crypt'){
    const [x,z]=plans.crypt.at.warden,h=this.warden=createWarden();h.root.position.set(x,.006,z);w.root.add(h.root);this.choir=createChoir(w.root);view.adopt(w.root);
   }
@@ -314,7 +322,7 @@ export class Stage{
    const speaking=talking&&a.id===focusId;
    const dy=a.static?a.home:speaking?a.interview:reach(p,a)<3.15&&a.id!=='barnaby'?Math.atan2(p.x-a.x,p.z-a.z):a.home;
    rot.y+=delta(rot.y,dy)*(this.snap||speaking&&change?1:1-Math.exp(-dt*4.25));
-   actor.update(this.snap?0:dt,{time:t+a.x*.73,speed:0,stride:0,vision:0,look:speaking||a.static?.02*Math.sin(t):!talking&&reach(p,a)<4.4?clamp(delta(rot.y,Math.atan2(p.x-a.x,p.z-a.z)),-.9,.9):0,talk:speaking,action:speaking?'talk':'idle',progress:.5,variant:0});
+   actor.update(this.snap?0:dt,{time:t+a.x*.73,speed:0,stride:0,vision:0,look:speaking||a.static?.02*Math.sin(t):!talking&&reach(p,a)<4.4?clamp(delta(rot.y,Math.atan2(p.x-a.x,p.z-a.z)),-.9,.9):0,talk:speaking,action:speaking?'talk':'idle',pose:poses[a.id],progress:.5,variant:0});
   }
   if(this.awake&&w.id==='ebba'){
    const h=this.awake,ivy=this.actors.ivy.root,here=h.root.visible=ending&&(focusId==='c2_good'||focusId==='c2_perfect');

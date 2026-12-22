@@ -27,6 +27,8 @@ export const sets={
 };
 // Awake she is the same girl with her own eyes, and somebody's blanket.
 sets.hester_awake={...sets.hester,trance:false,wrapped:true,grip:2,face:'hester',nod:.02,lean:0};
+// Case 3. Stand-ins until the figures are made.
+for(const [id,from] of Object.entries({fenwick:'halloway',miriam:'marlowe',tobias:'moll',nate:'elias',zealot_a:'anselm',zealot_b:'anselm',hester_bed:'hester_awake',rook_bare:'rook',price_lamp:'price'}))sets[id]??={...sets[from],face:sets[from].face||from};
 
 const flesh=(p,k)=>{const q=shade(p.skin,k,.62,0,4);return {...q,g:q.g*.9,b:q.b*.78}};
 const curve=rows=>{

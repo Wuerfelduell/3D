@@ -164,6 +164,12 @@
       "name": "Greta: Der Junge im großen Mantel",
       "text": "„Ein Bengel in einem viel zu großen Mantel. Kit heißt der, treibt sich immer am Ostende rum.“"
     },
+    "cell_sigil": {
+      "fact": "cell_eye",
+      "source": "Geistsicht",
+      "name": "Augen-Siegel im Revier",
+      "text": "In die Gitterstäbe ist ein Auge in einem Kreis geritzt. Frisch. Und von außen, also von jemandem, der im Revier ein und aus geht."
+    },
     "police_runaway": {
       "fact": "runaway",
       "source": "Inspektorin Marlowe",
@@ -325,6 +331,138 @@
       "source": "Eigene Beobachtung",
       "name": "Anselms Kassenbuch",
       "text": "Anselms Kassenbuch: Jede Münze stammt aus Kerzenverkäufen und fließt in den Wiederaufbau der Kapelle. Kein einziger Grabgegenstand."
+    },
+    "hester_coat": {
+      "fact": "mole",
+      "source": "Hester Marsh",
+      "name": "Der Mann im Polizeimantel",
+      "text": "„Er hat mich getragen. Ich hab die Messingknöpfe gesehen, so wie bei den Constables. Und er hat mitgesummt. Er kannte das Lied.“"
+    },
+    "fenwick_fibres": {
+      "fact": "mole",
+      "source": "Dr. Fenwick",
+      "name": "Blaue Wollfasern",
+      "text": "„Am Kreidekreis in der Krypta hingen Wollfasern. Dunkelblau, dicht gewalkt. So einen Stoff bekommen in Kettlegate nur die Constables.“"
+    },
+    "ash_boots": {
+      "fact": "mole",
+      "source": "Eigene Beobachtung",
+      "name": "Stiefel im Revier",
+      "text": "Am Stiefelregal des Reviers: ein Paar Dienststiefel mit gelbem Lehm und grauer Asche an den Sohlen. Der gleiche Lehm wie auf dem Friedhof von St. Ebba. Kein Name im Schaft."
+    },
+    "barnaby_saw": {
+      "fact": "mole",
+      "source": "Barnaby",
+      "name": "Der nächtliche Besucher",
+      "text": "„Das Klopfen? Das war einer von euch. Junges Gesicht, blonde Haare unter dem Helm. Hat mir zugezwinkert und das Auge in die Gitter geritzt.“"
+    },
+    "holt_rook": {
+      "fact": "rook_choir",
+      "source": "Sergeant Holt",
+      "name": "Rooks Herkunft",
+      "text": "„Rook kam vor einem halben Jahr aus der alten Kapellengemeinde von St. Ebba. Hat mir mal erzählt, er habe als Junge im Chor gesungen.“"
+    },
+    "anselm_rook": {
+      "fact": "rook_choir",
+      "source": "Küster Anselm",
+      "name": "Der Solist",
+      "text": "„Thomas Rook? Er sang die Soli. Miriam liebte ihn wie einen Sohn. Nach dem Brand stand er tagelang vor der Ruine und weinte.“"
+    },
+    "agnes_rook": {
+      "fact": "rook_choir",
+      "source": "Agnes Crane",
+      "name": "Der Liebling der Chorleiterin",
+      "text": "„Der kleine Thomas. Miriam hat ihn bei sich aufgenommen, als seine Mutter starb. Er würde alles für sie tun. Alles.“"
+    },
+    "duty_roster": {
+      "fact": "rook_nights",
+      "source": "Dienstbuch des Reviers",
+      "name": "Gestrichene Nachtwachen",
+      "text": "Rook hat sich für beide Nächte selbst zur Wache in Ashgrove eingetragen. Danach wurde der Eintrag sauber durchgestrichen, ohne Gegenzeichnung. Niemand hat ihn ersetzt."
+    },
+    "price_rook": {
+      "fact": "rook_nights",
+      "source": "Constable Price",
+      "name": "Price wartete umsonst",
+      "text": "„Rook sollte mich um Mitternacht ablösen. Zweimal. Zweimal kam er nicht. Ich hab's nicht gemeldet, man verpfeift keinen Kollegen.“"
+    },
+    "kit_rook": {
+      "fact": "rook_nights",
+      "source": "Kit",
+      "name": "Ein Constable auf dem Weg nach St. Ebba",
+      "text": "„Nachts lief ein Bulle Richtung Friedhof. Ohne Laterne. Blond. Der hat gesummt, ganz leise.“"
+    },
+    "rook_holt": {
+      "fact": "holt_mole",
+      "source": "Constable Rook",
+      "name": "Rooks Verdacht",
+      "text": "„Holt. Ich hab ihn nachts im Keller gesehen, mit einem Brief. Sag’s keinem, er ist mein Vorgesetzter.“"
+    },
+    "planted_note": {
+      "fact": "holt_mole",
+      "source": "Zettel in Holts Schreibtisch",
+      "name": "Zettel „Für M. V.“",
+      "text": "In Holts Schublade, obenauf, als hätte ihn jemand dort hingelegt: „Für M. V. Alles bereit. H.“ Die Schrift ist steif, wie mit der falschen Hand geschrieben."
+    },
+    "pimm_ledger": {
+      "fact": "holt_mole",
+      "source": "Besucherbuch des Hospitals (Miss Pimm)",
+      "name": "Holts Alibi",
+      "text": "Miss Pimm legt das Besucherbuch des Hospitals vor, das das Revier gegenzeichnet: In beiden Nächten saß Holt bis zum Morgen am Bett seiner kranken Frau. Unterschrieben von der Oberschwester."
+    },
+    "rook_locker": {
+      "fact": "docks",
+      "source": "Rooks Spind",
+      "name": "Lieferschein",
+      "text": "In Rooks Spind, unter einer zusammengelegten Chorrobe: ein Lieferschein. „40 Wachskerzen, 2 Kanister Lampenöl. Lieferung: Lagerhaus 7, Kanalhafen. Bezahlt.“"
+    },
+    "pip_docks": {
+      "fact": "docks",
+      "source": "Pip, Zeitungsjunge",
+      "name": "Graue Frauen am Hafen",
+      "text": "„Am Kanalhafen verkauf ich morgens. Da gehen Frauen in grauen Mänteln ins Lagerhaus 7, mit Kerzen im Korb. Und raus kommen sie nicht vor Sonnenaufgang.“"
+    },
+    "halloway_oil": {
+      "fact": "docks",
+      "source": "Mr. Halloway",
+      "name": "Bezahlt mit Chorsilber",
+      "text": "„Der Öllieferant vom Hafen hat bei mir Silber eingetauscht. Gestempelt mit dem Chorwappen. Er sagte, es sei Bezahlung für Lagerhaus 7.“"
+    },
+    "agnes_bell": {
+      "fact": "ritual_bell",
+      "source": "Agnes Crane",
+      "name": "Drei Stimmen",
+      "text": "„Miriam hat damals gesagt: Drei Stimmen öffnen die Tür. Das Licht, das Kind, die Glocke. Die Laterne hat sie, ein Kind hat sie schon einmal geholt. Fehlt nur die Glocke.“"
+    },
+    "bell_missing": {
+      "fact": "ritual_bell",
+      "source": "Eigene Beobachtung",
+      "name": "Der leere Glockenstuhl",
+      "text": "Im verkohlten Glockenstuhl von St. Ebba hängt nichts mehr. Die Halterung wurde frisch durchgesägt, Sägespäne liegen im Ruß."
+    },
+    "marlowe_bell": {
+      "fact": "ritual_bell",
+      "source": "Inspektorin Marlowe",
+      "name": "Die Glocke in der Brandnacht",
+      "text": "„In der Brandnacht hat die Glocke von selbst geläutet. Dreimal. Dann kamen die Flammen. Ich habe nie jemandem davon erzählt.“"
+    },
+    "police_report_barnaby": {
+      "fact": "barnaby_thief",
+      "source": "Festnahmebericht (Constable Rook)",
+      "name": "Festnahmebericht",
+      "text": "„Barnaby J., festgenommen mit zwei Silberleuchtern aus der Ruine von St. Ebba. Zeuge: keiner. Gez. T. Rook.“"
+    },
+    "anselm_candles": {
+      "fact": "barnaby_innocent",
+      "source": "Küster Anselm",
+      "name": "Die Leuchter wurden verkauft",
+      "text": "„Gestohlen? Ich habe die Leuchter selbst verkauft, an den Pfandleiher in Ashgrove. Für die Dachbalken. Das steht im Kirchenbuch.“"
+    },
+    "halloway_candles": {
+      "fact": "barnaby_innocent",
+      "source": "Mr. Halloway",
+      "name": "Die Leuchter im Schaufenster",
+      "text": "„Die Silberleuchter? Stehen seit Wochen bei mir im Schaufenster. Hat mir der Küster gebracht. Wieso?“"
     }
   },
   "facts": {
@@ -383,6 +521,10 @@
       "case": "side",
       "text": "Der Straßenjunge Kit hat Gretas Kasse gestohlen."
     },
+    "cell_eye": {
+      "case": "side",
+      "text": "Jemand hat das Augen-Siegel von außen in die Zellengitter des Reviers geritzt."
+    },
     "grave_opened": {
       "case": "case_02",
       "text": "Lilian Veys Grab wurde geöffnet. Darin fehlt eine kleine Kiste."
@@ -428,6 +570,47 @@
     "anselm_honest": {
       "case": "case_02",
       "text": "Anselm finanziert mit Kerzenverkäufen den Wiederaufbau der Kapelle."
+    },
+    "mole": {
+      "case": "case_03",
+      "text": "Ein Polizist hat Hester in die Krypta getragen."
+    },
+    "rook_choir": {
+      "case": "case_03",
+      "text": "Constable Rook sang als Junge in Miriam Veys Chor."
+    },
+    "rook_nights": {
+      "case": "case_03",
+      "text": "Rook war in den Nächten der Entführungen nicht auf seinem Posten."
+    },
+    "holt_mole": {
+      "case": "case_03",
+      "text": "Sergeant Holt arbeitet heimlich für Vey.",
+      "refuted_by": [
+        "pimm_ledger"
+      ],
+      "refuted_if_likely": [
+        "rook_nights"
+      ]
+    },
+    "docks": {
+      "case": "case_03",
+      "text": "Der Chor versammelt sich im Lagerhaus 7 am Kanalhafen."
+    },
+    "ritual_bell": {
+      "case": "case_03",
+      "text": "Vey braucht die alte Glocke von St. Ebba als drittes Stück ihres Rituals."
+    },
+    "barnaby_thief": {
+      "case": "side",
+      "text": "Barnaby hat die Silberleuchter von St. Ebba gestohlen.",
+      "refuted_if_likely": [
+        "barnaby_innocent"
+      ]
+    },
+    "barnaby_innocent": {
+      "case": "side",
+      "text": "Die Silberleuchter wurden nie gestohlen. Barnaby sitzt unschuldig."
     }
   },
   "deductions": [
@@ -515,6 +698,83 @@
       "name": "Der Küster plündert Gräber",
       "honor": 0,
       "text": "Wenn Anselm Gräber plündert, hat er vielleicht auch Lilians Grab geöffnet."
+    },
+    {
+      "id": "rook_mole",
+      "case": "case_03",
+      "honor": 4,
+      "pairs": [
+        [
+          "mole",
+          "rook_choir"
+        ],
+        [
+          "mole",
+          "rook_nights"
+        ]
+      ],
+      "name": "Rook ist Veys Mann im Revier",
+      "text": "Ein Constable trug Hester in die Krypta. Rook war Veys Chorknabe und in beiden Nächten nicht auf Posten."
+    },
+    {
+      "id": "choir_docks",
+      "case": "case_03",
+      "honor": 3,
+      "pairs": [
+        [
+          "docks",
+          "rook_choir"
+        ],
+        [
+          "docks",
+          "rook_nights"
+        ]
+      ],
+      "name": "Rooks Nächte führen zum Kanalhafen",
+      "text": "Der Chor sammelt sich im Lagerhaus 7. Dorthin verschwindet Rook, wenn er nicht auf Wache ist."
+    },
+    {
+      "id": "vey_bell",
+      "case": "case_03",
+      "honor": 3,
+      "pairs": [
+        [
+          "ritual_bell",
+          "docks"
+        ]
+      ],
+      "name": "Die Glocke ist im Lagerhaus",
+      "text": "Vey hat die Glocke von St. Ebba in das Lagerhaus 7 bringen lassen. Ohne sie kann sie das Ritual nicht vollenden."
+    },
+    {
+      "id": "holt_guilty",
+      "case": "case_03",
+      "honor": 0,
+      "pairs": [
+        [
+          "mole",
+          "holt_mole"
+        ]
+      ],
+      "name": "Holt ist der Maulwurf",
+      "text": "Holt hat Hester getragen und arbeitet für Vey."
+    },
+    {
+      "id": "barnaby_framed",
+      "case": "side",
+      "honor": 2,
+      "pairs": [
+        [
+          "barnaby_innocent",
+          "mole"
+        ],
+        [
+          "barnaby_innocent",
+          "rook_nights"
+        ]
+      ],
+      "name": "Rook hat Barnaby eingesperrt",
+      "text": "Die Leuchter wurden nie gestohlen. Rook hat Barnaby mit einem falschen Bericht weggesperrt."
     }
   ],
   "endings": {
@@ -620,6 +880,48 @@
         "case_02"
       ],
       "text": "Küster Anselm wird verhaftet. Er beteuert seine Unschuld, bis man sein Kassenbuch findet. Es spricht ihn frei. Da ist es zu spät.\n\nHester wird nie gefunden. In der Ruine singt es weiter."
+    },
+    "c3_perfect": {
+      "case": "case_03",
+      "title": "Die Glocke schweigt",
+      "honor": 30,
+      "sets_flags": [
+        "case_03_closed",
+        "rook_arrested",
+        "bell_secured"
+      ],
+      "complete_quests": [
+        "case_03"
+      ],
+      "text": "Rook wird in Ketten abgeführt. Die Glocke von St. Ebba liegt in deinen Händen, schwer und kalt. Ohne sie ist Veys Ritual nur ein Lied ohne Ende. Über die Glocke sollten die Stimmen des Chors auf Vey übergehen. Rook sagt beim Abführen nur einen Satz: „Sie hätte Lilian zurückgeholt.“ Er glaubt es noch immer.\n\nMiriam Vey ist im Kanal verschwunden, durch einen gefluteten Tunnel unter dem Lagerhaus. Aber zum ersten Mal hast du ihr etwas genommen, das sie braucht. Marlowe wird das nicht vergessen."
+    },
+    "c3_good": {
+      "case": "case_03",
+      "title": "Der Maulwurf ist gefasst",
+      "honor": 20,
+      "sets_flags": [
+        "case_03_closed",
+        "rook_arrested"
+      ],
+      "complete_quests": [
+        "case_03"
+      ],
+      "text": "Rook wird abgeführt, der Chor ist zerstreut. Doch als die Constables das Lagerhaus durchsuchen, ist der Glockenstuhl leer. Vey hat die Glocke mitgenommen.\n\nIrgendwo in Kettlegate wartet sie auf die richtige Nacht."
+    },
+    "c3_holt": {
+      "case": "case_03",
+      "title": "Der falsche Mann",
+      "honor": -12,
+      "sets_flags": [
+        "case_03_closed",
+        "holt_suspended",
+        "c3_wrong",
+        "travel_docks"
+      ],
+      "complete_quests": [
+        "case_03"
+      ],
+      "text": "Sergeant Holt gibt wortlos seine Dienstmarke ab. Am nächsten Morgen ist Constable Rook nicht zum Dienst erschienen. Sein Spind ist leer.\n\nIn der Nacht läutet über Kettlegate eine Glocke, die es nicht mehr geben dürfte."
     }
   },
   "quests": {
@@ -956,6 +1258,180 @@
           "label": "Inspektorin Marlowe"
         }
       }
+    },
+    "barnaby_case": {
+      "title": "Barnabys Unschuld",
+      "kind": "side",
+      "case": "side",
+      "summary": "Barnaby schwört, er habe die Silberleuchter von St. Ebba nie angerührt. Der Festnahmebericht sagt etwas anderes.",
+      "steps": [
+        {
+          "text": "Finde zwei Quellen dafür, dass Barnaby unschuldig ist",
+          "done": {
+            "requires_likely": [
+              "barnaby_innocent"
+            ]
+          }
+        },
+        {
+          "text": "Leg Sergeant Holt die Beweise vor",
+          "done": {
+            "requires_flags": [
+              "barnaby_free"
+            ]
+          }
+        }
+      ],
+      "reward": {
+        "honor": 6,
+        "honor_reason": "Einen Unschuldigen befreit"
+      }
+    },
+    "cell_knock": {
+      "title": "Das Klopfen in der Zelle",
+      "kind": "side",
+      "case": "side",
+      "summary": "Häftling Barnaby schwört, dass es nachts an seinen Gittern klopft.",
+      "steps": [
+        {
+          "text": "Untersuche die Zellengitter (Geistsicht?)",
+          "done": {
+            "requires_clues": [
+              "cell_sigil"
+            ]
+          }
+        },
+        {
+          "text": "Melde den Fund Inspektorin Marlowe",
+          "done": {
+            "requires_flags": [
+              "cell_reported"
+            ]
+          }
+        }
+      ],
+      "reward": {
+        "honor": 5,
+        "honor_reason": "Verdacht im Revier gemeldet"
+      }
+    },
+    "drowned": {
+      "title": "Der Ertrunkene vom Kanalhafen",
+      "kind": "side",
+      "case": "side",
+      "summary": "Tobias' Bruder Nate ist vor einer Woche in den Kanal gestürzt. Seitdem riecht es nachts am Steg nach Wachs, und das Wasser ist eiskalt.",
+      "steps": [
+        {
+          "text": "Untersuche den Steg (Geistsicht?)",
+          "done": {
+            "requires_flags": [
+              "ghost_spoken"
+            ]
+          }
+        },
+        {
+          "text": "Erzähl Tobias, was mit Nate geschah",
+          "done": {
+            "requires_flags": [
+              "tobias_told"
+            ]
+          }
+        }
+      ],
+      "reward": {
+        "honor": 4,
+        "honor_reason": "Nate Lowe kann ruhen",
+        "gives_items": {
+          "tonikum": 1
+        }
+      }
+    },
+    "case_04": {
+      "title": "Fall 4: Die gestohlenen Stimmen",
+      "kind": "main",
+      "case": "case_04",
+      "summary": "Die Diva des Lumen-Theaters hat über Nacht ihre Stimme verloren. Seitdem schlägt die Turmuhr am Nordtor um 3:33 drei falsche Töne.",
+      "steps": [
+        {
+          "text": "Sieh dich im Lumen-Theater am Nordtor um",
+          "done": {
+            "requires_any_clues": [
+              "diva_singing",
+              "mirror_frost",
+              "prompter_box"
+            ]
+          }
+        },
+        {
+          "text": "Finde heraus, wer die Stimmen stiehlt",
+          "done": {
+            "requires_conclusions": [
+              "felix_thief"
+            ]
+          }
+        },
+        {
+          "text": "Finde heraus, wohin die Stimmen gebracht werden",
+          "done": {
+            "requires_conclusions": [
+              "tower_lair"
+            ]
+          }
+        },
+        {
+          "text": "Sichere beides mit je zwei Quellen ab",
+          "done": {
+            "requires_certain": [
+              "felix_thief",
+              "tower_lair"
+            ]
+          }
+        },
+        {
+          "text": "Optional: Wie bekommt man die Stimmen zurück? (Uhrturm, Sternwarte)",
+          "done": {
+            "requires_certain": [
+              "vials_choir"
+            ]
+          }
+        },
+        {
+          "text": "Berichte Inspektorin Marlowe",
+          "done": {
+            "requires_flags": [
+              "case_04_showdown"
+            ]
+          }
+        },
+        {
+          "text": "Stell den Täter im Uhrturm",
+          "text_vorher": "Stell den Täter",
+          "konkret_ab": {
+            "requires_conclusions": [
+              "tower_lair"
+            ]
+          },
+          "done": {
+            "requires_flags": [
+              "case_04_closed"
+            ]
+          }
+        }
+      ],
+      "lead": {
+        "requires_flags": [
+          "case_03_closed"
+        ],
+        "hide_if_quests": [
+          "case_04"
+        ],
+        "text": "Inspektorin Marlowe hat einen neuen Fall für dich. Sprich sie im Revier an.",
+        "target": {
+          "map": "revier",
+          "id": "marlowe",
+          "label": "Inspektorin Marlowe"
+        }
+      }
     }
   },
   "encounters": {
@@ -1108,6 +1584,112 @@
       },
       "lose_text": "Kälte, dann nichts. Du kommst an der Treppe zur Krypta wieder zu dir. Irgendwer oder irgendetwas hat dich hinaufgeschleift.",
       "win_text": "Der Wächter fällt in sich zusammen. Nur ein Häufchen Asche und ein verkohltes Notenblatt bleiben. Der Weg zu Hester ist frei."
+    },
+    "choir_zealots": {
+      "name": "Chorfanatiker",
+      "sprite": "npc:cultist",
+      "fleeable": false,
+      "hp": 42,
+      "intro": "Zwei Gestalten in grauen Kutten treten aus dem Kerzenlicht. „Die Tür wird sich öffnen“, singen sie im Chor, und ziehen Kerzenleuchter aus Messing.",
+      "attacks": [
+        {
+          "name": "Leuchterhieb",
+          "damage": 6,
+          "hits": [
+            950
+          ]
+        },
+        {
+          "name": "Im Chor",
+          "damage": 4,
+          "hits": [
+            700,
+            1000,
+            1450
+          ]
+        },
+        {
+          "name": "Verzögerter Schlag",
+          "damage": 8,
+          "hits": [
+            1700
+          ]
+        }
+      ],
+      "weak_if": {
+        "requires_flags": [
+          "training_done"
+        ]
+      },
+      "weak_text": "Holts Übungskampf zahlt sich aus: Die Fanatiker holen weit aus und lassen die Deckung offen.",
+      "on_win": {
+        "sets_flags": [
+          "zealots_defeated"
+        ]
+      },
+      "lose_to": {
+        "map": "docks",
+        "spawn": "default"
+      },
+      "lose_text": "Du wachst am Kai auf, Price beugt sich über dich. „Die haben dich rausgeworfen wie einen Sack Kartoffeln. Noch mal?“",
+      "win_text": "Die Fanatiker sinken auf die Knie und hören auf zu singen. Hinten im Lagerhaus wartet jemand in einem Polizeimantel."
+    },
+    "rook_fight": {
+      "name": "Constable Rook",
+      "sprite": "npc:rook",
+      "fleeable": false,
+      "hp": 50,
+      "intro": "Rook zieht seinen Schlagstock. „Du verstehst das nicht. Sie hat mir eine Familie gegeben, als ich keine hatte.“",
+      "attacks": [
+        {
+          "name": "Dienstschlag",
+          "damage": 6,
+          "hits": [
+            850
+          ]
+        },
+        {
+          "name": "Drei Schläge",
+          "damage": 5,
+          "hits": [
+            700,
+            1050,
+            1400
+          ]
+        },
+        {
+          "name": "Täuschung",
+          "damage": 9,
+          "hits": [
+            1900
+          ]
+        },
+        {
+          "name": "Doppelt",
+          "damage": 6,
+          "hits": [
+            800,
+            1500
+          ]
+        }
+      ],
+      "weak_if": {
+        "requires_flags": [
+          "rook_lore"
+        ]
+      },
+      "weak_text": "Holt hat dich gewarnt: Nach dem dritten Schlag lässt Rook die Deckung fallen. Du wartest genau darauf.",
+      "on_win": {
+        "sets_flags": [
+          "rook_defeated"
+        ]
+      },
+      "lose_to": {
+        "map": "docks",
+        "spawn": "default"
+      },
+      "lose_text": "Ein Schlag gegen die Schläfe, dann Kälte. Price hat dich aus dem Lagerhaus gezogen. „Rook ist noch drin. Wir müssen zurück.“",
+      "win_text": "Rook lässt den Schlagstock fallen und sinkt gegen die Kisten. Hinter dem Altar raschelt ein grauer Mantel."
     }
   },
   "items": {
@@ -1136,6 +1718,12 @@
       "combat_only": true,
       "damage": 8,
       "desc": "Geweihtes Salz in einem Papierbeutel. Im Kampf geworfen: 8 Schaden, doppelt gegen Okkultes."
+    },
+    "glocke": {
+      "name": "Glocke von St. Ebba",
+      "kind": "key",
+      "desc": "Kalt und schwer. Wenn du sie bewegst, summt sie leise ein Wiegenlied.",
+      "inspect": "inspect_glocke"
     }
   },
   "maps": {
@@ -1314,6 +1902,17 @@
           }
         },
         {
+          "id": "cell_sigil",
+          "clue": "cell_sigil",
+          "tile": [
+            7,
+            11
+          ],
+          "prompt": "Gitter untersuchen",
+          "sprite": "seal",
+          "hidden": true
+        },
+        {
           "id": "medkit",
           "kind": "read",
           "tile": [
@@ -1349,7 +1948,84 @@
           "prompt": "Auf der Pritsche ausruhen",
           "marker": false,
           "title": "Pritsche im Wachraum",
-          "text": "Du legst dich eine Stunde hin. Durch die Wand hörst du Holt schnarchen. Als du aufstehst, schmerzt nichts mehr."
+          "text": "Du legst dich eine Stunde hin. Durch die Wand hörst du Holt schnarchen. Als du aufstehst, schmerzt nichts mehr.",
+          "visible_if": {
+            "hide_if_flags": [
+              "hester_awake"
+            ]
+          }
+        },
+        {
+          "id": "boots",
+          "kind": "clue",
+          "clue": "ash_boots",
+          "tile": [
+            17,
+            14
+          ],
+          "prompt": "Stiefelregal ansehen",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_03"
+            ]
+          }
+        },
+        {
+          "id": "roster",
+          "kind": "clue",
+          "clue": "duty_roster",
+          "tile": [
+            12,
+            7
+          ],
+          "sprite": "paper",
+          "prompt": "Dienstbuch aufschlagen",
+          "reach": 26,
+          "visible_if": {
+            "requires_flags": [
+              "briefed_03"
+            ]
+          }
+        },
+        {
+          "id": "holt_desk",
+          "kind": "clue",
+          "clue": "planted_note",
+          "tile": [
+            21,
+            10
+          ],
+          "sprite": "paper",
+          "prompt": "Holts Schublade durchsehen",
+          "reach": 26,
+          "visible_if": {
+            "requires_flags": [
+              "briefed_03"
+            ]
+          }
+        },
+        {
+          "id": "locker",
+          "kind": "clue",
+          "clue": "rook_locker",
+          "tile": [
+            19,
+            14
+          ],
+          "sprite": "locker",
+          "prompt": "Rooks Spind öffnen",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_03"
+            ]
+          },
+          "lock": {
+            "requires_conclusions": [
+              "rook_mole"
+            ],
+            "text": "Rooks Spind. Ohne begründeten Verdacht darfst du ihn nicht aufbrechen. Holt würde dir die Hand abhacken.",
+            "footer": "Verknüpfe zuerst im Notizbuch, wer der Maulwurf ist."
+          }
         }
       ],
       "decor": [
@@ -1899,6 +2575,38 @@
               "elias_rescued"
             ]
           }
+        },
+        {
+          "id": "hester_awake",
+          "tile": [
+            26,
+            6
+          ],
+          "facing": "down",
+          "role": "Patientin",
+          "static": true,
+          "visible_if": {
+            "requires_flags": [
+              "briefed_03"
+            ],
+            "hide_if_flags": [
+              "hester_lost"
+            ]
+          },
+          "figure": "hester_bed"
+        },
+        {
+          "id": "fenwick",
+          "tile": [
+            24,
+            6
+          ],
+          "facing": "right",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_03"
+            ]
+          }
         }
       ]
     },
@@ -2391,6 +3099,35 @@
             5
           ],
           "facing": "down"
+        },
+        {
+          "id": "barnaby_free",
+          "tile": [
+            6,
+            6
+          ],
+          "facing": "down",
+          "visible_if": {
+            "requires_flags": [
+              "barnaby_free"
+            ]
+          },
+          "figure": "barnaby"
+        },
+        {
+          "id": "kit_late",
+          "tile": [
+            37,
+            14
+          ],
+          "facing": "left",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_03",
+              "kit_informant"
+            ]
+          },
+          "figure": "kit"
         }
       ]
     },
@@ -2543,6 +3280,22 @@
           "visible_if": {
             "requires_facts": [
               "crypt"
+            ]
+          }
+        },
+        {
+          "id": "bell",
+          "kind": "clue",
+          "clue": "bell_missing",
+          "tile": [
+            23,
+            2
+          ],
+          "sprite": "bellmount",
+          "prompt": "Glockenstuhl untersuchen",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_03"
             ]
           }
         }
@@ -3080,6 +3833,508 @@
           }
         }
       ]
+    },
+    "docks": {
+      "id": "docks",
+      "name": "Kanalhafen",
+      "facade": "fabrik",
+      "ambient": {
+        "night": 0.84,
+        "fog": 0.55
+      },
+      "rows": [
+        "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+        "#WW##WW###WW##WW####WW####WW##WW##",
+        "##D#######D########D#######D######",
+        ",,,,L,,,,,,,,,,,L,,,,,,,,,,,,L,,,,",
+        "..................................",
+        "..CC.......V.........CC.....V.....",
+        "..C...............................",
+        "..................................",
+        "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+        "PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP",
+        "QQQQQQQQQQPPPPQQQQQQQQQQQQPPPPQQQQ",
+        "~~~~~~~~~~PPPP~~~~~~~~~~~~PPPP~~~~",
+        "~~~~~~~~~~PPPP~~~~~~~~~~~~PPPP~~~~",
+        "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+      ],
+      "spawns": {
+        "default": [
+          1,
+          6
+        ],
+        "warehouse": [
+          19,
+          3
+        ]
+      },
+      "interactables": [
+        {
+          "id": "exit",
+          "kind": "travel",
+          "tile": [
+            0,
+            5
+          ],
+          "prompt": "Zur Stadtkarte",
+          "marker": false
+        },
+        {
+          "id": "door7",
+          "kind": "door",
+          "to": "warehouse",
+          "spawn": "default",
+          "tile": [
+            19,
+            2
+          ],
+          "prompt": "Lagerhaus 7 betreten",
+          "marker": true,
+          "lock": {
+            "requires_flags": [
+              "case_03_raid"
+            ],
+            "hide_if_flags": [
+              "case_03_closed"
+            ],
+            "text": "Die Tür von Lagerhaus 7 ist verriegelt. Von drinnen hört man leisen Gesang. Das Schloss ist alt und ließe sich knacken.",
+            "footer": "",
+            "pick": true
+          }
+        },
+        {
+          "id": "ghost",
+          "kind": "dialogue",
+          "dialogue": "ghost",
+          "title": "Kalte Stelle am Steg",
+          "role": "",
+          "tile": [
+            12,
+            11
+          ],
+          "hidden": true,
+          "prompt": "Die kalte Stelle berühren",
+          "reach": 26,
+          "done_flag": "ghost_spoken",
+          "visible_if": {
+            "requires_quests_active": [
+              "drowned"
+            ]
+          },
+          "talk": true
+        },
+        {
+          "id": "crane_note",
+          "kind": "read",
+          "tile": [
+            28,
+            9
+          ],
+          "sprite": "paper",
+          "prompt": "Zettel am Poller lesen",
+          "title": "Aushang am Poller",
+          "text": "„Arbeiter gesucht für Nachtschicht, Lagerhaus 7. Guter Lohn in Silber. Fragen verboten.“\n\nJemand hat mit Bleistift darunter geschrieben: „Nate ist nicht zurückgekommen.“",
+          "done_flag": "read_crane_note"
+        }
+      ],
+      "npcs": [
+        {
+          "id": "tobias",
+          "tile": [
+            24,
+            7
+          ],
+          "facing": "left"
+        },
+        {
+          "id": "price_docks",
+          "tile": [
+            3,
+            7
+          ],
+          "facing": "right",
+          "visible_if": {
+            "requires_flags": [
+              "case_03_raid"
+            ],
+            "hide_if_flags": [
+              "case_03_closed"
+            ]
+          },
+          "figure": "price_lamp"
+        }
+      ],
+      "decor": [
+        {
+          "sprite": "d_bruecken_narrowboat",
+          "tile": [
+            5,
+            12
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "d_bruecken_rowboat",
+          "tile": [
+            21,
+            11
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "d_bruecken_winch",
+          "tile": [
+            9,
+            9
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "d_bruecken_steps",
+          "tile": [
+            14,
+            10
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "d_gaswerk_props_coal_cart",
+          "tile": [
+            15,
+            5
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "d_gaswerk_props_shovels_coal",
+          "tile": [
+            17,
+            6
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "d_nordtor_props_salt_barrels",
+          "tile": [
+            25,
+            5
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            12,
+            8,
+            0,
+            -4
+          ]
+        }
+      ]
+    },
+    "warehouse": {
+      "id": "warehouse",
+      "name": "Lagerhaus 7",
+      "ambient": {
+        "night": 0.84,
+        "fog": 0.2
+      },
+      "tiles": "warehouse",
+      "rows": [
+        "IIIIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIIIIIIIIII",
+        "IwwwCCwwwwwwwwwwwCCwwI",
+        "IwwwwwwwwwKwKwwwwwwwwI",
+        "IwwwwwwwwwAAwwwwwwwwwI",
+        "IwCwwwwwwwwwwwwwwwwCwI",
+        "IwwwwwwwwwwwwwwwwwwwwI",
+        "IwwVwwwwwwwwwwwwwwVwwI",
+        "IwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwI",
+        "IIIIIIIIIIEEIIIIIIIIII"
+      ],
+      "spawns": {
+        "default": [
+          10,
+          9
+        ]
+      },
+      "interactables": [
+        {
+          "id": "out",
+          "kind": "door",
+          "to": "docks",
+          "spawn": "warehouse",
+          "tile": [
+            10,
+            10
+          ],
+          "prompt": "Hinaus zum Kai",
+          "marker": false
+        },
+        {
+          "id": "zealots",
+          "kind": "combat",
+          "encounter": "choir_zealots",
+          "tile": [
+            10,
+            7
+          ],
+          "sprite": "npc:cultist",
+          "marker": false,
+          "auto": 30,
+          "reach": 28,
+          "prompt": "Den Chorfanatikern entgegentreten",
+          "visible_if": {
+            "hide_if_flags": [
+              "zealots_defeated"
+            ]
+          },
+          "solid": [
+            14,
+            8
+          ]
+        },
+        {
+          "id": "hymns",
+          "kind": "read",
+          "tile": [
+            4,
+            8
+          ],
+          "sprite": "paper",
+          "prompt": "Notenblätter lesen",
+          "title": "Notenblätter",
+          "text": "Dutzende Abschriften desselben Wiegenlieds. Am Rand, in Veys Handschrift: „Erste Stimme: das Licht (Ashgrove). Zweite Stimme: das Kind (St. Ebba). Dritte Stimme: die Glocke. Bei Neumond.“",
+          "done_flag": "read_hymns"
+        }
+      ],
+      "decor": [
+        {
+          "sprite": "circle",
+          "tile": [
+            10,
+            6
+          ],
+          "alpha": 0.85,
+          "depth": 40
+        },
+        {
+          "sprite": "altar_c",
+          "tile": [
+            10,
+            4
+          ],
+          "alpha": 1,
+          "offset": [
+            8,
+            0
+          ],
+          "ysort": true
+        },
+        {
+          "sprite": "robes",
+          "tile": [
+            6,
+            2
+          ],
+          "alpha": 1,
+          "origin": [
+            0.5,
+            1
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "ysort": true,
+          "solid": [
+            24,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "chain_hoist",
+          "tile": [
+            15,
+            3
+          ],
+          "alpha": 1,
+          "origin": [
+            0.5,
+            1
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "ysort": true
+        },
+        {
+          "sprite": "overturned_chair",
+          "tile": [
+            6,
+            9
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "crate_stack",
+          "tile": [
+            20,
+            9
+          ],
+          "alpha": 1,
+          "origin": [
+            0.5,
+            1
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "ysort": true,
+          "solid": [
+            12,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "creatures",
+          "tile": [
+            5,
+            10
+          ],
+          "alpha": 1,
+          "anim": [
+            "creatures",
+            "rat"
+          ],
+          "ysort": true,
+          "origin": [
+            0.5,
+            1
+          ],
+          "offset": [
+            0,
+            7
+          ]
+        },
+        {
+          "sprite": "creatures",
+          "tile": [
+            16,
+            9
+          ],
+          "alpha": 1,
+          "anim": [
+            "creatures",
+            "rat"
+          ],
+          "ysort": true,
+          "origin": [
+            0.5,
+            1
+          ],
+          "offset": [
+            0,
+            7
+          ],
+          "flip": true
+        }
+      ],
+      "npcs": [
+        {
+          "id": "rook_final",
+          "tile": [
+            7,
+            4
+          ],
+          "facing": "right",
+          "visible_if": {
+            "requires_flags": [
+              "zealots_defeated"
+            ],
+            "hide_if_flags": [
+              "case_03_closed"
+            ]
+          },
+          "figure": "rook_bare"
+        },
+        {
+          "id": "vey",
+          "tile": [
+            14,
+            4
+          ],
+          "facing": "left",
+          "visible_if": {
+            "requires_flags": [
+              "rook_defeated"
+            ],
+            "hide_if_flags": [
+              "case_03_closed"
+            ]
+          },
+          "figure": "miriam"
+        }
+      ]
     }
   },
   "np": {
@@ -3143,6 +4398,18 @@
         "legs": "#3a3228"
       }
     },
+    "barnaby_free": {
+      "name": "Barnaby",
+      "role": "Häftling",
+      "dialogue": "barnaby",
+      "palette": {
+        "coat": "#5a4e3e",
+        "hat": "#3a3228",
+        "skin": "#c8a080",
+        "hair": "#7a7a70",
+        "legs": "#3a3228"
+      }
+    },
     "greta": {
       "name": "Greta",
       "role": "Blumenverkäuferin",
@@ -3168,6 +4435,18 @@
       }
     },
     "kit": {
+      "name": "Kit",
+      "role": "Straßenjunge",
+      "dialogue": "kit",
+      "palette": {
+        "coat": "#6a5038",
+        "hat": "#3a2e22",
+        "skin": "#e0b894",
+        "hair": "#5a3a22",
+        "legs": "#3a3228"
+      }
+    },
+    "kit_late": {
       "name": "Kit",
       "role": "Straßenjunge",
       "dialogue": "kit",
@@ -3290,6 +4569,82 @@
     "musicbox": {
       "name": "Spieldose",
       "role": "Krypta unter St. Ebba"
+    },
+    "hester_awake": {
+      "name": "Hester Marsh",
+      "role": "Patientin",
+      "dialogue": "hester",
+      "palette": {
+        "coat": "#d8d0c4",
+        "hat": "#c87a4a",
+        "skin": "#f0d8c0",
+        "hair": "#c87a4a",
+        "legs": "#bfb6a8"
+      }
+    },
+    "fenwick": {
+      "name": "Dr. Fenwick",
+      "role": "Polizeiarzt",
+      "dialogue": "fenwick",
+      "palette": {
+        "coat": "#3a3a3a",
+        "hat": "#222",
+        "skin": "#e0c0a0",
+        "hair": "#bbb",
+        "legs": "#222"
+      }
+    },
+    "price_docks": {
+      "name": "Constable Price",
+      "role": "Streifenpolizist",
+      "dialogue": "price",
+      "palette": {
+        "coat": "#2c3550",
+        "hat": "#1f2538",
+        "skin": "#e0b894",
+        "hair": "#4a3426",
+        "legs": "#1f2538"
+      }
+    },
+    "tobias": {
+      "name": "Tobias Lowe",
+      "role": "Hafenarbeiter",
+      "dialogue": "tobias",
+      "palette": {
+        "coat": "#3a4a5a",
+        "hat": "#2a3440",
+        "skin": "#c89a74",
+        "hair": "#3a2a1a",
+        "legs": "#2a3440"
+      }
+    },
+    "ghost": {
+      "name": "Nate Lowe",
+      "role": "Kalte Stelle am Steg"
+    },
+    "rook_final": {
+      "name": "Constable Rook",
+      "role": "junger Constable",
+      "dialogue": "rook",
+      "palette": {
+        "coat": "#34405a",
+        "hat": "#222a3e",
+        "skin": "#f0d0b0",
+        "hair": "#c8a060",
+        "legs": "#222a3e"
+      }
+    },
+    "vey": {
+      "name": "Miriam Vey",
+      "role": "Chorleiterin",
+      "dialogue": "vey",
+      "palette": {
+        "coat": "#6a6a72",
+        "hat": "#3a3a40",
+        "skin": "#e8d0c0",
+        "hair": "#c8c8d0",
+        "legs": "#3a3a40"
+      }
     }
   },
   "dialogues": {
@@ -3321,13 +4676,32 @@
           ]
         },
         {
+          "node": "epilogue3",
+          "requires_flags": [
+            "case_03_closed",
+            "rook_arrested"
+          ],
+          "hide_if_flags": [
+            "epilogue3_seen"
+          ]
+        },
+        {
+          "node": "epilogue3_bad",
+          "requires_flags": [
+            "case_03_closed"
+          ],
+          "hide_if_flags": [
+            "epilogue3_seen"
+          ]
+        },
+        {
           "node": "brief_03a",
           "requires_flags": [
             "case_02_closed",
             "hester_saved"
           ],
           "hide_if_flags": [
-            "closed_02_talk"
+            "briefed_03"
           ]
         },
         {
@@ -3336,7 +4710,7 @@
             "case_02_closed"
           ],
           "hide_if_flags": [
-            "closed_02_talk"
+            "briefed_03"
           ]
         },
         {
@@ -3398,10 +4772,54 @@
               ]
             },
             {
+              "text": "Jemand hat das Augen-Siegel in Barnabys Zellengitter geritzt. Von außen.",
+              "next": "cell",
+              "requires_clues": [
+                "cell_sigil"
+              ],
+              "hide_if_flags": [
+                "cell_reported"
+              ]
+            },
+            {
               "text": "Ich weiß, was mit Hester geschehen ist.",
               "next": "accuse",
               "requires_quests_active": [
                 "case_02"
+              ]
+            },
+            {
+              "text": "Hast du je etwas von einer Glocke gehört?",
+              "next": "bell",
+              "requires_honor": 50,
+              "requires_flags": [
+                "briefed_03"
+              ],
+              "hide_if_clues": [
+                "marlowe_bell"
+              ]
+            },
+            {
+              "text": "Ich weiß, wer der Maulwurf ist.",
+              "next": "accuse3",
+              "requires_quests_active": [
+                "case_03"
+              ],
+              "hide_if_flags": [
+                "case_03_raid"
+              ]
+            },
+            {
+              "text": "Barnaby sitzt unschuldig. Ich habe Beweise.",
+              "next": "barnaby",
+              "requires_likely": [
+                "barnaby_innocent"
+              ],
+              "requires_quests_active": [
+                "barnaby_case"
+              ],
+              "hide_if_flags": [
+                "barnaby_free"
               ]
             },
             {
@@ -3583,28 +5001,179 @@
           "choices": [
             {
               "text": "Ich fange beim Arzt an.",
-              "next": null
+              "next": "brief_03_more"
             }
           ],
           "sets_flags": [
-            "closed_02_talk"
+            "briefed_03",
+            "closed_02_talk",
+            "hester_awake"
           ],
-          "start_quests": [],
-          "finale": true
+          "start_quests": [
+            "case_03"
+          ]
         },
         "brief_03b": {
           "text": "Hester Marsh kann uns nichts sagen. Aber Dr. Fenwick hat sich die Krypta angesehen und Fasern gefunden, die da nicht hingehören. Polizeistoff.\n\nEiner von uns hat Vey geholfen. Ich kann niemandem hier trauen. Außer dir, vielleicht. Finde heraus, wer es war, und wohin dieser Chor verschwunden ist. Leise.",
           "choices": [
             {
               "text": "Ich fange beim Arzt an.",
-              "next": null
+              "next": "brief_03_more"
             }
           ],
           "sets_flags": [
+            "briefed_03",
             "closed_02_talk"
           ],
-          "start_quests": [],
-          "finale": true
+          "start_quests": [
+            "case_03"
+          ]
+        },
+        "brief_03_more": {
+          "text": "Noch etwas: Halt die Augen offen. Wer hier gegen Vey arbeitet, schläft in letzter Zeit schlecht. Und wer für sie arbeitet, schläft gar nicht.",
+          "choices": [
+            {
+              "text": "Verstanden.",
+              "next": "hub"
+            }
+          ]
+        },
+        "cell": {
+          "text": "Von außen? Dann war es einer von uns.\n\nDas bleibt unter uns, verstanden? Kein Wort zu den Constables. Danke.",
+          "sets_flags": [
+            "cell_reported"
+          ],
+          "complete_quests": [
+            "cell_knock"
+          ],
+          "choices": [
+            {
+              "text": "Kein Wort.",
+              "next": "hub"
+            }
+          ]
+        },
+        "bell": {
+          "text": "Marlowe schweigt lange. Dann schließt sie die Tür.",
+          "gives_clues": [
+            "marlowe_bell"
+          ],
+          "choices": [
+            {
+              "text": "Danke, dass du es mir sagst.",
+              "next": "hub"
+            }
+          ]
+        },
+        "barnaby": {
+          "text": "Wieder Rook? ... Gut. Holt soll ihn rauslassen. Und Barnaby bekommt eine Entschuldigung vom Revier. Schriftlich.",
+          "sets_flags": [
+            "barnaby_free"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "hub"
+            }
+          ],
+          "complete_quests": [
+            "barnaby_case"
+          ]
+        },
+        "accuse3": {
+          "text": "Wer? Was du jetzt sagst, kommt so in die Akte.",
+          "choices": [
+            {
+              "text": "Sergeant Holt.",
+              "next": "end_holt"
+            },
+            {
+              "text": "Constable Rook. Und der Chor trifft sich im Lagerhaus 7 am Kanalhafen.",
+              "next": [
+                {
+                  "node": "raid",
+                  "requires_certain": [
+                    "rook_mole",
+                    "choir_docks"
+                  ]
+                },
+                {
+                  "node": "unsure3"
+                }
+              ]
+            },
+            {
+              "text": "Noch nicht.",
+              "next": "hub"
+            }
+          ]
+        },
+        "unsure3": {
+          "text": "Das ist ein schwerer Vorwurf gegen einen Constable. Ich brauche Informationen, die mindestens zwei Quellen bestätigen. Für beides: wer, und wo.",
+          "choices": [
+            {
+              "text": "Verstanden.",
+              "next": "hub"
+            }
+          ]
+        },
+        "end_holt": {
+          "text": "Marlowe sieht dich an, als hättest du sie geschlagen. Dann ruft sie Holt herein.",
+          "ending": "c3_holt"
+        },
+        "raid": {
+          "text": "Marlowe steht auf. „Rook ist heute nicht zum Dienst erschienen. Das sagt mir genug.“\n\n„Price wartet mit zwei Mann am Kanalhafen. Geh vor, du kennst den Fall besser als jeder von uns. Und nimm etwas zum Verbinden mit.“",
+          "sets_flags": [
+            "case_03_raid",
+            "travel_docks"
+          ],
+          "honor": 3,
+          "honor_reason": "Den Maulwurf enttarnt",
+          "choices": [
+            {
+              "text": "Zum Kanalhafen."
+            }
+          ]
+        },
+        "epilogue3": {
+          "text": "Rook. Ein Junge, den ich selbst eingestellt habe. Ich hätte es sehen müssen.\n\nVey ist noch irgendwo da draußen. Aber Kettlegate schläft heute ein bisschen ruhiger. Dank dir.",
+          "choices": [
+            {
+              "text": "Wie stehe ich im Revier?",
+              "next": "standing"
+            },
+            {
+              "text": "Gute Nacht, Inspektorin.",
+              "next": "hub_end"
+            }
+          ],
+          "sets_flags": [
+            "epilogue3_seen"
+          ]
+        },
+        "epilogue3_bad": {
+          "text": "Holt ist fort. Rook ist fort. Und ich habe den Falschen gehen lassen, weil du es mir gesagt hast.\n\nIch weiß nicht, ob ich dir noch einmal glauben kann. Beweis es mir.",
+          "choices": [
+            {
+              "text": "Wie stehe ich im Revier?",
+              "next": "standing"
+            },
+            {
+              "text": "Ich werde es beweisen.",
+              "next": "hub_end"
+            }
+          ],
+          "sets_flags": [
+            "epilogue3_seen"
+          ]
+        },
+        "hub_end": {
+          "text": "Gute Nacht. Und schließ die Tür ab. Man weiß nie, wer noch singt.",
+          "choices": [
+            {
+              "text": "(gehen)"
+            }
+          ]
         }
       }
     },
@@ -3623,6 +5192,17 @@
               "next": "rules"
             },
             {
+              "text": "Kann man prüfen, wo Holt nachts war?",
+              "next": "ledger",
+              "requires_any_clues": [
+                "planted_note",
+                "rook_holt"
+              ],
+              "hide_if_clues": [
+                "pimm_ledger"
+              ]
+            },
+            {
               "text": "Auf Wiedersehen."
             }
           ]
@@ -3632,6 +5212,18 @@
           "choices": [
             {
               "text": "Verstehe.",
+              "next": "start"
+            }
+          ]
+        },
+        "ledger": {
+          "text": "Holt? Seine Frau liegt im Hospital. Das Revier zeichnet die Besucherbücher gegen, Vorschrift. Moment ...\n\nHier. Beide Nächte. Bis zum Morgen. Unterschrieben von der Oberschwester. Wer behauptet etwas anderes?",
+          "gives_clues": [
+            "pimm_ledger"
+          ],
+          "choices": [
+            {
+              "text": "Niemand mehr.",
               "next": "start"
             }
           ]
@@ -3651,6 +5243,49 @@
             {
               "text": "Hast du einen Tipp für mich?",
               "next": "tip"
+            },
+            {
+              "text": "Wie gut kennst du Constable Rook?",
+              "next": "rook",
+              "requires_clues": [
+                "cell_sigil"
+              ],
+              "hide_if_flags": [
+                "case_03_closed"
+              ]
+            },
+            {
+              "text": "Was weißt du über Rooks Herkunft?",
+              "next": "rook3",
+              "requires_quests_active": [
+                "case_03"
+              ],
+              "hide_if_clues": [
+                "holt_rook"
+              ]
+            },
+            {
+              "text": "Ich weiß, dass du in den Nächten im Hospital warst.",
+              "next": "holt_clear",
+              "requires_clues": [
+                "pimm_ledger"
+              ],
+              "hide_if_flags": [
+                "rook_lore"
+              ]
+            },
+            {
+              "text": "Barnaby ist unschuldig. Lass ihn frei.",
+              "next": "barnaby",
+              "requires_likely": [
+                "barnaby_innocent"
+              ],
+              "requires_quests_active": [
+                "barnaby_case"
+              ],
+              "hide_if_flags": [
+                "barnaby_free"
+              ]
             },
             {
               "text": "Ich will doch noch mit dir trainieren.",
@@ -3762,11 +5397,70 @@
               "text": "Danke, Sergeant."
             }
           ]
+        },
+        "rook": {
+          "text": "Rook? Neu hier. Kam vor einem halben Jahr aus der alten Kapellengemeinde von St. Ebba. Hat mal erzählt, er habe als Junge im Chor gesungen. Fleißig, immer als Erster da und als Letzter weg. Wieso fragst du?",
+          "choices": [
+            {
+              "text": "Nur so.",
+              "next": "start"
+            }
+          ],
+          "gives_clues": [
+            "holt_rook"
+          ]
+        },
+        "rook3": {
+          "text": "Rook? Kam vor einem halben Jahr aus der alten Kapellengemeinde von St. Ebba. Hat mal erzählt, er habe als Junge im Chor gesungen. Wieso?",
+          "gives_clues": [
+            "holt_rook"
+          ],
+          "choices": [
+            {
+              "text": "Nur so.",
+              "next": "start"
+            }
+          ]
+        },
+        "holt_clear": {
+          "text": "Holt reibt sich die Augen. „Jemand wollte mir das anhängen, was? Meine Frau liegt im Sterben, und irgendein Schwein schreibt Zettel in meinem Namen.“\n\n„Hör zu: Wenn es Rook ist ... Ich hab ihn trainiert. Nach dem dritten Schlag lässt er die Deckung fallen. Immer. Merk dir das.“",
+          "sets_flags": [
+            "rook_lore"
+          ],
+          "honor": 2,
+          "honor_reason": "Holt vertraut dir",
+          "choices": [
+            {
+              "text": "Danke, Sergeant.",
+              "next": "start"
+            }
+          ]
+        },
+        "barnaby": {
+          "text": "Holt liest die Notizen zweimal. „Rooks Bericht. Natürlich.“ Er nimmt den Schlüsselbund vom Haken. „Barnaby! Raus mit dir. Und lass dich nicht wieder erwischen, wobei auch immer.“",
+          "sets_flags": [
+            "barnaby_free"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ],
+          "complete_quests": [
+            "barnaby_case"
+          ]
         }
       }
     },
     "rook": {
       "start": [
+        {
+          "node": "case3",
+          "requires_quests_active": [
+            "case_03"
+          ]
+        },
         {
           "node": "case2",
           "requires_quests_active": [
@@ -3812,6 +5506,50 @@
               "text": "Ich behalte es im Kopf."
             }
           ]
+        },
+        "case3": {
+          "text": "Rook sieht sich um, dann senkt er die Stimme. „Du suchst den, der Vey hilft, oder? Ich ... ich hab was gesehen.“",
+          "choices": [
+            {
+              "text": "Was hast du gesehen?",
+              "next": "case3_holt",
+              "hide_if_clues": [
+                "rook_holt"
+              ]
+            },
+            {
+              "text": "Wo warst du in den Nächten, als Hester verschwand?",
+              "next": "case3_nights",
+              "requires_any_clues": [
+                "duty_roster",
+                "price_rook"
+              ]
+            },
+            {
+              "text": "Später."
+            }
+          ]
+        },
+        "case3_holt": {
+          "text": "Holt. Ich hab ihn nachts im Keller gesehen, mit einem Brief. Sag's keinem, er ist mein Vorgesetzter.",
+          "gives_clues": [
+            "rook_holt"
+          ],
+          "choices": [
+            {
+              "text": "Ich behalte es für mich.",
+              "next": "case3"
+            }
+          ]
+        },
+        "case3_nights": {
+          "text": "Auf Wache, natürlich. In Ashgrove.\n\nRook lächelt. Seine Hand zuckt dabei zur Brusttasche, als wollte er etwas verstecken.",
+          "choices": [
+            {
+              "text": "Natürlich.",
+              "next": "case3"
+            }
+          ]
         }
       }
     },
@@ -3830,6 +5568,16 @@
           "text": "Psst. Du. Du bist kein richtiger Bulle, oder? Mit dir kann man reden.",
           "choices": [
             {
+              "text": "Warum flüsterst du?",
+              "next": "knock",
+              "hide_if_quests": [
+                "cell_knock"
+              ],
+              "requires_flags": [
+                "briefed_03"
+              ]
+            },
+            {
               "text": "Kennst du den Totengräber Moll?",
               "next": "moll",
               "requires_quests_active": [
@@ -3837,6 +5585,26 @@
               ],
               "hide_if_clues": [
                 "barnaby_silver"
+              ]
+            },
+            {
+              "text": "Warum sitzt du eigentlich?",
+              "next": "why",
+              "hide_if_quests": [
+                "barnaby_case"
+              ],
+              "requires_flags": [
+                "briefed_03"
+              ]
+            },
+            {
+              "text": "Hast du den gesehen, der klopft?",
+              "next": "saw",
+              "requires_flags": [
+                "briefed_03"
+              ],
+              "hide_if_clues": [
+                "barnaby_saw"
               ]
             },
             {
@@ -3849,6 +5617,16 @@
           "text": "Ah, der feine Herr Ermittler. Jetzt, wo die Bullen dich mögen, red ich nicht mehr mit dir.",
           "choices": [
             {
+              "text": "Was ist mit dem Klopfen?",
+              "next": "knock",
+              "hide_if_quests": [
+                "cell_knock"
+              ],
+              "requires_flags": [
+                "briefed_03"
+              ]
+            },
+            {
               "text": "Kennst du Moll?",
               "next": "moll_refuse",
               "requires_quests_active": [
@@ -3856,6 +5634,16 @@
               ],
               "hide_if_clues": [
                 "barnaby_silver"
+              ]
+            },
+            {
+              "text": "Warum sitzt du eigentlich?",
+              "next": "why",
+              "hide_if_quests": [
+                "barnaby_case"
+              ],
+              "requires_flags": [
+                "briefed_03"
               ]
             },
             {
@@ -3880,6 +5668,80 @@
           "choices": [
             {
               "text": "(Hohes Ansehen öffnet nicht jede Tür.)"
+            }
+          ]
+        },
+        "knock": {
+          "text": "Jede Nacht klopft es. Dreimal. An den Gittern. Und wenn ich hinsehe, ist keiner da. Nur so 'ne Kälte, die dir in die Knochen kriecht.",
+          "start_quests": [
+            "cell_knock"
+          ],
+          "choices": [
+            {
+              "text": "Ich sehe mir das an.",
+              "next": "start"
+            }
+          ]
+        },
+        "why": {
+          "text": "Silberleuchter aus St. Ebba, sagt der Bericht. Hab ich nie gesehen, die Dinger! Der junge Constable hat mich geschnappt, als ich nachts an der Ruine pinkeln war. Hat mir die Leuchter einfach vor die Füße gelegt.\n\nFrag den Küster. Frag irgendwen. Ich bin vieles, aber kein Kirchendieb.",
+          "gives_clues": [
+            "police_report_barnaby"
+          ],
+          "start_quests": [
+            "barnaby_case"
+          ],
+          "choices": [
+            {
+              "text": "Ich höre mich um.",
+              "next": "start"
+            }
+          ]
+        },
+        "saw": {
+          "text": "Das Klopfen? Das war einer von euch. Junges Gesicht, blonde Haare unter dem Helm. Hat mir zugezwinkert und das Auge in die Gitter geritzt. Derselbe, der mich eingebuchtet hat.",
+          "gives_clues": [
+            "barnaby_saw"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Barnaby.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "barnaby_free": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Barnaby blinzelt in die Gaslaterne, als hätte er sie seit Jahren nicht gesehen. „Frische Luft! Und alles nur, weil einer zugehört hat. Ich schulde dir was, Schnüffler.“",
+          "choices": [
+            {
+              "text": "Hast du den gesehen, der nachts an deinen Gittern klopfte?",
+              "next": "saw",
+              "hide_if_clues": [
+                "barnaby_saw"
+              ],
+              "requires_flags": [
+                "briefed_03"
+              ]
+            },
+            {
+              "text": "Mach's gut, Barnaby."
+            }
+          ]
+        },
+        "saw": {
+          "text": "Und ob. Junges Gesicht, blonde Haare unter dem Helm. Hat mir zugezwinkert und das Auge in die Gitter geritzt. Derselbe, der mich eingebuchtet hat: Rook.",
+          "gives_clues": [
+            "barnaby_saw"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
             }
           ]
         }
@@ -4236,7 +6098,29 @@
           "text": "Extrablatt! Extrablatt! ... Ach, du bist's. Der Ermittler! Hast du eine Geschichte für mich? Ohne Schlagzeile kein Lohn.",
           "choices": [
             {
+              "text": "Wo verkaufst du sonst?",
+              "next": "docks",
+              "requires_flags": [
+                "briefed_03"
+              ],
+              "hide_if_clues": [
+                "pip_docks"
+              ]
+            },
+            {
               "text": "Heute nicht."
+            }
+          ]
+        },
+        "docks": {
+          "text": "Am Kanalhafen, frühmorgens. Da gehen Frauen in grauen Mänteln ins Lagerhaus 7, mit Kerzen im Korb. Und raus kommen sie nicht vor Sonnenaufgang. Gruselig, sag ich dir. Wär 'ne gute Schlagzeile.",
+          "gives_clues": [
+            "pip_docks"
+          ],
+          "choices": [
+            {
+              "text": "Behalt sie noch für dich.",
+              "next": "start"
             }
           ]
         }
@@ -4287,6 +6171,16 @@
               ],
               "hide_if_flags": [
                 "hound_lore"
+              ]
+            },
+            {
+              "text": "Hast du nachts Polizisten gesehen?",
+              "next": "rook",
+              "requires_flags": [
+                "briefed_03"
+              ],
+              "hide_if_clues": [
+                "kit_rook"
               ]
             },
             {
@@ -4386,6 +6280,54 @@
               "next": "start"
             }
           ]
+        },
+        "rook": {
+          "text": "Einen. Lief Richtung Friedhof, ohne Laterne. Blond. Der hat gesummt, ganz leise. Ich hab mich in der Regenrinne versteckt.",
+          "gives_clues": [
+            "kit_rook"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Kit.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "kit_late": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Was glotzt du so, Mister?",
+          "choices": [
+            {
+              "text": "Hast du nachts Polizisten gesehen?",
+              "next": "rook",
+              "requires_flags": [
+                "briefed_03"
+              ],
+              "hide_if_clues": [
+                "kit_rook"
+              ]
+            },
+            {
+              "text": "Schon gut."
+            }
+          ],
+          "text_wieder": "Du schon wieder, Mister? Ich hab nix gemacht. Diesmal."
+        },
+        "rook": {
+          "text": "Einen. Lief Richtung Friedhof, ohne Laterne. Blond. Der hat gesummt, ganz leise. Ich hab mich in der Regenrinne versteckt.",
+          "gives_clues": [
+            "kit_rook"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Kit.",
+              "next": "start"
+            }
+          ]
         }
       }
     },
@@ -4439,6 +6381,26 @@
               ],
               "hide_if_flags": [
                 "case_01_closed"
+              ]
+            },
+            {
+              "text": "Wer bezahlt hier mit Chorsilber?",
+              "next": "oil",
+              "requires_flags": [
+                "briefed_03"
+              ],
+              "hide_if_clues": [
+                "halloway_oil"
+              ]
+            },
+            {
+              "text": "Woher hast du die Silberleuchter im Fenster?",
+              "next": "candles",
+              "requires_quests_active": [
+                "barnaby_case"
+              ],
+              "hide_if_clues": [
+                "halloway_candles"
               ]
             },
             {
@@ -4499,6 +6461,30 @@
           "choices": [
             {
               "text": "Ich kümmere mich darum.",
+              "next": "start"
+            }
+          ]
+        },
+        "oil": {
+          "text": "Der Öllieferant vom Hafen. Kommt jede Woche, tauscht Silber mit dem alten Chorwappen gegen Münzen. Sagt, es sei Bezahlung für Lagerhaus 7. Mich geht das nichts an.",
+          "gives_clues": [
+            "halloway_oil"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "candles": {
+          "text": "Die? Hat mir der Küster von St. Ebba gebracht, vor Wochen. Hat geweint dabei, der Arme. Für die Dachbalken, sagte er.",
+          "gives_clues": [
+            "halloway_candles"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Mr. Halloway.",
               "next": "start"
             }
           ]
@@ -4714,7 +6700,29 @@
           "text": "Du schon wieder. Marlowe hält ja große Stücke auf dich, hab ich gehört.",
           "choices": [
             {
+              "text": "Wer sollte dich nachts ablösen?",
+              "next": "rook",
+              "requires_flags": [
+                "briefed_03"
+              ],
+              "hide_if_clues": [
+                "price_rook"
+              ]
+            },
+            {
               "text": "Bis dann."
+            }
+          ]
+        },
+        "rook": {
+          "text": "Rook. Um Mitternacht. Zweimal ist er nicht gekommen, genau in den Nächten, als das Mädchen verschwand. Ich hab's nicht gemeldet. Man verpfeift keinen Kollegen.\n\n... Jetzt hab ich's doch getan, oder?",
+          "gives_clues": [
+            "price_rook"
+          ],
+          "choices": [
+            {
+              "text": "Es war richtig.",
+              "next": "after"
             }
           ]
         }
@@ -4965,6 +6973,26 @@
               ]
             },
             {
+              "text": "Kanntest du einen Thomas Rook?",
+              "next": "rook",
+              "requires_flags": [
+                "briefed_03"
+              ],
+              "hide_if_clues": [
+                "anselm_rook"
+              ]
+            },
+            {
+              "text": "Wurden hier Silberleuchter gestohlen?",
+              "next": "candles",
+              "requires_quests_active": [
+                "barnaby_case"
+              ],
+              "hide_if_clues": [
+                "anselm_candles"
+              ]
+            },
+            {
               "text": "Gott zum Gruße."
             }
           ]
@@ -5049,6 +7077,30 @@
               "next": "start"
             }
           ]
+        },
+        "rook": {
+          "text": "Thomas? Er sang die Soli. Miriam liebte ihn wie einen Sohn. Nach dem Brand stand er tagelang vor der Ruine und weinte. Heute trägt er eine Uniform, habe ich gehört. Gott sei Dank.",
+          "gives_clues": [
+            "anselm_rook"
+          ],
+          "choices": [
+            {
+              "text": "Ja. Gott sei Dank.",
+              "next": "start"
+            }
+          ]
+        },
+        "candles": {
+          "text": "Gestohlen? Ich habe die Leuchter selbst verkauft, an den Pfandleiher in Ashgrove. Für die Dachbalken. Es steht im Kirchenbuch, sieh selbst nach. Wer behauptet so etwas?",
+          "gives_clues": [
+            "anselm_candles"
+          ],
+          "choices": [
+            {
+              "text": "Ein Polizeibericht.",
+              "next": "start"
+            }
+          ]
         }
       }
     },
@@ -5122,6 +7174,12 @@
     "agnes": {
       "start": [
         {
+          "node": "late",
+          "requires_flags": [
+            "briefed_03"
+          ]
+        },
+        {
           "node": "start"
         }
       ],
@@ -5145,6 +7203,52 @@
             {
               "text": "Verstehe.",
               "next": "start"
+            }
+          ]
+        },
+        "late": {
+          "text": "Agnes Crane blickt nicht von dem Grab auf. „Du kommst wegen Miriam. Alle kommen jetzt wegen Miriam.“",
+          "choices": [
+            {
+              "text": "Kennst du Thomas Rook?",
+              "next": "rook",
+              "hide_if_clues": [
+                "agnes_rook"
+              ]
+            },
+            {
+              "text": "Was plant Miriam als Nächstes?",
+              "next": "bell",
+              "hide_if_clues": [
+                "agnes_bell"
+              ]
+            },
+            {
+              "text": "Ich lasse dich in Ruhe."
+            }
+          ]
+        },
+        "rook": {
+          "text": "Der kleine Thomas. Miriam hat ihn bei sich aufgenommen, als seine Mutter starb. Er würde alles für sie tun. Alles.",
+          "gives_clues": [
+            "agnes_rook"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "late"
+            }
+          ]
+        },
+        "bell": {
+          "text": "Sie hat es damals gesagt, in der letzten Probe vor dem Brand: „Drei Stimmen öffnen die Tür. Das Licht, das Kind, die Glocke.“\n\nDie Laterne hat sie. Ein Kind hat sie schon einmal geholt. Fehlt nur die Glocke. Schau in den Glockenstuhl, wenn du mir nicht glaubst.",
+          "gives_clues": [
+            "agnes_bell"
+          ],
+          "choices": [
+            {
+              "text": "Das werde ich.",
+              "next": "late"
             }
           ]
         }
@@ -5297,6 +7401,431 @@
               "text": "Weiter."
             }
           ]
+        }
+      }
+    },
+    "hester_awake": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Hester sitzt aufrecht im Bett, eine Decke um die Schultern. Ihre Augen sind klar. „Du bist der, der mich gefunden hat, oder?“",
+          "choices": [
+            {
+              "text": "Woran erinnerst du dich?",
+              "next": "memory",
+              "hide_if_clues": [
+                "hester_coat"
+              ]
+            },
+            {
+              "text": "Kanntest du den Mann?",
+              "next": "knew",
+              "requires_clues": [
+                "hester_coat"
+              ]
+            },
+            {
+              "text": "Ruh dich aus."
+            }
+          ],
+          "mood": "erleichtert",
+          "text_wieder": "Hester zieht die Decke enger um die Schultern und lächelt schwach. „Du schon wieder. Gut. Dann fühlt sich das hier weniger wie ein Traum an.“"
+        },
+        "memory": {
+          "text": "An das Lied. Und dann an Arme, die mich getragen haben. Ich hab die Messingknöpfe gesehen, so wie bei den Constables. Und er hat mitgesummt. Er kannte das Lied, jede Note.",
+          "gives_clues": [
+            "hester_coat"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Hester.",
+              "next": "start"
+            }
+          ],
+          "mood": "verwirrt"
+        },
+        "knew": {
+          "text": "Ich hab sein Gesicht nicht gesehen. Nur blonde Haare unter dem Helm. Und er roch nach Kerzenwachs.",
+          "choices": [
+            {
+              "text": "Das hilft mir.",
+              "next": "start"
+            }
+          ],
+          "mood": "zaghaft"
+        }
+      }
+    },
+    "fenwick": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Dr. Fenwick, Polizeiarzt. Wenn du nicht blutest, fass dich kurz.",
+          "choices": [
+            {
+              "text": "Was hast du in der Krypta gefunden?",
+              "next": "fibres",
+              "requires_flags": [
+                "briefed_03"
+              ],
+              "hide_if_clues": [
+                "fenwick_fibres"
+              ]
+            },
+            {
+              "text": "Kannst du mich zusammenflicken?",
+              "next": "heal"
+            },
+            {
+              "text": "Dein Tonikum ist berühmt.",
+              "next": "tonic",
+              "hide_if_flags": [
+                "fenwick_tonic"
+              ]
+            },
+            {
+              "text": "Auf Wiedersehen."
+            }
+          ],
+          "text_wieder": "Wieder du. Wenn du nicht blutest, fass dich kurz."
+        },
+        "fibres": {
+          "text": "Fasern. Am Kreidekreis in der Krypta. Dunkelblau, dicht gewalkt. So einen Stoff bekommen in Kettlegate nur die Constables. Ich habe es Marlowe gesagt. Sie hat sehr lange geschwiegen.",
+          "gives_clues": [
+            "fenwick_fibres"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Doktor.",
+              "next": "start"
+            }
+          ]
+        },
+        "heal": {
+          "text": "Fenwick tupft, näht und murmelt etwas über Leute, die sich mit Geistern prügeln. „So. Fass nichts Okkultes an, bevor das verheilt ist.“",
+          "heal": "full",
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "tonic": {
+          "text": "Berühmt ist übertrieben. Bitter ist es. Hier, eine Flasche. Gegen Kratzer und gegen Kettlegate.",
+          "gives_items": {
+            "tonikum": 1
+          },
+          "sets_flags": [
+            "fenwick_tonic"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "price_docks": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Price hält eine Laterne hoch. „Zwei Mann sichern die Hintertür. Lagerhaus 7, das mit dem Licht. Wenn du so weit bist, gehen wir rein. Du zuerst. Dein Fall.“",
+          "choices": [
+            {
+              "text": "Wie viele sind drin?",
+              "next": "many"
+            },
+            {
+              "text": "Hast du Verbandszeug dabei?",
+              "next": "bandage",
+              "hide_if_flags": [
+                "price_bandage"
+              ]
+            },
+            {
+              "text": "Gleich."
+            }
+          ]
+        },
+        "many": {
+          "text": "Keine Ahnung. Es wird gesungen. Viele Stimmen, oder eine, die klingt wie viele. Ich hasse diesen Fall.",
+          "choices": [
+            {
+              "text": "Ich auch.",
+              "next": "start"
+            }
+          ]
+        },
+        "bandage": {
+          "text": "Price kramt in seiner Manteltasche. „Zwei. Mehr hab ich nicht. Blute nicht auf meine Stiefel.“",
+          "gives_items": {
+            "verband": 2
+          },
+          "sets_flags": [
+            "price_bandage"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Price.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "tobias": {
+      "start": [
+        {
+          "node": "done",
+          "requires_flags": [
+            "tobias_told"
+          ]
+        },
+        {
+          "node": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Ein breitschultriger Mann starrt aufs Wasser. „Suchst du Arbeit? Geh woanders hin. Hier verschwinden Leute.“",
+          "choices": [
+            {
+              "text": "Wer ist verschwunden?",
+              "next": "nate",
+              "hide_if_quests": [
+                "drowned"
+              ]
+            },
+            {
+              "text": "Ich habe mit Nate gesprochen.",
+              "next": "told",
+              "requires_flags": [
+                "ghost_spoken"
+              ],
+              "hide_if_flags": [
+                "tobias_told"
+              ]
+            },
+            {
+              "text": "Was ist mit Lagerhaus 7?",
+              "next": "seven"
+            },
+            {
+              "text": "Schon gut."
+            }
+          ],
+          "text_wieder": "Tobias starrt aufs Wasser, wie beim letzten Mal. „Du schon wieder. Was ist?“"
+        },
+        "nate": {
+          "text": "Mein Bruder Nate. Hat Nachtschicht im Lagerhaus 7 angenommen, guter Lohn in Silber. Vor einer Woche haben sie ihn aus dem Wasser gezogen. Gestolpert, sagt die Polizei.\n\nAber seitdem ist es am Steg eiskalt, und es riecht nach Kerzenwachs. Nate hatte Angst vor Wasser. Der wäre nie auf den Steg gegangen.",
+          "start_quests": [
+            "drowned"
+          ],
+          "choices": [
+            {
+              "text": "Ich sehe mir den Steg an.",
+              "next": "start"
+            }
+          ]
+        },
+        "seven": {
+          "text": "Gehört keinem, sagt man. Nachts brennt Licht, und es wird gesungen. Wer fragt, bekommt Silber fürs Schweigen. Oder schwimmt.",
+          "choices": [
+            {
+              "text": "Verstehe.",
+              "next": "start"
+            }
+          ]
+        },
+        "told": {
+          "text": "Tobias hört zu, ohne dich zu unterbrechen. Als du fertig bist, wischt er sich übers Gesicht.\n\n„Gestoßen. Ich wusste es.“ Er drückt dir eine Flasche in die Hand. „Für die Rippen. Und wenn du die Leute aus Nummer 7 erwischst ... grüß sie von Nate.“",
+          "sets_flags": [
+            "tobias_told"
+          ],
+          "complete_quests": [
+            "drowned"
+          ],
+          "choices": [
+            {
+              "text": "Das werde ich.",
+              "next": "done"
+            }
+          ]
+        },
+        "done": {
+          "text": "Tobias nickt dir zu. Zum ersten Mal sieht er nicht aufs Wasser.",
+          "choices": [
+            {
+              "text": "Pass auf dich auf."
+            }
+          ]
+        }
+      }
+    },
+    "ghost": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Das Wasser unter dem Steg wird schwarz und still. Eine Gestalt steigt auf, durchscheinend, mit nassen Haaren. Sie zittert.\n\n„Ich wollte nicht singen. Sie haben gesagt, ich muss mitsingen, sonst ... Die Frau in Grau hat genickt, und der Polizist hat mich gestoßen.“",
+          "choices": [
+            {
+              "text": "Wer war der Polizist?",
+              "next": "who"
+            },
+            {
+              "text": "Ruh dich aus, Nate.",
+              "next": "rest"
+            }
+          ]
+        },
+        "who": {
+          "text": "„Jung. Blond. Er hat geweint, als er mich gestoßen hat. Sag Tobias ... sag ihm, ich bin nicht gestolpert.“",
+          "sets_flags": [
+            "ghost_spoken"
+          ],
+          "choices": [
+            {
+              "text": "Ich sage es ihm.",
+              "next": "rest"
+            }
+          ]
+        },
+        "rest": {
+          "text": "Die Gestalt löst sich auf wie Atem im Winter. Das Wasser wird wieder grau.",
+          "sets_flags": [
+            "ghost_spoken"
+          ],
+          "choices": [
+            {
+              "text": "(weiter)"
+            }
+          ]
+        }
+      }
+    },
+    "rook_final": {
+      "start": [
+        {
+          "node": "beaten",
+          "requires_flags": [
+            "rook_defeated"
+          ]
+        },
+        {
+          "node": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Rook steht vor dem Altar, die Dienstmütze in der Hand. Er sieht müde aus. „Du hättest nicht herkommen sollen. Sie ist so nah dran. Lilian kommt zurück, und dann ... dann ist alles wieder gut.“",
+          "choices": [
+            {
+              "text": "Du hast Hester in die Krypta getragen.",
+              "next": "confront"
+            },
+            {
+              "text": "Du hast Nate Lowe ertränkt.",
+              "next": "nate",
+              "requires_flags": [
+                "ghost_spoken"
+              ]
+            }
+          ],
+          "mood": "laecheln_bricht"
+        },
+        "confront": {
+          "text": "„Ich hab sie getragen, ja. Sie hat nicht gelitten. Sie hat geschlafen.“ Er setzt die Mütze wieder auf. „Und jetzt geh. Bitte.“",
+          "choices": [
+            {
+              "text": "Nein, Thomas.",
+              "next": "fight"
+            }
+          ],
+          "mood": "kalt"
+        },
+        "nate": {
+          "text": "Rooks Gesicht fällt in sich zusammen. „Er wollte zur Polizei. Ich ... ich bin die Polizei.“",
+          "choices": [
+            {
+              "text": "Nicht mehr.",
+              "next": "fight"
+            }
+          ]
+        },
+        "fight": {
+          "text": "Rook zieht den Schlagstock.",
+          "combat": "rook_fight",
+          "choices": [
+            {
+              "text": "(Kampf beginnen)"
+            }
+          ],
+          "mood": "leuchtend"
+        },
+        "beaten": {
+          "text": "Rook sitzt an den Kisten, die Hände im Schoß. Er summt. Er hört nicht auf zu summen.",
+          "choices": [
+            {
+              "text": "(Ihn lassen)"
+            }
+          ],
+          "mood": "maske"
+        }
+      }
+    },
+    "vey": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Eine Frau in Grau tritt hinter dem Altar hervor. Silberne Haare, Augen wie Winterwasser. Miriam Vey.\n\n„Du hast mir einen Sohn genommen. Ich hatte schon eine Tochter verloren. Weißt du, wie das ist?“",
+          "choices": [
+            {
+              "text": "Du hast Kinder entführt und Menschen getötet.",
+              "next": "accuse"
+            },
+            {
+              "text": "Die Glocke bekommst du nicht.",
+              "next": "bell",
+              "requires_certain": [
+                "vey_bell"
+              ]
+            }
+          ],
+          "mood": "gelassen"
+        },
+        "accuse": {
+          "text": "„Ich habe sie schlafen lassen. Nur ein bisschen. Lilian hat zwölf Jahre geschlafen.“\n\nSie hebt die Hand. Die Kerzen erlöschen alle auf einmal. Als Price mit der Laterne hereinstürmt, ist der Platz hinter dem Altar leer. Nur das Wasser unter den Bodenbrettern schlägt Wellen. Und der Glockenstuhl ist leer.",
+          "choices": [
+            {
+              "text": "Weiter",
+              "next": "end_good"
+            }
+          ],
+          "mood": "leuchtend"
+        },
+        "bell": {
+          "text": "Du stellst dich zwischen Vey und die Glocke unter dem Tuch. Sie ist kleiner als gedacht, schwarz vom Ruß.\n\nVey sieht dich lange an. „Dann warte ich eben auf eine andere Glocke. Kettlegate hat viele Türme.“\n\nDie Kerzen erlöschen. Als Price hereinstürmt, ist sie fort. Die Glocke aber liegt in deinen Armen und summt leise.",
+          "gives_items": {
+            "glocke": 1
+          },
+          "choices": [
+            {
+              "text": "Weiter",
+              "next": "end_perfect"
+            }
+          ],
+          "mood": "verachtung"
+        },
+        "end_good": {
+          "text": "Price legt Rook Handschellen an.",
+          "ending": "c3_good"
+        },
+        "end_perfect": {
+          "text": "Price legt Rook Handschellen an und starrt auf die Glocke. „Was zum Teufel ist das?“",
+          "ending": "c3_perfect"
         }
       }
     }

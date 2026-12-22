@@ -7,13 +7,15 @@ export const reach=(p,a)=>Math.hypot(p.x-a.x,p.z-a.z);
 const heights={hound:1.6,pole:.35,scratches:.95,bottle:.3,prints:.3,coat:1.55,coins:.2,kit:1.55,exit:1.75,lamp_bridge:2.55,seal:.44,rules:1.61,medkit:1.31,cot:.86};
 const reachById={hound:2.4,coat:2.1,scratches:2.1,pole:2,prints:2.3,marlowe:3.26,holt:3.15,barnaby:3.16,exit:2.08,lamp_bridge:2.33,seal:2.12,rules:2.48,medkit:1.95,cot:1.92};
 // The 3D lane is shorter than the original map, so the far places move closer.
-const moved={kit:[52.6,11.2],hound:[56.7,11],coins:[27.3,11.9],bottle:[47.4,9.2],pole:[49.4,26.2],scratches:[33.4,25],prints:[40.6,26.6],coat:[51.1,31.45],halloway:[47.7,31.2],price:[27.4,28.4]};
-const facing={halloway:'up'};
+const moved={kit:[52.6,11.2],hound:[56.7,11],coins:[27.3,11.9],bottle:[47.4,9.2],pole:[49.4,26.2],scratches:[33.4,25],prints:[40.6,26.6],coat:[51.1,31.45],halloway:[47.7,31.2],price:[27.4,28.4],kit_late:[52.6,11.2]};
+// At the station too, where furniture stands in the way.
+const inside={hester_awake:[34.74,9.55],fenwick:[32.3,7.5],boots:[30.5,18],roster:[17,9.1],holt_desk:[27.3,12.9],locker:[25.1,18],cell_sigil:[9.2,14.4]};
+const facing={halloway:'up',hester_awake:'left',fenwick:'down'};
 export function places(map){
  const d=db.maps[map],scale=map==='revier'?1.3:2,plan=plans[map];
  if(plan)return [...d.npcs,...d.interactables].map(a=>({...a,facing:plan.face[a.id],npc:!!db.np[a.id]&&!a.talk,x:plan.at[a.id][0],z:plan.at[a.id][1],h:plan.high[a.id]??1.965,r:plan.reach[a.id]||2.26}));
  return [...d.npcs,...d.interactables].map(a=>{
-  const [x,z]=moved[a.id]||a.tile.map(n=>n*scale);
+  const [x,z]=(map==='revier'?inside:moved)[a.id]||a.tile.map(n=>n*scale);
   return {...a,facing:facing[a.id]||a.facing,npc:!!db.np[a.id],x,z,h:heights[a.id]??1.965,r:reachById[a.id]||2.26};
  });
 }
@@ -26,6 +28,8 @@ export function solids(map,extra=[]){
    if(h)blocks.push([(i-.5)*1.3,(j-.5)*1.3,(i+.5)*1.3,(j+.5)*1.3,h]);
   }
   blocks.push([1,1.16,37,2.035,9]);
+  // Third case: the constables' lockers and the boot rack along the south wall.
+  blocks.push([24.1,17.72,26.1,18.4,1.95],[29.75,17.8,31.15,18.4,.7]);
  }
  // Behind the gate and up the stairs is where the camera must not go.
  if(map==='ebba')blocks.push([28.9,39.5,35.1,40.4,5]);
