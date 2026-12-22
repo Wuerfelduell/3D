@@ -15,7 +15,14 @@ export function lamp(g,lamps,x,z,ice=false,base=0,h=1){
   g.post(0,2.94*h,0,.14,.12,brass,.97,10,.21);
   const mid=3.03*h;
   g.turn(0,mid,0,[[-.09,0],[-.09,.12],[0,.27],[.05,.27],[.08,.22],[.08,0]],cap,.85,6);
-  g.turn(0,mid,0,[[.048,0],[.048,.218],[.664,.345],[.664,0]],ice?0x5ca7c4:0xffbf6c,ice?1.64:3.85,6);
+  if(ice){
+   // Gone out: a dark lamp room with the burner and a wick that never burned down.
+   g.turn(0,mid,0,[[.05,0],[.05,.21],[.052,.2],[.052,0]],0x1a232b,.5,6);
+   g.turn(0,mid,0,[[.05,.13],[.075,.135],[.1,.1],[.125,.062],[.19,.056],[.196,.07],[.214,.07],[.22,.05],[.22,0]],brass,.8,12);
+   for(let n=0;n<10;n++){const a=n*TAU/10;g.box(.066*Math.sin(a),mid+.205,.066*Math.cos(a),.008,.03,.008,0x3c2c18)}
+   g.turn(0,mid,0,[[.21,.046],[.24,.043],[.47,.04],[.486,.034],[.49,0]],0xc7b48e,0,10);
+   g.rod([.05,mid+.15,.03],[.12,mid+.15,.075],.007,brass,.9,5);g.ball(.125,mid+.15,.078,.017,brass,.9,7);
+  }else g.turn(0,mid,0,[[.048,0],[.048,.218],[.664,.345],[.664,0]],0xffbf6c,3.85,6);
   g.turn(0,mid,0,[[.66,.35],[.717,.39],[.764,.398],[.775,.33],[.92,.109],[.997,.087],[1.01,0]],cap,.69,6);
   for(let n=0;n<6;n++){
    const a=n*PI/3,s=Math.sin(a),c=Math.cos(a);
@@ -25,16 +32,11 @@ export function lamp(g,lamps,x,z,ice=false,base=0,h=1){
    g.at(0,0,0,p,()=>{
     g.rod([0,mid+.07,.196],[0,mid+.663,.303],.009,brass,.65,4);
     for(const k of [-1,1])g.rod([k*.17,mid+.56,.299],[0,mid+.435,.273],.013,iron,.84,4);
-    if(ice){
-     for(let i=0;i<5;i++){
-      const d=Math.sin(i*34+n*11)*.086;
-      g.post(i*.07-.14,mid+.438+d,.312,.003,.258-d,cold,1.52,5,.028);
-      g.post(i*.05-.096,mid-.094-d,.20,.004,.161+d,0xa0e7f3,1.2,5,.021);
-     }
-     for(const k of [-1,1]){
-      g.rod([0,mid+.16,.23],[.087*k,mid+.314,.297],.005,cold,2.44,4);
-      g.rod([0,mid+.31,.27],[.113*k,mid+.416,.315],.006,cold,2.74,4);
-     }
+    if(ice)for(let i=0;i<7;i++){
+     // Icicles under the roof and the lamp room, long and short.
+     const d=Math.abs(Math.sin(i*34+n*11)),u=i*.05-.15;
+     g.post(u,mid+.655-.05-.13*d*d,.352-Math.abs(u)*.02,.002,.05+.13*d*d,0xb4d6e2,.95,5,.011);
+     if(i%2)g.post(u*.72,mid-.05-.12*d,.226,.002,.12*d+.03,0xb4d6e2,.95,5,.011);
     }
    });
   }
@@ -51,7 +53,7 @@ export function lamp(g,lamps,x,z,ice=false,base=0,h=1){
     const a=2.4*i,r=.14+(i%4)*.03,dy=(i%3)*.07;
     g.rod([Math.sin(a)*r,.025,Math.cos(a)*r],[Math.sin(a)*(r+.027),.15+dy,Math.cos(a)*(r+.044)],.036,0x88cadd,.73,5,.003);
    }
-   for(let i=0;i<4;i++)g.post(0,.29+i*.075,0,.19-.007*i,.014,cold,1.8);
+   for(let i=0;i<4;i++)g.post(0,.29+i*.075,0,.188-.007*i,.02,0x9cc3d0,.3);
   }
  });
  lamps.push([x,y+3.03*h+.35,z,ice?4:8,ice?0x76dcff:0xffac50]);

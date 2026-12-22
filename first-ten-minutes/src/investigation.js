@@ -6,14 +6,16 @@ import {buildYard} from './yard.js';
 import {places,solids,Walk,delta,reach,nearby} from './nav.js';
 import {has,meets} from './case.js';
 import {buildEvidence} from './evidence.js';
+import {Mold} from './clue-craft.js';
+import {seal} from './clue-models.js';
 const {sin,cos,hypot,abs,min,max}=Math;
 const smooth=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-dt*k));
 const vector=()=>new T.Vector3(),v=vector(),anchor=vector(),probe=vector(),offset=vector(),look=vector();
 const closeups={
- lamp_bridge:[[41.496,2.244,12.114],[44,3.215,14.986],42],seal:[[38.604,1.442,11.156],[40,.562,12.559],41],
- pole:[[48.1,1.5,27.9],[49.75,.12,26.05],44],scratches:[[34.1,1.35,25.9],[33.72,.12,24.3],40],
- bottle:[[46.4,.75,10.2],[47.6,.12,9.1],38],prints:[[40.9,1.9,25.8],[43.5,.02,29.5],50],
- coat:[[51.3,1.5,30.1],[50.45,1.12,32.42],44],coins:[[27.2,1.15,13.2],[28.4,.02,11.7],40]
+ lamp_bridge:[[42.1,2.75,12.35],[43.63,3.32,14.43],33],seal:[[39.02,1.18,11.02],[39.64,.33,12.36],44],
+ pole:[[49.32,1.26,27.49],[50.85,0.03,25.99],31],scratches:[[33.37,1.4,25.91],[33.97,0.03,24.47],31],
+ bottle:[[47.72,1.12,10.58],[47.71,0.05,9.13],23],prints:[[43.9,1.95,26.9],[45.75,.3,31.6],50],
+ coat:[[51.5,1.5,30.35],[50.72,1.13,32.42],44],coins:[[27.2,1.11,13.41],[28.32,-0.02,12.10],31]
 };
 const endings={c1_good:[[47.3,1.55,28.9],[48.2,1.18,32],44],c1_half:[[46.1,1.62,27.6],[48.6,1.45,33],48],c1_drowned:[[38.2,1.7,10.6],[43.4,2.5,16.8],47]};
 const facings={down:0,up:PI,left:-PI/2,right:PI/2};
@@ -27,10 +29,8 @@ function contact(){
 function sigil(street,mat){
  const mark=new T.Group();street.root.add(mark);
  const ink=0x5effe0;
- const g=new Carve();
- g.post(0,0,0,.135,.017,0x211522,.6,13);
- g.post(0,.018,0,.101,.006,0x0b1417,.58,11);
- const stone=g.make(mat,mark);
+ const g=new Mold();g.at(0,.028,0,-.72,seal);
+ const stone=g.build('seal',mark,false);
  const eye=new T.Group();mark.add(eye);
  const a=new Carve();
  a.ring(0,0,0,.287,.007,ink,2.4,48);a.ring(0,0,0,.263,.004,ink,2.92,44);
