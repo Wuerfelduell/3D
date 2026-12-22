@@ -22,9 +22,9 @@ export const plans4={
  // The clock room: the lit dial in the north wall, Hettie's bench in the south-west.
  uhrturm:{
   bounds:[2.6,3,27.4,21.4],step:()=>'wood',
-  at:{tower_out:[15,21.2],cellar:[24.4,20.8],uhrmacherin:[6.4,18.7],vial:[9.3,4.5],shards:[3.3,7.6],guard:[9.8,13],felix:[15,9],vials:[20.6,4.4],phiole:[9.3,4.5]},
-  reach:{tower_out:2.3,cellar:2.2,vial:2.2,shards:2.1,guard:3,felix:4.2,vials:2.3},
-  high:{tower_out:1.9,cellar:1.2,vial:1.5,shards:1.3,guard:2.4,felix:2,vials:1.7},
+  at:{tower_out:[15,21.2],cellar:[24.4,20.8],uhrmacherin:[6.4,18.7],vial:[9.3,4.5],shards:[3.3,7.6],clockguard:[9.8,13],felix:[15,9],vials:[20.6,4.4],phiole:[9.3,4.5]},
+  reach:{tower_out:2.3,cellar:2.2,vial:2.2,shards:2.1,clockguard:3,felix:4.2,vials:2.3},
+  high:{tower_out:1.9,cellar:1.2,vial:1.5,shards:1.3,clockguard:2.4,felix:2,vials:1.7},
   face:{uhrmacherin:'right'}
  },
  // The old main, from the ladder in the west to the cellar of the tower in the east.
@@ -44,6 +44,8 @@ export const plans4={
   face:{astronom:'left'}
  }
 };
+// Opponents who stand in the way before the fight: half their width, and how high they are for the camera.
+export const stands4={clockguard:['uhrturm',.5,2],felix:['uhrturm',.35,1.7],masked:['theater',.35,1.7],gasgeist:['gaskanaele',1.1,.05]};
 // The floors where the fights happen. They stay empty and flat.
 export const stageRing={x0:11,z0:4.8,x1:25,z1:13.6};
 export const towerRing={x0:6.2,z0:7,x1:23.8,z1:16.8};
@@ -60,19 +62,19 @@ export const doors4={theater_door:{map:'theater',at:[4.8,12.4,PI/2]},theater_out
 export const opening4={trapdoor_down:{flag:'trap_open',time:2.3,run:g=>g.audio.play('trapdoor')}};
 export const rivals4={
  gasgeist:{encounter:'gasgeist',map:'gaskanaele',at:[20.4,8,PI/2],lost:{map:'gaskanaele',at:[4.9,7,PI/2]},back:[17,8,PI/2],line:p=>p.x>19.1&&p.x<24.9},
- guard:{encounter:'uhrwerkwaechter',map:'uhrturm',at:[14,14.6,-2.4],lost:{map:'uhrturm',at:[15,19.3,PI]},back:[13.6,16.4,-2.4]},
+ clockguard:{encounter:'uhrwerkwaechter',map:'uhrturm',at:[14,14.6,-2.4],lost:{map:'uhrturm',at:[15,19.3,PI]},back:[13.6,16.4,-2.4]},
  masked:{encounter:'maskenspieler',map:'theater',at:[17,10.8,2],lost:{map:'theater',at:[4.8,12.4,PI/2]},back:[16.6,10.6,2]},
  felix:{encounter:'felix_fight',map:'uhrturm',at:[15.4,12.4,2.7],lost:{map:'uhrturm',at:[15,19.3,PI]},back:[15,16.6,PI]}
 };
 // Where the camera may stand in a fight.
-export const rooms4={gasgeist:{x0:14.8,x1:29.4,z0:3.6,z1:13},guard:{x0:4.6,x1:25.4,z0:4.7,z1:19},masked:{x0:9.6,x1:26.4,z0:4.1,z1:17.4},felix:{x0:4.6,x1:25.4,z0:4.7,z1:19}};
+export const rooms4={gasgeist:{x0:14.8,x1:29.4,z0:3.6,z1:13},clockguard:{x0:4.6,x1:25.4,z0:4.7,z1:19},masked:{x0:9.6,x1:26.4,z0:4.1,z1:17.4},felix:{x0:4.6,x1:25.4,z0:4.7,z1:19}};
 // Facts of the side story that belong to this case in the notebook.
 export const side4={finn_masks:4,crabb_masks:4};
 // The opponents and where they are fought. Names and rhythm of every attack
 // come from the original encounters. Rules: fight-rules.js.
 export const arenas4={
  gasgeist:{arena:{...gasRing},start:[17,8.2,22,8.2]},
- guard:{arena:{...towerRing},start:[15,15.6,13.4,11.6]},
+ clockguard:{arena:{...towerRing},start:[15,15.6,13.4,11.6]},
  masked:{arena:{...stageRing},start:[16.2,10.6,21.4,8.4]},
  felix:{arena:{...towerRing},start:[15,15.4,15,9]}
 };
@@ -87,7 +89,7 @@ export const foes4={
  }},
  // The clockwork guard. It turns slowly and jams after every attack. Hettie
  // knows where the winding key sits: in its back.
- guard:{hp:1180,radius:.55,poise:190,speed:1.7,near:2.6,rest:[.6,1.2],howls:true,turn:1.9,jam:[1.75,.85],key:true,moves:{
+ clockguard:{hp:1180,radius:.55,poise:190,speed:1.7,near:2.6,rest:[.6,1.2],howls:true,turn:1.9,jam:[1.75,.85],key:true,moves:{
   tick:{damage:21,hits:[[1,1.15]],end:1.55,reach:2.75,arc:.95,lunge:2,range:[0,4.8],weight:3,opens:true},
   quarter:{damage:13,hits:[[.6,.7],[.9,1],[1.2,1.3],[1.5,1.6]],end:2,reach:2.65,arc:1,lunge:1,range:[0,3.7],weight:2.6,opens:true},
   hour:{damage:32,hits:[[2.1,2.26]],end:2.7,reach:3.35,arc:4,lunge:0,range:[0,4.4],weight:2,heavy:true,opens:true}

@@ -2517,7 +2517,7 @@
           "gasgeist_defeated"
         ],
         "gives_items": {
-          "leuchtmoos": 1
+          "verband": 1
         }
       },
       "on_lose": {},
@@ -2572,7 +2572,7 @@
           "clockwork_stopped"
         ],
         "gives_items": {
-          "spinnenseide": 2
+          "verband": 2
         }
       },
       "on_lose": {},
@@ -2618,7 +2618,8 @@
           "crabb_caught"
         ],
         "gives_items": {
-          "pells_maske": 1
+          "pells_maske": 1,
+          "verband": 1
         },
         "honor": 2,
         "honor_reason": "Den Maskenspieler gestellt"
@@ -6767,7 +6768,7 @@
           }
         },
         {
-          "id": "guard",
+          "id": "clockguard",
           "kind": "combat",
           "encounter": "uhrwerkwaechter",
           "tile": [
@@ -11634,7 +11635,7 @@
             "pells_maske": 1
           },
           "gives_items": {
-            "wachsbluete": 2
+            "tonikum": 1
           },
           "sets_flags": [
             "mask_returned"
@@ -11981,9 +11982,6 @@
           "text": "Starling legt die Splitter auf ein Samttuch und zählt sie dreimal. „Alle drei! Und einer singt? Faszinierend. Furchtbar, aber faszinierend.“\n\nEr gibt dir einen davon zurück. „Behalt den. Für deine ... Tränke. Ich frage nicht.“",
           "takes_items": {
             "sternsplitter": 1
-          },
-          "gives_items": {
-            "sternglas": 1
           },
           "sets_flags": [
             "starglass_returned"
