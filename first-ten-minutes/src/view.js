@@ -164,13 +164,14 @@ export function createView(canvasNode){
    // Keep the entire halo on the camera side of the glass, including when
    // examining the lamp from below. Offset along this lamp's own sightline.
    a.glowball.position.copy(v).lerp(eye,Math.min(.52,off/Math.max(.05,v.distanceTo(eye))));
-   a.glowball.material.opacity=clamp(eye.distanceTo(v)*.52-.265,0,1)*(world.room?.61:.844)*(.977+.023*Math.sin(time*5.61+idx));
+   // The frozen lamp only shimmers. It must not outshine the ones that burn.
+   a.glowball.material.opacity=(a.col===0x76dcff?.34:1)*clamp(eye.distanceTo(v)*.52-.265,0,1)*(world.room?.61:.844)*(.977+.023*Math.sin(time*5.61+idx));
    idx++;
   }
   world.ranked.sort((a,b)=>a.d-b.d);
   for(let i=0;i<points.length;i++){
    const l=points[i],a=world.ranked[i];if(!a){l.intensity=0;continue}
-   l.position.set(a.x,a.y-.16,a.z);l.color.set(a.col);l.intensity=a.lum*(world.room?1.05:base.lamp)*clamp((200-a.d)/80,0,1);
+   l.position.set(a.x,a.y-.16,a.z);l.color.set(a.col);l.intensity=a.lum*(a.col===0x76dcff?.5:1)*(world.room?1.05:base.lamp)*clamp((200-a.d)/80,0,1);
   }
   if(force||frame%2===0){
    const b=world.room?1.5:3.2;

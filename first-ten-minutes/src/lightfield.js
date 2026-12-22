@@ -9,7 +9,7 @@ const u={field:{value:null},fieldBox:{value:new T.Vector4()},fieldTone:{value:ne
 const half=T.DataUtils.toHalfFloat;
 function bake(w){
  const room=w.room,yard=w.yard,[x0,z0,x1,z1]=room?[-3,-3,43,23]:yard?[-24,-22,24,22]:[-30,-4,124,44];
- const data=new Uint16Array(W*H*4),lamps=(w.lamps||[]).map(([x,y,z,lum=4,col=0xffac50])=>{const c=new T.Color(col);return {x,y,z,e:lum/8,cold:c.b>c.r?1:0}});
+ const data=new Uint16Array(W*H*4),lamps=(w.lamps||[]).map(([x,y,z,lum=4,col=0xffac50])=>{const c=new T.Color(col);return {x,y,z,e:lum/8*(c.b>c.r?.6:1),cold:c.b>c.r?1:0}});
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
   const x=x0+(i+.5)/W*(x1-x0),z=z0+(j+.5)/H*(z1-z0);let e=0,dx=0,dz=0,cold=0;
   for(const l of lamps){
