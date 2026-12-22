@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {Carve,PI,TAU,rnd,tint,canvas,quad} from './carve.js';
-import {lamp,rail,iron,dark,brass,gild,granite,sign,clock,crate,barrel} from './iron.js';
+import {lamp,wallLamp,rail,iron,dark,brass,gild,granite,sign,hangSigns,clock,crate,barrel} from './iron.js';
 import {frontage,bellTower,horizon} from './terrace.js';
 import {frostGlass} from './frost.js';
 const cream=0xc6af89;
@@ -23,16 +23,16 @@ function flowers(g,x,z,seed){
 }
 function florist(g){
  g.at(20,0,7.83,0,()=>{
-  g.box(0,.69,0,4.27,1.31,1.026,0x503427);
-  for(let i=0;i<17;i++)g.box(i*.249-1.992,.74,.529,.233,1.267,.046,i%2?0x725440:0x664635);
-  for(let b of [.169,1.29])g.box(0,b,.528,4.42,.149,.158,0x453123);
-  g.box(0,1.37,0,4.53,.145,1.326,0x896142);
+  g.box(0,.69,0,4.27,1.31,1.026,0x503427,-2);
+  for(let i=0;i<17;i++)g.box(i*.249-1.992,.74,.529,.233,1.267,.046,i%2?0x725440:0x664635,-2);
+  for(let b of [.169,1.29])g.box(0,b,.528,4.42,.149,.158,0x453123,-2);
+  g.box(0,1.37,0,4.53,.145,1.326,0x896142,-2);
   for(let j=0;j<7;j++)g.at((j-3)*.577,1.443,-.231,0,()=>flowers(g,0,0,910+j));
   for(let s of [-1,1]){
    g.at(s*1.62,0,.878,.06,()=>{crate(g,0,0,0,.768);g.at(0,.78,0,0,()=>flowers(g,0,0,s+12))});
    for(let j=0;j<3;j++)flowers(g,(1.02+j*.568)*s,1.63+Math.sin(j)*.103,935+j+s*3);
   }
-  g.box(.145,1.473,.342,.506,.149,.316,0x382a1f);g.box(.145,1.57,.342,.519,.063,.323,0x745031);
+  g.box(.145,1.473,.342,.506,.149,.316,0x382a1f,-2);g.box(.145,1.57,.342,.519,.063,.323,0x745031);
   g.box(.145,1.507,.517,.111,.084,.047,brass,.9);
  });
 }
@@ -46,8 +46,8 @@ function bench(g,x,z,angle){
    g.ring(u,.616,0,.15,.02,iron,.83,12);
    g.line([[u,.468,.282],[u,.685,.282],[u,.782,.21],[u,.782,-.26]],.032,iron,.7,6);
   }
-  for(let j=0;j<4;j++)g.box(0,.512,(j-1.5)*.148,2.24,.071,.132,0x62402c);
-  for(let j=0;j<3;j++)g.box(0,.753+j*.172,-.218-j*.041,2.24,.128,.071,0x694736);
+  for(let j=0;j<4;j++)g.box(0,.512,(j-1.5)*.148,2.24,.071,.132,0x62402c,-2);
+  for(let j=0;j<3;j++)g.box(0,.753+j*.172,-.218-j*.041,2.24,.128,.071,0x694736,-2);
  });
 }
 function boat(g,x,z,ang){
@@ -62,7 +62,7 @@ function boat(g,x,z,ang){
     g.rod(last,pt,.081,iron);last=pt;
    }
   }
-  for(let j=-2;j<=2;j++)g.box(j, .382,0,.39,.066,2.24-.149*j*j,0x92623f);
+  for(let j=-2;j<=2;j++)g.box(j, .382,0,.39,.066,2.24-.149*j*j,0x92623f,-2);
   for(let k of [-1,1])g.rod([-1.855,.433,k*.893],[2.46,.536,k*.19],.044,0x875531,0,8,.029);
   g.box(0,.095,0,5.816,.19,1.29,0x291e1a);
  });
@@ -88,20 +88,20 @@ function bridge(g,x,detail=true){
   for(let j=0;j<19;j++){
    const a=(j+.5)*PI/19;
    g.rotate(edge,-2.262+2.041*Math.sin(a),20+3.777*Math.cos(a),Math.atan2(-2.04*Math.cos(a),-3.77*Math.sin(a)),0,0,()=>{
-    g.box(0,0,0,.633,.5,.602,j%2?0x645f55:granite);
+    g.box(0,0,0,.633,.5,.602,j%2?0x555961:granite);
    });
   }
   for(let s of [-1,1]){
    const z=20+s*3.79;
-   g.box(edge,.66,z,.763,1.332,.73,0x70665a);
-   for(let [b,w] of [[.135,.91],[.288,.811],[1.137,.82],[1.369,.877],[1.463,.761]])g.box(edge,b,z,w,.135,w,0x9b8b73);
+   g.box(edge,.66,z,.763,1.332,.73,0x5c6068);
+   for(let [b,w] of [[.135,.91],[.288,.811],[1.137,.82],[1.369,.877],[1.463,.761]])g.box(edge,b,z,w,.135,w,0x777a80);
    g.post(edge,1.521,z,.245,.141,iron,.68);
    g.ball(edge,1.799,z,.217,iron,.88,12);
    g.post(edge,1.977,z,.066,.274,brass,.92,8,.008);
   }
  }
  g.box(x,-.123,20,7.21,.223,7.478,granite);
- for(let b of [16.355,23.645])g.box(x,.008,b,7.22,.016,.155,0x8e7048,.65);
+ for(let b of [16.355,23.645])g.box(x,.008,b,7.22,.016,.155,0x55585e);
 }
 function policeBox(g,root,x,z){
  g.at(x,0,z,0,()=>{
@@ -129,11 +129,11 @@ function carriage(g,x,z,angle){
    for(let j=0;j<12;j++)g.rod([u*.891,.59,s*.783],[u*.891+.536*Math.cos(j*PI/6),.59+.536*Math.sin(j*PI/6),s*.783],.024,0x764929);
    g.rod([u*.891,.59,0],[u*.891,.59,s*.861],.072,iron,.73,8);g.ball(u*.891,.59,s*.875,.085,brass,.89);
   }
-  g.box(0,.738,0,3.06,.262,1.336,0x482d1e);
+  g.box(0,.738,0,3.06,.262,1.336,0x482d1e,-2);
   for(let k of [-1,1]){
-   g.box(2.453,.581,k*.457,2.836,.102,.107,0x503822);
-   for(let j=0;j<3;j++)g.box(0,1.01+j*.18,k*.642,3.06,.142,.08,0x764a2b);
-   for(let u of [-1.416,-.47,.47,1.416])g.box(u,1.182,k*.711,.074,.813,.07,0x4e301e);
+   g.box(2.453,.581,k*.457,2.836,.102,.107,0x503822,-2);
+   for(let j=0;j<3;j++)g.box(0,1.01+j*.18,k*.642,3.06,.142,.08,0x764a2b,-2);
+   for(let u of [-1.416,-.47,.47,1.416])g.box(u,1.182,k*.711,.074,.813,.07,0x4e301e,-2);
   }
   crate(g,-.84,.858,0,.986);barrel(g,.25,.866,0);barrel(g,1.07,.866,0);
  });
@@ -156,11 +156,13 @@ export function buildStreet(mat){
   for(const [a,b] of [[-21,0],[0,17],[17,35.22],[42.78,58],[58,84.22],[91.78,111]]){
    const full=a>=0&&a<59;
    batch(g=>{
-    g.box((a+b)*.5,-1.363,z,b-a,2.715,1.094,0x574d42,-1);
+    g.box((a+b)*.5,-1.363,z,b-a,2.715,1.094,0x4c5058,-1);
     rail(g,a,z,b-a,0,full);
    },full);
    block((a+b)*.5,z,b-a,.61,1.19);
   }
+  // The quay carries on beneath the bridge.
+  batch(g=>g.box(39,-1.42,z,7.6,2.6,.5,0x3c4046,-1),false);
  }
  for(const x of [39,88]){
   batch(g=>bridge(g,x,x===39),x===39);
@@ -174,16 +176,16 @@ export function buildStreet(mat){
   for(let [x,z,r] of [[13,15.2,PI],[31.4,15.23,PI],[48.52,6.54,0],[46.9,24.85,0],[20.7,30.99,PI]]){
    bench(g,x,z,r);block(x,z,2.21,.823,1.18);blots.push([x,z,1.47,.56]);
   }
-  for(let [x,z] of [[1.586,14.676],[15,6.68],[31,6.42],[55.526,14.695],[52.39,7.128],[48.72,31.12]]){
+  for(let [x,z] of [[1.586,14.676],[15,6.68],[31,6.42],[55.526,14.695],[52.39,7.128],[54.25,31.2]]){
    barrel(g,x,0,z);block(x,z,.735,.755,1.05);blots.push([x,z,.841]);
   }
-  for(let [x,z] of [[3.06,14.9],[14.153,6.739],[12.91,6.56],[30.13,6.65],[54.62,14.478],[47.62,31.12]]){
-   crate(g,x,0,z);block(x,z,.88,.88,.84);
+  for(let [x,z] of [[3.06,14.9],[14.153,6.739],[12.91,6.56],[30.13,6.65],[54.62,14.478],[53.35,31.2]]){
+   crate(g,x,0,z,.8,(Math.round(x*7)%5-2)*.035);block(x,z,.88,.88,.84);
   }
   // Abandoned goods along the dark end of the quay, clear of the hound's ground.
   for(const [x,z] of [[63.4,6.5],[64.3,6.55],[70.2,6.5],[77.9,6.55]])crate(g,x,0,z);
-  crate(g,63.8,.88,6.5,.74);for(const [x,z] of [[71.3,6.45],[78.9,6.45],[66.2,15.35],[74.8,15.4]])barrel(g,x,0,z);
-  crate(g,13.798,.88,6.706,.77);
+  crate(g,63.8,.85,6.5,.72,-.12);for(const [x,z] of [[71.3,6.45],[78.9,6.45],[66.2,15.35],[74.8,15.4]])barrel(g,x,0,z);
+  crate(g,13.6,.8,6.66,.68,.16);
   carriage(g,6.39,14.05,.073);block(6.94,14.05,4.82,1.987,1.75);
   carriage(g,55.8,29.571,-.116);block(56,29.52,5.196,2,1.76);
   for(let x of [11.69,32.26,50.83]){
@@ -199,19 +201,19 @@ export function buildStreet(mat){
  batch(g=>{
   for(let [x,z,w,ang] of [[10.71,6.218,1.07,.23],[51.21,8.47,.845,.28],[43.496,26.266,.923,-1.17]]){
    g.at(x,0,z,ang,()=>{
-    for(let d of [-1,1])g.rotate(0,.675,0,d*.253,0,0,()=>g.box(0,0,d*.184,w,1.314,.062,0x543a26));
-    g.rod([-w*.56,1.315,0],[w*.56,1.315,0],.042,brass,.64);
+    for(let d of [-1,1])g.rotate(0,.65,d*.19,-d*.253,0,0,()=>{g.box(0,0,0,w,1.314,.05,0x4d3a2c,-2);for(const e of [-1,1])g.box(e*(w*.5-.04),0,d*.02,.08,1.34,.06,0x5c4634,-2)});
+    g.rod([-w*.5,1.29,0],[w*.5,1.29,0],.028,iron,.6);
    });
-   sign(root,x<20?'POST':x<48?'SOUTH':'MARKET',x+.27*Math.sin(ang),.819,z+.27*Math.cos(ang),w*.974,.343,ang);
+   sign(root,x<20?'POST':x<48?'SOUTH':'MARKET',x+.187*Math.sin(ang),.8,z+.187*Math.cos(ang),w*.8,.343,ang,'','#142328',-.253);
    block(x,z,w,.74,1.293);
   }
   // Mooring rings and coping stones at the water's edge.
   for(let j=-1;j<64;j++){
    if(j>34&&j<=42)continue;
-   for(let z of [15.628,24.373])g.box(j+.344,.024,z,.979,.054,.542,j%2?0x787264:0x82796e);
+   for(let z of [15.628,24.373])g.box(j+.344,.024,z,.979,.054,.542,j%2?0x5f636b:0x6a6d73);
   }
   for(let z of [7.221,13.245,26.865,30.756]){
-   for(let j=-3;j<49;j++)g.box(j*1.315,.012,z,1.306,.026,.356,j%2?0x756759:0x695f53);
+   for(let j=-3;j<49;j++)g.box(j*1.315,.012,z,1.306,.026,.356,j%2?0x565a62:0x4c5058);
   }
   // Drain covers & small leaves after the rain.
   const roll=rnd(754);
@@ -224,6 +226,8 @@ export function buildStreet(mat){
    g.rotate(x,.016+roll()*.012,z,0,roll()*TAU,.046,()=>g.box(0,0,0,.056+roll()*.084,.008,.031+roll()*.038,[0x74422a,0x965129,0x9d703c,0x573b29,0x4b4230][i%5]));
   }
  },false);
+ batch(g=>{for(const x of [16,40,48])wallLamp(g,lamps,x,3.42,5.4,0);for(const x of [40,48])wallLamp(g,lamps,x,3.42,32.62,PI)});
+ hangSigns(root);
  frostGlass(root,44,14);
  // Opposite quay and bridge are fully built so the player can cross and
  // backtrack. A watch cordon limits the playable part of the district.
@@ -231,8 +235,8 @@ export function buildStreet(mat){
   batch(g=>{
    for(let u=z1;u<z2-.42;u+=2.1){
     const len=Math.min(2.1,z2-u);
-    for(let side of [-1,1])g.rotate(x,.571,u+len*.5,.515*side,PI/2,0,()=>g.box(0,0,0,len-.046,.154,.076,0x956332));
-    g.box(x,1.021,u+len*.5,.117,.164,len-.025,0x71442b);g.post(x,0,u,.056,1.244,iron,.7);
+    for(let side of [-1,1])g.rotate(x,.571,u+len*.5,.515*side,PI/2,0,()=>g.box(0,0,0,len-.046,.154,.076,0x956332,-2));
+    g.box(x,1.021,u+len*.5,.117,.164,len-.025,0x71442b,-2);g.post(x,0,u,.056,1.244,iron,.7);
    }
   });
   block(x,(z1+z2)*.5,.452,z2-z1,1.14);

@@ -1,10 +1,10 @@
 import * as T from 'three';
 import {Carve,PI,TAU,rnd,tint,canvas,quad} from './carve.js';
-import {lamp,rail,iron,dark,brass,gild,granite,sign,clock,crate,barrel} from './iron.js';
+import {lamp,rail,iron,dark,brass,gild,granite,sign,hangSigns,clock,crate,barrel} from './iron.js';
 import {frontage,bellTower,horizon} from './terrace.js';
 export function buildYard(material){
  const root=new T.Group(),lamps=[],blocks=[];
- const stone=0x9b8d78,column=0x756858,col=0x644337;
+ const stone=0x787b80,column=0x5d626a,col=0x5d5450;
  const g=new Carve();
  for(let side of [-1,1]){
   const x=side*6.92;
@@ -78,5 +78,6 @@ export function buildYard(material){
  tex.colorSpace=T.SRGBColorSpace;
  const mat=new T.Mesh(new T.CircleGeometry(5.012,80),new T.MeshPhongMaterial({map:tex,color:0xbbafa4}));
  mat.rotation.x=-PI/2;mat.position.y=.005;mat.receiveShadow=true;root.add(mat);
+ hangSigns(root);
  return {root,blocks,lamps,yard:true,id:'yard'};
 }
