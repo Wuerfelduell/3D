@@ -28,12 +28,12 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
  const bank_=shared??=bank(audio);bank_.warm();
  if(hound){scene.add(hound.root);view.mood(1)}
  const voice=voices.choir(audio),extra=voices.extras(audio),cast=people?voices.foes?.(audio):null,throats=choir?[cast?.zealot('man'),cast?.zealot('woman')]:rook?[cast?.rook()]:[];
- const fx=lights(scene,hero,bodies,foes[kind].trail||(warden?[.16,.62,.55]:pair?[1.1,.74,.34]:undefined)),mist=hound?createMist(scene,noise):null;
+ const fx=lights(scene,hero,bodies,foes[kind].trail||(warden?[.16,.62,.55]:pair?[1.1,.74,.34]:undefined),{noise,kind}),mist=hound?createMist(scene,noise):null;
  const bout=new Bout({kind,arena:set.arena,start:set.start,items,lore,event:onEvent});
  const hud=fightHud(root,bout,lang,cmd=>press(cmd));
  const p=bout.p,eye=new T.Vector3(),aim=new T.Vector3(),goal=new T.Vector3(),look=new T.Vector3(),at=new T.Vector3();
  // f is the opponent you face. It changes when there are two.
- let f=bout.f;let yaw=heading(p,f),beside=0,stop=0,shake=0,stride=0,foeStride=0,beat=-1,clock=0,ended=0,done=false,snap=true,near=5,flash=0,swing=0,wide=0,turn=1,lean=1,hid=0,ease=0;
+ let f=bout.f;let yaw=heading(p,f),beside=0,stop=0,shake=0,stride=0,foeStride=0,beat=-1,clock=0,ended=0,done=false,snap=true,near=5,flash=0,swing=0,wide=0,turn=1,lean=1,hid=0,ease=0,bend=0,veer=0,pick=0,think=0;
  const seen={x:f.x,z:f.z};
  const say=(k,extra)=>hud.say(k,extra);
  const on=(m,o)=>m.hits.map(([a])=>a/bout.paceOf(o));
@@ -51,12 +51,12 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
    case 'heal':audio.play('clue');fx.burst('heal');break;
    case 'bandage':audio.play('paper');break;
    case 'lamp':audio.play('spirit');break;
-   case 'glare':flash=.6;break;
-   case 'throw':extra.throw();break;
+   case 'glare':flash=.6;fx.burst('flare');break;
+   case 'throw':extra.throw();fx.burst('throw');break;
    case 'nosalt':say('nosalt');break;
-   case 'spilt':say('spilt');break;
-   case 'salt':say('salt');voice.sing(74,.9,.16,{slide:-9,crowd:4});voice.hiss(1,.2);ash?.burst(at.set(f.x,1.3,f.z),46,1.5);shake=Math.max(shake,.25);break;
-   case 'blind':flash=1;say(lore?'blindlore':'blind');s.growl(.7,150,84,.34);mist?.burst(at.set(f.x,.7,f.z),12,1.2);break;
+   case 'spilt':say('spilt');fx.burst('spilt');break;
+   case 'salt':say('salt');fx.burst('salt');voice.sing(74,.9,.16,{slide:-9,crowd:4});voice.hiss(1,.2);ash?.burst(at.set(f.x,1.3,f.z),46,1.5);shake=Math.max(shake,.25);break;
+   case 'blind':flash=1;fx.burst('flare');say(lore?'blindlore':'blind');s.growl(.7,150,84,.34);mist?.burst(at.set(f.x,.7,f.z),12,1.2);break;
    case 'hit':
     fx.burst('impact',v.heavy?1.6:1,who);throat?.hurt(v.heavy);stop=v.heavy||v.crit?.11:.055;shake=Math.max(shake,v.heavy?.3:.14);
     s.play('hit_flesh');if(v.heavy)s.play('hit_heavy');if(v.crit)s.play('riposte');
@@ -67,7 +67,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
    case 'clang':throat?.clang?throat.clang():s.play('block');fx.burst('parry',.7,who);shake=Math.max(shake,.16);stop=.05;say('clang');break;
    case 'cracked':s.play('guard_break');say('cracked');break;
    case 'open':throat?.pant?.();say(lore?'openlore':'open');break;
-   case 'dazzle':flash=1;say('dazzle');break;
+   case 'dazzle':flash=1;fx.burst('flare');say('dazzle');break;
    case 'fell':throat?.down();s.play('stagger');say('fell');shake=.4;stop=.14;break;
    case 'turn':ease=1;audio.play('hover');break;
    case 'stagger':throat?.stagger();s.play('stagger');say('stagger');shake=Math.max(shake,.25);break;
@@ -217,12 +217,22 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   if(snap){yaw=facing;swing=0}else{swing=mix(swing,wrap(facing-yaw)*rate,1-Math.exp(-dt*16));yaw+=swing*dt}
   wide=mix(wide,!calm&&p.run?1.6:0,snap?1:1-Math.exp(-dt*6));
   near=mix(near,over==='won'?3.4:clamp(3.35+d*.13,3.55,4.6)+.7*beside,snap?1:1-Math.exp(-dt*3));
-  const s=Math.sin(yaw),c=Math.cos(yaw),side=lean*mix(warden?2.35:1.62+.85*beside,warden?1.7:1.05+.4*beside,clamp((d-2)/6,0,1)),high=foes[kind].high||(hound?2.42:warden?2.55:2.34);
+  const side=lean*mix(warden?2.35:1.62+.85*beside,warden?1.7:1.05+.4*beside,clamp((d-2)/6,0,1)),high=foes[kind].high||(hound?2.42:warden?2.55:2.34);
   at.set(p.x,1.5,p.z);
-  goal.set(p.x-s*near-c*side,high,p.z-c*near+s*side);
-  goal.x=clamp(goal.x,shots.x0,shots.x1);goal.z=clamp(goal.z,shots.z0,shots.z1);
-  const q=look.copy(goal).sub(at),free=(kind!=='holt'?world.walk:props).ray(at.x,at.y,at.z,q.x,q.y,q.z,null,.2);
-  goal.copy(at).addScaledVector(q,Math.max(.22,free));if(!hound)goal.y+=(1-free)*(warden?.35:.9);
+  let s,c,free;
+  const place=b=>{
+   s=Math.sin(yaw+b);c=Math.cos(yaw+b);goal.set(p.x-s*near-c*side,high,p.z-c*near+s*side);
+   goal.x=clamp(goal.x,shots.x0,shots.x1);goal.z=clamp(goal.z,shots.z0,shots.z1);
+   const q=look.copy(goal).sub(at);free=(kind!=='holt'?world.walk:props).ray(at.x,at.y,at.z,q.x,q.y,q.z,null,.2);
+   goal.copy(at).addScaledVector(q,Math.max(.22,free));return Math.hypot(goal.x-p.x,goal.z-p.z);
+  };
+  // With a wall at the hero's back the camera walks along it instead of into his coat.
+  think-=dt;if(snap||think<0){
+   think=.12;const enough=Math.min(near,2.7);
+   if(mate||over)pick=0;else if(pick||place(0)<enough-.35){let best=9;for(const b of [0,.35,-.35,.7,-.7,1.05,-1.05,1.35,-1.35]){const cost=Math.max(0,enough-place(b))*1.5+Math.abs(b)*.5+Math.abs(b-pick)*.3;if(cost<best){best=cost;pick=b}}}
+  }
+  if(snap){bend=pick;veer=0}else{veer=mix(veer,(pick-bend)*2.8,1-Math.exp(-dt*9));bend+=veer*dt}
+  const gap=place(bend);if(!hound)goal.y+=(1-free)*(warden?.35:.9);goal.y+=clamp((1.7-gap)*.55,0,.75);
   const w=clamp(.5-d*.012,.34,.5);
   look.set(mix(p.x,g.x,w)-c*.3*lean,(hound?.92:warden?1.12:1.06)+f.air*.25,mix(p.z,g.z,w)+s*.3*lean);
   const k=snap?1:1-Math.exp(-dt*10);eye.lerp(goal,k);aim.lerp(look,snap?1:1-Math.exp(-dt*9));
@@ -241,7 +251,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   const s=swings[p.state];
   if(rook&&f.state==='stalk'&&!bout.over)throats[0]?.hum(true);
   style?.update?.(step,time);
-  fx.update(step,!!s&&p.t>s.hit[0]-.12&&p.t<s.hit[1]+.06,bout.foes.map(o=>{const m=bout.moveOf(o);return !!m&&!o.hidden&&m.hits.some(([a,z])=>o.t>a-.12&&o.t<z+.06)}));
+  fx.update(step,!!s&&p.t>s.hit[0]-.12&&p.t<s.hit[1]+.06,bout.foes.map(o=>{const m=bout.moveOf(o);return !!m&&!o.hidden&&m.hits.some(([a,z])=>o.t>a-.12&&o.t<z+.06)}),dt);
   mist?.update(step,at.set(f.x,0,f.z),f.state==='down'?(f.t<2.4?26:0):f.hidden?20:f.phase===2?17:8);
   hud.frame(dt,yaw);
   if(kind!=='holt'&&!bank_.on&&!bout.over&&bout.time>1.9&&!f.intro){bank_.on=true;bank_.music(true,rook?'rook':style?.music)}
