@@ -6,6 +6,7 @@
 // node qa/play.mjs third [holt|bell] [quick]             case 3 from the title, 'bell' loses the bell
 // node qa/play.mjs fourth [mask|early|smash] [quick]     case 4 from the title
 // node qa/play.mjs fifth [rust|veil|shatter] [quick]     case 5 from the title
+// node qa/play.mjs seventh [heir|piper|early|burn] [quick]   case 7 from the title
 // node qa/play.mjs saga [quick]                          all five cases
 // PAGE=qa/preview.html plays another page than the built one.
 // Pictures go to qa/.
@@ -13,7 +14,7 @@ import {launch} from './browser.mjs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
-const args=process.argv.slice(2),en=args.includes('en'),quick=args.includes('quick'),finale=args.includes('drowned')?0:args.includes('half')?1:2,second=args.includes('second'),third=args.includes('third'),fourth=args.includes('fourth'),fifth=args.includes('fifth'),saga=args.includes('saga'),both=args.includes('both')||saga,until=fifth||saga?5:fourth?4:third?3:both||second?2:1,judged=args.includes('holt')?0:args.includes('bell')?1:2,toll=args.includes('rust')?0:args.includes('veil')?1:args.includes('shatter')?2:3,sentence=args.includes('mask')?0:args.includes('early')?1:args.includes('smash')?2:3,verdict=args.includes('runaway')?0:args.includes('anselm')?1:args.includes('good')?2:3;
+const args=process.argv.slice(2),seventh=args.includes('seventh'),night=['heir','piper','early','burn'].find(k=>args.includes(k))||'cut',en=args.includes('en'),quick=args.includes('quick'),finale=args.includes('drowned')?0:args.includes('half')?1:2,second=args.includes('second'),third=args.includes('third'),fourth=args.includes('fourth'),fifth=args.includes('fifth'),saga=args.includes('saga'),both=args.includes('both')||saga,until=seventh?7:fifth||saga?5:fourth?4:third?3:both||second?2:1,judged=args.includes('holt')?0:args.includes('bell')?1:2,toll=args.includes('rust')?0:args.includes('veil')?1:args.includes('shatter')?2:3,sentence=args.includes('mask')?0:args.includes('early')?1:args.includes('smash')?2:3,verdict=args.includes('runaway')?0:args.includes('anselm')?1:args.includes('good')?2:3;
 const b=await launch(),p=await b.newPage({viewport:{width:1280,height:720}}),errors=[],began=Date.now(),log=(...a)=>console.log(Math.round((Date.now()-began)/1000)+'s',...a);
 p.setDefaultTimeout(120000);
 p.on('pageerror',e=>{errors.push(e.message);console.error(String(e.stack||e).slice(0,900))});
@@ -74,7 +75,7 @@ const fight=async name=>{
 };
 try{
  await calm();await snap('title');if(en){await click('lang')}
- if(second||third||fourth||fifth)await click(fifth?'fifth':fourth?'fourth':third?'third':'second');else{await click('new');await snap('intro');await key('Escape')}
+ if(seventh)await click('seventh');else if(second||third||fourth||fifth)await click(fifth?'fifth':fourth?'fourth':third?'third':'second');else{await click('new');await snap('intro');await key('Escape')}
  const been=new Set();let finished=false,asked='',last='',same=0;
  for(let n=0;n<(saga?1100:260);n++){
   const s=await st(),sig=JSON.stringify(s);same=sig===last?same+1:0;last=sig;if(same>4)throw Error('stuck: '+sig);
@@ -82,19 +83,24 @@ try{
    if(!been.has('shot'+s.ref)&&(s.ref.endsWith('start')||/brief|erz|training_ausgang|report|accuse|caught|epilogue|end_|fight/.test(s.ref))){been.add('shot'+s.ref);await snap('talk-'+s.ref.replace('/','-'))}
    been.add(s.ref);
    const list=await p.evaluate(()=>nebelakten.convo.choices.map(c=>typeof c.next==='string'?c.next:c.next?'special':null));
-   const who=s.ref.split('/')[0],goal=await p.evaluate(()=>nebelakten.objective.text);
+   const who=s.ref.split('/')[0],goal=await p.evaluate(()=>nebelakten.objective.text),shut=await p.evaluate(()=>nebelakten.s.flags.includes('case_07_closed'));
    if(s.ref==='price/accuse'){await key('Digit'+(finale+1));continue}
    if(s.ref==='marlowe/accuse'){await key('Digit'+(verdict+1));continue}
    if(s.ref==='marlowe/accuse3'){await key('Digit'+(judged?2:1));continue}
    if(s.ref==='marlowe/accuse4'){await key('Digit'+[1,3,2,2][sentence]);continue}
    if(s.ref==='marlowe/early4'){await key('Digit1');continue}
+   if(s.ref==='marlowe/accuse7'){await key('Digit'+(night==='heir'?1:2));continue}
+   if(s.ref==='marlowe/wren7'){await key('Digit'+list.length);continue}
+   if(s.ref==='marlowe/accuse78'){await key('Digit'+(night==='piper'?1:night==='early'?3:2));continue}
+   if(s.ref==='marlowe/early78'){await key('Digit1');continue}
+   if(s.ref==='webstuhl8/start'){await key('Digit'+(list.indexOf(night==='burn'?'burn':'perfect')+1));continue}
    if(s.ref==='marlowe/accuse5'){await key('Digit'+[1,3,2,2][toll]);continue}
    if(s.ref==='marlowe/early5'){await key('Digit1');continue}
    if(s.ref==='glocke5/start'){await key('Digit'+((list.includes('lilian')?list.indexOf('lilian'):list.indexOf(toll===2?'smash':'perfect'))+1));continue}
    if(s.ref==='vials/start'){await key('Digit'+(sentence===3?1:list.indexOf('smash')+1));continue}
    if(s.ref==='vey/start'){await key('Digit'+judged);continue}
    if(s.ref==='holt/training_ausgang'){await key('Digit'+(list.indexOf('training_go_fall')+1));continue}
-   let i=list.findIndex(k=>k&&k!=='caught'&&k!=='smash_unsure'&&!(who==='price'&&k!=='accuse'&&k!=='rook')&&k!=='training_go_fall'&&(k!=='accuse3'||/Maulwurf|mole/.test(goal))&&(k!=='accuse4'||/Stimmendieb|voice thief/.test(goal))&&(k!=='accuse5'||/Glocke hängt|bell hangs/.test(goal))&&(!been.has(who+'/'+k)||k==='start'&&!s.ref.endsWith('/start')));
+   let i=list.findIndex(k=>k&&k!=='caught'&&k!=='smash_unsure'&&!(who==='price'&&k!=='accuse'&&k!=='rook')&&k!=='training_go_fall'&&(k!=='accuse3'||/Maulwurf|mole/.test(goal))&&(k!=='accuse4'||/Stimmendieb|voice thief/.test(goal))&&(k!=='accuse7'||/ertrunken|drowned/.test(goal)||night==='heir'&&/geschieht|happening/.test(goal)&&!shut)&&(k!=='accuse78'||/geschieht|happening/.test(goal))&&(k!=='accuse5'||/Glocke hängt|bell hangs/.test(goal))&&(!been.has(who+'/'+k)||k==='start'&&!s.ref.endsWith('/start')));
    if(i<0)i=Math.max(0,list.indexOf(null));
    await key('Digit'+(i+1));if((await st()).ref===s.ref&&(await st()).mode==='talk')await key('KeyE');
   }else if(s.mode==='open'){await p.evaluate(()=>tour.run(1.5));await snap('opening');await p.evaluate(()=>tour.run(2));await calm();await snap('arrive-'+await p.evaluate(()=>nebelakten.s.map))}
@@ -112,11 +118,12 @@ try{
   else if(s.mode==='result'&&await p.evaluate(()=>nebelakten.closing)<until){await snap('chapter');been.clear();await key('KeyE')}
   else if(s.mode==='result'){
    await snap('result');log('finished',JSON.stringify(await p.evaluate(()=>({ending:nebelakten.s.ending,clues:nebelakten.s.clues.length,links:nebelakten.s.links.length,honor:nebelakten.s.honor,seconds:Math.round(nebelakten.s.seconds),falls:nebelakten.s.falls}))));
-   if(!second&&!third&&!fourth&&!fifth)assert.equal(await p.evaluate(()=>nebelakten.s.ending),['c1_drowned','c1_half','c1_good'][finale]);
+   if(!second&&!third&&!fourth&&!fifth&&!seventh)assert.equal(await p.evaluate(()=>nebelakten.s.ending),['c1_drowned','c1_half','c1_good'][finale]);
    if(both||second)assert.equal(await p.evaluate(()=>nebelakten.s.ending2),['c2_runaway','c2_anselm','c2_good','c2_perfect'][verdict]);
    if(third||saga)assert.equal(await p.evaluate(()=>nebelakten.s.ending3),['c3_holt','c3_good','c3_perfect'][judged]);
    if(fourth||saga)assert.equal(await p.evaluate(()=>nebelakten.s.ending4),['c4_mask','c4_early','c4_good','c4_perfect'][sentence]);
    if(fifth||saga)assert.equal(await p.evaluate(()=>nebelakten.s.ending5),['c5_rust','c5_early','c5_good','c5_perfect'][toll]);
+   if(seventh)assert.deepEqual(await p.evaluate(()=>[nebelakten.s.ending7,nebelakten.s.ending8]),{heir:['c7_heir','c8_perfect'],piper:['c7_wren','c8_piper'],early:[null,'c8_early'],burn:[null,'c8_good'],cut:[null,'c8_perfect']}[night]);
    await key('KeyE');assert.equal((await st()).mode,'play');
    await p.evaluate(()=>nebelakten.save());await p.reload();await p.waitForFunction(()=>document.querySelector('#boot').hidden);await install();
    await click('continue');assert.equal((await st()).clues,s.clues);log('saved and loaded');finished=true;break;

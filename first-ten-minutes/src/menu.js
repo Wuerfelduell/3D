@@ -30,7 +30,7 @@ export function paint(g){
  const s=g.s,lang=g.lang,t=(a,b)=>choose(lang,a,b),l=s=>tr(lang,s);
  const shown=g.mode==='title'&&g.saved?g.saved:s,part=g.mode==='result'?g.closing:g.mode==='ending'?partOfLink(g.end):chapter(shown),titles={1:t('Die erloschene Laterne','The extinguished lamp'),2:t('Asche von St. Ebba','The Ashes of St. Ebba'),3:t('Der Chor singt woanders','The choir sings elsewhere'),4:t('Die gestohlenen Stimmen','The stolen voices'),5:t('Der Chor in der Glocke','The choir in the bell'),
   6:t('Der dreizehnte Gast','The thirteenth guest'),
-  7:''};
+  7:t('Ertrunken im Trockenen','Drowned on Dry Land'),8:t('Die Schlafwandler von St. Brigid','The Sleepwalkers of St. Brigid')};
  const en=lang==='en',resume=t('Fortsetzen','Continue'),start=t('Neues Spiel','New game'),menu=t('Hauptmenü','Main menu'),more=t('Weiter','Continue'),close=t('Schließen','Close'),hint=t('Hinweis','Hint'),talk=t('Sprechen','Talk'),caseTitle=titles[part],notebook=t('Notizbuch','Notebook'),number=n=>t('Fall ','Case ')+roman[n-1],fall=number(part),objective=nextStep(s,lang),spirit=t('Geistsicht','Spirit Sight'),approach=t('Zum Ziel','Follow lead'),play=g.mode==='play',home=g.mode==='title';
  const sound=g.audio.enabled;
  g.tools.innerHTML=home||play?
@@ -74,6 +74,7 @@ export function paint(g){
   case 'travel':{
    const dest=g.course,open=destinations(s),label=k=>t({revier:'Zum ',ebba:'Zur ',docks:'Zum ',nordtor:'Zum ',sternwarte:'Zur ',giesserei:'Zur ',
     ballsaal:'Zum ',atelier:'Zum ',
+    kontor_thorne:'Zum ',
     }[k]||'Nach ','Go to ')+l(db.maps[k].name);
    const pin=k=>'<button class="pin '+(k===dest?'dest ':'')+k+'" data-act="'+(open.includes(k)?'to-'+k:'close')+'" style="left:'+spots[k][0]+'%;top:'+spots[k][1]+'%"><i class="pin-dot"></i><span class="tag">'+l(db.maps[k].name)+'</span></button>';
    html('<section class="wash travel fade center"><article class="interactive rise">'+cap(t('Stadtkarte','City map'))+'<h2>Kettlegate</h2><div class="map"><img src="'+atlas+'" alt="Kettlegate">'+Object.keys(spots).filter(k=>k===s.map||open.includes(k)).map(pin).join('')+'</div>'+primary('depart',label(dest))+open.filter(k=>k!==dest).map(k=>button('to-'+k,label(k),'action pale')).join('')+button('close',keys('Esc',t('Bleiben','Stay')),'action pale')+'</article></section>');break;
@@ -96,6 +97,7 @@ export function paint(g){
      (spot.clue?'<div class="loot">'+icon('book')+t('Im Notizbuch vermerkt','Recorded in your notebook')+'</div>':gained)+(spot.note?'<p class="subtle">'+l(spot.note)+'</p>':'')+primary('close',more);
    if(spot.clue||['crane_note','hymns','playbill','clockface','wall','shards','scope','charts','toys','tin',
     'plates',
+    'marble',
     ].includes(spot.id)||spot.found?.length||spot.lock&&spot.note==='')html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+content+'</div></section>');else html(pane('paper-note',content));break;
   }
   case 'journal':{

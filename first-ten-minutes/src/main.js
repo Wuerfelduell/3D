@@ -38,6 +38,7 @@ const starts={second:secondCase,third:thirdCase,fourth:fourthCase,fifth:fifthCas
 // Where each case mostly takes place.
 const homes=[,'ashgrove','ebba','docks','nordtor','giesserei',
  'ballsaal',
+ 'kontor_thorne',
 ];
 // Volume steps of the settings: full, half, quiet, off.
 const louder=v=>({1:.5,.5:.25,.25:0})[v]??1;

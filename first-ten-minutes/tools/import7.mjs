@@ -53,7 +53,7 @@ export default {
    if(o.id==='drowned')loose(o);
    if(o.dialogue==='webstuhl8')o.talk=true;
   }
-  if(id==='waisenhaus')map.npcs.find(n=>n.id==='molly').visible_if={requires_flags:['briefed_08']};
+  if(id==='waisenhaus'){map.npcs.find(n=>n.id==='molly').visible_if={requires_flags:['briefed_08']};map.npcs.find(n=>n.id==='gouvernante').visible_if.hide_if_flags=['case_78_showdown','wren_arrested']}
   // Clara stands where the children live, not at the old market, which has no place here.
   if(id==='ashgrove')map.npcs.push({id:'sufragette',tile:[0,0],facing:'left',visible_if:{requires_flags:['briefed_07'],hide_if_flags:['case_08_closed']}});
   if(id==='ashgrove')Object.assign(map.npcs.find(n=>n.id==='rattenfaenger').visible_if,{hide_if_flags:['piper_arrested']});

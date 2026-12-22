@@ -8,7 +8,7 @@ import {lattice} from './warehouse-craft.js';
 import {drape} from './lumen-craft.js';
 import {coalheap} from './foundry-craft.js';
 import {paper,damask,panels,frame,longClock,walnut} from './house-craft.js';
-const {sin,cos,sqrt,abs,max,min,floor}=Math;
+const {sin,cos,sqrt,abs,max,min,floor,hypot}=Math;
 // Thorne's counting house on a grey morning: the office where he drowned in a dry
 // chair, and behind the arch the coal cellar, where the canal comes up to the floor.
 const X0=3,X1=14,C0=14.4,C1=28,Z0=3,Z1=14,H=3.9,W=.92,SILL=.98,SPRING=2.35,ARCH=[10.8,1.0,2.0];
@@ -16,9 +16,9 @@ const BAYS=3,A=(C1-C0)/BAYS/2,B=(Z1-Z0)/2,FOOT=1.9,RISE=2.55,POOL=[25.3,8.2,27.2
 export function buildKontor(material){
  const root=new T.Group(),blocks=[],lamps=[],life=[],r=rnd(1847);
  const shell=new Stone(3),skin=new Stone(5),west=new Stone(7),east=new Stone(9),glass=new Stone(11),cloth=new Stone(13),vault=new Stone(15),cellar=new Stone(17),coal=new Stone(19),veil=new Stone(21);
- const block=(...a)=>blocks.push(a),brick=0x6b564c,wood=0x4a3324,trim=0x6e7678,wall=0x77675a;
+ const block=(...a)=>blocks.push(a),brick=0x6b564c,wood=0x6e4a32,trim=0x6e7678,wall=0x8f7a68;
  // --- The office. Each wall has an origin, a turn, its length and what opens in it ---
- const print=damask(0x4b3a34,0x5f4a3c),sky=(x,y)=>{const roof=1.55+.35*abs(sin(x*2.3+1))+.5*max(0,sin(x*5.1))**6;return y<roof?tint(0x55656e,.75):tint(0x9fb2b8,.95+.12*sin(x*1.7+y*2.3))};
+ const print=damask(0x4e4238,0x6b563f),sky=(x,y)=>{const roof=1.55+.35*abs(sin(x*2.3+1))+.5*max(0,sin(x*5.1))**6;return y<roof?tint(0x55656e,.75):tint(0x9fb2b8,.95+.12*sin(x*1.7+y*2.3))};
  const walls=[[8.5,Z0,0,5.5,[-.3],[]],[X0,8.5,PI/2,5.5,[3.3,-2.9],[]],[8.5,Z1,PI,5.5,[-2.9],[[2.5,.62,2.25]]],[X1,8.5,-PI/2,5.5,[],[]]];
  for(const [i,[x,z,a,l,wins,doors]] of walls.entries()){
   const on=(m,fn)=>m.at(x,0,z,a,fn),f=i===3?east:west,side=i===3;
@@ -38,7 +38,7 @@ export function buildKontor(material){
     for(let j=-3;j<=3;j++){const X=u+j*.24,t=SPRING+sqrt(max(0,W*W-(X-u)**2));f.rod([X,SILL,.0],[X,t-.03,.0],.016,iron,.5,6)}for(const y of [1.5,2.25])f.box(u,y,.0,2*W,.045,.02,iron,.5)});
    on(cloth,()=>{for(const s of [-1,1])drape(cloth,s<0?u-W-.36:u+W-.14,s<0?u-W+.14:u+W+.36,.06,3.42,.22,{c:0x5b2620,folds:3,nu:14,nv:8,tie:1.35,lean:s,deep:.05,seed:i+u,hem:true});cloth.rod([u-W-.5,3.46,.22],[u+W+.5,3.46,.22],.028,brass,.7,7);for(const s of [-1,1])cloth.ball(u+s*(W+.53),3.46,.22,.055,brass,.8,8)})}
  }
- shell.sheet(14,14,(u,v)=>[X0-.1+(X1-X0+.2)*u,H,Z0-.1+(Z1-Z0+.2)*v],0x4e4a42,.05);shell.box(8.5,H+.12,8.5,11.6,.1,11.6,0x1c1c1a);for(const z of [5.2,8.5,11.8])west.box(8.5,H-.1,z,11,.22,.24,walnut,-2);
+ shell.sheet(14,14,(u,v)=>[X0-.1+(X1-X0+.2)*u,H,Z0-.1+(Z1-Z0+.2)*v],0x7a7364,.05);shell.box(8.5,H+.12,8.5,11.6,.1,11.6,0x1c1c1a);for(const z of [5.2,8.5,11.8])west.box(8.5,H-.1,z,11,.22,.24,walnut,-2);
  // House door. Constables have broken it open: the bolt hangs from splinters.
  west.at(8.5,0,Z1,PI,()=>{const g=west,u=2.5;g.box(u,1.12,.03,1.24,2.25,.05,0x3a281c,-2);for(const [x,y,w,h] of [[-.28,.55,.42,.7],[.28,.55,.42,.7],[-.28,1.5,.42,.95],[.28,1.5,.42,.95]]){g.box(u+x,y,.06,w,h,.02,0x2f2118,-2);g.box(u+x,y,.072,w-.1,h-.1,.02,0x4a3424,-2)}g.ball(u-.48,1.05,.12,.035,brass,.85,8);g.box(u-.48,1.05,.07,.07,.24,.02,brass,.7);for(const y of [.35,1.9])g.rod([u+.62,y,.07],[u+.62,y+.14,.07],.02,brass,.7,5);
   g.rotate(u-.42,1.5,.1,0,0,-.5,()=>{g.box(0,0,0,.26,.05,.03,iron,.6);g.rod([-.16,0,.02],[.12,0,.02],.014,iron,.7,6)});for(let i=0;i<9;i++)g.rotate(u-.62+(r()-.5)*.16,1.5+(r()-.5)*.2,.1+r()*.05,r()*2,r()*2,r()*3,()=>g.box(0,0,0,.012,.11*r()+.04,.012,0x9a7a54,-2));
@@ -81,7 +81,7 @@ export function buildKontor(material){
  for(const [x,z,n] of [[10.3,13.5,7],[10.75,13.45,4],[12.9,13.4,6]])west.at(x,0,z,.2*(x-11),()=>{for(let i=0;i<n;i++)west.box(.02*sin(i*3),.05+i*.085,0,.42,.08,.3,[0x5a2a22,0x2f4a44,0x5d4a2c,0x3f3a4a][i%4],.1)});block(10.0,13.2,11.05,Z1,.6);block(12.6,13.1,13.2,Z1,.6);
  west.turn(9.95,0,6.6,[[0,.12],[.02,.13],[.32,.17],[.32,.155],[.05,.12]],0x4a3a28,.1,12);for(let i=0;i<7;i++)west.rotate(9.95+(r()-.5)*.2,.3+r()*.06,6.6+(r()-.5)*.2,r()*3,r()*3,0,()=>west.ball(0,0,0,.05,0xb3a884,.05,5,.035,.045));block(9.76,6.41,10.14,6.79,.4);
  // Carpet, worn where people had to stand and wait.
- west.sheet(26,18,(u,v)=>[5.3+6.1*u,.011,12.1-5.0*v],(u,v)=>{const x=u*6.1,z=v*5,e=min(x,6.1-x,z,5-z),k=sin(x*5.2)*sin(z*5.2),p=max(0,1-((x-3)**2+(z-4.2)**2)/1.6);return (e<.14?tint(0x7a5a30,.8):e<.42?tint(0x3a1a1a,.8+.3*(abs(sin(x*8)*sin(z*8))>.5)):tint(0x6e221e,.62+.3*max(0,k)))
+ west.sheet(48,40,(u,v)=>[5.3+6.1*u,.011,12.1-5.0*v],(u,v)=>{const x=u*6.1,z=v*5,e=min(x,6.1-x,z,5-z),k=sin(x*5.2)*sin(z*5.2),p=max(0,1-((x-3)**2+(z-4.2)**2)/1.6);return (e<.14?tint(0x7c5c32,.9):e<.42?tint(0x6a3a2c,.8+.5*(abs(sin(x*8)*sin(z*8))>.5)):tint(0x742620,.55+.5*max(0,k)+.35*(abs(cos(x*3.1)*cos(z*3.1))>.82)))
   .multiplyScalar(1+.35*p)},.05);
  // --- The arch between them ---
  for(const [x,a,g] of [[X1,-PI/2,east],[C0,PI/2,cellar]])g.at(x,0,ARCH[0],a,()=>{g.arch(0,ARCH[2],.03,ARCH[1],ARCH[1],.32,.24,13,trim,{key:.06});g.jambs(0,ARCH[1],ARCH[2],0,trim,.3,.1)});
@@ -93,7 +93,7 @@ export function buildKontor(material){
  for(let i=0;i<BAYS;i++){vault.at(cx(i),0,Z0,0,()=>vault.wall(-A,A,x=>FOOT+RISE*sqrt(max(0,1-(x/A)**2)),wall,{seed:i}));vault.at(cx(i),0,Z1,PI,()=>vault.wall(-A,A,x=>FOOT+RISE*sqrt(max(0,1-(x/A)**2)),wall,{seed:i+5}))}
  vault.at(C0,0,8.5,PI/2,()=>vault.wall(-B,B,u=>side(8.5-u),wall,{seed:9,hole:{x:8.5-ARCH[0],w:ARCH[1],y:ARCH[2]}}));vault.at(C1,0,8.5,-PI/2,()=>vault.wall(-B,B,u=>side(8.5+u),wall,{seed:12}));
  // Ribs of dressed stone across the room, and what they stand on.
- for(let i=0;i<=BAYS;i++){const x=C0+2*A*i+(i===0?.16:i===BAYS?-.16:0),n=19;for(let k=0;k<n;k++){const a=PI*(k+.5)/n;cellar.rotate(x,FOOT+RISE*sin(a),8.5-B*cos(a),-Math.atan2(RISE*cos(a),B*sin(a)),0,0,()=>cellar.box(0,-.13,0,.46,.3,PI*(B+RISE)/2/n+.02,tint(trim,.75+cellar.r()*.45),.06))}
+ for(let i=0;i<=BAYS;i++){const x=C0+2*A*i+(i===0?.16:i===BAYS?-.16:0),n=27;for(let k=0;k<n;k++){const a=PI*(k+.5)/n,l=PI*hypot(B*sin(a),RISE*cos(a))/n;cellar.rotate(x,FOOT+RISE*sin(a),8.5-B*cos(a),-Math.atan2(RISE*cos(a),B*sin(a)),0,0,()=>cellar.box(0,-.1,0,.46,.3,l+.05,tint(trim,.75+cellar.r()*.45),.06))}
   for(const s of [-1,1]){const z=8.5+s*(B-.16);for(let y=0;y<FOOT-.05;y+=.38)cellar.box(x,y+.19,z,.52,.365,.34,tint(trim,.7+cellar.r()*.45),.06);cellar.box(x,FOOT,z,.64,.12,.44,tint(trim,1.15),.08);cellar.box(x,.1,z,.66,.2,.46,tint(trim,.8),.06);block(x-.3,s<0?Z0:z-.24,x+.3,s<0?z+.24:Z1,FOOT)}}
  // Coal, and the hatch it comes through.
  cellar.at(20.4,0,Z0+.02,0,()=>{const g=cellar,y=1.62;g.box(0,y,.02,1.12,.92,.05,0x040506,0);for(const s of [-1,1]){g.box(s*.6,y,.08,.12,1.12,.16,0x353d40,.5);g.box(0,y+s*.5,.08,1.3,.12,.16,0x353d40,.5);for(let i=0;i<4;i++){bolt(g,s*.6,y-.4+i*.27,.165,.022,rust);bolt(g,-.42+i*.28,y+s*.5,.165,.022,rust)}}
@@ -102,7 +102,7 @@ export function buildKontor(material){
   // The flap is up, held by a hook. It is not heavy enough to keep a child out.
   g.rotate(0,y+.52,.16,-1.05,0,0,()=>{g.box(0,-.44,0,1.06,.88,.03,0x39464a,.5);for(const x of [-.35,0,.35])g.box(x,-.44,.02,.05,.84,.02,0x2c3639,.5);g.ring(0,-.78,.03,.07,.012,iron,.6,12)});for(const s of [-1,1])g.rod([s*.5,y+.62,.95],[s*.52,y+.95,.06],.012,iron,.6,5);
   // Iron slide.
-  g.sheet(1,8,(u,v)=>[-.42+.84*u,y-.42-1.05*v**1.1,.08+1.15*v],0x3b4649,.55,{flip:true});for(const s of [-1,1])g.line([[s*.43,y-.36,.08],[s*.43,y-.85,.62],[s*.43,y-1.38,1.2]],.028,rust,.4,5)});
+  g.sheet(1,8,(u,v)=>[-.42+.84*u,y-.42-1.05*v**1.1,.08+1.15*v],0x2f3638,.45,{flip:true});for(const s of [-1,1])g.line([[s*.43,y-.36,.08],[s*.43,y-.85,.62],[s*.43,y-1.38,1.2]],.028,rust,.4,5)});
  for(const [x,z,w,d,h] of [[16.9,Z0+.05,3.4,2.7,1.35],[20.4,Z0+.05,2.5,1.7,.6],[24.2,Z0+.05,3.6,2.9,1.6]])coal.at(x,0,z,0,()=>{coalheap(coal,w,d,h);coalheap(coal,w*.8,d*.8,h*.9)});coal.at(27.95,0,12.6,-PI/2,()=>coalheap(coal,2.6,1.7,.85));
  block(15.1,Z0,18.6,5.4,.8);block(19.3,Z0,21.5,4.6,.5);block(22.4,Z0,26,5.7,.8);block(26.4,11.4,C1,Z1,.7);
  for(let i=0;i<34;i++){const x=15.2+r()*10,z=5.4+r()**2*1.6,s=.025+r()*.04;coal.rotate(x,s*.5,z,r()*3,r()*3,0,()=>coal.box(0,0,0,s*1.6,s,s*1.3,tint(0x23262c,.6+r()*.9),.45))}
@@ -124,7 +124,7 @@ export function buildKontor(material){
  life.push([0,26.2,-.2,9.4,1.6,.45,0x6a8088],[0,24.4,.1,9.6,1.7,.3,0x5a6c74],[2,13.1,1.4,8.72,.1,.1]);life.pop();
  // --- Light. Grey morning from the west, a little warmth where people work ---
  const day=[[8.2,2.2,4.2,5,0xc4d8e2],[4.3,2.2,5.2,5,0xc4d8e2],[4.3,2.2,11.4,5,0xc4d8e2],[11.4,2.2,12.8,4,0xc4d8e2],[20.4,1.7,4.2,4.4,0xb4ccd8],[20.4,2.6,6.2,2.6,0xb4ccd8],[26.7,2.9,9.4,4.6,0xaac6d2],[24.6,2.8,9.4,2.4,0xaac6d2]];
- for(const g of [shell,skin,west,east,cloth])g.bathe([...lamps,...day],{gain:.95,cold:.95,floor:1.05});for(const g of [vault,cellar,coal])g.bathe([...lamps,...day,[20.4,2.6,10,2.2,0x8fb0bc]],{gain:1.1,cold:1,floor:.9});
+ for(const g of [shell,skin,west,east,cloth])g.bathe([...lamps,...day],{gain:1.05,cold:1.25,floor:1.45});for(const g of [vault,cellar,coal])g.bathe([...lamps,...day,[20.4,2.6,10,2.2,0x8fb0bc]],{gain:1.2,cold:1.2,floor:1.1});
  const beam=(p,q,w,k=1)=>veil.sheet(6,8,(u,v)=>[p[0]+(q[0]-p[0])*v+(u-.5)*w[0],p[1]+(q[1]-p[1])*v,p[2]+(q[2]-p[2])*v+(u-.5)*w[1]],(u,v)=>tint(0x9fb8c4,.06*k*sin(u*PI)**1.4*(1-v)**.7*min(1,v*6+.2)),0);
  for(const z of [5.2,11.4])for(const o of [-.35,.35])beam([X0+.2,2.9,z+o],[X0+3.4,.02,z+o+.5],[0,1.7]);for(const o of [-.3,.3])beam([8.2+o,2.9,Z0+.2],[8.5+o,.8,Z0+2.6],[1.7,0],.8);for(const o of [-.2,.2]){beam([20.4+o,1.95,Z0+.1],[20.4+o*1.6,.02,Z0+3.4],[1.0,0],1.5);beam([C1-.1,3.2,9.4+o],[C1-4.2,.02,9.4+o*2],[0,1.4],1.2)}
  // --- Meshes ---
@@ -136,6 +136,6 @@ export function buildKontor(material){
  const [a,b,c,d,w]=POOL;
  return {root,room:true,blocks,lamps,span:[X0,Z0,C1,Z1],
   grounds:[['wood',[[X0-.5,Z0-.5,14.2,Z1+.5]]],['stone',[[14.2,Z0-.5,a,Z1+.5],[c,Z0-.5,C1+.5,Z1+.5],[a,Z0-.5,c,b],[a,d,c,Z1+.5]]],['water',[[a,b,c,d,w]]]],
-  mood:{fog:0x2f3a40,low:0x3c4a52,east:0x46565e,density:.02,air:[.8,.13,.1,.35],sun:0xd0dde2,sunlight:2.6,hemi:[0x9db0ba,0x5f5248,1.9],env:.5,lamps:2.1,up:0,lamp:1.2,exposure:1.2,from:[-8,22,3]},
+  mood:{fog:0x2f3a40,low:0x3c4a52,east:0x46565e,density:.02,air:[.8,.13,.1,.35],sun:0xd0dde2,sunlight:2.6,hemi:[0xaec2cc,0x7a6a5c,2.5],env:.5,lamps:2.1,up:0,lamp:1.2,exposure:1.32,from:[-8,22,3]},
   update(dt,t){material.userData.clock.value=t;flicker(t);alive(t)}};
 }

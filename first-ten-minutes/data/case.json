@@ -12506,7 +12506,8 @@
               "briefed_08"
             ],
             "hide_if_flags": [
-              "case_78_showdown"
+              "case_78_showdown",
+              "wren_arrested"
             ]
           }
         },
