@@ -39,3 +39,9 @@ Are the sung voices eerie or silly (Ash Warden, zealots, Rook's humming)? Do the
 - Cues: `songhold` (seconds as second argument) and `songbreak`, which cuts it off, `ringwave bronzeclang whisper swallow silence fork lullaby mask bellcrack sevenfree`. `audio.silence(seconds)` turns everything of the place and the music off for that long.
 - Voices in `foes(audio)`: `warder()` with `baton note forte`; `eater()` with `whisper swallow silence`; `angel()` with `bell echo fall skin`; `miriam()` with `baton voices lullaby toll mask`. All have `hurt(heavy) stagger phase beaten hush`.
 - `bank.music(true,'angel')` plays the original's score "Der Engelswächter" (choir, bell and anvil), used for the clockwork guard, the angel and Miriam. The names in `src/samples.js` say who gets which piece.
+
+## Case 7
+
+- Places and cues: `src/sound7.js`. The office and St. Brigid play the original's own recordings; the cellar has no music, only the loom that beats like a heart and somebody humming. In the dormitory nine children breathe as one.
+- Cues: `flute threadcut loomfire marble wake`; `splash` is the common one.
+- Voices in `foes(audio)`: `drowned()` with `surge gurgle drag`; `weave()` with `spin lullaby tear nightmare`; `wren()` with `shears threads lullaby canal shield`. All have `hurt(heavy) stagger phase beaten hush`.
