@@ -8,11 +8,14 @@ export const skills={
  normal:{miss:.16,greed:.3,jitter:.08,lamp:.4},
  good:{miss:.04,greed:.12,jitter:.035,lamp:.7,parry:.5}
 };
+// What a careful investigator carries at that point of the story.
+export const kits={hound:{verband:3},warden:{verband:3,bannsalz:3},zealots:{verband:5,tonikum:1},rook:{verband:3,tonikum:1}};
 export function play(kind,skill,{seed=1,lore=true,items={verband:3},limit=400,obey=false}={}){
  const r=rnd(seed),how=skills[skill],log=[];
  const b=new Bout({kind,...arenas[kind],items:{...items},lore,random:r,event:(k,v)=>log.push([k,v,b?.time])});
- const items_=b.items;let plan=null,seen='',wait=0,block=0,fled='',away=false;
+ const items_=b.items,human=kind==='zealots'||kind==='rook';let plan=null,seen='',wait=0,block=0,fled='',away=false;
  while(!b.over&&b.time<limit){
+  if(human){human_(b);continue}
   const {p,f}=b,d=flat(p,f),m=b.move,to=heading(p,f),dt=1/60;let x=0,z=0,run=false;wait-=dt;block-=dt;
   const id=m?f.state+f.hit+f.last:'';
   if(m&&f.hit<m.hits.length&&id!==seen){seen=id;plan=r()<how.miss?null:{at:m.hits[f.hit][0]-(how.parry&&r()<how.parry?.1:.17)+(r()-.5)*2*(how.jitter||0),parry:how.parry&&r()<how.parry}}
@@ -33,11 +36,36 @@ export function play(kind,skill,{seed=1,lore=true,items={verband:3},limit=400,ob
   b.tick(dt,{x,z,run,block:block>0});
   if(!Number.isFinite(p.x+f.x+p.hp+f.hp))throw Error('not finite');
  }
- return {won:b.over==='won',time:b.time,hp:b.p.hp,foe:b.f.hp/b.f.max,log,bout:b};
+ // Against one or two people: watch who winds up, answer that blow, strike when it is over.
+ function human_(b){
+  const {p,f}=b,dt=1/60,g=b.threats[0]||f,m=b.moveOf(g),coming=m&&g.hit<m.hits.length,d=flat(p,f),to=heading(p,f),from=heading(p,g);let x=0,z=0,run=false;wait-=dt;block-=dt;
+  const id=coming?g.i+g.state+g.hit:'';
+  if(coming&&id!==seen){seen=id;plan=r()<how.miss?null:{at:m.hits[g.hit][0]-(how.parry&&r()<how.parry?.1:.17)+(r()-.5)*2*(how.jitter||0),parry:how.parry&&r()<how.parry}}
+  if(!coming){seen='';plan=null}
+  if(plan&&g.t>=plan.at&&flat(p,g)<m.reach+m.lunge+1){if(plan.parry)block=.4;else b.press('dodge');plan=null}
+  const weak=['stagger','open','blind'].includes(f.state),free=!coming||how.greed>r()*8&&(skill==='beginner'||m.hits[g.hit][0]-g.t>.62);
+  if(d>2.05){x=Math.sin(to);z=Math.cos(to);run=d>5}
+  else if(wait<0&&(free||skill==='masher')&&p.stamina>(skill==='masher'?0:30)){
+   const guard=b.guarded(f);
+   if(skill==='masher'){b.press(r()<.15?'heavy':'light');wait=.25}
+   // On a raised guard only the heavy blow helps. Beginners forget that half of the time.
+   else if(guard){if(r()<{beginner:.55,normal:.75,good:.85}[skill])b.press('heavy');else b.press('light');wait={beginner:.9,normal:.8,good:.7}[skill]}
+   else{b.press(weak&&f.t<.6?'heavy':'light');wait=.25}
+  }
+  if(p.hp<45&&(b.items.verband||0)+(b.items.tonikum||0)>0){
+   if(!coming&&d>2.6)b.press('heal');
+   if(!coming&&d<4&&skill!=='masher'){x=-Math.sin(to);z=-Math.cos(to);run=true}
+  }
+  if(how.lamp&&p.nerve>40&&d<4&&coming&&!plan&&r()<how.lamp*dt)b.press('lamp');
+  if(coming&&g.t>m.hits[g.hit][0]-.5&&how.miss<.1&&!how.greed)x=z=0;
+  b.tick(dt,{x,z,run,block:block>0});
+  if(!Number.isFinite(p.x+f.x+p.hp+f.hp))throw Error('not finite');
+ }
+ return {won:b.over==='won',time:b.time,hp:b.p.hp,foe:b.foes.reduce((n,f)=>n+Math.max(0,f.hp)/f.max,0)/b.foes.length,log,bout:b};
 }
-// node qa/bots.mjs [hound|warden] prints how often each of them wins.
+// node qa/bots.mjs [hound|warden|zealots|rook] prints how often each of them wins.
 if(process.argv[1]?.endsWith('bots.mjs'))for(const lore of [true,false])for(const k of Object.keys(skills)){
- const kind=process.argv[2]||'hound',n=300,a=Array.from({length:n},(_,i)=>play(kind,k,{seed:i+1,lore,items:kind==='warden'?{verband:3,bannsalz:3}:{verband:3}})),w=a.filter(o=>o.won);
+ const kind=process.argv[2]||'hound',n=300,a=Array.from({length:n},(_,i)=>play(kind,k,{seed:i+1,lore,items:kits[kind]})),w=a.filter(o=>o.won);
  const mean=(l,f)=>l.length?(l.reduce((s,o)=>s+f(o),0)/l.length).toFixed(1):'-';
  console.log(lore?'lore':'none',k.padEnd(9),'won',(w.length/n*100).toFixed(0)+'%','time',mean(w,o=>o.time),'hp',mean(w,o=>o.hp),'foe left on loss',mean(a.filter(o=>!o.won),o=>o.foe*100));
 }
