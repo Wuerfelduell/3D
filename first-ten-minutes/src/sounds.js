@@ -4,6 +4,11 @@ import tune_ashgrove from '../sound/tune_ashgrove.ogg';
 import tune_revier from '../sound/tune_revier.ogg';
 import tune_ebba from '../sound/tune_ebba.ogg';
 import tune_docks from '../sound/tune_docks.ogg';
+import tune_theater from '../sound/tune_theater.ogg';
+import tune_night from '../sound/tune_night.ogg';
+import tune_foundry from '../sound/tune_foundry.ogg';
+import tune_stars from '../sound/tune_stars.ogg';
+import tune_angel from '../sound/tune_angel.ogg';
 import tune_crypt from '../sound/tune_crypt.ogg';
 import tune_fight from '../sound/tune_fight.ogg';
 import tune_rook from '../sound/tune_rook.ogg';
@@ -18,6 +23,9 @@ import bed_canal from '../sound/bed_canal.ogg';
 import bed_spirit from '../sound/bed_spirit.ogg';
 import bed_hull from '../sound/bed_hull.ogg';
 import bed_stove from '../sound/bed_stove.ogg';
+import bed_rain from '../sound/bed_rain.ogg';
+import bed_hiss from '../sound/bed_hiss.ogg';
+import bed_record from '../sound/bed_record.ogg';
 import glocke_fern from '../sound/glocke_fern.ogg';
 import turmuhr_schlag from '../sound/turmuhr_schlag.ogg';
 import hund_fern_1 from '../sound/hund_fern_1.ogg';
@@ -90,6 +98,9 @@ import vm_schritt_steg_1 from '../sound/vm_schritt_steg_1.ogg';
 import vm_schritt_steg_2 from '../sound/vm_schritt_steg_2.ogg';
 import vm_schritt_steg_3 from '../sound/vm_schritt_steg_3.ogg';
 import vm_schritt_steg_4 from '../sound/vm_schritt_steg_4.ogg';
+import bh_ventil_drehen from '../sound/bh_ventil_drehen.ogg';
+import bh_dampf_austritt_1 from '../sound/bh_dampf_austritt_1.ogg';
+import bh_dampf_austritt_2 from '../sound/bh_dampf_austritt_2.ogg';
 import swing_1 from '../sound/swing_1.ogg';
 import swing_2 from '../sound/swing_2.ogg';
 import swing_3 from '../sound/swing_3.ogg';
@@ -122,7 +133,12 @@ export const sounds={
  tune_revier:[tune_revier,-15.5,58.33,[0.25,58.08075]],
  tune_ebba:[tune_ebba,-15.1,50.47,[0.25,50.21525]],
  tune_docks:[tune_docks,-15.5,61.81,[0.25,61.56342]],
- tune_crypt:[tune_crypt,-32.4,24.45,[0.25,24.1965]],
+ tune_theater:[tune_theater,-15.6,34.88,[0.25,34.6295]],
+ tune_night:[tune_night,-28.0,20.53,[0.25,20.28142]],
+ tune_foundry:[tune_foundry,-15.1,33.07,[0.25,32.82033]],
+ tune_stars:[tune_stars,-15.2,25.77,[0.25,25.52158]],
+ tune_angel:[tune_angel,-15.5,42.04,[0.25,41.78592]],
+ tune_crypt:[tune_crypt,-11.7,24.45,[0.25,24.1965]],
  tune_fight:[tune_fight,-13.4,58.09,[16.07998,57.84498]],
  tune_rook:[tune_rook,-8.2,37.02,[0.25,36.77117]],
  end_bright:[end_bright,-26.6,28.01],
@@ -136,6 +152,9 @@ export const sounds={
  bed_spirit:[bed_spirit,-21.7,6.50,[0.25,6.25]],
  bed_hull:[bed_hull,-21.2,6.50,[0.25,6.25]],
  bed_stove:[bed_stove,-24.6,10.50,[0.25,10.25]],
+ bed_rain:[bed_rain,-23.1,10.50,[0.25,10.25]],
+ bed_hiss:[bed_hiss,-18.5,6.50,[0.25,6.25]],
+ bed_record:[bed_record,-26.1,8.50,[0.25,8.25]],
  glocke_fern:[glocke_fern,-14.2,3.70],
  turmuhr_schlag:[turmuhr_schlag,-10.1,5.20],
  hund_fern_1:[hund_fern_1,-14.9,1.22],
@@ -208,6 +227,9 @@ export const sounds={
  vm_schritt_steg_2:[vm_schritt_steg_2,-19.6,0.87],
  vm_schritt_steg_3:[vm_schritt_steg_3,-20.0,0.97],
  vm_schritt_steg_4:[vm_schritt_steg_4,-20.9,0.95],
+ bh_ventil_drehen:[bh_ventil_drehen,-14.5,1.87],
+ bh_dampf_austritt_1:[bh_dampf_austritt_1,-14.2,1.10],
+ bh_dampf_austritt_2:[bh_dampf_austritt_2,-15.1,1.10],
  swing_1:[swing_1,-20.1,0.27],
  swing_2:[swing_2,-18.4,0.28],
  swing_3:[swing_3,-19.9,0.27],

@@ -2,7 +2,8 @@ import * as T from 'three';
 import {PI,TAU,rnd,tint} from './carve.js';
 import {Stone,COURSE} from './crypt-craft.js';
 import {lamp,wallLamp,iron,brass,sign,hangSigns,crate,barrel} from './iron.js';
-import {quietLife,sack,coil,bucket,broom,handLantern,cat,rat} from './life.js';
+import {quietLife,sack,coil,bucket,broom,handLantern,rat} from './life.js';
+import {cat} from './cat.js';
 import {vapour} from './ebba-craft.js';
 import {front,leaf,canopy,crane,tackle,barge,jetty,ladder,bollard,slack,stall,net,anchor,planks,coalHeap,winch,basket,trough,rowboat,ivy,spark,beam,boards,timber,wet,rope,rust,quay,slate,ashlar} from './docks-craft.js';
 const {sin,cos,sqrt,abs,max,min,floor,hypot}=Math;
@@ -113,7 +114,7 @@ export function buildDocks(material){
  pile(edge,[['b',16.6,16.7],['b',17.4,16.9],['c',16.7,17.7,0,.78]]);block(16.1,16.2,17.9,18.15,.95);trough(loose,17.45,.0,17.65,1.5,10);
  looseEast.rotate(48.0,.05,6.45,-.24,.1,.1,()=>anchor(looseEast,1.05));block(47.3,5.9,48.7,6.75,1.6);
  bucket(looseEast,44.2,17.6);coil(looseEast,55.0,16.3);broom(loose,13.3,6.4,6.1);
- cat(edge,29.9,1.6,16.6,2.5,0x2a2a2e);
+
  // --- Crane ---
  walls.at(52.5,0,15.2,-.62,()=>east.at(52.5,0,15.2,-.62,()=>crane(walls,east)));block(50.6,13.4,54.4,17.0,4);
  const load=new T.Group(),hook=new Stone(60);tackle(hook,5.0);load.position.set(52.5+6.4*sin(-.62),9.15,15.2+6.4*cos(-.62));root.add(load);hook.make(material,load,false).name='Hook of the crane';
@@ -142,7 +143,7 @@ export function buildDocks(material){
  for(const [g,shadow,name] of [[walls,true,'Walls, crane, piers'],[west,false,'Docks west'],[mid,false,'Docks middle'],[east,false,'Docks east'],[edge,true,'Quay'],[low,false,'Quay wall'],[loose,false,'Loose things west'],[looseEast,false,'Loose things east'],[curb,false,'Coping and rails'],[pierA,false,'Pier A'],[pierB,false,'Pier B'],[town,false,'City']]){const m=g.make(material,root,shadow);m.name=name;if(g===loose||g===looseEast||g===curb||g===low)m.layers.set(1)}
  const far=lights.make(new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false,side:T.DoubleSide}),root,false);far.name='Lights of the city';far.renderOrder=2;
  hangSigns(root);
- const scurry=rat(root,material,23,30,6.15);
+ const scurry=rat(root,material,23,30,6.15),puss=cat(root,material,29.9,1.6,16.6,2.5,0x6b6d74,{bib:0xb9bab8,tabby:.6});
  for(const [x,y,z] of [[36.6,3.2,8.1],[37.8,3.2,8.1],[39.1,3.2,8.1],[31.6,4.0,6.3],[8.3,2.9,6.3],[50.9,-.2,20.1],[24.9,2.9,6.3]])life.push([1,x,y,z,.02]);
  for(const [x,y,z,e] of lamps)if(y>2.5&&e>4)life.push([2,x,y,z]);
  const alive=quietLife(root,life,material.userData.noise),drift=vapour(root,smoke,material.userData.noise);
@@ -152,7 +153,7 @@ export function buildDocks(material){
   fumes:(i,r)=>[r()*84-12,-.55+r()*.9,i%4?21+r()*30:7+r()*11],
   mood:{fog:0x1f2b4b,low:0x2b4566,east:0x6b5a58,density:.0135,air:[.42,.13,.34,.5],sun:0x9db8f4,sunlight:1.7,hemi:[0x7690d6,0x2e2c3c,1.12],env:.46,lamps:2.9,up:3.1,lamp:1.25,exposure:1.3,axis:[0,0,1],moon:[.2,.42,.88],from:[8,24,26],ember:[.3,.2,.17]},
   update(dt,t){
-   material.userData.clock.value=t;alive(t);drift(t);scurry(t);
+   material.userData.clock.value=t;alive(t);drift(t);scurry(t);puss(dt,t,this.visitor);
    lighter.position.y=WATER+sin(t*.8)*.03;lighter.rotation.x=sin(t*.63)*.008;for(const [b,k] of [[dinghy,1.3],[second,1.1]]){b.position.y=WATER+.02+sin(t*k)*.045;b.rotation.x=sin(t*k*.8+1)*.03}
    load.rotation.z=sin(t*.55)*.022;load.rotation.x=sin(t*.43+1)*.017;if(open)spill.material.opacity=open*(.93+.05*sin(t*7.3)+.04*sin(t*11.9));
   }};

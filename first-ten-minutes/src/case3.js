@@ -23,7 +23,7 @@ export function thirdStep(s,lang='de'){
   return go('exit',ways[map],{revier:t('Verlass das Revier durch die große Doppeltür.','Leave the station through the double doors.'),ashgrove:t('Die Stadtkarte öffnest du am Westende der Straße.','Open the city map at the west end of the street.'),
    ebba:t('Das Friedhofstor liegt im Süden. Dort öffnest du die Stadtkarte.','The graveyard gate is in the south. Open the city map there.'),docks:t('Die Stadtkarte öffnest du am Westende des Kais.','Open the city map at the west end of the quay.')}[s.map],map);
  };
- if(done('case_03_closed'))return done('epilogue3_seen')?go('finish','',''):at('revier','marlowe',t('Berichte Marlowe','Report to Marlowe'),t('Sie wartet im Büro hinten rechts.','Her desk is at the back on the right.'));
+ if(done('case_03_closed'))return done('epilogue3_seen')?at('revier','marlowe',t('Sprich mit Marlowe','Talk to Marlowe'),t('Sie hat eine neue Akte vor sich.','She has a new file in front of her.')):at('revier','marlowe',t('Berichte Marlowe','Report to Marlowe'),t('Sie wartet im Büro hinten rechts.','Her desk is at the back on the right.'));
  // The raid has begun.
  if(done('case_03_raid')){
   if(!done('zealots_defeated')){

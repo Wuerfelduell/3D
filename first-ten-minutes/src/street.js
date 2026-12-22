@@ -3,7 +3,8 @@ import {Carve,PI,TAU,rnd,tint,canvas,quad} from './carve.js';
 import {lamp,wallLamp,rail,iron,dark,brass,gild,granite,sign,hangSigns,clock,crate,barrel} from './iron.js';
 import {frontage,bellTower,horizon} from './terrace.js';
 import {frostGlass} from './frost.js';
-import {quietLife,sack,churn,bucket,broom,shrub,coil,cloth,handLantern,cat,rat} from './life.js';
+import {quietLife,sack,churn,bucket,broom,shrub,coil,cloth,handLantern,rat} from './life.js';
+import {cat} from './cat.js';
 const cream=0xc6af89;
 function flowers(g,x,z,seed){
  const random=rnd(seed),vases=[0x4a5955,0x805536,0x705038,0x454451,0x344946];
@@ -245,7 +246,7 @@ export function buildStreet(mat){
    g.rotate(x,.016+roll()*.012,z,0,roll()*TAU,.046,()=>leaf(g,.03+roll()*.03,.016+roll()*.016,[0x74422a,0x965129,0x9d703c,0x573b29,0x4b4230][i%5]));
   }
  },false);
- const life=[],scurry=rat(root,mat,10.2,15.6,6.02);
+ const life=[],scurry=rat(root,mat,10.2,15.6,6.02),puss=cat(root,mat,13.6,1.5,6.66,.5);
  batch(g=>{
   for(const x of [16,40,48])wallLamp(g,lamps,x,3.42,5.4,0);for(const x of [40,48])wallLamp(g,lamps,x,3.42,32.62,PI);
   // Left at the foot of the houses, all of it inside the walls' own collision.
@@ -257,7 +258,6 @@ export function buildStreet(mat){
   coil(g,9.6,15.45);coil(g,27.9,15.5);coil(g,49.6,24.7);
   handLantern(g,lamps,4.72,1.32,13.22,.9);
   g.rod([4.72,1.6,13.4],[4.72,1.66,13.16],.014,iron,.6,4);
-  cat(g,13.6,1.5,6.66,.5);
   // Bed linen forgotten on the balcony rails overnight.
   for(const [x,z,w,h,c,t] of [[26.9,6.24,1.3,.95,0x8b8f94,0],[28.4,6.24,.8,.7,0x6f5a50,0],[50.9,6.24,1.2,.9,0x7e8790,0],[21.2,31.77,1.3,.95,0x8b8f94,PI],[37.3,31.77,1.1,.85,0x74685c,PI]])cloth(g,x,5.6,z,w,h,c,x,t);
  });
@@ -266,6 +266,7 @@ export function buildStreet(mat){
  for(const [x,z] of [[11.43,7.547],[28.09,12.925],[36.42,7.547],[53.08,12.925],[44.75,7.547]])life.push([0,x,.03,z,1,1]);
  for(const [x,y,z] of [[21.6,2.45,6.95],[18.3,2.45,6.95],[26.2,4.45,6.12],[29.6,4.45,6.12],[34.1,4.45,6.12],[50.3,4.45,6.12],[54,4.45,6.12],[36.3,4.45,31.9],[43.1,4.45,31.9],[8.55,2.55,6.47],[45.1,2.55,31],[13.4,2.45,6.95],[5.2,2.45,6.95]])life.push([1,x,y,z,.02]);
  for(const [x,y,z,,c] of lamps)if(c===0xffac50&&y>3&&x>0&&x<64)life.push([2,x,y,z]);
+ life.push([5,1,0,6.7,61,15,30],[5,1,0,25,61,31.6,18]);
  hangSigns(root);
  frostGlass(root,44,14);
  // Opposite quay and bridge are fully built so the player can cross and
@@ -279,5 +280,5 @@ export function buildStreet(mat){
   for(const [x,z1,z2] of pair)block(x,(z1+z2)*.5,.452,z2-z1,1.14);
  }
  const alive=quietLife(root,life,mat.userData.noise);
- return {id:'ashgrove',root,blocks,lamps,blots,update(dt,t){barge.position.y=Math.sin(t*1.26)*.034;mat.userData.clock.value=t;alive(t);scurry(t)}};
+ return {id:'ashgrove',root,blocks,lamps,blots,update(dt,t){puss(dt,t,this.visitor);barge.position.y=Math.sin(t*1.26)*.034;mat.userData.clock.value=t;alive(t);scurry(t)}};
 }

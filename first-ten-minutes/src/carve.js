@@ -116,12 +116,26 @@ export class Carve{
   let m=new T.Mesh(g,mat);m.castShadow=shadow;m.receiveShadow=true;parent?.add(m);return m;
  }
 }
+// The wind comes in gusts that run down the street, so what hangs side by side
+// moves one after the other. A negative reach is cloth: it swings out of its own
+// plane (its direction is in the phase), and its folds catch the light.
+const BREEZE=`#include <beginnormal_vertex>
+ vec2 stir=vec2(0.);
+ if(swing.x!=0.){
+  float gust=.62+.55*sin(wind*.43-position.x*.17+position.z*.09)*sin(wind*.29+position.x*.05+1.3);
+  if(swing.x>0.)stir=swing.x*(.55+.75*gust)*vec2(sin(wind*1.35+swing.y)+.35*sin(wind*2.9+swing.y*2.3),.5*sin(wind*1.1+swing.y*1.7));
+  else{
+   float turn=floor(swing.y*.125)*.392699,s=swing.y-8.*floor(swing.y*.125),a=-swing.x*(.3+gust);vec2 out_=vec2(sin(turn),cos(turn));
+   stir=out_*a*(.55*sin(wind*1.02+floor(position.x)*.7)+.5*sin(wind*1.9-s)+.22*sin(wind*3.3-2.*s));
+   objectNormal.xz+=vec2(out_.y,-out_.x)*min(.5,a*2.6)*(cos(wind*1.9-s)+.8*cos(wind*3.3-2.*s));objectNormal=normalize(objectNormal);
+  }
+ }`;
 export function masonry(noise){
  const brick=courses(512,{rows:16,cols:6,seed:367,round:3.4,edge:4.4,joint:1.4,uneven:.09,rough:.8,slope:82}),rooms=interiors();
  const m=new T.MeshPhongMaterial({vertexColors:true,shininess:38,specular:0x656568}),clock=m.userData.clock={value:0};m.userData.noise=noise;
  m.onBeforeCompile=s=>{
   s.uniforms.brickMap={value:brick};s.uniforms.patina={value:noise};s.uniforms.rooms={value:rooms};s.uniforms.wind=clock;
-  s.vertexShader='attribute float finish;attribute vec2 swing;uniform float wind; varying vec3 vSurface, vReal;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.xz+=swing.x*vec2(sin(wind*1.35+swing.y)+.35*sin(wind*2.9+swing.y*2.3),.5*sin(wind*1.1+swing.y*1.7));\n vSurface=vec3(uv,finish);vReal=(modelMatrix*vec4(position,1.)).xyz;');
+  s.vertexShader='attribute float finish;attribute vec2 swing;uniform float wind; varying vec3 vSurface, vReal;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',BREEZE).replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.xz+=stir;\n vSurface=vec3(uv,finish);vReal=(modelMatrix*vec4(position,1.)).xyz;');
   s.fragmentShader='varying vec3 vSurface, vReal;uniform sampler2D patina,brickMap,rooms;uniform float wind;\n'+s.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
     float f=vSurface.z,pane=0.,damp=0.;
@@ -130,7 +144,7 @@ export function masonry(noise){
     if(f>9.5){
      // The room sits behind the glass, so it slides against the frame.
      pane=1.;
-     float k=floor(f-9.5);vec2 size=vec2(.5,.203125),base;
+     float k=floor(f-9.5),own=k;vec2 size=vec2(.5,.203125),base;
      if(k<${SHOPS-.5})base=vec2(mod(k,2.),floor(k*.5))*size;
      else{k-=${SHOPS}.;size=vec2(.125,.1953125);base=vec2(mod(k,8.),floor(k*.125))*size+vec2(0.,.609375);}
      vec3 ray=vReal-cameraPosition;
@@ -141,11 +155,21 @@ export function masonry(noise){
      // Lamps breathe, and shopkeepers cross their shops.
      float who=floor(vReal.x*.125+.5)+floor(vReal.z*.05)*3.;
      room*=.95+.05*sin(wind*(2.1+mod(who,3.))+who*4.+sin(wind*5.3+who));
-     if(f<15.5){
-      float walk=wind*.052+who*.37,way=fract(walk);way=abs(way*2.-1.)*1.5-.25+.045*sin(wind*.7+who);
-      vec2 body=vec2((at.x-way)*2.46,at.y);
-      float shade=min(length((body-vec2(0.,.42))*vec2(1.2,1.))/.075,length((body-vec2(0.,.86))/vec2(.165,.37)));
-      room*=mix(.13,1.,smoothstep(.86,1.06,shade));
+     // Somebody crosses the shop, stops for a while and turns. Upstairs a
+     // figure comes to the window now and then, looks out and leaves again.
+     float shop=step(f,15.5),odd=fract(sin(own*12.9+who*4.1)*437.5),walk=wind*mix(.021+.012*odd,.05,shop)+odd*7.+who*.37,way=fract(walk);
+     float stay=mix(smoothstep(.62,.66,way)-smoothstep(.9,.94,way),1.,shop);
+     float go=shop>.5?abs(way*2.-1.):0.;go=go+.055*sin(go*18.85);
+     vec2 body=shop>.5?vec2((at.x-go*1.5+.25)*2.46,at.y+.008*abs(sin(walk*150.))):vec2((at.x-.5-mix(.55,.07*sin(wind*.6+odd*9.),stay))*.64,at.y*.95-.02);
+     if(stay>.01&&abs(body.x)<.3){
+      // Head and hat, neck, sloping shoulders, coat, one arm on something.
+      float tall=odd*.05*shop,side=body.x*(odd>.5?1.:-1.);body.y-=tall;
+      float shade=length((body-vec2(.006,.4))*vec2(1.22,1.))/.068;
+      shade=min(shade,max(abs(body.x)/.032,abs(body.y-.47)/.07));
+      shade=min(shade,max(abs(body.x)/(.075+.075*smoothstep(.49,.575,body.y)+.03*smoothstep(.75,1.,body.y)),step(body.y,.495)*3.));
+      vec2 arm=vec2(side-.13-.13*smoothstep(.62,.72,body.y),body.y-.68);shade=min(shade,max(abs(arm.x)/.04,abs(arm.y)/.12));
+      if(odd>.34)shade=min(shade,min(max(abs(body.x)/.105,abs(body.y-.362)/.012),max(abs(body.x)/.058,abs(body.y-(odd>.7?.3:.335))/(odd>.7?.062:.03))));
+      room*=mix(mix(1.,.1,stay),1.,smoothstep(.9,1.07,shade));
      }
     }else{
      vec2 p=vReal.xy+vReal.z*vec2(.73,.38);
@@ -176,12 +200,12 @@ export function masonry(noise){
    .replace('#include <specularmap_fragment>','#include <specularmap_fragment>\n specularStrength*=mix(.065,.95,clamp(f,0.,1.))+damp*.3;')
    .replace('#include <opaque_fragment>',`if(pane>.5){
      vec3 view=normalize(vViewPosition);
-     float skin=pow(1.-abs(dot(normal,view)),3.);
+     float skin=pow(max(0.,1.-abs(dot(normal,view))),3.);
      vec2 tile=floor(q*vec2(6.,4.));float tilt=fract(sin(dot(tile,vec2(12.9,78.2))+f)*437.5);
      // vColor above one lights the lamp in the room, below it the room is asleep.
      outgoingLight=room*vec3(.95,1.16,1.12)*vColor*1.95+(vec3(.014,.023,.038)*(.45+tilt*.7+q.y*.5)+vec3(.07,.1,.14)*skin*(.5+tilt))*(1.-.8*min(1.,vColor.r));
     }else if(f>1.1){outgoingLight=diffuseColor.rgb*f*(.96+.04*sin(wind*6.7+vReal.x*3.+sin(wind*11.)))+outgoingLight*.1;}
-    else if(f>.45)outgoingLight+=diffuseColor.rgb*.45*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
+    else if(f>.45)outgoingLight+=diffuseColor.rgb*.45*pow(max(0.,1.-abs(dot(normal,normalize(vViewPosition)))),2.);
     #include <opaque_fragment>`);
  };return m;
 }

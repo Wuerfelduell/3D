@@ -33,6 +33,31 @@ import bell_missing from '../data/clues/bell_missing.webp';
 import police_report_barnaby from '../data/clues/police_report_barnaby.webp';
 import halloway_candles from '../data/clues/halloway_candles.webp';
 import halloway_oil from '../data/clues/halloway_oil.webp';
+import police_mask from '../data/clues/police_mask.webp';
+import fenwick_throat from '../data/clues/fenwick_throat.webp';
+import diva_singing from '../data/clues/diva_singing.webp';
+import mirror_frost from '../data/clues/mirror_frost.webp';
+import prompter_box from '../data/clues/prompter_box.webp';
+import diva_felix from '../data/clues/diva_felix.webp';
+import trapdoor_marks from '../data/clues/trapdoor_marks.webp';
+import mott_plan from '../data/clues/mott_plan.webp';
+import hettie_gears from '../data/clues/hettie_gears.webp';
+import tower_vial from '../data/clues/tower_vial.webp';
+import starling_glass from '../data/clues/starling_glass.webp';
+import rack_coat from '../data/clues/rack_coat.webp';
+import police_finn from '../data/clues/police_finn.webp';
+import finn_mask from '../data/clues/finn_mask.webp';
+import giessform_seen from '../data/clues/giessform_seen.webp';
+import ledger_mv from '../data/clues/ledger_mv.webp';
+import chorliste_seen from '../data/clues/chorliste_seen.webp';
+import diary_lilian from '../data/clues/diary_lilian.webp';
+import ben_slag from '../data/clues/ben_slag.webp';
+import martha_robes from '../data/clues/martha_robes.webp';
+import emil_fog from '../data/clues/emil_fog.webp';
+import hettie_flaw from '../data/clues/hettie_flaw.webp';
+import police_rost from '../data/clues/police_rost.webp';
 export const pictures={frosted_lamp,wax_seal,dropped_pole,wall_scratches,footprints,wet_coat,gin_bottle,kit_coins,pawn_ledger,lamp_logbook,
  open_grave,moll_shovel,vey_payment,hymn_sheet,cold_draft,anselm_book,medallion,music_box,box_engraving,hester_diary,fire_report,church_plan,choir_members,
- cell_sigil,ash_boots,duty_roster,planted_note,pimm_ledger,rook_locker,fenwick_fibres,bell_missing,police_report_barnaby,halloway_candles,halloway_oil};
+ cell_sigil,ash_boots,duty_roster,planted_note,pimm_ledger,rook_locker,fenwick_fibres,bell_missing,police_report_barnaby,halloway_candles,halloway_oil,
+ police_mask,fenwick_throat,diva_singing,mirror_frost,prompter_box,diva_felix,trapdoor_marks,mott_plan,hettie_gears,tower_vial,starling_glass,rack_coat,police_finn,finn_mask,
+ giessform_seen,ledger_mv,chorliste_seen,diary_lilian,ben_slag,martha_robes,emil_fog,hettie_flaw,police_rost};

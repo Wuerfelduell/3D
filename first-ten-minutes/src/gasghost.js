@@ -94,7 +94,7 @@ function gasMaterial(base,u){
     }`)
    .replace('#include <opaque_fragment>',`
     if(vTrim.w<-.005){
-     float edge=pow(1.-abs(dot(normal,normalize(vViewPosition))),1.6);
+     float edge=pow(max(0.,1.-abs(dot(normal,normalize(vViewPosition)))),1.6);
      vec3 lit=mix(vec3(.95,.62,.14),vec3(1.,.34,.06),clamp(anger*.75,0.,1.));
      outgoingLight+=lit*(.09+.34*edge+.3*haze)*(.62+.85*swell+.55*anger)*(gl_FrontFacing?1.:.35)+vec3(1.,.92,.7)*flash*(.25+edge);
     }

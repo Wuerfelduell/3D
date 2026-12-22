@@ -5,8 +5,15 @@ import {createFight} from './fight.js';
 import {Sound} from './audio.js';
 import {paint,keys} from './menu.js';
 import {choose,db,tr,talk,flag,evidence,facts,link,nextStep,newCase,conclude,consequences,meets,loadCase,checkpoint} from './case.js';
-import {arrivals,destinations,doors,secondCase} from './case2.js';
+import {arrivals,destinations,doors,secondCase,lastCase} from './case2.js';
 import {thirdCase} from './case3.js';
+import {fourthCase} from './case4.js';
+import {fifthCase} from './case5.js';
+import {rivals} from './rivals.js';
+import {opening4} from './plans4.js';
+import {opening5} from './plans5.js';
+import {arrivalNotes4,scenes4,talks4} from './case4.js';
+import {arrivalNotes5,scenes5,talks5} from './case5.js';
 import {extras,foes} from './voices.js';
 import {reach} from './nav.js';
 import {crest,icon} from './icons.js';
@@ -17,15 +24,13 @@ const modes=['auto','high','medium','low'];
 const slot='kettlegate.first-ten.1',prefs=slot+'.prefs';
 const pos=new T.Vector3(),direction=new T.Vector3(),zero=new T.Vector3(0,0,0);
 const trim=(x,a,b)=>Math.max(a,Math.min(x,b));
-// Who fights where, and where you find yourself afterwards.
-const rivals={hound:{encounter:'fog_hound',map:'ashgrove',at:[55.6,11.2,Math.PI*.5]},
- warden:{encounter:'ash_warden',map:'crypt',at:[13,16.4,Math.PI],lost:{map:'ebba',at:[33.1,11.9,Math.PI]}},
- zealots:{encounter:'choir_zealots',map:'warehouse',at:[15,15,Math.PI],lost:{map:'docks',at:[30.4,10.8,-1.9]}},
- rook:{encounter:'rook_fight',map:'warehouse',at:[11.2,9.4,-2.6],lost:{map:'docks',at:[30.4,10.8,-1.9]}}};
 // Doors that open before your eyes the first time: the flag they set, seconds, sounds.
-const opening={crypt_door:{flag:'crypt_open',time:2.9,run:g=>g.extra.slab(2.1)},door7:{flag:'raid_open',time:2.5,run:g=>{g.audio.play('whistle');setTimeout(()=>g.audio.play('burst'),700)}}};
+const opening={crypt_door:{flag:'crypt_open',time:2.9,run:g=>g.extra.slab(2.1)},door7:{flag:'raid_open',time:2.5,run:g=>{g.audio.play('whistle');setTimeout(()=>g.audio.play('burst'),700)}},...opening4,...opening5};
+// The title page can start every case directly.
+const arrivalNotes=[...arrivalNotes4,...arrivalNotes5],scenes={...scenes4,...scenes5},talks={...talks4,...talks5};
+const starts={second:secondCase,third:thirdCase,fourth:fourthCase,fifth:fifthCase};
 // Where each case mostly takes place.
-const homes=[,'ashgrove','ebba','docks'];
+const homes=[,'ashgrove','ebba','docks','nordtor','giesserei'];
 // Volume steps of the settings: full, half, quiet, off.
 const louder=v=>({1:.5,.5:.25,.25:0})[v]??1;
 function read(key){try{return localStorage.getItem(key)}catch{return null}}
@@ -109,7 +114,7 @@ class Game{
   this.audio.play('bell');
   this.fade(()=>{
    this.view.resize(this.quality,false);
-   this.s=wish==='second'?secondCase():wish==='third'?thirdCase():fresh?newCase():structuredClone(this.saved);
+   this.s=starts[wish]?.()||(fresh?newCase():structuredClone(this.saved));
    const s=this.s;this.vision=false;
    this.stage.set(s.map,...s.location,s.yaw);
    if(s.stage==='intro'){this.page=0;this.show('intro');this.save()}
@@ -160,6 +165,7 @@ class Game{
   if(id==='barnaby'&&this.convo.key==='knock')this.audio.play('knocks');
   if(this.convo.key==='end_perfect')this.audio.play('sootbell');
   if(id==='rook_final'&&this.convo.key==='beaten')this.rook.beaten();
+  talks[this.convo.ref]?.(this);
   this.stage.cast(this.s,id);
   if(this.convo.node.combat==='holt_training'){this.s.stage='training';this.save()}
   this.show('talk',id);
@@ -169,7 +175,9 @@ class Game{
   if(c.choices.length&&!choice)return;
   if(choice?.next){this.node(c.id,choice.next);return}
   if(c.node.ending){this.ending(c.node.ending);return}
-  if(c.node.combat==='rook_fight'){this.rival='rook';this.show('hound','rook');return}
+  // A talk that ends in a fight, other than Holt's lesson.
+  const foe=c.node.combat!=='holt_training'&&Object.keys(rivals).find(k=>rivals[k].encounter===c.node.combat);
+  if(foe){this.rival=foe;this.show('hound',foe);return}
   if(c.node.combat){
    this.travelAfterFight=this.after==='travel';this.s.stage='training';this.save();
    this.fade(()=>this.fight('holt'));return;
@@ -195,6 +203,7 @@ class Game{
  }
  through(a){
   const {map,at}=doors[a.id];this.fade(()=>{this.arrive(map,at);
+   for(const [f,where,de,en,glyph='eye'] of arrivalNotes)if(where===map&&!this.s.flags.includes(f)&&meets(this.s,{requires_flags:['briefed_04']})){flag(this.s,f);this.popup(this.t(de,en),glyph,6800)}
    if(map==='crypt'&&!this.s.flags.includes('crypt_seen')){flag(this.s,'crypt_seen');this.popup(this.t('Etwas aus Asche steht vor Hester. An der Wand entlang kommst du unbemerkt zum Altar.','Something made of ash stands before Hester. Keep to the wall to reach the altar unnoticed.'),'eye',7200)}
    if(map==='warehouse'&&!this.s.flags.includes('hall_seen')){flag(this.s,'hall_seen');this.popup(this.t('Zwei in grauen Kutten singen vor dem Altar. Noch haben sie dich nicht bemerkt.','Two in grey robes are singing before the altar. They have not noticed you yet.'),'eye',6200)}});
  }
@@ -249,7 +258,7 @@ class Game{
   v.show(stage.setup(rival?.map||'yard'));if(rival)stage.cast(s);
   v.scene.add(stage.hero.root);stage.hero.root.visible=true;
   if(!rival)v.scene.add(stage.actors.holt.root);
-  v.steady=true;this.bout=createFight({kind,root:this.fightNode,view:v,world:v.world,hero:stage.hero,holt:stage.actors.holt||stage.setup('revier')&&stage.actors.holt,rivals:{warden:[stage.warden],zealots:stage.pair,rook:[stage.actors.rook_final]}[kind],ash:kind==='warden'?stage.choir:null,around:rival?.map==='warehouse'?(dt,t)=>stage.watch(kind,dt,t):null,noise:v.noise,lang:this.lang,items:s.items,lore:!!foe&&meets(s,foe.weak_if),audio:this.audio,pressed:this.pressed,
+  v.steady=true;this.bout=createFight({kind,root:this.fightNode,view:v,world:v.world,hero:stage.hero,holt:stage.actors.holt||stage.setup('revier')&&stage.actors.holt,rivals:{warden:[stage.warden],zealots:stage.pair,rook:[stage.actors.rook_final]}[kind]||stage.rivals[kind],ash:kind==='warden'?stage.choir:null,around:rival?.map==='warehouse'?(dt,t)=>stage.watch(kind,dt,t):rival?(dt,t)=>stage.around(kind,dt,t,s):null,noise:v.noise,lang:this.lang,items:s.items,lore:!!foe&&meets(s,foe.weak_if),audio:this.audio,pressed:this.pressed,
    finish:()=>{
     if(rival){
      consequences(s,foe.on_win);s.hp=40;
@@ -277,7 +286,7 @@ class Game{
    if(this.s.stage==='report')next.unshift(homes[chapter(this.s)+1]);
    else if(this.s.map==='revier'&&!this.s.flags.includes('training_done'))next.unshift('yard');
   }
-  const id=next.find(m=>m&&!this.view.worlds[m]?.warm);if(!id)return;
+  const id=next.find(m=>m&&this.stage.knows(m)&&!this.view.worlds[m]?.warm);if(!id)return;
   if(this.stage.prepare(id)){const w=this.view.worlds[id];w.warm=true;this.view.ahead(w.root)}
   this.built=performance.now();
  }
@@ -288,11 +297,18 @@ class Game{
  }
  ending(id){
   const end=conclude(this.s,id);this.end=end;this.endId=id;
-  this.audio.play(['c1_good','c2_good','c2_perfect','c3_good','c3_perfect'].includes(id)?'solved':'dark');
+  this.audio.play(/_(good|perfect)$/.test(id)?'solved':'dark');
   if(end.case==='case_03'){
    // Sergeant Holt hands in his badge right here. Otherwise the constables take over the hall.
    const at=this.stage.at;this.back=id==='c3_holt'?[this.s.map,[at.x,at.z,this.stage.yaw]]:['docks',[31.2,8.9,.5]];
    this.fade(()=>{this.stage.cast(this.s,id==='c3_holt'?'holt':null);if(id!=='c3_holt')this.stage.arrest(id==='c3_perfect');this.show('ending',id);this.save()});
+   return;
+  }
+  // Later cases say in endings4/5 where you hear it and what you see: {at:[map,x,z,yaw]}.
+  const scene=scenes[id];
+  if(scene){
+   const at=this.stage.at;this.back=scene.back||[this.s.map,[at.x,at.z,this.stage.yaw]];
+   this.fade(()=>{if(scene.at)this.stage.set(...scene.at);this.stage.cast(this.s,scene.keep??null);scene.show?.(this.stage);this.show('ending',id);this.save()});
    return;
   }
   if(end.case==='case_02'){
@@ -331,8 +347,8 @@ class Game{
  }
  // Between the cases, and at the end.
  result(){
-  const s=this.s;this.vision=false;this.closing=s.flags.includes('chapter_03')?3:s.flags.includes('chapter_02')?2:1;
-  if(this.closing===3)s.finish=true;else flag(s,'chapter_0'+(this.closing+1));
+  const s=this.s;this.vision=false;this.closing=1;for(let n=2;n<=lastCase;n++)if(s.flags.includes('chapter_0'+n))this.closing=n;
+  if(this.closing===lastCase)s.finish=true;else flag(s,'chapter_0'+(this.closing+1));
   this.audio.play('bell');this.show('result');this.save();
  }
  close(){
@@ -400,10 +416,12 @@ class Game{
   if(cmd==='explore'){
    if(this.mode==='hound'&&this.rival==='warden')this.stage.set('crypt',this.stage.at.x,Math.max(this.stage.at.z,15.6),Math.PI);
    if(this.mode==='hound'&&this.rival==='zealots')this.stage.set('warehouse',this.stage.at.x,Math.max(this.stage.at.z,15.6),Math.PI);
+   // Whoever turns back from other fights stands where rivals.js says: back.
+   const back=this.mode==='hound'&&rivals[this.rival]?.back;if(back)this.stage.set(this.s.map,...back);
    this.free();
   }
   if(cmd==='fight'||cmd==='retry')this.fade(()=>this.fight(this.rival||'hound'));
-  if(cmd==='second'||cmd==='third'){this.wish=cmd;if(this.saved)this.show('confirm');else this.start(true,cmd)}
+  if(Object.hasOwn(starts,cmd)){this.wish=cmd;if(this.saved)this.show('confirm');else this.start(true,cmd)}
   if(cmd.startsWith('to-'))this.depart(cmd.slice(3));
   if(cmd==='go')this.go();
   if(cmd==='walkhint')this.popup(this.t('WASD zum Gehen. Halte Umschalt zum Laufen.','Use WASD to walk. Hold Shift to run.'),'walk');
@@ -592,6 +610,8 @@ class Game{
  // Whoever walks straight at the warden has to face him, and nobody passes the two of the choir.
  warned(){
   if(this.s.map==='warehouse'&&this.stage.at.z<13.7&&!this.s.flags.includes('zealots_defeated')){this.use(this.stage.point('zealots'));return}
+  // The same for later fights: rivals.js names a line on the floor nobody crosses.
+  for(const [k,r] of Object.entries(rivals))if(r.line&&r.map===this.s.map&&r.line(this.stage.at)){const a=this.stage.point(k);if(a&&meets(this.s,a.visible_if)&&meets(this.s,a.lock)){this.use(a);return}}
   const stage=this.stage,a=this.s.map==='crypt'&&!stage.route&&stage.speed>.05&&stage.point('warden');
   if(!a||!meets(this.s,a.visible_if)||reach(stage.at,a)>2.95)return;
   const {x,z}=stage.pace,d=reach(stage.at,a);
