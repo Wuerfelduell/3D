@@ -43,6 +43,14 @@ const people={
  kaminkehrer:{w:.95,jaw:.95,long:.001,nose:.98,wing:1.15,brow:.8,slope:-.0012,thick:1.1,open:1.06,iris:0x4a3524,lips:1,eye:1.1,corner:.0014,blush:.2,gaunt:.8,cheek:1.3,cols:36},
  kind_streuner:{long:-.012,w:1.0,jaw:.82,nose:.64,wing:.85,brow:.3,slope:.0008,thick:.9,open:1.1,iris:0x4f6a78,lips:.85,eye:1.24,blush:.7,gaunt:.35,cheek:1,chin:.7,corner:-.0002,ear:1.08,cols:36},
  kuenstler:{w:.95,jaw:.95,long:.003,nose:1.12,wing:.98,hump:.4,cheek:1.3,gaunt:1,brow:.9,slope:-.0026,thick:1.2,lines:.3,open:.88,iris:0x5c4a30,lips:.85,eye:1.04,corner:-.0008,blush:.8,stubble:1,cols:34},
+ // Case 6: the ball, the studio and the cabinet of mirrors.
+ mews:{long:-.003,w:.945,jaw:.9,nose:.94,wing:.88,hump:.15,cheek:1.3,gaunt:.8,brow:.7,slope:.0006,thick:1.05,open:.94,iris:0x5c8494,lips:.8,eye:1.12,corner:-.0006,blush:.25,cols:36,bare:1.772,chin:.9},
+ ashcombe:{w:.95,jaw:.9,long:.002,nose:1.0,wing:.88,hump:.3,cheek:1.4,gaunt:.8,brow:.5,slope:-.001,thick:.72,lines:.65,open:.82,iris:0x6d93a0,lips:.85,eye:1.08,corner:-.0007,blush:.6,age:.62,cols:34,bare:1.772,chin:.92},
+ fotografin:{long:-.005,w:.955,jaw:.9,nose:.88,wing:.86,hump:.05,cheek:1.15,gaunt:.35,brow:.45,slope:-.0008,thick:.95,open:.98,iris:0x4c5a52,lips:.98,eye:1.16,corner:-.0002,blush:.8,cols:36,bare:1.768,chin:.88},
+ student:{long:-.006,w:.97,jaw:.92,nose:.92,wing:.95,brow:.6,slope:-.0012,thick:1.15,open:1.0,iris:0x54707c,lips:.88,eye:1.14,corner:.0002,blush:.95,gaunt:.25,cheek:1.05,cols:36,bare:1.772,chin:.88,ear:1.08},
+ kutscher:{w:1.04,jaw:1.14,long:.002,nose:1.42,wing:1.4,hump:.6,cheek:1.3,gaunt:.7,brow:1.7,slope:.0014,thick:1.6,lines:1,open:.74,iris:0x55656a,lips:.75,corner:-.001,blush:2.2,stubble:.6,age:.7,cols:34,chin:1.15,bend:.0012,shaggy:.4},
+ wahrsagerin:{w:.99,jaw:.98,long:.001,nose:1.22,wing:1.15,hump:.5,cheek:1.5,gaunt:1.2,brow:1.0,slope:-.0006,thick:1.1,lines:1,open:.86,iris:0x3c2c20,lips:.85,eye:1.1,corner:-.0008,blush:.4,age:1,cols:34,bare:1.775},
+ offizier:{w:1.0,jaw:1.08,nose:1.1,brow:1.2,slope:.001,thick:1.2,lines:.4,open:.85,iris:0x59707a,gaunt:.6,cols:28},
  // Case 4: theatre, tower and gas works.
  souffleur:{long:-.009,w:.985,jaw:.87,nose:.8,wing:.9,brow:.4,slope:-.0026,thick:1.05,open:1.06,iris:0x6a5236,lips:.82,eye:1.2,corner:-.0004,blush:1.05,gaunt:.15,cheek:.95,chin:.8,ear:1.08,cols:40,bare:1.77},
  diva:{long:-.002,w:.93,jaw:.88,nose:.88,wing:.86,hump:.12,brow:.45,slope:-.0008,thick:.7,lines:.15,open:.86,iris:0x54443a,lips:1.2,mouth:.95,eye:1.14,corner:-.0006,blush:.75,gaunt:.6,cheek:1.45,cols:40,bare:1.768,age:.12},
@@ -236,7 +244,7 @@ function tress(c,path,w,thick,color,seg,wave=0,phase=0){
  strand(c,out,w,thick,color,seg,null,t=>min(1,.45+t*3.2)*(1-.93*ramp(.74,1,t))*(.92+.14*sin(t*21+phase)));
 }
 // A plait: lobes of hair that cross from alternate sides, each tucked under the next.
-function plait(c,path,r,tone,count=19){
+export function plait(c,path,r,tone,count=19){
  const curve=new T.CatmullRomCurve3(path.map(q=>vec(...q))),X=vec(),Z=vec(),A=vec();
  const at=(t,x,z)=>{const q=curve.getPoint(clamp(t));curve.getTangent(clamp(t),A);Z.set(q.x*.7,.1,q.z+.02);Z.addScaledVector(A,-Z.dot(A)).normalize();X.crossVectors(A,Z);return q.addScaledVector(X,x).addScaledVector(Z,z)};
  for(let n=0;n<count;n++){
@@ -506,7 +514,7 @@ function kerchief(c,p,g){
 export function visage(c,p,b){
  const f={...plain,...people[p.face||p.id]},g=sculpt(f),from=c.pos.length/3;
  head(c,p,b,f,g);eyes(c,p,b,f,g);if(p.hero){heroHair(c,p,b,g);heroCap(c,p);return}hair(c,p,b,f,g);
- if(['pimm','halloway','fenwick','souffleur'].includes(p.id))glasses(c,p,b,f,g);
+ if(['pimm','halloway','fenwick','souffleur','mews','student'].includes(p.id))glasses(c,p,b,f,g);
  if(p.cap)flatcap(c,p);
  if(p.helmet)police(c,p);
  if(p.dock)headwear(c,p,b,f,g);
