@@ -1,0 +1,107 @@
+// Plays the whole opening through the real page: guidance, talks, clues, both
+// fights and an ending. The page clock is stepped, so it also works without a GPU.
+// node qa/play.mjs [en] [half|drowned] [quick]   Pictures go to qa/.
+import {launch} from './browser.mjs';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import assert from 'node:assert/strict';
+const args=process.argv.slice(2),en=args.includes('en'),quick=args.includes('quick'),finale=args.includes('drowned')?0:args.includes('half')?1:2;
+const b=await launch(),p=await b.newPage({viewport:{width:1280,height:720}}),errors=[],began=Date.now(),log=(...a)=>console.log(Math.round((Date.now()-began)/1000)+'s',...a);
+p.setDefaultTimeout(120000);
+p.on('pageerror',e=>{errors.push(e.message);console.error(String(e.stack||e).slice(0,900))});
+p.on('console',e=>{if(e.type()==='error'){errors.push(e.text());console.error(e.text().slice(0,900))}});
+await p.goto(pathToFileURL(resolve('Nebelakten-3D.html')).href);
+await p.waitForFunction(()=>document.querySelector('#boot').hidden);
+const install=()=>p.evaluate(()=>{
+ const g=nebelakten;g.loop=()=>{};g.quality='low';g.view.resize('low');
+ const send=(code,up=true)=>{document.dispatchEvent(new KeyboardEvent('keydown',{code,bubbles:true}));if(up)document.dispatchEvent(new KeyboardEvent('keyup',{code,bubbles:true}))};
+ const T=window.tour={send,
+  run(sec,dt=1/60){for(let t=0;t<sec;t+=dt){if(g.busy)return;g.clock+=dt;g.tick(dt)}if(g.mode==='play')g.hudStep()},
+  draw(n=3){for(let i=0;i<n;i++){g.clock+=1/60;g.draw(1/60)}},
+  settle(){g.stage.snap=true;g.view.force();T.draw(3)},
+  // Walks where the guidance points, exactly like the G key.
+  walk(id){
+   const target=id||g.objective.target;if(!g.stage.assist(target))throw Error('no way to '+target);
+   for(let i=0;i<60*90&&g.stage.route;i++)T.run(1/60);
+   if(g.stage.route)throw Error('stuck on the way to '+target);
+   T.run(.3);return g.hud.dataset.near;
+  },
+  // One second of a fight with human timing.
+  fight(sec){
+   const f=g.bout;if(!f)return 'gone';
+   for(let t=0;t<sec&&g.bout&&!g.busy;t+=1/60){
+    const o=f.bout,P=o.p,F=o.f,d=Math.hypot(P.x-F.x,P.z-F.z),m=o.move,on=m&&F.hit<m.hits.length,id=on?F.state+F.hit+o.time.toFixed(0):'';
+    g.pressed.clear();
+    if(on&&F.t>m.hits[F.hit][0]-.13&&T.last!==F.state+F.hit){T.last=F.state+F.hit;if(o.lesson===2)T.guard=.5;else send('Space')}
+    if(!m)T.last='';T.guard-=1/60;if(T.guard>0)g.pressed.add('KeyF');
+    if(d>2.45-(o.kind==='holt'?.45:0))g.pressed.add('KeyW');
+    else if(!on&&P.stamina>30&&o.lesson!==1&&o.lesson!==2&&Math.floor(o.time*4)!==T.beat){T.beat=Math.floor(o.time*4);send(o.lesson===3?'KeyR':o.lesson===4?'KeyI':'KeyE')}
+    if(P.hp<40&&o.items.verband>0&&!on)send('KeyI');
+    g.clock+=1/60;g.tick(1/60);
+   }
+   return g.bout?f.bout.over||f.bout.lesson:'gone';
+  }
+ };
+});
+await install();
+const st=()=>p.evaluate(()=>({mode:nebelakten.mode,ref:document.body.dataset.dialogue,goal:nebelakten.objective.target,busy:nebelakten.busy,clues:nebelakten.s.clues.length,links:nebelakten.s.links.length,near:nebelakten.hud.dataset.near}));
+const calm=()=>p.waitForFunction(()=>!nebelakten.busy&&performance.now()>nebelakten.quiet);
+const key=async c=>{await calm();await p.evaluate(c=>tour.send(c),c);await calm()};
+const click=async a=>{await calm();await p.locator('[data-act="'+a+'"]:visible').first().click();await calm()};
+let shots=0;
+const snap=async name=>{if(quick)return;await calm();await p.evaluate(()=>{if(nebelakten.mode!=='fight')tour.settle();else tour.draw(2)});await p.screenshot({path:'qa/play-'+(en?'en-':'')+String(++shots).padStart(2,'0')+'-'+name+'.jpg',quality:88,animations:'disabled'})};
+const fight=async name=>{
+ for(let i=0;i<260;i++){
+  const r=await p.evaluate(()=>tour.fight(.5));
+  if([2,5,9,14,19,25].includes(i))await snap(name+'-'+i);
+  if(r==='won'||r==='lost'||r==='gone'){log(name,r,'after',i/2,'s');if(r==='won'){await p.evaluate(()=>tour.fight(1.2));await snap(name+'-won')}for(let k=0;k<12;k++)if(await p.evaluate(()=>tour.fight(.5))==='gone'||await p.evaluate(()=>nebelakten.busy))break;await p.waitForFunction(()=>nebelakten.mode!=='fight'&&!nebelakten.busy);return r}
+ }
+ throw Error(name+' never ended');
+};
+try{
+ await calm();await snap('title');if(en){await click('lang')}
+ await click('new');await snap('intro');await key('Escape');
+ const been=new Set();let asked='',last='',same=0;
+ for(let n=0;n<220;n++){
+  const s=await st(),sig=JSON.stringify(s);same=sig===last?same+1:0;last=sig;if(same>4)throw Error('stuck: '+sig);
+  if(s.mode==='talk'){
+   if(!been.has('shot'+s.ref)&&(s.ref.endsWith('start')||/brief|erz|training_ausgang|report|accuse|caught/.test(s.ref))){been.add('shot'+s.ref);await snap('talk-'+s.ref.replace('/','-'))}
+   been.add(s.ref);
+   const list=await p.evaluate(()=>nebelakten.convo.choices.map(c=>typeof c.next==='string'?c.next:c.next?'special':null));
+   const who=s.ref.split('/')[0];
+   if(s.ref==='price/accuse'){await key('Digit'+(finale+1));continue}
+   if(s.ref==='holt/training_ausgang'){await key('Digit'+(list.indexOf('training_go_fall')+1));continue}
+   let i=list.findIndex(k=>k&&k!=='caught'&&!(who==='price'&&k!=='accuse')&&k!=='training_go_fall'&&(!been.has(who+'/'+k)||k==='start'&&!s.ref.endsWith('/start')));
+   if(i<0)i=Math.max(0,list.indexOf(null));
+   await key('Digit'+(i+1));if((await st()).ref===s.ref&&(await st()).mode==='talk')await key('KeyE');
+  }else if(s.mode==='travel'){await snap('map');await key('KeyE');await snap(s.goal==='exit'?'arrive':'place')}
+  else if(s.mode==='fight')assert.notEqual(await fight(await p.evaluate(()=>nebelakten.kind)),'x');
+  else if(['read','link','hound','lost','won','ending'].includes(s.mode)){await snap(s.mode+(s.mode==='read'?'-'+await p.evaluate(()=>nebelakten.reading.id):''));await key('KeyE')}
+  else if(s.mode==='journal'){
+   if(s.goal!=='book'){await key('KeyJ');continue}
+   const done=await p.evaluate(()=>{
+    const g=nebelakten,q=(a,b)=>{g.fact(a);g.fact(b)},f=[...document.querySelectorAll('[data-fact]')].map(e=>e.dataset.fact),n=g.s.links.length;
+    for(const a of f)for(const b of f)if(a!==b&&g.s.links.length===n){g.show('journal');g.pin=null;q(a,b)}
+    return g.s.links.length>n;
+   });assert(done,'nothing to connect');
+  }
+  else if(s.mode==='result'){
+   await snap('result');log('finished',JSON.stringify(await p.evaluate(()=>({ending:nebelakten.s.ending,clues:nebelakten.s.clues.length,links:nebelakten.s.links.length,honor:nebelakten.s.honor,seconds:Math.round(nebelakten.s.seconds),falls:nebelakten.s.falls}))));
+   assert.equal(await p.evaluate(()=>nebelakten.s.ending),['c1_drowned','c1_half','c1_good'][finale]);
+   await key('KeyE');assert.equal((await st()).mode,'play');
+   await p.evaluate(()=>nebelakten.save());await p.reload();await p.waitForFunction(()=>document.querySelector('#boot').hidden);await install();
+   await click('continue');assert.equal((await st()).clues,s.clues);log('saved and loaded');break;
+  }
+  else if(s.mode==='play'){
+   if(s.goal==='book'){if(!been.has('j'+s.links)){been.add('j'+s.links);await key('KeyJ');await snap('journal-'+s.links)}else await key('KeyJ');continue}
+   const near=await p.evaluate(()=>tour.walk());
+   if(!been.has('go'+s.goal)){been.add('go'+s.goal);await snap('at-'+s.goal)}
+   const hidden=await p.evaluate(()=>!!nebelakten.stage.point(nebelakten.objective.target).hidden);
+   if(hidden){await key('KeyQ');await p.evaluate(()=>tour.run(.2));if(!quick)await p.evaluate(()=>{nebelakten.stage.vision=1});await snap('sight-'+s.goal)}
+   log(s.goal,await p.evaluate(()=>nebelakten.hud.dataset.near));
+   await key('KeyE');
+  }else throw Error('unexpected '+sig);
+ }
+ assert.deepEqual(errors,[]);log('PASS');
+}catch(e){console.error('ERROR',e.stack.slice(0,900),JSON.stringify(await st().catch(()=>0)));await p.screenshot({path:'qa/play-error.jpg'}).catch(()=>{});process.exitCode=1}
+finally{await b.close()}

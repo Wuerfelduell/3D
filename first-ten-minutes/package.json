@@ -1,0 +1,20 @@
+{
+  "name": "nebelakten-first-ten-minutes",
+  "version": "0.1.0",
+  "description": "The first case of Nebelakten in 3D with real-time fights",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test qa/*.test.mjs",
+    "check": "node qa/play.mjs && node qa/controls.mjs",
+    "import": "node tools/import.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/eb-garamond": "^5.3.1",
+    "esbuild": "^0.25.11",
+    "playwright": "^1.66.1",
+    "three": "^0.180.0"
+  },
+  "private": true
+}

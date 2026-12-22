@@ -1,0 +1,3222 @@
+{
+  "start": {
+    "map": "revier",
+    "spawn": "start",
+    "honor": 15,
+    "quests": [
+      "arrival"
+    ],
+    "hp": 40,
+    "items": {
+      "spazierstock": 1,
+      "verband": 2
+    },
+    "weapon": "spazierstock",
+    "intro_title": "Kettlegate, im Morgengrauen",
+    "intro_fall": "Du bist neu in der Stadt: ein freier Ermittler, den das Polizeirevier Kettlegate anheuert, wenn die Constables nicht weiterwissen. Und in letzter Zeit wissen sie oft nicht weiter.\n\nNoch traut dir hier niemand. Dein Ansehen bei der Polizei entscheidet, welche Akten du lesen darfst und wer mit dir redet. Inspektorin Marlowe hat dich auf Empfehlung eines früheren Kollegen angefordert. Der Rest des Reviers hält dich für einen Scharlatan.\n\nInspektorin Marlowe wartet schon in ihrem Büro hinten rechts. Heute Nacht ist ein Lampenanzünder verschwunden."
+  },
+  "ranks": [
+    {
+      "min": 0,
+      "name": "Zivilist",
+      "text": "Das Revier duldet dich gerade so."
+    },
+    {
+      "min": 20,
+      "name": "Hilfsermittler",
+      "text": "Constables zeigen dir Dienstbücher und Berichte."
+    },
+    {
+      "min": 35,
+      "name": "Ermittler",
+      "text": "Das Archiv öffnet seine Unglücksakten. Zeugen nehmen dich ernst."
+    },
+    {
+      "min": 50,
+      "name": "Vertrauter des Reviers",
+      "text": "Versiegelte Akten, vertrauliche Gespräche mit der Inspektorin. Verdächtige knicken schneller ein."
+    }
+  ],
+  "clues": {
+    "frosted_lamp": {
+      "fact": "lamp_frozen",
+      "source": "Eigene Beobachtung",
+      "name": "Vereiste Laterne",
+      "text": "Die Brückenlaterne ist erloschen. Das Glas ist von innen mit Raureif überzogen, obwohl die Nacht mild ist. Der Docht ist nicht heruntergebrannt."
+    },
+    "greta_frost": {
+      "fact": "lamp_frozen",
+      "source": "Greta",
+      "name": "Greta: Raureif am Glas",
+      "text": "„Heute früh war das Glas der Brückenlaterne weiß wie Raureif. Im Herbst! Ich hab's mit eigenen Augen gesehen.“"
+    },
+    "testimony_humming": {
+      "fact": "lullaby",
+      "source": "Greta",
+      "name": "Greta: Wiegenlied am Kanal",
+      "text": "„Um Mitternacht flackerten alle Laternen, und vom Kanal kam ein Summen. Ein altes Wiegenlied.“"
+    },
+    "kit_heard": {
+      "fact": "lullaby",
+      "source": "Kit",
+      "name": "Kit: Singsang vom Wasser",
+      "text": "„So'n Singsang, ganz leise, vom Wasser her. Mitten in der Nacht. Mir is' richtig kalt geworden.“"
+    },
+    "halloway_lie": {
+      "fact": "quiet_night",
+      "source": "Mr. Halloway",
+      "name": "Halloway: Ruhige Nacht",
+      "text": "„Heute Nacht? Nichts. Ich habe nichts gehört. Gar nichts.“ Er weicht deinem Blick aus."
+    },
+    "wax_seal": {
+      "fact": "seal_at_bridge",
+      "source": "Geistsicht",
+      "name": "Augen-Siegel",
+      "text": "Nur mit der Geistsicht zu erkennen: schwarzes Siegelwachs auf dem Pflaster, eingeprägt ein Auge in einem Kreis. Es brennt kalt in den Fingern."
+    },
+    "chapel_choir": {
+      "fact": "seal_at_bridge",
+      "source": "Greta",
+      "name": "Greta: Das Zeichen des Chors",
+      "text": "„Das Auge? Damit haben die Damen vom Chor von St. Ebba ihre Briefe gesiegelt. Die Chorleiterin hieß Miriam Vey.“"
+    },
+    "pawn_ledger": {
+      "fact": "vey_key",
+      "source": "Pfandbuch",
+      "name": "Eintrag im Pfandbuch",
+      "text": "Elias Thorne verpfändete gestern einen silbernen Laternenschlüssel. Am selben Abend gekauft von: „M. Vey“."
+    },
+    "greta_grey_woman": {
+      "fact": "vey_key",
+      "source": "Greta",
+      "name": "Greta: Die Frau im grauen Mantel",
+      "text": "„Gestern Abend fragte eine Frau im grauen Mantel nach Elias. Ob er den alten Silberschlüssel noch hat. Sie nannte sich Vey.“"
+    },
+    "lamp_logbook": {
+      "fact": "vey_key",
+      "source": "Elias' Dienstbuch",
+      "name": "Elias' Dienstbuch",
+      "text": "Letzter Eintrag in Elias' Handschrift: „Die Frau im grauen Mantel war wieder da. Will den Schlüssel. Sagt, die Laternen gehörten ihr.“"
+    },
+    "dropped_pole": {
+      "fact": "pole_climb",
+      "source": "Eigene Beobachtung",
+      "name": "Verbogene Anzünderstange",
+      "text": "Elias' Anzünderstange liegt am Südufer, der Messinghaken ist verbogen und bis zum Griff nass."
+    },
+    "wall_scratches": {
+      "fact": "pole_climb",
+      "source": "Eigene Beobachtung",
+      "name": "Kratzspuren am Geländer",
+      "text": "Frische Kratzspuren an der Ufermauer unter dem Geländer. Jemand hat sich hier mit bloßen Händen aus dem Wasser gezogen."
+    },
+    "kit_saw": {
+      "fact": "pole_climb",
+      "source": "Kit",
+      "name": "Kit: Ein nasser Mann",
+      "text": "„Hab 'nen Mann gesehen, klatschnass, der is' an der Mauer hochgekrabbelt. Dann is' er Richtung Pfandhaus gehumpelt.“"
+    },
+    "footprints": {
+      "fact": "to_pawnshop",
+      "source": "Geistsicht",
+      "name": "Nasse Fußspuren",
+      "text": "In der Geistsicht leuchten nackte, nasse Fußabdrücke. Sie führen von der Brücke zur Tür des Pfandhauses."
+    },
+    "wet_coat": {
+      "fact": "to_pawnshop",
+      "source": "Eigene Beobachtung",
+      "name": "Tropfnasser Mantel",
+      "text": "Am Gitter neben der Pfandhaustür hängt ein Lampenanzündermantel mit Messingknöpfen. Er ist noch tropfnass."
+    },
+    "price_drunk": {
+      "fact": "drunk",
+      "source": "Constable Price",
+      "name": "Price: Betrunken in den Kanal",
+      "text": "„Elias Thorne war ein Säufer, das weiß jeder. Gin und Kanal, Fall erledigt.“"
+    },
+    "gin_bottle": {
+      "fact": "old_bottle",
+      "source": "Eigene Beobachtung",
+      "name": "Verstaubte Ginflasche",
+      "text": "Eine leere Ginflasche, dick mit Staub bedeckt. Sie liegt hier seit Tagen und hat mit letzter Nacht nichts zu tun."
+    },
+    "greta_sober": {
+      "fact": "elias_sober",
+      "source": "Greta",
+      "name": "Greta: Elias trinkt nicht",
+      "text": "„Elias und Gin? Unsinn. Der hat seit seiner Hochzeit keinen Tropfen angerührt.“"
+    },
+    "elias_hidden": {
+      "fact": "elias_in_cellar",
+      "source": "Mr. Halloway",
+      "name": "Halloway: Elias im Keller",
+      "text": "„Er ist unten im Keller. Halb erfroren, redet immer wieder von einem Lied. Ich wollte nicht, dass sie ihn findet.“"
+    },
+    "kit_coins": {
+      "fact": "kit_thief",
+      "source": "Eigene Beobachtung",
+      "name": "Verstreute Münzen",
+      "text": "Kupfermünzen, eine kleine Spur Richtung Osten. Daneben ein Fetzen von einem viel zu großen Mantel."
+    },
+    "greta_boy": {
+      "fact": "kit_thief",
+      "source": "Greta",
+      "name": "Greta: Der Junge im großen Mantel",
+      "text": "„Ein Bengel in einem viel zu großen Mantel. Kit heißt der, treibt sich immer am Ostende rum.“"
+    }
+  },
+  "facts": {
+    "lamp_frozen": {
+      "case": "case_01",
+      "text": "Die Brückenlaterne wurde von etwas Kaltem ausgelöscht."
+    },
+    "lullaby": {
+      "case": "case_01",
+      "text": "Um Mitternacht erklang vom Kanal ein Wiegenlied."
+    },
+    "quiet_night": {
+      "case": "case_01",
+      "text": "Es war eine ruhige Nacht. Niemand hat etwas gehört.",
+      "refuted_if_likely": [
+        "lullaby"
+      ]
+    },
+    "seal_at_bridge": {
+      "case": "case_01",
+      "text": "An der Brücke wurde mit dem Augen-Siegel des Chors von St. Ebba gesiegelt."
+    },
+    "vey_key": {
+      "case": "case_01",
+      "text": "Eine Frau namens Vey war hinter Elias' silbernem Laternenschlüssel her."
+    },
+    "pole_climb": {
+      "case": "case_01",
+      "text": "Elias hat sich aus dem Kanal gezogen."
+    },
+    "to_pawnshop": {
+      "case": "case_01",
+      "text": "Elias ist nach dem Sturz zum Pfandhaus gegangen."
+    },
+    "drunk": {
+      "case": "case_01",
+      "text": "Elias war betrunken und ist in den Kanal gefallen.",
+      "refuted_by": [
+        "gin_bottle",
+        "greta_sober"
+      ]
+    },
+    "old_bottle": {
+      "case": "case_01",
+      "text": "Die Ginflasche an der Straße liegt seit Tagen dort."
+    },
+    "elias_sober": {
+      "case": "case_01",
+      "text": "Elias rührt seit Jahren keinen Alkohol an."
+    },
+    "elias_in_cellar": {
+      "case": "case_01",
+      "text": "Elias versteckt sich im Keller des Pfandhauses."
+    },
+    "kit_thief": {
+      "case": "side",
+      "text": "Der Straßenjunge Kit hat Gretas Kasse gestohlen."
+    }
+  },
+  "deductions": [
+    {
+      "id": "unnatural_cold",
+      "case": "case_01",
+      "pairs": [
+        [
+          "lamp_frozen",
+          "lullaby"
+        ]
+      ],
+      "name": "Kein Unfall",
+      "text": "Das Lied und der Frost gehören zusammen. Etwas hat das Licht der Laterne verschlungen. Das war ein Ritual."
+    },
+    {
+      "id": "vey_sigil",
+      "case": "case_01",
+      "pairs": [
+        [
+          "seal_at_bridge",
+          "vey_key"
+        ]
+      ],
+      "name": "Die Spur führt zu M. Vey",
+      "text": "Das Siegel des Chors an der Brücke und die Frau, die Elias' Schlüssel wollte: Miriam Vey stand letzte Nacht an der Brücke."
+    },
+    {
+      "id": "elias_alive",
+      "case": "case_01",
+      "pairs": [
+        [
+          "pole_climb",
+          "to_pawnshop"
+        ]
+      ],
+      "name": "Elias ist nicht ertrunken",
+      "text": "Elias hat sich aus dem Wasser gezogen und ist zum Pfandhaus gelaufen."
+    }
+  ],
+  "endings": {
+    "c1_good": {
+      "case": "case_01",
+      "title": "Fall gelöst",
+      "honor": 20,
+      "sets_flags": [
+        "case_01_closed",
+        "elias_rescued"
+      ],
+      "complete_quests": [
+        "case_01"
+      ],
+      "start_quests": [
+        "report_01"
+      ],
+      "text": "Im Keller des Pfandhauses finden sie Elias Thorne: zitternd, aber am Leben. Von Miriam Vey fehlt jede Spur. Ins Revier will Elias erst nicht. Halloway ist sein ältester Freund, und auf der Wache hatte Elias am Morgen dasselbe Auge im Kreis gesehen wie an der Brücke, mit Kreide auf einen Aktendeckel gemalt. Erst als Price ihm ein Bett im Hinterzimmer verspricht, das sonst niemand betritt, geht er mit.\n\nPrice brummt etwas, das fast wie ein Lob klingt. Inspektorin Marlowe wird von dir hören wollen."
+    },
+    "c1_half": {
+      "case": "case_01",
+      "title": "Halb richtig",
+      "honor": 5,
+      "sets_flags": [
+        "case_01_closed",
+        "elias_dead"
+      ],
+      "complete_quests": [
+        "case_01"
+      ],
+      "start_quests": [
+        "report_01"
+      ],
+      "text": "Price notiert den Namen Vey. Drei Tage später findet man Elias im Keller des Pfandhauses. Erfroren, lange vor dem ersten Frost.\n\nHättest du genauer hingesehen, wäre er vielleicht noch am Leben."
+    },
+    "c1_drowned": {
+      "case": "case_01",
+      "title": "Akte geschlossen",
+      "honor": -10,
+      "sets_flags": [
+        "case_01_closed",
+        "elias_dead",
+        "c1_wrong"
+      ],
+      "complete_quests": [
+        "case_01"
+      ],
+      "start_quests": [
+        "report_01"
+      ],
+      "text": "Die Akte Elias Thorne wird geschlossen: Unfall unter Alkoholeinfluss. Du hast der Polizei ihre eigene falsche Geschichte geglaubt.\n\nIn der nächsten Nacht erlischt in Ashgrove Lane die zweite Laterne."
+    }
+  },
+  "quests": {
+    "arrival": {
+      "title": "Erster Tag im Revier",
+      "kind": "main",
+      "case": "case_01",
+      "summary": "Melde dich bei Inspektorin Marlowe.",
+      "steps": [
+        {
+          "text": "Sprich mit Inspektorin Marlowe (Büro hinten rechts)",
+          "done": {
+            "requires_flags": [
+              "briefed_01"
+            ]
+          }
+        }
+      ]
+    },
+    "case_01": {
+      "title": "Fall 1: Die erloschene Laterne",
+      "kind": "main",
+      "case": "case_01",
+      "summary": "Der Lampenanzünder Elias Thorne ist in Ashgrove Lane verschwunden. Nur seine Laterne an der Brücke brennt nicht mehr.",
+      "steps": [
+        {
+          "text": "Reise nach Ashgrove Lane (Ausgang des Reviers) und untersuche die erloschene Laterne",
+          "done": {
+            "requires_clues": [
+              "frosted_lamp"
+            ]
+          }
+        },
+        {
+          "text": "Finde heraus, ob es ein Unfall war",
+          "done": {
+            "requires_conclusions": [
+              "unnatural_cold"
+            ]
+          }
+        },
+        {
+          "text": "Finde heraus, wer dahintersteckt",
+          "done": {
+            "requires_conclusions": [
+              "vey_sigil"
+            ]
+          }
+        },
+        {
+          "text": "Finde heraus, ob Elias noch lebt",
+          "done": {
+            "requires_conclusions": [
+              "elias_alive"
+            ]
+          }
+        },
+        {
+          "text": "Sichere die Schlussfolgerungen mit je zwei Quellen ab",
+          "done": {
+            "requires_certain": [
+              "unnatural_cold",
+              "vey_sigil",
+              "elias_alive"
+            ]
+          }
+        },
+        {
+          "text": "Nenne Constable Price deine Lösung",
+          "done": {
+            "requires_flags": [
+              "case_01_closed"
+            ]
+          }
+        }
+      ]
+    },
+    "fog_hound": {
+      "title": "Das Heulen am Kanal",
+      "kind": "side",
+      "case": "side",
+      "summary": "Greta hört nachts ein Heulen aus dem Nebel am Kanal. Etwas hat den Hund des Bäckers geholt.",
+      "steps": [
+        {
+          "text": "Frag in Ashgrove herum, was im Nebel lauert (optional: Kit)",
+          "done": {
+            "requires_flags": [
+              "hound_lore"
+            ]
+          }
+        },
+        {
+          "text": "Stell dich dem Ding am Ostende des Kanals",
+          "done": {
+            "requires_flags": [
+              "hound_defeated"
+            ]
+          }
+        }
+      ],
+      "reward": {
+        "honor": 5,
+        "honor_reason": "Den Nebelhund vertrieben",
+        "gives_items": {
+          "bannsalz": 1
+        }
+      }
+    },
+    "pickpocket": {
+      "title": "Der Taschendieb von Ashgrove",
+      "kind": "side",
+      "case": "side",
+      "summary": "Jemand hat Gretas Kasse gestohlen.",
+      "steps": [
+        {
+          "text": "Finde heraus, wer der Dieb ist",
+          "done": {
+            "requires_likely": [
+              "kit_thief"
+            ]
+          }
+        },
+        {
+          "text": "Stell den Dieb zur Rede",
+          "done": {
+            "requires_flags": [
+              "kit_resolved"
+            ]
+          }
+        }
+      ]
+    },
+    "report_01": {
+      "title": "Bericht an Marlowe",
+      "kind": "main",
+      "case": "case_01",
+      "summary": "Fall 1 ist abgeschlossen. Die Inspektorin erwartet deinen Bericht.",
+      "steps": [
+        {
+          "text": "Berichte Inspektorin Marlowe im Revier",
+          "done": {
+            "requires_flags": [
+              "reported_01"
+            ]
+          }
+        }
+      ]
+    },
+    "case_02": {
+      "title": "Fall 2: Asche von St. Ebba",
+      "kind": "main",
+      "case": "case_02",
+      "summary": "Die vierzehnjährige Hester Marsh ist verschwunden. Am selben Morgen fand man auf dem Friedhof von St. Ebba ein geöffnetes Kindergrab.",
+      "steps": [
+        {
+          "text": "Reise zur Ruine von St. Ebba",
+          "done": {
+            "requires_any_clues": [
+              "open_grave",
+              "hester_diary",
+              "anselm_grave"
+            ]
+          }
+        },
+        {
+          "text": "Finde heraus, wer das Grab geöffnet hat und warum",
+          "done": {
+            "requires_conclusions": [
+              "grave_for_vey"
+            ]
+          }
+        },
+        {
+          "text": "Finde heraus, was Hester in jener Nacht tat",
+          "done": {
+            "requires_conclusions": [
+              "lured_by_vey"
+            ]
+          }
+        },
+        {
+          "text": "Besiege, was Hester in der Krypta bewacht",
+          "done": {
+            "requires_flags": [
+              "warden_defeated"
+            ]
+          }
+        },
+        {
+          "text": "Finde Hester",
+          "done": {
+            "requires_flags": [
+              "hester_found"
+            ]
+          }
+        },
+        {
+          "text": "Sichere die Schlussfolgerungen mit je zwei Quellen ab",
+          "done": {
+            "requires_certain": [
+              "grave_for_vey",
+              "lured_by_vey"
+            ]
+          }
+        },
+        {
+          "text": "Optional: Verstehe, was Vey wirklich will (Archiv, Inspektorin)",
+          "done": {
+            "requires_certain": [
+              "vey_motive"
+            ]
+          }
+        },
+        {
+          "text": "Berichte Inspektorin Marlowe",
+          "done": {
+            "requires_flags": [
+              "case_02_closed"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "encounters": {
+    "holt_training": {
+      "name": "Sergeant Holt",
+      "sprite": "npc:holt",
+      "practice": true,
+      "training": true,
+      "fleeable": false,
+      "hp": 60,
+      "intro": "Holt stellt sich auf die Matte im Hinterhof. „Ich sag dir jeden Schritt an. Oben steht, was als Nächstes kommt. Keine Sorge: Hier geht keiner zu Boden, bevor ich es will.“",
+      "attacks": [
+        {
+          "name": "Gerader Stoß",
+          "damage": 5,
+          "hits": [
+            900
+          ]
+        },
+        {
+          "name": "Doppelschlag",
+          "damage": 4,
+          "hits": [
+            800,
+            1250
+          ]
+        },
+        {
+          "name": "Finte",
+          "damage": 6,
+          "hits": [
+            1500
+          ]
+        }
+      ],
+      "on_win": {
+        "sets_flags": [
+          "training_done"
+        ]
+      },
+      "win_text": "Holt landet auf dem Hosenboden und lacht. „Na also. Jetzt weißt du, wie es geht. Komm, ich erzähl dir noch was.“"
+    },
+    "fog_hound": {
+      "name": "Nebelhund",
+      "sprite": "hound",
+      "occult": true,
+      "fleeable": true,
+      "hp": 34,
+      "intro": "Aus dem Nebel am Kanal schält sich etwas mit zu vielen Zähnen. Seine Augen glühen grün wie Veys Siegel.",
+      "attacks": [
+        {
+          "name": "Sprung",
+          "damage": 6,
+          "hits": [
+            1000
+          ]
+        },
+        {
+          "name": "Schnappen",
+          "damage": 4,
+          "hits": [
+            650,
+            950,
+            1250
+          ]
+        },
+        {
+          "name": "Lauern ... Biss",
+          "damage": 9,
+          "hits": [
+            1800
+          ]
+        }
+      ],
+      "weak_if": {
+        "requires_flags": [
+          "hound_lore"
+        ]
+      },
+      "weak_text": "Kit hat dir verraten, dass Licht den Hund blendet. Er weicht vor deiner Laterne zurück.",
+      "on_win": {
+        "sets_flags": [
+          "hound_defeated"
+        ],
+        "complete_quests": [
+          "fog_hound"
+        ]
+      },
+      "on_lose": {},
+      "lose_text": "Du wachst auf dem Pflaster auf. Der Hund ist fort, deine Rippen schmerzen. Greta hat dir einen Schal unter den Kopf geschoben.",
+      "win_text": "Der Hund zerfällt zu Nebel, der über das Geländer in den Kanal rinnt. Zurück bleibt ein Halsband mit einem eingebrannten Auge im Kreis."
+    }
+  },
+  "items": {
+    "spazierstock": {
+      "weight": 2,
+      "name": "Eichenstock",
+      "kind": "weapon",
+      "atk": 4,
+      "desc": "Dein alter Spazierstock mit Messingknauf. Besser als nichts."
+    },
+    "verband": {
+      "name": "Verband",
+      "kind": "consumable",
+      "heal": 12,
+      "desc": "Leinen und Jod. Stellt 12 Leben wieder her."
+    },
+    "tonikum": {
+      "name": "Fenwicks Tonikum",
+      "kind": "consumable",
+      "heal": 25,
+      "desc": "Bitter, braun, wirkt. Stellt 25 Leben wieder her."
+    },
+    "bannsalz": {
+      "name": "Bannsalz",
+      "kind": "consumable",
+      "combat_only": true,
+      "damage": 8,
+      "desc": "Geweihtes Salz in einem Papierbeutel. Im Kampf geworfen: 8 Schaden, doppelt gegen Okkultes."
+    }
+  },
+  "maps": {
+    "revier": {
+      "id": "revier",
+      "name": "Polizeirevier Kettlegate",
+      "ambient": {
+        "night": 0.6,
+        "fog": 0
+      },
+      "rows": [
+        "IIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIEEIIIIIIIIIIIIIIII",
+        "IBBBBBwwwwwwwwwwwwwwwwwBBBBwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwTTTwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwTTwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IIIIIIIIwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwHwwwwwwwwwwwwTTTTTwwwwI",
+        "IwwwwwwHwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwHwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwHwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwHwwwwwwwwwwwwwwwwwwwwwI",
+        "IIIIIIIIIIIIIIEEIIIIIIIIIIIIII"
+      ],
+      "lights": [
+        {
+          "tile": [
+            8,
+            3
+          ],
+          "radius": 70,
+          "intensity": 1,
+          "color": "#ffb060",
+          "glow": 0.28,
+          "flicker": 0.08
+        },
+        {
+          "tile": [
+            10,
+            3
+          ],
+          "radius": 70,
+          "intensity": 1,
+          "color": "#ffb060",
+          "glow": 0.28,
+          "flicker": 0.08
+        },
+        {
+          "tile": [
+            3,
+            6
+          ],
+          "radius": 70,
+          "intensity": 1,
+          "color": "#ffb060",
+          "glow": 0.28,
+          "flicker": 0.08
+        },
+        {
+          "tile": [
+            27,
+            6
+          ],
+          "radius": 70,
+          "intensity": 1,
+          "color": "#ffb060",
+          "glow": 0.28,
+          "flicker": 0.08
+        },
+        {
+          "tile": [
+            13,
+            12
+          ],
+          "radius": 70,
+          "intensity": 1,
+          "color": "#ffb060",
+          "glow": 0.28,
+          "flicker": 0.08
+        },
+        {
+          "tile": [
+            26,
+            13
+          ],
+          "radius": 70,
+          "intensity": 1,
+          "color": "#ffb060",
+          "glow": 0.28,
+          "flicker": 0.08
+        }
+      ],
+      "spawns": {
+        "default": [
+          14,
+          13
+        ],
+        "start": [
+          16,
+          6
+        ]
+      },
+      "interactables": [
+        {
+          "id": "exit",
+          "kind": "travel",
+          "tile": [
+            14,
+            14
+          ],
+          "prompt": "Revier verlassen (Stadtkarte)",
+          "marker": false,
+          "reach": 26
+        },
+        {
+          "id": "rules",
+          "kind": "read",
+          "tile": [
+            24,
+            2
+          ],
+          "prompt": "Dienstvorschriften lesen",
+          "marker": false,
+          "title": "Dienstvorschriften des Reviers Kettlegate",
+          "text": "§ 3: Ansehen erwirbt sich, wer Fälle sauber löst, Gauner stellt und dem Revier keine Schande macht. Wer Unschuldige beschuldigt, verliert es.\n\n§ 7: Zeugen lügen. Constables irren. Eine Aussage ist eine Vermutung, bis eine zweite, unabhängige Quelle sie stützt.\n\n§ 12: Das Archiv öffnet sich nach Rang. Ermittler (35) erhalten Einsicht in Unglücksakten, Vertraute des Reviers (50) auch in die versiegelten Schränke."
+        },
+        {
+          "id": "medkit",
+          "kind": "read",
+          "tile": [
+            28,
+            10
+          ],
+          "sprite": "medkit",
+          "prompt": "Verbandskasten öffnen",
+          "title": "Verbandskasten",
+          "text": "Ein Blechkasten mit rotem Kreuz. Zwei saubere Verbände liegen obenauf. Niemand wird sie vermissen.",
+          "done_flag": "took_medkit",
+          "effects": {
+            "gives_items": {
+              "verband": 2
+            }
+          },
+          "lock": {
+            "hide_if_flags": [
+              "took_medkit"
+            ],
+            "text": "Der Kasten ist leer. Holt wird ihn irgendwann auffüllen.",
+            "footer": ""
+          }
+        },
+        {
+          "id": "cot",
+          "kind": "rest",
+          "tile": [
+            27,
+            7
+          ],
+          "sprite": "cot",
+          "prompt": "Auf der Pritsche ausruhen",
+          "marker": false,
+          "title": "Pritsche im Wachraum",
+          "text": "Du legst dich eine Stunde hin. Durch die Wand hörst du Holt schnarchen. Als du aufstehst, schmerzt nichts mehr."
+        }
+      ],
+      "decor": [
+        {
+          "sprite": "h_fundbuero_shelves",
+          "tile": [
+            9,
+            11
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "h_fundbuero_counter",
+          "tile": [
+            11,
+            13
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "h_fundbuero_evidence_bag",
+          "tile": [
+            8,
+            13
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "h_fundbuero_cursed_box",
+          "tile": [
+            9,
+            13
+          ],
+          "offset": [
+            4,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "b_revier_aktenschrank",
+          "tile": [
+            7,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            16,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_revier_pinnwand",
+          "tile": [
+            9,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_revier_steckbriefe",
+          "tile": [
+            16,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_revier_garderobe",
+          "tile": [
+            19,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            16,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_revier_uhr",
+          "tile": [
+            2,
+            10
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "b_revier_waffenschrank",
+          "tile": [
+            4,
+            10
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            16,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_revier_telefontisch",
+          "tile": [
+            27,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            16,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_archiv_regal_a",
+          "tile": [
+            10,
+            6
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            16,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_archiv_regal_b",
+          "tile": [
+            19,
+            7
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            16,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_archiv_leiter",
+          "tile": [
+            9,
+            9
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            16,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_revier_tresen",
+          "tile": [
+            26,
+            10
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_revier_schreibtisch",
+          "tile": [
+            21,
+            13
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_archiv_akte",
+          "tile": [
+            21,
+            7
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "i2_revier_pult",
+          "tile": [
+            16,
+            9
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "bw": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "i2_revier_wartebank",
+          "tile": [
+            14,
+            10
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "bw": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "i2_revier_asservatenschrank",
+          "tile": [
+            11,
+            2
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "bw": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "i2_revier_aktenschrank",
+          "tile": [
+            14,
+            2
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "bw": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "i2_hund",
+          "tile": [
+            12,
+            9
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "bw": true
+        }
+      ],
+      "npcs": [
+        {
+          "id": "marlowe",
+          "tile": [
+            21,
+            3
+          ],
+          "facing": "down",
+          "reach": 36
+        },
+        {
+          "id": "pimm",
+          "tile": [
+            6,
+            4
+          ],
+          "facing": "down"
+        },
+        {
+          "id": "holt",
+          "tile": [
+            22,
+            9
+          ],
+          "facing": "down",
+          "reach": 36,
+          "visible_if": {
+            "hide_if_flags": [
+              "holt_suspended"
+            ]
+          }
+        },
+        {
+          "id": "rook",
+          "tile": [
+            17,
+            12
+          ],
+          "facing": "left",
+          "visible_if": {
+            "hide_if_flags": [
+              "case_03_raid",
+              "case_03_closed"
+            ]
+          }
+        },
+        {
+          "id": "barnaby",
+          "tile": [
+            6,
+            12
+          ],
+          "facing": "right",
+          "reach": 36,
+          "visible_if": {
+            "hide_if_flags": [
+              "barnaby_free"
+            ]
+          }
+        }
+      ]
+    },
+    "ashgrove": {
+      "id": "ashgrove",
+      "name": "Ashgrove Lane",
+      "facade": "putz",
+      "ambient": {
+        "night": 0.88,
+        "fog": 0.4
+      },
+      "rows": [
+        "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+        "#WW##WW###WW##WW####WW####WW###WW##WW####WW###WW##WWWW##WW###WW#",
+        "##D#######D####D########D########D#########D#######D########D###",
+        ",,,,L,,,,,,,,,L,,,,,,,,,,,,,,,L,,,,,,,,,,,,,,,L,,,,,,,,,,,L,,,,,",
+        "................................................................",
+        "................................................................",
+        "................................................................",
+        ",,,,,,,,,,,,,,,,,,,,,,X,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+        "ffffffffffffffffff,,,,ffffffffffffffffffffffffffffffff,,,,ffffff",
+        "~~~~~~~~~~~~~~~~~~====~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~====~~~~~~",
+        "~~~~~~~~~~~~~~~~~~====~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~====~~~~~~",
+        "~~~~~~~~~~~~~~~~~~====~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~====~~~~~~",
+        "ffffffffffffffffff,,,,ffffffffffffffffffffffffffffffff,,,,ffffff",
+        ",,,,,,,,L,,,,,,,,,,,,,,,,,,,L,,,,,,,,,,,,,,,,,,,L,,,,,,,,,,,,,,,",
+        "................................................................",
+        "................................................................",
+        ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,L,,,,,,,,,,,,,,,,,,,,,,,,,,",
+        "####D#########D#######D#######D###########,,,#######D###########",
+        "##WW###WW###WW####WW####WW#####WW###WW###W,,,W##WW#####WW###WW##",
+        "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR,,,RRRRRRRRRRRRRRRRRRR",
+        "RRRRRRRRRRRRRRRRRRRRRRRR#...............L......................#",
+        "RRRRRRRRRRRRRRRRRRRRRRRR#.gggg...CC...............VV..ggYgg....#",
+        "RRRRRRRRRRRRRRRRRRRRRRRR#.gYgg...C....................ggggg....#",
+        "RRRRRRRRRRRRRRRRRRRRRRRR#.gggg.................................#",
+        "RRRRRRRRRRRRRRRRRRRRRRRR#.....L.................L.........CCV..#",
+        "RRRRRRRRRRRRRRRRRRRRRRRR#.............V........................#",
+        "RRRRRRRRRRRRRRRRRRRRRRRR#......................................#",
+        "RRRRRRRRRRRRRRRRRRRRRRRR########################################"
+      ],
+      "spawns": {
+        "default": [
+          1,
+          5
+        ],
+        "tavern": [
+          51,
+          3
+        ],
+        "yard": [
+          43,
+          21
+        ],
+        "vey": [
+          33,
+          3
+        ],
+        "waisenhaus": [
+          22,
+          16
+        ]
+      },
+      "interactables": [
+        {
+          "id": "exit",
+          "kind": "travel",
+          "tile": [
+            0,
+            5
+          ],
+          "prompt": "Stadtkarte öffnen",
+          "marker": false,
+          "reach": 20
+        },
+        {
+          "id": "lamp_bridge",
+          "clue": "frosted_lamp",
+          "tile": [
+            22,
+            7
+          ],
+          "prompt": "Laterne untersuchen",
+          "marker": false
+        },
+        {
+          "id": "pole",
+          "clue": "dropped_pole",
+          "tile": [
+            25,
+            13
+          ],
+          "prompt": "Stange untersuchen",
+          "sprite": "anzuenderstange"
+        },
+        {
+          "id": "scratches",
+          "clue": "wall_scratches",
+          "tile": [
+            17,
+            12
+          ],
+          "prompt": "Geländer untersuchen",
+          "sprite": "scratches"
+        },
+        {
+          "id": "bottle",
+          "clue": "gin_bottle",
+          "tile": [
+            33,
+            5
+          ],
+          "prompt": "Flasche untersuchen",
+          "sprite": "bottle"
+        },
+        {
+          "id": "seal",
+          "clue": "wax_seal",
+          "tile": [
+            20,
+            6
+          ],
+          "prompt": "Siegel untersuchen",
+          "sprite": "seal",
+          "hidden": true
+        },
+        {
+          "id": "prints",
+          "clue": "footprints",
+          "tile": [
+            21,
+            15
+          ],
+          "prompt": "Spuren untersuchen",
+          "sprite": "footprint",
+          "hidden": true
+        },
+        {
+          "id": "coat",
+          "clue": "wet_coat",
+          "tile": [
+            21,
+            17
+          ],
+          "prompt": "Mantel untersuchen",
+          "sprite": "coat"
+        },
+        {
+          "id": "coins",
+          "clue": "kit_coins",
+          "tile": [
+            13,
+            6
+          ],
+          "prompt": "Münzen untersuchen",
+          "sprite": "coins",
+          "visible_if": {
+            "requires_quests_active": [
+              "pickpocket"
+            ]
+          }
+        },
+        {
+          "id": "hound",
+          "kind": "combat",
+          "encounter": "fog_hound",
+          "tile": [
+            61,
+            6
+          ],
+          "sprite": "hound",
+          "sprite_scale": 0.5,
+          "marker": false,
+          "solid": [
+            20,
+            10
+          ],
+          "prompt": "Dem Nebelhund entgegentreten",
+          "visible_if": {
+            "requires_quests_active": [
+              "fog_hound"
+            ],
+            "hide_if_flags": [
+              "hound_defeated"
+            ]
+          }
+        }
+      ],
+      "decor": [
+        {
+          "sprite": "footprint",
+          "tile": [
+            20,
+            12
+          ],
+          "hidden": true
+        },
+        {
+          "sprite": "footprint",
+          "tile": [
+            20,
+            13
+          ],
+          "hidden": true
+        },
+        {
+          "sprite": "footprint",
+          "tile": [
+            21,
+            14
+          ],
+          "hidden": true
+        },
+        {
+          "sprite": "footprint",
+          "tile": [
+            22,
+            16
+          ],
+          "hidden": true
+        },
+        {
+          "sprite": "d_shop_zeitung",
+          "tile": [
+            6,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 40
+        },
+        {
+          "sprite": "d_shop_bestatter",
+          "tile": [
+            28,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 40
+        },
+        {
+          "sprite": "d_shop_buchladen",
+          "tile": [
+            38,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 40
+        },
+        {
+          "sprite": "d_shop_kneipe",
+          "tile": [
+            56,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 40
+        },
+        {
+          "sprite": "d_strassenmoebel_police_box",
+          "tile": [
+            12,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            12,
+            6,
+            0,
+            -3
+          ]
+        },
+        {
+          "sprite": "d_bruecken_rowboat",
+          "tile": [
+            30,
+            10
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "d_bruecken_narrowboat",
+          "tile": [
+            44,
+            10
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "d_bruecken_culvert",
+          "tile": [
+            8,
+            8
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "d_strassenmoebel_sandwich_board",
+          "tile": [
+            26,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "d_elend_props_laundry",
+          "tile": [
+            38,
+            21
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "d_elend_props_water_pump",
+          "tile": [
+            46,
+            22
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            10,
+            6,
+            0,
+            -3
+          ]
+        },
+        {
+          "sprite": "d_elend_props_junk",
+          "tile": [
+            30,
+            26
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 5
+        },
+        {
+          "sprite": "d_wohnung_coal_scuttle",
+          "tile": [
+            27,
+            21
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        }
+      ],
+      "npcs": [
+        {
+          "id": "greta",
+          "tile": [
+            10,
+            5
+          ],
+          "facing": "down",
+          "visible_if": {
+            "hide_if_flags": [
+              "greta_stall_open"
+            ]
+          }
+        },
+        {
+          "id": "halloway",
+          "tile": [
+            24,
+            16
+          ],
+          "facing": "left"
+        },
+        {
+          "id": "price",
+          "tile": [
+            4,
+            14
+          ],
+          "facing": "right"
+        },
+        {
+          "id": "kit",
+          "tile": [
+            37,
+            14
+          ],
+          "facing": "left",
+          "visible_if": {
+            "requires_quests_active": [
+              "pickpocket"
+            ],
+            "hide_if_flags": [
+              "kit_resolved"
+            ]
+          }
+        },
+        {
+          "id": "pip",
+          "tile": [
+            28,
+            5
+          ],
+          "facing": "down"
+        }
+      ]
+    }
+  },
+  "np": {
+    "marlowe": {
+      "name": "Inspektorin Marlowe",
+      "role": "Leiterin des Reviers",
+      "dialogue": "marlowe",
+      "palette": {
+        "coat": "#3a3248",
+        "hat": "#241f2c",
+        "skin": "#e8c4a0",
+        "hair": "#8a8a90",
+        "legs": "#241f2c"
+      }
+    },
+    "pimm": {
+      "name": "Miss Pimm",
+      "role": "Archivarin",
+      "dialogue": "pimm",
+      "palette": {
+        "coat": "#5a5a4a",
+        "hat": "#3a3a30",
+        "skin": "#e0bc98",
+        "hair": "#a0603a",
+        "legs": "#3a3a30"
+      }
+    },
+    "holt": {
+      "name": "Sergeant Holt",
+      "role": "Wachhabender",
+      "dialogue": "holt",
+      "palette": {
+        "coat": "#2c3550",
+        "hat": "#1f2538",
+        "skin": "#c89a74",
+        "hair": "#2a1e16",
+        "legs": "#1f2538"
+      }
+    },
+    "rook": {
+      "name": "Constable Rook",
+      "role": "junger Constable",
+      "dialogue": "rook",
+      "palette": {
+        "coat": "#34405a",
+        "hat": "#222a3e",
+        "skin": "#f0d0b0",
+        "hair": "#c8a060",
+        "legs": "#222a3e"
+      }
+    },
+    "barnaby": {
+      "name": "Barnaby",
+      "role": "Häftling",
+      "dialogue": "barnaby",
+      "palette": {
+        "coat": "#5a4e3e",
+        "hat": "#3a3228",
+        "skin": "#c8a080",
+        "hair": "#7a7a70",
+        "legs": "#3a3228"
+      }
+    },
+    "greta": {
+      "name": "Greta",
+      "role": "Blumenverkäuferin",
+      "dialogue": "greta",
+      "palette": {
+        "coat": "#6e4a5c",
+        "hat": "#3d2f3a",
+        "skin": "#d9b38c",
+        "hair": "#8a5a3a",
+        "legs": "#3a3040"
+      }
+    },
+    "pip": {
+      "name": "Pip",
+      "role": "Zeitungsjunge",
+      "dialogue": "pip",
+      "palette": {
+        "coat": "#5a4a3a",
+        "hat": "#3a3028",
+        "skin": "#f0c8a0",
+        "hair": "#a06030",
+        "legs": "#3a3028"
+      }
+    },
+    "kit": {
+      "name": "Kit",
+      "role": "Straßenjunge",
+      "dialogue": "kit",
+      "palette": {
+        "coat": "#6a5038",
+        "hat": "#3a2e22",
+        "skin": "#e0b894",
+        "hair": "#5a3a22",
+        "legs": "#3a3228"
+      }
+    },
+    "halloway": {
+      "name": "Mr. Halloway",
+      "role": "Pfandleiher",
+      "dialogue": "halloway",
+      "palette": {
+        "coat": "#4a5040",
+        "hat": "#2a2a26",
+        "skin": "#c9a07a",
+        "hair": "#6b6b6b",
+        "legs": "#2e2e2a"
+      }
+    },
+    "price": {
+      "name": "Constable Price",
+      "role": "Streifenpolizist",
+      "dialogue": "price",
+      "palette": {
+        "coat": "#2c3550",
+        "hat": "#1f2538",
+        "skin": "#e0b894",
+        "hair": "#4a3426",
+        "legs": "#1f2538"
+      }
+    }
+  },
+  "dialogues": {
+    "marlowe": {
+      "start": [
+        {
+          "node": "brief_01",
+          "hide_if_flags": [
+            "briefed_01"
+          ]
+        },
+        {
+          "node": "report_good",
+          "requires_flags": [
+            "case_01_closed",
+            "elias_rescued"
+          ],
+          "hide_if_flags": [
+            "reported_01"
+          ]
+        },
+        {
+          "node": "report_bad",
+          "requires_flags": [
+            "case_01_closed"
+          ],
+          "hide_if_flags": [
+            "reported_01"
+          ]
+        },
+        {
+          "node": "hub"
+        }
+      ],
+      "nodes": {
+        "brief_01": {
+          "text": "Du bist also der Neue. Setz dich nicht, wir haben keine Zeit.\n\nEin Lampenanzünder, Elias Thorne, ist heute Nacht in Ashgrove Lane verschwunden. Seine Laterne an der Brücke ist erloschen. Constable Price hält es für einen Unfall. Ich nicht. Geh hin und sieh dir die Laterne an. Und rede mit Greta, der Blumenfrau an der Ecke: Die hört nachts mehr als die ganze Wache.\n\nGlaub nicht alles, was man dir erzählt. Auch meinen eigenen Leuten nicht. Wenn du festhängst, komm wieder. Einen Rat habe ich immer.",
+          "sets_flags": [
+            "briefed_01",
+            "travel_ashgrove"
+          ],
+          "start_quests": [
+            "case_01"
+          ],
+          "complete_quests": [
+            "arrival"
+          ],
+          "choices": [
+            {
+              "text": "Was zählt hier im Revier?",
+              "next": "about_honor"
+            },
+            {
+              "text": "Ich mache mich auf den Weg."
+            }
+          ]
+        },
+        "about_honor": {
+          "text": "Dein Ruf. Löst du Fälle sauber und stellst Gauner, öffnen sich Türen: Akten, Zeugen, meine Geduld. Beschuldigst du Unschuldige, stehst du wieder auf der Straße.\n\nUnd noch etwas: Eine Aussage ist nur eine Vermutung. Erst wenn eine zweite Quelle dasselbe sagt, glaube ich es.",
+          "choices": [
+            {
+              "text": "Verstanden.",
+              "next": "hub"
+            }
+          ]
+        },
+        "hub": {
+          "text": "Ja?",
+          "choices": [
+            {
+              "text": "Wie stehe ich im Revier?",
+              "next": "standing"
+            },
+            {
+              "text": "Hast du einen Rat für mich?",
+              "next": "advice"
+            },
+            {
+              "text": "Nichts weiter."
+            }
+          ]
+        },
+        "standing": {
+          "rank": true,
+          "text": "Marlowe mustert dich.",
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "hub"
+            }
+          ]
+        },
+        "advice": {
+          "hint": true,
+          "text": "Marlowe schiebt die Akten zur Seite und sieht dich an, als zähle sie deine Notizen durch.",
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "hub"
+            }
+          ]
+        },
+        "report_good": {
+          "text": "Elias Thorne lebt. Gute Arbeit, wirklich.\n\nVey. Diesen Namen habe ich seit zwölf Jahren nicht mehr gehört.",
+          "sets_flags": [
+            "reported_01"
+          ],
+          "complete_quests": [
+            "report_01"
+          ],
+          "choices": [
+            {
+              "text": "Du kennst sie?",
+              "next": "brief_02"
+            }
+          ]
+        },
+        "report_bad": {
+          "text": "Elias Thorne ist tot. Das Revier vergisst so etwas nicht, und ich auch nicht.\n\nTrotzdem: Ich brauche jeden, der denken kann.",
+          "sets_flags": [
+            "reported_01"
+          ],
+          "complete_quests": [
+            "report_01"
+          ],
+          "choices": [
+            {
+              "text": "Was gibt es?",
+              "next": "brief_02"
+            }
+          ]
+        },
+        "brief_02": {
+          "text": "Später. Es gibt Neues: Hester Marsh, vierzehn, ist verschwunden. Am selben Morgen fand der Küster von St. Ebba ein geöffnetes Kindergrab.\n\nConstable Rook meint, das Mädchen sei einfach weggelaufen. Prüf das.",
+          "sets_flags": [
+            "travel_ebba",
+            "briefed_02"
+          ],
+          "start_quests": [
+            "case_02"
+          ],
+          "choices": [
+            {
+              "text": "Ich sehe mir die Ruine an."
+            }
+          ]
+        }
+      }
+    },
+    "pimm": {
+      "start": [
+        {
+          "node": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Archiv. Bitte nichts anfassen, was du nicht anfassen darfst.",
+          "choices": [
+            {
+              "text": "Was darf ich denn anfassen?",
+              "next": "rules"
+            },
+            {
+              "text": "Auf Wiedersehen."
+            }
+          ]
+        },
+        "rules": {
+          "text": "Die Schränke links öffnen sich nach Rang. Unglücksakten ab Rang Ermittler, die versiegelten ab Vertrauter des Reviers. Vorschrift ist Vorschrift.",
+          "choices": [
+            {
+              "text": "Verstehe.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "holt": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Sergeant Holt, Wachhabender. Was gibt's?",
+          "choices": [
+            {
+              "text": "Wie bekomme ich hier Ansehen?",
+              "next": "honor"
+            },
+            {
+              "text": "Hast du einen Tipp für mich?",
+              "next": "tip"
+            },
+            {
+              "text": "Ich will doch noch mit dir trainieren.",
+              "next": "training_go_fall",
+              "requires_flags": [
+                "training_abgelehnt"
+              ],
+              "hide_if_flags": [
+                "training_done"
+              ]
+            },
+            {
+              "text": "Bis später."
+            }
+          ],
+          "text_wieder": "Holt sieht von der Wachliste auf. „Ah, du. Was gibt's?“"
+        },
+        "honor": {
+          "text": "Fälle lösen. Gauner stellen. Nicht lügen und keinen Falschen beschuldigen. Wer oben steht, sieht mehr Akten und bekommt mehr Antworten. Lies die Dienstvorschriften da hinten am Regal.",
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "tip": {
+          "hint": true,
+          "text": "Holt lehnt sich zurück. „Dann der Reihe nach.“",
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "training_pfade": {
+          "text": "„Wie man stärker wird? Ich hab’s nur von anderen, aber es heißt, es gibt zehn Pfade. Jeder hat seinen eigenen Grundsatz: Der eine kämpft, der andere täuscht, der dritte redet mit den Toten. Du suchst dir einen aus und bleibst dabei. Wer zwei mischt, verliert den Verstand.“\n\n„Der erste Trank macht dich zur Sequenz 9. Für jeden weiteren brauchst du eine Formel und die Zutaten, und trinken darfst du ihn erst, wenn der alte verdaut ist. Je kleiner die Zahl, desto stärker bist du.“",
+          "choices": [
+            {
+              "text": "Und wo krieg ich so was?",
+              "next": "training_nach_fall2",
+              "requires_flags": [
+                "einstieg_fall"
+              ]
+            }
+          ]
+        },
+        "training_go_fall": {
+          "text": "Holt wirft dir einen Verband zu. „Den brauchst du gleich. Fang an, wann du willst.“",
+          "gives_items": {
+            "verband": 1
+          },
+          "combat": "holt_training",
+          "choices": [
+            {
+              "text": "(Übungskampf beginnen)"
+            }
+          ]
+        },
+        "training_ausgang": {
+          "text": "Sergeant Holt, der Wachhabende, stellt sich dir in den Weg, bevor du die Tür erreichst. „Moment. Du willst da raus? Da draußen wird es gefährlich: Nebel, Messer, und manchmal Schlimmeres. Ich schicke ungern jemanden auf die Straße, der sich nicht wehren kann.“\n\n„Wie wär’s vorher mit einer Runde Training mit mir? Fünf Minuten, hier und jetzt. Ich sag dir jeden Schritt an: zuschlagen, ausweichen, parieren, Fertigkeiten, Gegenstände.“",
+          "texte": [
+            {
+              "requires_flags": [
+                "rats_defeated"
+              ],
+              "text": "Sergeant Holt, der Wachhabende, stellt sich dir in den Weg, bevor du die Tür erreichst. „Moment. Pimm sagt, du hast ihr die Ratten aus dem Archiv gejagt. Nicht schlecht. Aber da draußen wird es gefährlich, und ein Kerl mit Messer ist was anderes als Ungeziefer.“\n\n„Wie wär’s vorher mit einer Runde Training mit mir? Fünf Minuten, hier und jetzt. Ich sag dir jeden Schritt an: zuschlagen, ausweichen, parieren, Fertigkeiten, Gegenstände.“"
+            }
+          ],
+          "choices": [
+            {
+              "text": "Ja, gern.",
+              "next": "training_go_fall"
+            },
+            {
+              "text": "Nein, ich bin schon geübt.",
+              "next": "training_ausgang_nein"
+            }
+          ]
+        },
+        "training_ausgang_nein": {
+          "text": "Holt mustert dich einen Moment, dann tritt er beiseite. „Wie du meinst. Verbände und Riechsalz gibt’s auf dem Nachtmarkt unter der Krähenbrücke, falls doch mal was schiefgeht.“\n\n„Und wenn du’s dir anders überlegst: Ich steh hier.“",
+          "sets_flags": [
+            "training_abgelehnt"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Sergeant."
+            }
+          ]
+        },
+        "training_nach_fall": {
+          "text": "Holt klopft sich den Staub von der Hose. „Gut. Eins noch, und das bleibt unter uns.“\n\n„In dieser Stadt trinken manche Leute Tränke, die sie verändern. Die nennen sich Pfadgänger. Wer so einen Trank trinkt, muss ihn verdauen, indem er so handelt, wie es sein Pfad verlangt. Sonst frisst ihn die Unruhe auf. Wenn dir jemals einer so ein Fläschchen anbietet: Erst lesen, dann trinken.“",
+          "sets_flags": [
+            "training_nach"
+          ],
+          "choices": [
+            {
+              "text": "Und wie wird man so einer?",
+              "next": "training_pfade"
+            }
+          ]
+        },
+        "training_nach_fall2": {
+          "text": "„Verbände, Riechsalz und Bannsalz kriegst du auf dem Nachtmarkt unter der Krähenbrücke. Da gibt’s auch die Fläschchen, von denen ich rede. Von mir hast du das nicht. Und jetzt zurück an deinen Fall. Wenn du üben willst, ich steh im Revier.“",
+          "choices": [
+            {
+              "text": "Danke, Sergeant."
+            }
+          ]
+        }
+      }
+    },
+    "rook": {
+      "start": [
+        {
+          "node": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Constable Rook. Du bist der neue Ermittler? Viel Glück. Hier glaubt einem keiner was.",
+          "choices": [
+            {
+              "text": "Danke."
+            }
+          ],
+          "text_wieder": "Rook nickt dir zu. „Immer noch dran? Viel Glück.“"
+        }
+      }
+    },
+    "barnaby": {
+      "start": [
+        {
+          "node": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Psst. Du. Du bist kein richtiger Bulle, oder? Mit dir kann man reden.",
+          "choices": [
+            {
+              "text": "Bis dann."
+            }
+          ],
+          "text_wieder": "Psst. Du schon wieder. Gut. Mit dir kann man reden."
+        }
+      }
+    },
+    "greta": {
+      "start": [
+        {
+          "node": "after",
+          "requires_flags": [
+            "case_01_closed"
+          ]
+        },
+        {
+          "node": "erzaehlt",
+          "requires_flags": [
+            "einstieg_fall"
+          ],
+          "hide_if_clues": [
+            "testimony_humming"
+          ],
+          "hide_if_flags": [
+            "case_01_closed"
+          ]
+        },
+        {
+          "node": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Blumen für jemanden daheim? ... Ach, du bist der Ermittler. Wegen Elias, nicht wahr? Er ist mein Bruder. Seit heute früh ist er weg, und alle reden schon, als wär er tot.",
+          "choices": [
+            {
+              "text": "Was hast du letzte Nacht bemerkt?",
+              "next": "night",
+              "hide_if_clues": [
+                "testimony_humming"
+              ]
+            },
+            {
+              "text": "Ist dir an der Brückenlaterne etwas aufgefallen?",
+              "next": "frost",
+              "requires_clues": [
+                "frosted_lamp"
+              ],
+              "hide_if_clues": [
+                "greta_frost"
+              ]
+            },
+            {
+              "text": "Hat in letzter Zeit jemand nach Elias gefragt?",
+              "next": "grey",
+              "hide_if_clues": [
+                "greta_grey_woman"
+              ]
+            },
+            {
+              "text": "Constable Price sagt, Elias habe getrunken.",
+              "next": "sober",
+              "requires_clues": [
+                "price_drunk"
+              ],
+              "hide_if_clues": [
+                "greta_sober"
+              ]
+            },
+            {
+              "text": "Kennst du dieses Symbol? Ein Auge in einem Kreis.",
+              "next": "symbol",
+              "requires_clues": [
+                "wax_seal"
+              ],
+              "hide_if_clues": [
+                "chapel_choir"
+              ]
+            },
+            {
+              "text": "Du wirkst aufgebracht.",
+              "next": "theft",
+              "hide_if_quests": [
+                "pickpocket"
+              ]
+            },
+            {
+              "text": "Ich habe mich um deine Kasse gekümmert.",
+              "next": "thanks",
+              "requires_flags": [
+                "kit_resolved"
+              ],
+              "hide_if_flags": [
+                "greta_thanked"
+              ]
+            },
+            {
+              "text": "Hast du das Heulen am Kanal gehört?",
+              "next": "hound",
+              "requires_flags": [
+                "briefed_01"
+              ],
+              "hide_if_quests": [
+                "fog_hound"
+              ]
+            },
+            {
+              "text": "Der Hund vom Kanal kommt nicht wieder.",
+              "next": "hound_done",
+              "requires_flags": [
+                "hound_defeated"
+              ],
+              "hide_if_flags": [
+                "greta_hound_thanked"
+              ]
+            },
+            {
+              "text": "Danke, das war alles."
+            }
+          ],
+          "text_wieder": "Ach, du schon wieder. Gibt's was Neues wegen Elias?",
+          "text_erneut": "Noch was? Frag ruhig, ich steh hier sowieso den ganzen Tag.",
+          "texte": [
+            {
+              "hide_if_quests": [
+                "pickpocket"
+              ],
+              "frueher": false,
+              "erneut": false,
+              "text": "Blumen für jemanden daheim? ... Ach, du bist der Ermittler. Wegen Elias, nicht wahr? Er ist mein Bruder. Seit heute früh ist er weg, und alle reden schon, als wär er tot.\n\nGreta zählt die Münzen in ihrer Schürze, schon zum zweiten Mal, und presst die Lippen zusammen."
+            },
+            {
+              "hide_if_quests": [
+                "pickpocket"
+              ],
+              "frueher": true,
+              "erneut": false,
+              "text": "Ach, du schon wieder. Gibt's was Neues wegen Elias?\n\nGreta zählt die Münzen in ihrer Schürze, schon zum zweiten Mal, und presst die Lippen zusammen."
+            }
+          ]
+        },
+        "night": {
+          "text": "Gegen Mitternacht flackerten alle Laternen gleichzeitig. Und vom Kanal kam ein Summen. Ein Wiegenlied. Mir standen die Haare zu Berge.",
+          "gives_clues": [
+            "testimony_humming"
+          ],
+          "choices": [
+            {
+              "text": "Ein Wiegenlied?",
+              "next": "lullaby"
+            },
+            {
+              "text": "Noch etwas anderes ...",
+              "next": "start"
+            }
+          ]
+        },
+        "lullaby": {
+          "text": "„Schlaf, Kind, das Wasser wacht.“ Meine Großmutter hat das gesungen. Heute singt das niemand mehr. Höchstens die Damen vom alten Kapellenchor, früher.",
+          "choices": [
+            {
+              "text": "Verstehe.",
+              "next": "start"
+            }
+          ]
+        },
+        "frost": {
+          "text": "Und ob! Heute früh war das Glas weiß wie Raureif. Im Herbst! Ich hab's mit eigenen Augen gesehen, bevor die Sonne kam.",
+          "gives_clues": [
+            "greta_frost"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "grey": {
+          "text": "Jetzt, wo du es sagst: Gestern Abend kam eine Frau im grauen Mantel. Fragte, ob Elias den alten Silberschlüssel noch hat. Sie nannte sich Vey. Kalte Augen. Und jung. Keine dreißig, würd ich sagen.",
+          "gives_clues": [
+            "greta_grey_woman"
+          ],
+          "choices": [
+            {
+              "text": "Ein Silberschlüssel?",
+              "next": "key"
+            }
+          ]
+        },
+        "key": {
+          "text": "Für die alten Laternen am Kanal. Elias war stolz drauf. Aber er war knapp bei Kasse, das wussten alle.",
+          "choices": [
+            {
+              "text": "Danke, Greta.",
+              "next": "start"
+            }
+          ]
+        },
+        "sober": {
+          "text": "Elias und Gin? Unsinn! Der hat seit seiner Hochzeit keinen Tropfen angerührt. Price erzählt viel, wenn der Tag lang ist.",
+          "gives_clues": [
+            "greta_sober"
+          ],
+          "choices": [
+            {
+              "text": "Gut zu wissen.",
+              "next": "start"
+            }
+          ]
+        },
+        "symbol": {
+          "text": "Das Auge? Damit haben die Damen vom Chor von St. Ebba ihre Briefe gesiegelt, bevor die Kapelle abbrannte. Die Chorleiterin hieß Miriam Vey.",
+          "gives_clues": [
+            "chapel_choir"
+          ],
+          "choices": [
+            {
+              "text": "Vey ...",
+              "next": "start"
+            }
+          ]
+        },
+        "theft": {
+          "text": "Aufgebracht? Mir hat so ein Bengel die Kasse geklaut, gestern Abend! Ein Junge in einem viel zu großen Mantel. Kit heißt der, treibt sich immer am Ostende rum.",
+          "gives_clues": [
+            "greta_boy"
+          ],
+          "start_quests": [
+            "pickpocket"
+          ],
+          "choices": [
+            {
+              "text": "Ich kümmere mich darum.",
+              "next": "start"
+            }
+          ]
+        },
+        "thanks": {
+          "text": "Du bist ein Schatz! Hier, eine Nelke fürs Knopfloch. Ich erzähle allen, dass das Revier endlich jemanden hat, der was taugt.",
+          "sets_flags": [
+            "greta_thanked"
+          ],
+          "honor": 1,
+          "honor_reason": "Greta erzählt herum",
+          "choices": [
+            {
+              "text": "Gern geschehen.",
+              "next": "start"
+            }
+          ]
+        },
+        "after": {
+          "text": "Die Laternen brennen wieder. Fast. Ich schlafe trotzdem nicht gut.",
+          "choices": [
+            {
+              "text": "Ich habe mich um deine Kasse gekümmert.",
+              "next": "thanks",
+              "requires_flags": [
+                "kit_resolved"
+              ],
+              "hide_if_flags": [
+                "greta_thanked"
+              ]
+            },
+            {
+              "text": "Du wirkst aufgebracht.",
+              "next": "theft",
+              "hide_if_quests": [
+                "pickpocket"
+              ]
+            },
+            {
+              "text": "Hast du das Heulen am Kanal gehört?",
+              "next": "hound",
+              "requires_flags": [
+                "briefed_01"
+              ],
+              "hide_if_quests": [
+                "fog_hound"
+              ]
+            },
+            {
+              "text": "Der Hund vom Kanal kommt nicht wieder.",
+              "next": "hound_done",
+              "requires_flags": [
+                "hound_defeated"
+              ],
+              "hide_if_flags": [
+                "greta_hound_thanked"
+              ]
+            },
+            {
+              "text": "Pass auf dich auf."
+            }
+          ],
+          "texte": [
+            {
+              "requires_flags": [
+                "elias_rescued"
+              ],
+              "frueher": false,
+              "text": "Die Laternen brennen wieder. Fast. Und Elias lebt. Er liegt im Hinterzimmer vom Revier und schimpft über das Bett.\n\nGreta drückt dir die Hand, fester, als du gedacht hättest. „Danke. Für meinen Bruder.“"
+            }
+          ]
+        },
+        "hound": {
+          "text": "Gehört? Ich träume davon! Jede Nacht, wenn der Nebel dick wird, heult es unten am Wasser. Gestern hat es den Hund vom Bäcker geholt. Price sagt, das seien Füchse. Füchse, die so groß sind wie ein Kalb?\n\nWenn du Mut hast: Am Ostende, wo die Brücke im Nebel verschwindet, da lauert es.",
+          "start_quests": [
+            "fog_hound"
+          ],
+          "choices": [
+            {
+              "text": "Ich sehe nach.",
+              "next": "start"
+            }
+          ]
+        },
+        "hound_done": {
+          "text": "Wirklich? Oh, dem Himmel sei Dank! Hier, nimm das. Das Tonikum hat mein Mann immer getrunken. Hat ihm nicht geholfen, aber vielleicht dir.",
+          "sets_flags": [
+            "greta_hound_thanked"
+          ],
+          "gives_items": {
+            "tonikum": 1
+          },
+          "choices": [
+            {
+              "text": "Danke, Greta.",
+              "next": "start"
+            }
+          ]
+        },
+        "erzaehlt": {
+          "text": "Greta lässt die Blumen sinken, kaum dass du vor ihr stehst. „Du bist wegen Elias hier, oder? Endlich. Er ist mein Bruder, und mir glaubt ja keiner.“\n\n„Gegen Mitternacht flackerten alle Laternen gleichzeitig. Und vom Kanal kam ein Summen. Ein Wiegenlied, so alt wie meine Großmutter. Mir standen die Haare zu Berge. Und heute früh war Elias weg.“",
+          "gives_clues": [
+            "testimony_humming"
+          ],
+          "choices": [
+            {
+              "text": "Ein Wiegenlied?",
+              "next": "lullaby"
+            },
+            {
+              "text": "Noch etwas anderes ...",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "pip": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Extrablatt! Extrablatt! ... Ach, du bist's. Der Ermittler! Hast du eine Geschichte für mich? Ohne Schlagzeile kein Lohn.",
+          "choices": [
+            {
+              "text": "Heute nicht."
+            }
+          ]
+        }
+      }
+    },
+    "kit": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Was glotzt du so, Mister?",
+          "choices": [
+            {
+              "text": "Hast du letzte Nacht etwas gehört?",
+              "next": "heard",
+              "hide_if_clues": [
+                "kit_heard"
+              ]
+            },
+            {
+              "text": "Hast du jemanden aus dem Kanal steigen sehen?",
+              "next": "saw",
+              "requires_clues": [
+                "kit_heard"
+              ],
+              "hide_if_clues": [
+                "kit_saw"
+              ]
+            },
+            {
+              "text": "Gretas Kasse. Her damit.",
+              "next": "caught",
+              "requires_likely": [
+                "kit_thief"
+              ]
+            },
+            {
+              "text": "Gretas Kasse. Her damit.",
+              "next": "bluff",
+              "requires_suspected": [
+                "kit_thief"
+              ]
+            },
+            {
+              "text": "Weißt du was über das Ding am Kanal?",
+              "next": "hound",
+              "requires_quests_active": [
+                "fog_hound"
+              ],
+              "hide_if_flags": [
+                "hound_lore"
+              ]
+            },
+            {
+              "text": "Schon gut."
+            }
+          ],
+          "text_wieder": "Du schon wieder, Mister? Ich hab nix gemacht. Diesmal."
+        },
+        "heard": {
+          "text": "So'n Singsang, ganz leise, vom Wasser her. Mitten in der Nacht. Mir is' richtig kalt geworden. Und dann war die Laterne an der Brücke aus.",
+          "gives_clues": [
+            "kit_heard"
+          ],
+          "choices": [
+            {
+              "text": "Und gesehen?",
+              "next": "saw"
+            }
+          ]
+        },
+        "saw": {
+          "text": "Hab 'nen Mann gesehen, klatschnass, der is' an der Mauer hochgekrabbelt. Dann is' er Richtung Pfandhaus gehumpelt. Ich hab nix gemacht, ehrlich!",
+          "gives_clues": [
+            "kit_saw"
+          ],
+          "choices": [
+            {
+              "text": "Schon gut.",
+              "next": "start"
+            }
+          ]
+        },
+        "bluff": {
+          "text": "Beweis es doch! Wer sagt das? Eine Aussage, pfff. Das kann jeder sein.",
+          "choices": [
+            {
+              "text": "(Du brauchst eine zweite Quelle.)",
+              "next": "start"
+            }
+          ]
+        },
+        "caught": {
+          "text": "Die Münzen, der Mantelfetzen, und Greta hat mich gesehen? ... Okay, okay. Hier. Is' eh fast nix drin.",
+          "choices": [
+            {
+              "text": "Du kommst mit zu Constable Price.",
+              "next": "arrest"
+            },
+            {
+              "text": "Gib Greta das Geld zurück. Und halt für mich die Augen offen.",
+              "next": "mercy"
+            }
+          ]
+        },
+        "arrest": {
+          "text": "Price nimmt Kit am Kragen und nickt dir anerkennend zu. Das spricht sich im Revier herum.",
+          "sets_flags": [
+            "kit_resolved",
+            "kit_arrested"
+          ],
+          "honor": 8,
+          "honor_reason": "Taschendieb gestellt",
+          "complete_quests": [
+            "pickpocket"
+          ],
+          "choices": [
+            {
+              "text": "Weiter."
+            }
+          ]
+        },
+        "mercy": {
+          "text": "Kit grinst. „Abgemacht, Mister. Wenn irgendwo was is', hör ich's zuerst.“\n\nDas Revier wird davon nichts erfahren. Aber du hast jetzt einen Spitzel.",
+          "sets_flags": [
+            "kit_resolved",
+            "kit_informant"
+          ],
+          "honor": 2,
+          "honor_reason": "Gretas Geld zurück",
+          "complete_quests": [
+            "pickpocket"
+          ],
+          "choices": [
+            {
+              "text": "Weiter."
+            }
+          ]
+        },
+        "hound": {
+          "text": "Das Nebelvieh? Klar. Ich hab's gesehen, von der Dachrinne aus. Es kommt nur, wo keine Laterne brennt. Als der Bäcker mit der Lampe rauskam, hat es gejault und ist zurück ins Wasser.\n\nHalt ihm deine Laterne ins Gesicht. Und lass dich nicht beißen, die Wunden werden kalt.",
+          "sets_flags": [
+            "hound_lore"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Kit.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "halloway": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Geschlossen. Komm morgen wieder.",
+          "choices": [
+            {
+              "text": "Kanntest du Elias Thorne?",
+              "next": "elias"
+            },
+            {
+              "text": "Revier Kettlegate. Zeig mir dein Pfandbuch.",
+              "next": "ledger_rank",
+              "requires_honor": 35,
+              "hide_if_clues": [
+                "pawn_ledger"
+              ]
+            },
+            {
+              "text": "Elias' Spur führt direkt zu deiner Tür.",
+              "next": "prints",
+              "requires_any_clues": [
+                "footprints",
+                "wet_coat"
+              ],
+              "hide_if_clues": [
+                "pawn_ledger"
+              ]
+            },
+            {
+              "text": "Was war heute Nacht los?",
+              "next": "lie",
+              "requires_clues": [
+                "pawn_ledger"
+              ],
+              "hide_if_clues": [
+                "halloway_lie"
+              ]
+            },
+            {
+              "text": "Elias ist nicht ertrunken. Er ist zu dir gekommen.",
+              "next": "confess",
+              "requires_conclusions": [
+                "elias_alive"
+              ],
+              "hide_if_clues": [
+                "elias_hidden"
+              ],
+              "hide_if_flags": [
+                "case_01_closed"
+              ]
+            },
+            {
+              "text": "Schon gut."
+            }
+          ]
+        },
+        "elias": {
+          "text": "Jeder kannte ihn. Hat jeden Abend die Laternen angezündet. Mehr weiß ich nicht. Gute Nacht.",
+          "choices": [
+            {
+              "text": "Hm.",
+              "next": "start"
+            }
+          ]
+        },
+        "ledger_rank": {
+          "text": "Vom Revier? ... Na gut. Elias war gestern hier und hat seinen silbernen Laternenschlüssel verpfändet. Eine Frau hat ihn am selben Abend gekauft. Hier, im Buch.",
+          "gives_clues": [
+            "pawn_ledger"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "prints": {
+          "text": "... Du bist hartnäckig. Na gut. Elias war gestern hier und hat seinen silbernen Laternenschlüssel verpfändet. Eine Frau hat ihn am selben Abend gekauft. Schau selbst ins Buch.",
+          "gives_clues": [
+            "pawn_ledger"
+          ],
+          "choices": [
+            {
+              "text": "Und was war heute Nacht?",
+              "next": "lie"
+            }
+          ]
+        },
+        "lie": {
+          "text": "Heute Nacht? Nichts. Ich habe nichts gehört. Gar nichts. Es war eine ruhige Nacht.",
+          "gives_clues": [
+            "halloway_lie"
+          ],
+          "choices": [
+            {
+              "text": "(Er weicht deinem Blick aus.)",
+              "next": "start"
+            }
+          ]
+        },
+        "confess": {
+          "text": "*seufzt* Er ist unten im Keller. Halb erfroren, redet immer wieder von einem Lied. Ich wollte nicht, dass sie ihn findet. Bitte sag es nur jemandem, dem du traust.",
+          "gives_clues": [
+            "elias_hidden"
+          ],
+          "choices": [
+            {
+              "text": "Ich kümmere mich darum.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "price": {
+      "start": [
+        {
+          "node": "after",
+          "requires_flags": [
+            "case_01_closed"
+          ]
+        },
+        {
+          "node": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Ein Lampenanzünder fällt betrunken in den Kanal, und die schicken mir einen Ermittler. Was willst du?",
+          "choices": [
+            {
+              "text": "Was weißt du bisher?",
+              "next": "facts"
+            },
+            {
+              "text": "Kann ich Elias' Dienstbuch sehen?",
+              "next": "logbook",
+              "requires_honor": 20,
+              "hide_if_clues": [
+                "lamp_logbook"
+              ]
+            },
+            {
+              "text": "Elias war nicht betrunken. Sieh dir das an.",
+              "next": "korrektur",
+              "requires_clues": [
+                "gin_bottle",
+                "greta_sober"
+              ],
+              "hide_if_flags": [
+                "price_korrigiert"
+              ]
+            },
+            {
+              "text": "Ich weiß, was mit Elias passiert ist.",
+              "next": "accuse"
+            },
+            {
+              "text": "Ich sehe mich noch um."
+            }
+          ],
+          "text_wieder": "Du schon wieder. Ich hab zu tun. Was willst du?",
+          "texte": [
+            {
+              "requires_flags": [
+                "price_korrigiert"
+              ],
+              "text": "Price tippt auf sein Notizbuch, ohne es aufzuschlagen. „Vermisst, nicht betrunken. Steht jetzt so drin. Was willst du?“"
+            }
+          ]
+        },
+        "facts": {
+          "text": "Elias Thorne, zweiundfünfzig, verschwunden seit Mitternacht. Seine Laterne an der Brücke ist aus. Der Mann war ein Säufer, das weiß jeder. Gin und Kanal, Fall erledigt.",
+          "gives_clues": [
+            "price_drunk"
+          ],
+          "choices": [
+            {
+              "text": "Wir werden sehen.",
+              "next": "start"
+            }
+          ],
+          "texte": [
+            {
+              "requires_flags": [
+                "price_korrigiert"
+              ],
+              "text": "Elias Thorne, zweiundfünfzig, vermisst seit Mitternacht. Seine Laterne an der Brücke ist aus. Mehr steht nicht drin, seit du mir die Flasche gezeigt hast."
+            }
+          ]
+        },
+        "korrektur": {
+          "text": "Du stellst die verstaubte Ginflasche auf seinen Tisch und wiederholst, was Greta gesagt hat: Seit seiner Hochzeit kein Tropfen.\n\nPrice sieht die Flasche lange an. Dann wischt er mit dem Daumen durch den Staub, als könnte er ihn wegreden. „Die liegt da seit Tagen“, sagt er schließlich. „Und Greta lügt nicht für ihren Bruder. Die lügt für niemanden.“\n\nEr schlägt sein Notizbuch auf, streicht ein Wort durch und schreibt ein anderes darüber. Du kannst es lesen, bevor er das Buch zuklappt. Aus „betrunken“ ist „vermisst“ geworden.",
+          "sets_flags": [
+            "price_korrigiert"
+          ],
+          "choices": [
+            {
+              "text": "Dann such ihn auch wie einen Vermissten.",
+              "next": "start"
+            }
+          ]
+        },
+        "logbook": {
+          "text": "Na gut, du hast dir im Revier ja schon einen Namen gemacht. Hier, sein Dienstbuch. Lag in seiner Kammer.",
+          "gives_clues": [
+            "lamp_logbook"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "accuse": {
+          "text": "Na dann. Ich höre. Was ist mit Elias Thorne passiert? Was du jetzt sagst, kommt so in die Akte.",
+          "choices": [
+            {
+              "text": "Er war betrunken und ist im Kanal ertrunken.",
+              "next": "end_drowned",
+              "hide_if_flags": [
+                "price_korrigiert"
+              ]
+            },
+            {
+              "text": "Miriam Vey hat ihn mit einem Ritual in den Kanal gelockt. Er ist tot.",
+              "requires_conclusions": [
+                "unnatural_cold",
+                "vey_sigil"
+              ],
+              "next": [
+                {
+                  "node": "end_half",
+                  "requires_certain": [
+                    "unnatural_cold",
+                    "vey_sigil"
+                  ]
+                },
+                {
+                  "node": "unsure"
+                }
+              ]
+            },
+            {
+              "text": "Vey wollte ihn mit einem Ritual holen. Aber Elias lebt, er ist im Keller des Pfandhauses.",
+              "requires_clues": [
+                "elias_hidden"
+              ],
+              "requires_conclusions": [
+                "unnatural_cold",
+                "vey_sigil",
+                "elias_alive"
+              ],
+              "next": [
+                {
+                  "node": "end_good",
+                  "requires_certain": [
+                    "unnatural_cold",
+                    "vey_sigil",
+                    "elias_alive"
+                  ]
+                },
+                {
+                  "node": "unsure"
+                }
+              ]
+            },
+            {
+              "text": "Vey wollte ihn mit einem Ritual holen. Elias lebt. Die Spur führt zum Pfandhaus. Schick jemanden hin.",
+              "hide_if_clues": [
+                "elias_hidden"
+              ],
+              "requires_conclusions": [
+                "unnatural_cold",
+                "vey_sigil",
+                "elias_alive"
+              ],
+              "next": [
+                {
+                  "node": "end_good",
+                  "requires_certain": [
+                    "unnatural_cold",
+                    "vey_sigil",
+                    "elias_alive"
+                  ]
+                },
+                {
+                  "node": "unsure"
+                }
+              ]
+            },
+            {
+              "text": "Ich brauche noch Zeit.",
+              "next": "start"
+            }
+          ]
+        },
+        "unsure": {
+          "text": "Geschichten. Ich will Beweise. Mindestens zwei Leute oder Spuren, die dasselbe sagen. Sonst schreibe ich Unfall.",
+          "choices": [
+            {
+              "text": "Ich komme wieder.",
+              "next": "start"
+            }
+          ]
+        },
+        "end_drowned": {
+          "text": "Price nickt zufrieden und klappt sein Notizbuch zu.",
+          "ending": "c1_drowned"
+        },
+        "end_half": {
+          "text": "Price runzelt die Stirn, schreibt den Namen aber auf.",
+          "ending": "c1_half"
+        },
+        "end_good": {
+          "text": "Price starrt dich einen Moment an. Dann pfeift er nach zwei Constables.",
+          "ending": "c1_good"
+        },
+        "after": {
+          "text": "Du schon wieder. Marlowe hält ja große Stücke auf dich, hab ich gehört.",
+          "choices": [
+            {
+              "text": "Bis dann."
+            }
+          ]
+        }
+      }
+    }
+  },
+  "levels": {
+    "leicht": {
+      "hp": 0.7,
+      "dmg": 0.6,
+      "unruhe": 0.7,
+      "parry": 1.5,
+      "dodge": 1.4,
+      "zutat": 1.5
+    },
+    "normal": {
+      "hp": 1,
+      "dmg": 1,
+      "unruhe": 1,
+      "parry": 1,
+      "dodge": 1,
+      "zutat": 1
+    },
+    "schwer": {
+      "hp": 1.3,
+      "dmg": 1.3,
+      "unruhe": 1.25,
+      "parry": 0.8,
+      "dodge": 0.85,
+      "zutat": 0.8
+    },
+    "albtraum": {
+      "hp": 1.6,
+      "dmg": 1.6,
+      "unruhe": 1.5,
+      "parry": 0.65,
+      "dodge": 0.7,
+      "zutat": 0.6
+    }
+  },
+  "levelNames": {
+    "leicht": "Leicht",
+    "normal": "Normal",
+    "schwer": "Schwer",
+    "albtraum": "Albtraum"
+  },
+  "lessons": [
+    {
+      "id": "angriff",
+      "title": "Angriff",
+      "text": "Wähle „Angriff“. Ein Zeiger läuft über die Leiste: Drücke E oder Leertaste, wenn er im goldenen Bereich steht, im roten Kern trifft es meisterhaft. Jeder Angriff gibt dir Konzentration (die Punkte unten) und ein paar Nerven zurück."
+    },
+    {
+      "id": "ausweichen",
+      "title": "Ausweichen",
+      "text": "Holt holt aus: Ein Ring zieht sich um dich zusammen. Drücke die Leertaste, wenn der Ring dich erreicht. Ausweichen klappt fast immer, kostet aber Nerven. Sind die Nerven leer, kannst du nicht mehr ausweichen."
+    },
+    {
+      "id": "parieren",
+      "title": "Parieren",
+      "text": "Jetzt parieren: F genau im Moment des Einschlags. Das Fenster ist eng, aber eine Parade kostet nichts. Sie gibt Nerven und Konzentration zurück und trifft sofort. Wer alle Schläge eines Angriffs pariert, setzt zum Gegenschlag an."
+    },
+    {
+      "id": "fertigkeit",
+      "title": "Fertigkeiten",
+      "text": "Unter „Fertigkeiten“ liegen stärkere Schläge. Sie kosten Konzentration, manche auch Nerven. Mit 2 Konzentration geht der Doppelschlag: zwei Takte hintereinander. Später kommen die Fertigkeiten deines Pfades dazu."
+    },
+    {
+      "id": "gegenstand",
+      "title": "Gegenstände",
+      "text": "Holt hat dir einen Verband zugeworfen. Unter „Gegenstände“ kannst du einmal pro Zug etwas benutzen, ohne dass dein Zug endet: Verbände und Tonika heilen, Riechsalz beruhigt die Nerven, Bannsalz brennt Okkultes."
+    },
+    {
+      "id": "frei",
+      "title": "Jetzt ernst",
+      "text": "„Fliehen“ bringt dich aus fast jedem Kampf. Vor Eliten und Bossen musst du danach noch Runden durchhalten. Heute nicht: Leg Holt auf die Matte!"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+node_modules/
+qa/*.jpg
+qa/preview.html
+qa/performance-*.json
