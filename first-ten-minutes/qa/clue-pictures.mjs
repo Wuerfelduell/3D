@@ -10,6 +10,8 @@ import {print} from '../src/evidence.js';
 import {buildTraces} from '../src/evidence2.js';
 import {Relic,write,sign,pen,noise} from '../src/clue-craft2.js';
 import * as second from '../src/clue-models2.js';
+import {Trace,rag,stiff} from '../src/clue-craft3.js';
+import * as third from '../src/clue-models3.js';
 import * as own from '../src/clue-models.js';
 import {appendProp} from '../props-codex/index.js';
 import {lamp} from '../src/iron.js';
@@ -117,6 +119,45 @@ const scenes={
   g.tube([[-.15,.012,.09],[-.05,.016,.1],[.06,.014,.13],[.1,.012,.135],[.17,.004,.17]],.0016,{steps:20,sides:5,hue:0xb39a68,finish:.1});
  }
 };
+// --- Case 3. The station's traces are the game's own models, the rest is paper and silver.
+const planks=(g,hue=0x5c4029)=>g.wear('wood',1.1,()=>{for(let i=0;i<6;i++)g.beam(0,-.026,(i-2.5)*.17,1.6,.05,.167,new T.Color(hue).multiplyScalar(.8+(i*7%5)*.09),.3,{b:.004,edge:1.4})});
+const traces={
+ ash_boots:third.bootRack,duty_roster(g){planks(g);third.roster(g)},planted_note:third.drawer,
+ rook_locker(g){third.lockers(g);g.at(third.rookAt,1.011,0,0,()=>third.robe(g));g.at(...third.hinge,2.1,()=>third.lockerDoor(g))},
+ cell_sigil(g){for(let i=-3;i<4;i++)g.at(i*.15,-.6,-.045,0,()=>g.turn(0,0,0,[[0,.024],[1.2,.024]],0x4a4e54,2.5,14));g.wear('steel',1,()=>g.beam(0,-.03,-.03,1.2,.07,.03,0x4a4e54,2.5,{b:.004,edge:1.5}));third.lockPlate(g,true)},
+ bell_missing(g){third.bellFrame(g,true)},
+ fenwick_fibres(g){planks(g,0x4a3a30);third.fibres(g);g.rotate(.1,.004,.03,0,.5,PI/2,()=>g.turn(0,-.08,0,[[0,.0012],[.05,.0035],[.15,.004],[.155,0]],0xa8b0b6,2.8,8))},
+ halloway_candles(g){planks(g);g.at(-.075,0,-.03,0,()=>third.candlestick(g));g.at(.09,0,.02,.4,()=>third.candlestick(g));g.rotate(.0,.0015,.11,0,.3,0,()=>g.beam(0,0,0,.075,.0025,.042,0xe6d8b0,.05,{b:.0005,edge:1.1}))},
+ halloway_oil(g){planks(g,0x4a3426);const r=rnd(5);for(let i=0;i<7;i++)third.silverCoin(g,-.052+(r()-.5)*.003,i*.0031,-.012+(r()-.5)*.003,r()*6);for(let i=0;i<4;i++)third.silverCoin(g,-.018+(r()-.5)*.002,i*.0031,-.042,r()*6);
+  for(const [x,y,z,a,k] of [[.0,.001,.022,.1,0],[.046,.001,.004,.5,0],[.03,.006,-.022,-.4,.16],[-.034,.001,.042,.9,0],[.068,.001,.036,2.1,0]])third.silverCoin(g,x,y,z,a,k)},
+ pimm_ledger(g,now){
+  planks(g,0x6a4a30);third.openBook(g,.46,.32,'plain',0x1f3f3a);
+  now.add(page3(980,690,.45,.312,(c,w,h)=>{
+   const r=rnd(61),ink='#1c2430',m=w/2;rag(c,w,h,'#e9dfc4',r,1.4);
+   for(const s of [0,1]){const x=s*m+36;c.textAlign='center';text(c,s?'Zweite Nacht':'Erste Nacht',s*m+m/2,52,'500 34px Cinzel,serif',ink);c.fillStyle=ink;c.fillRect(x,80,m-72,2.5);c.textAlign='left';for(const [t,q] of [['Besucher',0],['Von',212],['Bis',312]])text(c,t,x+q,104,'25px Garamond,serif',ink);
+    for(let i=0;i<8;i++){c.fillStyle='rgba(74,96,110,.45)';c.fillRect(x,168+i*58,m-72,1.5)}
+    const rows=s?[['Holt','10','6'],['Bell','2','3']]:[['Mills','4','5'],['Holt','9','6']];
+    rows.forEach(([a,b,d],i)=>{const y=162+i*58,own=a==='Holt';if(own){c.fillStyle='rgba(196,150,40,.2)';c.fillRect(x-8,y-42,m-56,54)}write(c,a,x+4,y,own?23:19,ink,own?4.4:3.4);write(c,b,x+216,y,19,ink,3.4);write(c,d,x+316,y,19,ink,3.4)});
+    text(c,'Oberschwester',x,430,'25px Garamond,serif',ink);write(c,'R. Hale',x+6,494,25,'#3c2a66',4.2);c.strokeStyle='#3c2a66';c.lineWidth=3;c.beginPath();c.moveTo(x+2,510);c.quadraticCurveTo(x+130,496,x+262,508);c.stroke();
+    c.save();c.translate(x+300,560);c.rotate(-.2+s*.3);c.strokeStyle='rgba(34,84,78,.75)';c.lineWidth=5;c.beginPath();c.arc(0,0,58,0,7);c.stroke();c.lineWidth=2.5;c.beginPath();c.arc(0,0,48,0,7);c.stroke();c.fillStyle='rgba(34,84,78,.8)';c.fillRect(-7,-28,14,56);c.fillRect(-28,-7,56,14);c.restore();
+   }
+   const q=c.createLinearGradient(m-60,0,m+60,0);q.addColorStop(0,'rgba(60,40,16,0)');q.addColorStop(.5,'rgba(50,32,12,.75)');q.addColorStop(1,'rgba(60,40,16,0)');c.fillStyle=q;c.fillRect(m-60,0,120,h);
+  }))},
+ police_report_barnaby(g,now){
+  planks(g,0x4a3426);g.wear('leather',2,()=>g.beam(0,.003,0,.3,.006,.385,0x2a4440,.3,{b:.002,edge:1.5}));
+  const p=sheet(800,1050,.265,.35,(c,w,h)=>{
+   const r=rnd(77),ink='#1a140d',b='#1a2646';rag(c,w,h,'#e6dab6',r,1.5);c.textAlign='center';text(c,'FESTNAHMEBERICHT',w/2,92,'500 54px Cinzel,serif',ink);text(c,'Wache Kettlegate',w/2,148,'36px Garamond,serif',ink);c.fillStyle=ink;c.fillRect(70,184,w-140,3);c.textAlign='left';
+   [['Name:','Barnaby J.'],['Fund:','2 Silberleuchter'],['Ort:','Ruine von St. Ebba'],['Zeuge:','keiner']].forEach(([a,t],i)=>{const y=262+i*112;text(c,a,76,y,'38px Garamond,serif',ink);c.fillStyle='rgba(26,20,13,.35)';c.fillRect(76,y+34,w-152,2);write(c,t,206,y+18,i===3?34:29,b,5)});
+   c.strokeStyle='#9a2c1c';c.lineWidth=6;c.beginPath();c.ellipse(312,592,140,48,-.03,0,6.5);c.stroke();
+   text(c,'Gez.',76,800,'38px Garamond,serif',ink);write(c,'T. Rook',190,824,46,b,7);c.strokeStyle=b;c.lineWidth=5;c.beginPath();c.moveTo(180,850);c.quadraticCurveTo(360,826,560,852);c.stroke();
+   c.save();c.translate(600,945);c.rotate(-.13);c.strokeStyle='rgba(30,50,96,.7)';c.lineWidth=6;c.strokeRect(-138,-38,276,76);c.textAlign='center';text(c,'IN GEWAHRSAM',0,3,'500 31px Cinzel,serif','rgba(30,50,96,.8)');c.restore();
+  });p.position.y=.0065;now.add(p);
+  g.rotate(.17,.01,.02,0,.35,PI/2,()=>{g.turn(0,-.1,0,[[0,0],[.002,.0028],[.03,.0042],[.15,.0048]],0x1c1a18,.7,10);g.turn(0,-.1,0,[[.15,.0044],[.162,.0026],[.176,0]],0xd8a64c,2.8,8)});
+ }
+};
+const PI=Math.PI;
+// Two pages that swell from the spine, over the leaves of an open book.
+const page3=(w,h,W,H,paint)=>{const m=sheet(w,h,W,H,paint,0),p=m.geometry.attributes.position,soft3=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};for(let i=0;i<p.count;i++){const x=p.getX(i)/(W/2),t=Math.abs(x);p.setY(i,.0095+(x<0?.0208:.026)*soft3(0,.22,t)-(x<0?.005:.009)*soft3(.3,1,t))}m.geometry.computeVertexNormals();return m};
 scenes.box_engraving=scenes.music_box;
 window.picture=(id,{light=[-1.2,2.2,1.1],model,codex,dir,crop=1,shift=[0,0,0],flat=false,exposure=1.25,centre,span})=>{
  if(now)scene.remove(now);now=new T.Group();scene.add(now);r.toneMappingExposure=exposure;
@@ -128,6 +169,7 @@ window.picture=(id,{light=[-1.2,2.2,1.1],model,codex,dir,crop=1,shift=[0,0,0],fl
   const g=new Mold();g.box(0,-.05,0,4,.1,4,0x2c3b42);g.make(old,now);
   for(let i=0;i<5;i++){const s=i%2?1:-1,m=new T.Mesh(new T.PlaneGeometry(.224,.43),new T.MeshBasicMaterial({map:print(),color:0x5ce0ca,transparent:true,side:T.DoubleSide,opacity:.95}));m.rotation.x=-Math.PI/2;m.rotation.z=-.5+s*.12;m.scale.x=-s;const a=.5,u=s*.125,v=(1.6-i)*.36;m.position.set(u*Math.cos(a)-v*Math.sin(a),.004,u*Math.sin(a)+v*Math.cos(a));now.add(m)}
  }
+ else if(traces[id]){const g=new Trace();traces[id](g,now);g.build(id,now)}
  else if(scenes[id]){const g=new Relic();scenes[id](g,now);if(g.pos.length)g.build(id,now)}
  else{const g=new Mold();if(codex)appendProp(g,codex);else own[model](g);g.build(id,now)}
  const box=new T.Box3().setFromObject(now),mid=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3());
@@ -167,7 +209,18 @@ const views={
  hester_diary:{dir:[.16,1.5,1],crop:.78,exposure:1.25},
  fire_report:{dir:[.12,1.9,1],centre:[-.03,0,-.01],span:[.34,.02,.34],crop:.86,exposure:1.2},
  church_plan:{dir:[.08,2,1],crop:.7,exposure:1.2},
- choir_members:{dir:[-.1,1.9,1],centre:[-.02,0,0],span:[.34,.02,.34],crop:.86,exposure:1.2}
+ choir_members:{dir:[-.1,1.9,1],centre:[-.02,0,0],span:[.34,.02,.34],crop:.86,exposure:1.2},
+ ash_boots:{dir:[-.12,.42,1],flat:true,centre:[.0,.68,.05],span:[.62,.3,.2],crop:.8,exposure:1.7,light:[-1,1.5,2.2]},
+ duty_roster:{dir:[.1,1.5,1],flat:true,centre:[.02,.02,.01],span:[.56,.03,.36],crop:.8,exposure:1.2},
+ planted_note:{dir:[.14,1.7,1],flat:true,centre:[0,.05,.19],span:[.44,.08,.36],crop:.72,exposure:1.25},
+ rook_locker:{dir:[-.12,.42,1],flat:true,centre:[.25,1.05,.2],span:[.46,.4,.3],crop:.78,exposure:1.5,light:[-.5,1.0,2.4]},
+ cell_sigil:{dir:[.22,.08,1],flat:true,centre:[0,0,0],span:[.3,.21,.03],crop:.98,exposure:1.7,light:[-1.6,1.3,1.6]},
+ bell_missing:{dir:[-.62,.3,1],flat:true,centre:[.05,1.36,0],span:[1.5,1.2,.4],crop:.82,exposure:2.1,light:[-1.8,1.3,1.4]},
+ fenwick_fibres:{dir:[.16,1.2,1],flat:true,centre:[.01,.008,0],span:[.18,.02,.16],crop:.76,exposure:.85},
+ halloway_candles:{dir:[.1,.36,1],flat:true,centre:[.01,.155,0],span:[.3,.35,.16],crop:.86,exposure:1.35},
+ halloway_oil:{dir:[.1,1.15,1],flat:true,centre:[.004,.006,0],span:[.17,.02,.11],crop:.82,exposure:1.4},
+ pimm_ledger:{dir:[-.08,1.6,1],flat:true,centre:[0,.02,0],span:[.48,.03,.33],crop:.8,exposure:1.15},
+ police_report_barnaby:{dir:[.08,2,1],flat:true,centre:[.0,.005,-.0],span:[.36,.02,.36],crop:.86,exposure:1.15}
 };
 const only=process.argv[2]?.split(',');
 const {readFileSync}=await import('node:fs');

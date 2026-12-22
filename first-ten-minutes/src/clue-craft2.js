@@ -55,7 +55,7 @@ export function write(c,text,x,y,size,ink,width=1.5){
   }
  };
  for(const ch of text){
-  const plain=ch==='ü'?'u':ch==='ä'?'a':ch,[w,...strokes]=pen[plain]||pen[' '],lift=(r()-.5)*.13,big=.94+r()*.12;
+  const plain={ü:'u',ä:'a',ö:'o'}[ch]||ch,[w,...strokes]=pen[plain]||pen[' '],lift=(r()-.5)*.13,big=.94+r()*.12;
   strokes.forEach((s,i)=>{
    const p=s.map((v,j)=>j%2?-(v*big+lift)*size:(at+v)*size);
    stroke(!i&&last&&/[a-z]/.test(plain)?[...last,...p]:p);
@@ -238,11 +238,12 @@ function sheet(){
 // Where the box lay in the coffin, as parts of the cloth: along it, across it.
 export const mark={x:.53,y:.5,w:.315,h:.33};
 let made;
-export function relicMaterial(){
- if(made)return made;
- const map=sheet();map.colorSpace=T.SRGBColorSpace;
+export function relicMaterial(){return made??=reliefSkin(sheet())}
+// The same material over any painted sheet. All of them share one program.
+export function reliefSkin(map){
+ map.colorSpace=T.SRGBColorSpace;
  // 'finish' below 1.5 is a dull to wet surface, 2 to 3 the same for metal, above 4 it glows.
- made=new T.MeshStandardMaterial({vertexColors:true,map,bumpMap:map,bumpScale:1.4,side:T.DoubleSide,roughness:1,metalness:1,envMapIntensity:1.5});
+ const made=new T.MeshStandardMaterial({vertexColors:true,map,bumpMap:map,bumpScale:1.4,side:T.DoubleSide,roughness:1,metalness:1,envMapIntensity:1.5});
  made.onBeforeCompile=s=>{
   s.vertexShader='attribute float finish;varying float vGloss;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGloss=finish;');
   s.fragmentShader='varying float vGloss;\n'+s.fragmentShader
@@ -256,18 +257,19 @@ export function relicMaterial(){
 }
 const fold=x=>1-Math.abs(1-((x%2)+2)%2),va=new T.Vector3(),vb=new T.Vector3();
 export class Relic extends Mold{
- constructor(){super();this.skin=null;this.dice=rnd(9)}
+ constructor(){super();this.skin=null;this.dice=rnd(9);this.cells=cells}
+ get material(){return relicMaterial()}
  // Simple shapes inside fn wear a cell of the sheet. 'k' is how many times it
  // fits into a metre along the grain.
  wear(cell,k,fn){const was=this.skin;this.skin={cell,k,a:0,b:0,turn:true};fn(this);this.skin=was}
  vertex(x,y,z,nx,ny,nz,c,k=0,u=0,v=0,ao=1){
-  const s=this.skin,[a,b,w,h]=cells[s?s.cell:'plain'];let p=.5,q=.5;
+  const s=this.skin,[a,b,w,h]=this.cells[s?s.cell:'plain'];let p=.5,q=.5;
   if(s){const [l,t]=s.turn?[v,u]:[u,v],m=fold(s.a+l*s.k),n=fold(s.b+t*s.k*Math.max(w,h)/Math.min(w,h));[p,q]=w<h?[n,m]:[m,n]}
   Carve.prototype.vertex.call(this,x,y,z,nx,ny,nz,c,k,(a+2+(w-4)*p)/SHEET,1-(b+2+(h-4)*q)/SHEET,ao);
  }
  // 'skip' names points of a grid that are not there: burnt or torn away.
  grid(nu,nv,at,{cell='plain',uv=(u,v)=>[u,v],skip=null,...rest}={}){
-  let i=this.uv.length;const [x,y,w,h]=cells[cell],from=this.indices.length,base=this.pos.length/3;super.grid(nu,nv,at,rest);
+  let i=this.uv.length;const [x,y,w,h]=this.cells[cell],from=this.indices.length,base=this.pos.length/3;super.grid(nu,nv,at,rest);
   if(skip){
    const gone=q=>skip(((q-base)%(nu+1))/nu,Math.floor((q-base)/(nu+1))/nv),t=this.indices.splice(from);
    for(let k=0;k<t.length;k+=3)if(!(gone(t[k])&&gone(t[k+1])&&gone(t[k+2])))this.indices.push(t[k],t[k+1],t[k+2]);
@@ -307,10 +309,10 @@ export class Relic extends Mold{
   const top=outline.map(([x,z])=>[x,0,z]),low=outline.map(([x,z])=>[x,-thick,z]);
   // The painted face is a grid cell of its own, so it can carry the engraving.
   const i=this.uv.length;this.facet([[m[0],0,m[2]],...top,top[0]],m,hue,k);
-  if(cell){const [a,b,w,h]=cells[cell];[[m[0],0,m[2]],...top,top[0]].forEach((p,j)=>{const [s,t]=uv(p[0],p[2]);this.uv[i+j*2]=(a+2+(w-4)*s)/SHEET;this.uv[i+j*2+1]=1-(b+2+(h-4)*(1-t))/SHEET})}
+  if(cell){const [a,b,w,h]=this.cells[cell];[[m[0],0,m[2]],...top,top[0]].forEach((p,j)=>{const [s,t]=uv(p[0],p[2]);this.uv[i+j*2]=(a+2+(w-4)*s)/SHEET;this.uv[i+j*2+1]=1-(b+2+(h-4)*(1-t))/SHEET})}
   this.facet(low,m,hue,k);for(let j=0;j<n;j++)this.facet([top[j],top[(j+1)%n],low[(j+1)%n],low[j]],m,raw,.05,p=>[p[0]+p[2],p[1]]);
  }
- build(id,parent=null,shadow=true){const m=this.make(relicMaterial(),parent,shadow);m.name=id;return m}
+ build(id,parent=null,shadow=true){const m=this.make(this.material,parent,shadow);m.name=id;return m}
 }
 // Smooth noise from 0 to 1, for wear, clay and cloth.
 export function noise(seed){
