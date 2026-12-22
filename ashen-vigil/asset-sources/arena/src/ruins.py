@@ -219,29 +219,29 @@ def floor():
             k=max(1,round(np.pi*(r0+r1)/4)); off=.37*b; U=np.stack([np.repeat((th/(2*np.pi)*k+off)[None],2,0),np.repeat(np.array([[(b%2)*.5],[(b%2)*.5+(.125 if ring else .25 if b==1 else .5)]]),TH+1,1)],-1)
         g=grid(P); gu=grid(U); f=np.cross(g[:,1]-g[:,0],g[:,2]-g[:,0])[:,1]<0; g[f]=g[f][:,::-1]; gu[f]=gu[f][:,::-1]
         add('floor',g,gu,(1,1,1),closed=False)
-def band(P,w,seed):
+def band(P,w,seed,col=(.42,.29,.12),gaps=.07):
     """Metal strip along a line on the floor: dark groove, bevelled edge, worn and missing pieces."""
-    r=np.random.default_rng(seed); P=np.array(P,float); d=np.gradient(P,axis=0); d/=np.linalg.norm(d,axis=1)[:,None]; n=np.stack([-d[:,1],d[:,0]],-1); off=np.array([-.5*w-.022,-.5*w,-.3*w,.3*w,.5*w,.5*w+.022]); Y=[.002,.003,.007,.007,.003,.002]
+    r=np.random.default_rng(seed); P=np.array(P,float); d=np.gradient(P,axis=0); d/=np.linalg.norm(d,axis=1)[:,None]; n=np.stack([-d[:,1],d[:,0]],-1); off=np.array([-.5*w-.035,-.5*w,-.3*w,.3*w,.5*w,.5*w+.035]); Y=[.002,.003,.007,.007,.003,.002]
     G=np.stack([np.column_stack([P[:,0]+o*n[:,0],np.full(len(P),y),P[:,1]+o*n[:,1]]) for o,y in zip(off,Y)]); wear=np.interp(np.arange(len(P)-1),np.arange(0,len(P)+3,3),r.uniform(.25,1,len(np.arange(0,len(P)+3,3))))
     for i in range(len(P)-1):
-        if r.random()<.07: continue
+        if r.random()<gaps: continue
         for j in range(5):
             q=G[[j,j+1,j+1,j],[i,i,i+1,i+1]]; t=np.array([q[[0,1,2]],q[[0,2,3]]])
             if np.cross(t[0,1]-t[0,0],t[0,2]-t[0,0])[1]<0: t=t[:,::-1]
-            if j in(0,4): add('plain',t,col=(.016,.015,.015),closed=False)
-            else: add('metal',t,col=np.array([.42,.29,.12])*wear[i]*(.6 if j!=2 else 1),closed=False,smooth=5)
+            if j in(0,4): add('plain',t,col=(.040,.038,.036),closed=False)
+            else: add('metal',t,col=np.array(col)*wear[i]*(.6 if j!=2 else 1),closed=False,smooth=5)
 def inlay():
     for q,(r0,w) in enumerate(((4.0,.10),(4.26,.06),(2.0,.06),(12.0,.09))):
         a=np.linspace(0,2*np.pi,int(30+r0*8)+1); band(np.stack([r0*np.sin(a),-r0*np.cos(a)],-1),w,q)
     pt=lambda i,q:np.array((q*np.sin(i*np.pi/4),-q*np.cos(i*np.pi/4))); line=lambda p,q:p+(q-p)*np.linspace(0,1,max(2,int(np.linalg.norm(q-p)/.35)))[:,None]
     for i in range(8): band(line(pt(i,3.9),pt(i+3,3.9)),.07,20+i); band(line(pt(i,4.3),pt(i,4.9 if i%2 else 11.9)),.065,40+i)
-def curb():
+def curb(gap=24,tone=1.):
     """Edge of the open circle: single worn kerb stones, and heaved slabs behind them."""
     r=np.random.default_rng(31); n=118
     for i in range(n):
         a=i*360/n
-        if r.random()<.10 or min(a,360-a)<24: continue
-        with at(polar(a,18.36,-.05)@R('y',r.uniform(-1.5,1.5))@R('x',r.uniform(-2.5,2.5))): box('trim',2*np.pi*18.36/n-.03,r.uniform(.11,.17),.42,.03,col=r.uniform(.6,1.0),jit=.012,rng=r,base=True)
+        if r.random()<.10 or min(a,360-a)<gap: continue
+        with at(polar(a,18.36,-.05)@R('y',r.uniform(-1.5,1.5))@R('x',r.uniform(-2.5,2.5))): box('trim',2*np.pi*18.36/n-.03,r.uniform(.11,.17),.42,.03,col=tone*r.uniform(.6,1.0),jit=.012,rng=r,base=True)
     for i in range(150):
         a=r.uniform(28,332)
         with at(polar(a,r.uniform(19.2,25.2),r.uniform(-.07,-.01))@R('y',r.uniform(0,360))@R('x',r.uniform(-7,7))@R('z',r.uniform(-7,7))): box('trim',r.uniform(.5,1.1),.13,r.uniform(.4,.8),.03,col=r.uniform(.45,.85),jit=.03,rng=r)

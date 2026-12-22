@@ -5,6 +5,13 @@ import * as THREE from 'three';
 
 const SPAN = 54, BOX_MIN = [-28, 0, -28], BOX_SIZE = [56, 14, 56], CELLS = [96, 24, 96];
 const TILE = 1024, LAYERS = 4;
+// Colours are linear. fire: colour and strength of the lamps, sky: strength of the open sky and its warmer side,
+// stone: dark and light floor stone, moss: how much grows in the joints, water: from which value of the wetness map it stands.
+const LOOKS = {
+  ruins: { fire: [66, 21.8, 4.6], sky: 7.5, side: [2.3, 1.3, 0.5], stone: [[0.088, 0.093, 0.104], [0.160, 0.142, 0.116]], moss: 0.15, water: 0.47 },
+  schwellenring: { fire: [70, 36, 11], sky: 6, side: [0.7, 0.8, 0.9], stone: [[0.098, 0.106, 0.110], [0.225, 0.208, 0.160]], moss: 0.95, water: 0.54 },
+};
+const vec = (c) => `vec3(${c.map((v) => v.toFixed(4)).join(',')})`;
 
 async function loadTiles(url) {
   const image = await new THREE.ImageLoader().loadAsync(url);
@@ -23,7 +30,7 @@ async function loadFire(url) {
   return t;
 }
 
-const HEAD = /* glsl */`
+const head = (look) => /* glsl */`
 precision highp sampler2DArray; precision highp sampler3D;
 uniform sampler2DArray tTiles; uniform vec3 fireColor, sunDir; uniform float skyLight;
 varying vec3 vWorld;
@@ -34,21 +41,21 @@ vec3 skyAt(vec3 n){
     haze=fogColor;
   #endif
   float s=max(dot(n,sunDir)*.6+.4,0.);
-  return haze*skyLight*(mix(.42,1.,n.y*.5+.5)+vec3(2.3,1.3,.5)*s*s);
+  return haze*skyLight*(mix(.42,1.,n.y*.5+.5)+${vec(look.side)}*s*s);
 }`;
 
 // Three's own light loop, but only over the point lights that move.
 const lights = (n) => THREE.ShaderChunk.lights_fragment_begin.replace('i < NUM_POINT_LIGHTS', `i < ${n}`);
-// The haze in world.js is written for the standard material only. Use it here too.
-const haze = () => THREE.ShaderChunk.fog_fragment.replace('#ifdef STANDARD', '#if 1');
+// The haze in world.js names the materials it is for. It is for these too.
+const haze = () => THREE.ShaderChunk.fog_fragment.replace(/#(ifdef STANDARD|if defined\( ?STANDARD.*)/, '#if 1');
 
-function patch(mat, key, uniforms, n, edit) {
+function patch(mat, key, look, uniforms, n, edit) {
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorld;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvWorld=(modelMatrix*vec4(transformed,1.)).xyz;');
     // Uniforms that the header reads are declared by the fog chunk, so the header goes after it.
-    s.fragmentShader = s.fragmentShader.replace('#include <fog_pars_fragment>', `#include <fog_pars_fragment>\n${HEAD}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <fog_pars_fragment>', `#include <fog_pars_fragment>\n${head(look)}`)
       .replace('#include <lights_fragment_begin>', lights(n)).replace('#include <fog_fragment>', haze());
     edit(s);
   };
@@ -56,9 +63,9 @@ function patch(mat, key, uniforms, n, edit) {
   return mat;
 }
 
-function stoneMaterial(uniforms, n) {
+function stoneMaterial(look, uniforms, n) {
   const mat = new THREE.MeshPhongMaterial({ specular: 0xffffff, shininess: 30, vertexColors: true });
-  return patch(mat, 'arena-stone', uniforms, n, (s) => {
+  return patch(mat, 'arena-stone', look, uniforms, n, (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 _look;varying vec3 vTile;varying vec3 vLook;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTile=vec3(uv,floor(_look.x*255.+.5));vLook=_look.yzw;');
     s.fragmentShader = s.fragmentShader
@@ -92,24 +99,25 @@ function stoneMaterial(uniforms, n) {
   });
 }
 
-function floorMaterial(uniforms, n) {
+function floorMaterial(look, uniforms, n) {
   const mat = new THREE.MeshPhongMaterial({ specular: 0xffffff, shininess: 46 });
-  return patch(mat, 'arena-floor', uniforms, n, (s) => {
+  return patch(mat, 'arena-floor', look, uniforms, n, (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 mirrorMatrix;varying vec4 vMirror;varying vec2 vTile;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvTile=uv;vMirror=mirrorMatrix*modelMatrix*vec4(transformed,1.);');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D tMirror,tGround;uniform float uTime;uniform vec4 feet[2];varying vec4 vMirror;varying vec2 vTile;')
+      .replace('#include <common>', '#include <common>\nuniform sampler2D tMirror,tGround;uniform float uTime;uniform vec3 feet[2];varying vec4 vMirror;varying vec2 vTile;')
       .replace('#include <color_fragment>', `
         vec3 tile=texture(tTiles,vec3(vTile,2.)).rgb;
         vec3 ground=texture2D(tGround,vWorld.xz/${SPAN.toFixed(1)}+.5).rgb;
         float ao=ground.r;
-        // A soft spot under each fighter: x, z, radius, strength.
-        for(int i=0;i<2;i++){float d=distance(vWorld.xz,feet[i].xy)/feet[i].z;ao*=1.-feet[i].w*max(1.-d*d,0.);}
+        // A soft spot under each fighter: x, z, radius.
+        for(int i=0;i<2;i++){vec2 d=vWorld.xz-feet[i].xy;ao*=1.-.55*exp(-dot(d,d)/(feet[i].z*feet[i].z));}
         // Water lies in the joints and on the lower, darker slabs first.
-        float wet=smoothstep(.47,.60,ground.b+(.5-tile.b)*.34);
+        float wet=smoothstep(${look.water.toFixed(3)},${(look.water + 0.13).toFixed(3)},ground.b+(.5-tile.b)*.34);
         float damp=smoothstep(.34,.56,ground.b);
         float tone=tile.b*tile.b*4.;
-        diffuseColor.rgb=mix(vec3(.088,.093,.104),vec3(.160,.142,.116),clamp(tile.b*1.5-.25+(ground.b-.5),0.,1.))*tone*mix(1.12,.74,damp)*mix(1.,.62,wet);`)
+        diffuseColor.rgb=mix(${vec(look.stone[0])},${vec(look.stone[1])},clamp(tile.b*1.5-.25+(ground.b-.5),0.,1.))*tone*mix(1.12,.74,damp)*mix(1.,.62,wet);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.060,.074,.030),smoothstep(.40,.24,tile.b)*smoothstep(.40,.56,ground.b)*(1.-wet)*${look.moss.toFixed(2)});`)
       .replace('#include <specularmap_fragment>', 'float specularStrength=mix(.10,.42,damp)*tile.b*ao;')
       .replace('#include <normal_fragment_maps>', `
         // The stones run in rings, so the slope along v points away from the middle.
@@ -135,18 +143,16 @@ function floorMaterial(uniforms, n) {
 
 /**
  * Gives the loaded arena.glb its materials. Returns the uniforms the game may change each frame.
- * name: folder of the arena inside base, mirror: texture of the mirrored picture, mirrorMatrix: world to mirror picture, time: { value: seconds }.
+ * name: folder of the arena inside base, mirror: texture of the mirrored picture, mirrorMatrix: world to mirror picture, time: { value: seconds },
+ * feet: { value: [Vector3(x, z, radius) for each of the two fighters] }.
  */
-export async function dressArena(model, { name = 'ruins', base = './assets/arena/', mirror, mirrorMatrix, time, sun, movingLights = 2 }) {
+export async function dressArena(model, { name = 'ruins', base = './assets/arena/', mirror, mirrorMatrix, time, sun, feet, movingLights = 2 }) {
   const [tTiles, tFire, ground] = await Promise.all([loadTiles(`${base}tiles.jpg`), loadFire(`${base}${name}/fire-light.bin`), new THREE.TextureLoader().loadAsync(`${base}${name}/floor-map.jpg`)]);
   ground.flipY = false; ground.anisotropy = 2;
-  const fire = new THREE.Color().setRGB(1, 0.33, 0.07), look = {
-    fireColor: { value: fire.clone() }, skyLight: { value: 7.5 },
-    feet: { value: [new THREE.Vector4(0, 0, 1, 0), new THREE.Vector4(0, 0, 1, 0)] },
-  };
+  const look = LOOKS[name], fireColor = { value: new THREE.Color() };
   const shared = { tTiles, tFire, tGround: ground };
-  const uniforms = { ...Object.fromEntries(Object.entries(shared).map(([k, value]) => [k, { value }])), ...look, sunDir: { value: sun }, tMirror: { value: mirror }, mirrorMatrix: { value: mirrorMatrix }, uTime: time };
-  const stone = stoneMaterial(uniforms, movingLights), floorMat = floorMaterial(uniforms, movingLights);
+  const uniforms = { ...Object.fromEntries(Object.entries(shared).map(([k, value]) => [k, { value }])), fireColor, skyLight: { value: look.sky }, feet: feet || { value: [new THREE.Vector3(99, 99, 1), new THREE.Vector3(99, 99, 1)] }, sunDir: { value: sun }, tMirror: { value: mirror }, mirrorMatrix: { value: mirrorMatrix }, uTime: time };
+  const stone = stoneMaterial(look, uniforms, movingLights), floorMat = floorMaterial(look, uniforms, movingLights);
   let floor = null;
   model.traverse((o) => {
     if (!o.isMesh) return;
@@ -154,7 +160,7 @@ export async function dressArena(model, { name = 'ruins', base = './assets/arena
     o.receiveShadow = true; o.castShadow = !/^(floor|background|inlay)/i.test(o.name);
   });
   // The fires flicker together: strength 1 is the average.
-  const flicker = (strength) => look.fireColor.value.copy(fire).multiplyScalar(66 * strength);
+  const flicker = (strength) => fireColor.value.setRGB(...look.fire).multiplyScalar(strength);
   flicker(1);
-  return { floor, uniforms: look, flicker, feet(i, x, z, radius, strength = 0.7) { look.feet.value[i].set(x, z, radius, strength); } };
+  return { floor, uniforms, flicker };
 }
