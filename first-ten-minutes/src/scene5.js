@@ -99,7 +99,7 @@ export function frame(stage,dt,t,s,mode,focus,vision){
   // Lilian is only there for those who can see her, and for as long as she wants.
   const a=stage.lilian,talking=mode==='talk'&&focus==='lilian_echo',gone=stage.leaving||done('lilian_promise')&&!talking;if(!talking&&stage.leaving)stage.leaving=false;
   const want=gone||!s.quests.case_05||gate||mode==='won'?0:talking?1:stage.vision;stage.shimmer=stage.snap?want:stage.shimmer+(want-stage.shimmer)*(1-Math.exp(-step*(gone?1.1:4)));
-  a.root.visible=stage.shimmer>.02;a.fade?.(stage.shimmer);w.box?.(stage.shimmer);if(a.root.visible)a.update(step,{...still,time:t,pose:'sit',look:.12*Math.sin(t*.5)});
+  a.root.visible=stage.shimmer>.02;a.fade?.(stage.shimmer);if(a.root.visible)a.update(step,{...still,time:t,pose:'sit',look:.12*Math.sin(t*.5)});
  }
  if(w.id==='resonanzkammer'){
   const g=stage.angel,o=stage.told;

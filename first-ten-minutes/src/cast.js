@@ -6,7 +6,6 @@ import {trim} from './cast-trim.js';
 import {finishing,wicks} from './cast-harbour.js';
 import {phialAt} from './cast-north.js';
 import {createFooting} from './footing.js';
-import {people5} from './people5.js';
 
 // The world owns heading and translation. Inside the mesh, distances and all
 // inverse-kinematic targets are in the same model space, independent of scale.
@@ -231,8 +230,8 @@ function perform(fists,action,variant,F){
 }
 const ward=[-.2,1.315,.41,.96,.2,.12],spent=[-.34,.79,.34,-.12,-.98,.16],beaten={rapier:[-.36,.6,.33,-.62,-.5,.6],1:[-.3,.63,.37,-.05,-1,.1],2:[-.34,.5,.33,-.2,-.5,.84]};
 const sample=(values,other,t)=>{for(let i=0;i<6;i++)values[i]=mix(values[i],other[i],t)};
-function rig(c,p,b,mesh,id,name=id){
- const phase=(Object.keys(sets).indexOf(id)+1)*1.972,arts=moves[name]||moves[id],hold=carries[id]||rest,resting=rests[id]||{};
+function rig(c,p,b,mesh,id){
+ const phase=(Object.keys(sets).indexOf(id)+1)*1.972,arts=moves[id],hold=carries[id]||rest,resting=rests[id]||{};
  const xform=new T.Group();
  xform.name='Kettlegate · '+p.id;
  xform.add(mesh);
@@ -736,15 +735,13 @@ function rig(c,p,b,mesh,id,name=id){
  update(0);
  return {root:xform,update,get step(){return (way.falls+footing.landed+.5)*PI},lantern,weapon,weaponTip,...(b.cap?{cap(k){capped=clamp(k)}}:{}),...(b.mask?{mask(k){masked=clamp(k)}}:{}),...(p.duet===true||p.bell?{glow(k){kindle=clamp(k);mesh.material.userData.glow.value=kindle}}:{}),...(p.ghost?{fade(k){mesh.material.userData.fade.value=clamp(k);mesh.visible=k>.004}}:{}),dispose(){mesh.skeleton.dispose();mesh.geometry.dispose()}};
 }
-let borrowed;
 export function createActor(id='player',whole=false){
- const row=Object.hasOwn(sets,id)?sets[id]:(borrowed??=people5(sets))[id];
- if(!row)throw new Error('Unsupported actor: '+id);
- const p={...row,id:row.as||id,hero:id==='player'},like=row===sets[id]?id:p.id;
+ if(!Object.hasOwn(sets,id))throw new Error('Unsupported actor: '+id);
+ const p={...sets[id],id:sets[id].as||id,hero:id==='player'};
  const c=new Cutter(),b=makeBones(c,p);
  outfit(c,p,b);
  visage(c,p,b);
  props(c,p,b);finishing(c,p,b);
- const mesh=c.finish(p.ghost,p.duet===true||!!p.bell);if(!whole)trim(like,mesh.geometry);
- return rig(c,p,b,mesh,like,id);
+ const mesh=c.finish(p.ghost,p.duet===true||!!p.bell);if(!whole)trim(id,mesh.geometry);
+ return rig(c,p,b,mesh,id);
 }
