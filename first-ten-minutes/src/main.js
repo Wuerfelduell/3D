@@ -246,7 +246,7 @@ class Game{
   v.show(stage.setup(rival?.map||'yard'));if(rival)stage.cast(s);
   v.scene.add(stage.hero.root);stage.hero.root.visible=true;
   if(!rival)v.scene.add(stage.actors.holt.root);
-  this.bout=createFight({kind,root:this.fightNode,view:v,world:v.world,hero:stage.hero,holt:stage.actors.holt||stage.setup('revier')&&stage.actors.holt,rivals:{warden:[stage.warden],zealots:stage.pair,rook:[stage.actors.rook_final]}[kind],ash:kind==='warden'?stage.choir:null,noise:v.noise,lang:this.lang,items:s.items,lore:!!foe&&meets(s,foe.weak_if),audio:this.audio,pressed:this.pressed,
+  this.bout=createFight({kind,root:this.fightNode,view:v,world:v.world,hero:stage.hero,holt:stage.actors.holt||stage.setup('revier')&&stage.actors.holt,rivals:{warden:[stage.warden],zealots:stage.pair,rook:[stage.actors.rook_final]}[kind],ash:kind==='warden'?stage.choir:null,around:rival?.map==='warehouse'?(dt,t)=>stage.watch(kind,dt,t):null,noise:v.noise,lang:this.lang,items:s.items,lore:!!foe&&meets(s,foe.weak_if),audio:this.audio,pressed:this.pressed,
    finish:()=>{
     if(rival){
      consequences(s,foe.on_win);s.hp=40;
@@ -445,7 +445,7 @@ class Game{
   const canvas=$('#world');
   document.addEventListener('keydown',e=>{
    if(e.altKey||e.ctrlKey||e.metaKey||e.code==='F11'||e.code==='F12'||e.code==='F5'||e.code==='F10')return;
-   if(e.code==='Tab'&&this.mode!=='play'&&this.mode!=='journal')return;
+   if(e.code==='Tab'&&!['play','journal','fight'].includes(this.mode))return;
    if(['Space','Enter'].includes(e.code)&&e.target instanceof HTMLButtonElement&&e.target.matches(':focus-visible')&&this.mode!=='fight'){
     if(e.repeat)e.preventDefault();return;
    }

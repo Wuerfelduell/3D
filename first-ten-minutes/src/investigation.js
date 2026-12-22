@@ -306,6 +306,11 @@ export class Stage{
   this.glow=smooth(this.glow??1,out?0:down?.55:.85+.15*sin(t*1.3),1.4,dt);w.eye?.(this.glow);
   if(out&&this.out>0&&this.clock>this.out+.7){this.actors.vey.root.visible=false;w.gone=true}
  }
+ // During the fight against Rook the beaten two still kneel by the walls.
+ watch(kind,dt,t){
+  const {away}=this.active.walk;away.add('choir');away.add('rook_final');this.view.dim=1;
+  if(kind==='rook')this.pair.forEach((a,i)=>a.update(dt,{time:t+i*1.7,speed:0,stride:0,vision:0,look:0,talk:false,action:'idle',pose:'kneel',progress:.5,variant:0}));
+ }
  // The drowned docker, as long as someone listens to him.
  rise(dt,t,here){
   const n=this.nate;this.misty=this.snap&&!here?0:smooth(this.misty,here&&!this.fading?1:0,here?1.5:3,dt);
