@@ -16,7 +16,7 @@ THREE.ShaderChunk.fog_fragment = /* glsl */`
 #ifdef USE_FOG
   float fogFactor = 1. - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth);
   vec3 hazeColor = fogColor;
-  #ifdef STANDARD
+  #if defined(STANDARD) || defined(LAMBERT)
     vec3 hazeDir = inverseTransformDirection(-normalize(vViewPosition), viewMatrix);
     float towardSun = max(dot(hazeDir, ${SUN_GLSL}), 0.);
     hazeColor = fogColor * (1. + vec3(2.6, 1.55, .55) * pow(towardSun, 5.) + vec3(.5, .34, .1) * towardSun);
@@ -114,13 +114,64 @@ export class World {
     this.scene.fog = new THREE.FogExp2(0x252d36, 0.03);
     this.camera = new THREE.PerspectiveCamera(52, 1, 0.1, 160);
     this.mirrorCamera = new THREE.PerspectiveCamera();
-    this.time = { value: 0 };
+    this.time = { value: 0 }; this.skyLevel = { value: 1 };
     this.scale = 0.7;
     this.samples = 0;
     this.fires = [];
     this.hurt = 0; this.fade = 0; this.desat = 0;
     this.focus = new THREE.Vector3();
     this.mood = 0; this.hotFog = new THREE.Color(0x3a1a10); this.hotMoon = new THREE.Color(0xff9a5c); this.frame = 0;
+  }
+
+  // Every fire lights every surface, but the sum is worked out once per corner of a
+  // triangle instead of once per pixel and lamp. Call after all models are in the scene.
+  lightByFire(root) {
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      for (const m of [].concat(o.material)) {
+        if (!(m.isMeshStandardMaterial || m.isMeshLambertMaterial) || m.userData.fire) continue;
+        m.userData.fire = true;
+        const before = m.onBeforeCompile, key = m.customProgramCacheKey();
+        m.onBeforeCompile = (s, r) => {
+          before.call(m, s, r);
+          s.uniforms.fires = this.fireGlow;
+          s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform vec4 fires[8];varying vec3 vFire;')
+            .replace('#include <fog_vertex>', `#include <fog_vertex>
+              vec3 firePos=(modelMatrix*vec4(transformed,1.)).xyz,fireN=inverseTransformDirection(transformedNormal,viewMatrix);
+              #ifdef FLIP_SIDED
+                fireN=-fireN;
+              #endif
+              float fireSum=0.;
+              for(int i=0;i<8;i++){vec3 d=fires[i].xyz-firePos;float r=max(length(d),.7),c=clamp(1.-pow(r/21.,4.),0.,1.);
+                fireSum+=fires[i].w*max(dot(fireN,d)/r*.85+.15,0.)*c*c/pow(r,1.7);}
+              vFire=vec3(1.,.195,.026)*fireSum;`);
+          s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vFire;')
+            .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse+=vFire*diffuseColor.rgb;');
+        };
+        m.customProgramCacheKey = () => key + '|fire';
+        m.needsUpdate = true;
+      }
+    });
+  }
+
+  // Looks down on everything that stands on the floor and keeps a blurred print of it,
+  // which darkens the stones around pillars, steps and rubble.
+  #contactPrint(model) {
+    const n = 512, r = this.renderer, size = 28;
+    const cam = new THREE.OrthographicCamera(-size, size, size, -size, 0, 0.85);
+    cam.position.set(0, 0.95, 0); cam.up.set(0, 0, -1); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
+    const print = new THREE.WebGLRenderTarget(n, n), soft = new THREE.WebGLRenderTarget(n, n, { depthBuffer: false });
+    const scene = new THREE.Scene(), clear = r.getClearColor(new THREE.Color()), alpha = r.getClearAlpha(), parent = model.parent;
+    scene.overrideMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+    const floor = this.floor; floor.visible = false;
+    scene.add(model); r.setClearColor(0, 1); r.setRenderTarget(print); r.clear(); r.render(scene, cam);
+    if (parent) parent.add(model); else scene.remove(model);
+    floor.visible = true;
+    const blur = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { t: { value: print.texture } }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader: 'varying vec2 v;uniform sampler2D t;void main(){float s=0.,w=0.;for(int y=-9;y<=9;y++)for(int x=-9;x<=9;x++){float k=exp(-float(x*x+y*y)/26.);s+=k*texture2D(t,v+vec2(x,y)/512.).r;w+=k;}gl_FragColor=vec4(vec3(s/w),1.);}' }));
+    r.setRenderTarget(soft); blur.render(r); r.setRenderTarget(null); r.setClearColor(clear, alpha);
+    blur.material.dispose(); blur.dispose(); print.dispose(); scene.overrideMaterial.dispose();
+    return soft.texture;
   }
 
   async init() {
@@ -200,11 +251,19 @@ export class World {
     quad.render(this.renderer);
     this.renderer.setRenderTarget(null);
     target.texture.mapping = THREE.EquirectangularReflectionMapping;
-    this.scene.background = target.texture;
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromEquirectangular(target.texture).texture;
     this.scene.environmentIntensity = 0.85;
     pmrem.dispose(); quad.dispose();
+    // Drawn after everything solid, so only the sky that is really visible costs time.
+    const cube = new THREE.WebGLCubeRenderTarget(1024, { type: THREE.HalfFloatType }).fromEquirectangularTexture(this.renderer, target.texture);
+    target.dispose();
+    const dome = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.ShaderMaterial({
+      uniforms: { sky: { value: cube.texture }, level: this.skyLevel }, side: THREE.DoubleSide, depthWrite: false,
+      vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*position,1.)).xyww;}',
+      fragmentShader: 'varying vec3 d;uniform samplerCube sky;uniform float level;void main(){gl_FragColor=vec4(textureCube(sky,d).rgb*level,1.);}' }));
+    dome.name = 'Sky'; dome.frustumCulled = false; dome.renderOrder = 50;
+    this.scene.add(dome);
   }
 
   #lights() {
@@ -237,6 +296,14 @@ export class World {
         if (!o.isMesh) return;
         if (/^floor/i.test(o.name) || /^floor/i.test(o.material.name)) { floor ??= o; o.receiveShadow = true; o.castShadow = false; } else { o.receiveShadow = true; o.castShadow = !/background/i.test(o.name); }
       });
+      // Large plain stone does not need the full material. This one costs far less per pixel.
+      const plain = new Map();
+      model.traverse((o) => {
+        const m = o.material;
+        if (!o.isMesh || o === floor || !/^(wall|trim|plain)$/.test(m.name)) return;
+        if (!plain.has(m)) plain.set(m, new THREE.MeshLambertMaterial({ name: m.name, map: m.map, normalMap: m.normalMap, normalScale: m.normalScale, color: m.color, vertexColors: m.vertexColors, side: m.side }));
+        o.material = plain.get(m);
+      });
       this.scene.add(model);
     } else floor = this.#standInArena();
     if (!floor) {
@@ -244,7 +311,8 @@ export class World {
       this.scene.add(floor);
     }
     this.floor = floor;
-    this.#wetFloor(floor.material, macro);
+    this.feet = { value: [new THREE.Vector3(99, 99, 1), new THREE.Vector3(99, 99, 1)] };
+    this.#wetFloor(floor.material, macro, model ? this.#contactPrint(model) : null);
   }
 
   #macroTexture() {
@@ -255,17 +323,17 @@ export class World {
     return t;
   }
 
-  #wetFloor(mat, macro) {
+  #wetFloor(mat, macro, print) {
     this.mirror = new THREE.WebGLRenderTarget(64, 64, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
     this.mirrorMatrix = new THREE.Matrix4();
     mat.envMapIntensity = 0.35;
     mat.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { tMirror: { value: this.mirror.texture }, mirrorMatrix: { value: this.mirrorMatrix }, tMacro: { value: macro }, uTime: this.time });
+      Object.assign(s.uniforms, { tMirror: { value: this.mirror.texture }, mirrorMatrix: { value: this.mirrorMatrix }, tMacro: { value: macro }, uTime: this.time, tPrint: { value: print }, feet: this.feet });
       s.vertexShader = s.vertexShader
         .replace('#include <common>', '#include <common>\nuniform mat4 mirrorMatrix;varying vec4 vMirror;varying vec2 vGround;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvec4 gw=modelMatrix*vec4(transformed,1.);vMirror=mirrorMatrix*gw;vGround=gw.xz;');
       s.fragmentShader = s.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform sampler2D tMirror,tMacro;uniform float uTime;varying vec4 vMirror;varying vec2 vGround;float gWet;float gDry;')
+        .replace('#include <common>', '#include <common>\nuniform sampler2D tMirror,tMacro,tPrint;uniform vec3 feet[2];uniform float uTime;varying vec4 vMirror;varying vec2 vGround;float gWet;float gDry;')
         .replace('#include <map_fragment>', `#include <map_fragment>
           vec4 mc=texture2D(tMacro,vGround*.031);
           float gm=mc.r*.8+texture2D(tMacro,vGround*.12).g*.2;
@@ -286,6 +354,9 @@ export class World {
           vec3 mir=textureLod(tMirror,mu,mix(1.5+roughnessFactor*5.,.35,gWet)).rgb;
           float k=mix(clamp(fr*1.1+.03,0.,1.)*(1.-roughnessFactor)*.9,clamp(fr*1.5+.16,0.,.92),gWet);
           outgoingLight=outgoingLight*(1.-k*.8)+mir*k;
+          float shade=1.-.62*texture2D(tPrint,vec2(.5+vGround.x/56.,.5-vGround.y/56.)).r;
+          for(int i=0;i<2;i++)shade*=1.-.5*exp(-dot(vGround-feet[i].xy,vGround-feet[i].xy)/(feet[i].z*feet[i].z));
+          outgoingLight*=shade;
           #include <opaque_fragment>`);
     };
     mat.customProgramCacheKey = () => 'wetfloor';
@@ -353,14 +424,7 @@ export class World {
   #fires() {
     if (!this.fires.length) for (const a of [0.8, 2.4, 3.9, 5.5]) this.fires.push(new THREE.Vector3(Math.sin(a) * 18, 1.4, Math.cos(a) * 18));
     this.fires.length = Math.min(this.fires.length, 8);
-    // Few real lights: each one costs time on every pixel. The rest are flame only.
-    const step = Math.max(1, Math.ceil(this.fires.length / 4));
-    this.fireLights = this.fires.filter((_, i) => i % step === 0).slice(0, 4).map((p) => {
-      const l = new THREE.PointLight(0xff7a2c, 60, 21, 1.7);
-      l.position.copy(p).setY(p.y + 0.8).multiply(new THREE.Vector3(0.95, 1, 0.95));
-      this.scene.add(l);
-      return l;
-    });
+    this.fireGlow = { value: Array.from({ length: 8 }, (_, i) => { const p = this.fires[i]; return p ? new THREE.Vector4(p.x * 0.95, p.y + 0.8, p.z * 0.95, 0) : new THREE.Vector4(0, -99, 0, 0); }) };
     const g = new THREE.InstancedBufferGeometry();
     const q = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv);
@@ -495,12 +559,12 @@ export class World {
   render(dt) {
     const r = this.renderer, t = (this.time.value += dt);
     r.info.reset();
-    this.fireLights.forEach((l, i) => { l.intensity = 62 * (0.8 + 0.13 * Math.sin(t * 11 + i * 5) + 0.12 * Math.sin(t * 17.3 + i * 9) + 0.08 * Math.sin(t * 5.1 + i)); });
+    this.fireGlow.value.forEach((l, i) => { if (i < this.fires.length) l.w = 17 * (0.8 + 0.13 * Math.sin(t * 11 + i * 5) + 0.12 * Math.sin(t * 17.3 + i * 9) + 0.08 * Math.sin(t * 5.1 + i)); });
     // Phase two turns the air from cold mist to burning haze.
     this.mood += (this.emberHeat.value - this.mood) * Math.min(1, dt * 0.7);
     this.scene.fog.color.setHex(0x252d36).lerp(this.hotFog, this.mood);
     this.moon.color.setHex(0xffd6a0).lerp(this.hotMoon, this.mood);
-    this.scene.backgroundIntensity = 1 - this.mood * 0.35;
+    this.skyLevel.value = 1 - this.mood * 0.35;
     // The shadow area follows the fight. Whole-texel steps keep the edges from shimmering.
     const step = 30 / 2048, f = this.focus;
     this.moon.target.position.set(Math.round(f.x / step) * step, 0, Math.round(f.z / step) * step);
