@@ -77,7 +77,11 @@ function costume(){
        vec2 slope=(fold.rg*2.-1.)*.105*limp;
        vec3 towards=normalize(vViewPosition);
        if(kind<-.5)normal=normalize(normal+2.*towards);
-       else normal=normalize(abs(area)*normal-sign(area)*((deep*dFdx(wear)-dot(slope,dFdx(vWeave)))*ex+(deep*dFdy(wear)-dot(slope,dFdy(vWeave)))*ey));
+       else{
+        vec3 bent=abs(area)*normal-sign(area)*((deep*dFdx(wear)-dot(slope,dFdx(vWeave)))*ex+(deep*dFdy(wear)-dot(slope,dFdy(vWeave)))*ey);
+        // Seen exactly edge-on there is no slope to measure.
+        if(dot(bent,bent)>0.)normal=normalize(bent);
+       }
        // A fold seen edge-on would throw the whole rim light into single pixels.
        normal=normalize(normal+max(0.,.16-dot(normal,towards))*towards);`)
     .replace('#include <opaque_fragment>',`
