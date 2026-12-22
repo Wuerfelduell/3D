@@ -5,6 +5,7 @@ import {visage} from './cast-heads.js';
 import {trim} from './cast-trim.js';
 import {finishing,wicks} from './cast-harbour.js';
 import {createFooting} from './footing.js';
+import {people5,moves5,sings5} from './people5.js';
 
 // The world owns heading and translation. Inside the mesh, distances and all
 // inverse-kinematic targets are in the same model space, independent of scale.
@@ -134,11 +135,11 @@ const choir={attack:[right],chorus:[left,right,above],
  delay:[[[0,.14,[-.1,1.86,.13,.03,.86,-.5],-.12],[.34,.45,[-.1,1.93,.03,.03,.64,-.77],-.2],[.452,.575,[-.1,1.43,.6,.06,-.18,.98],.26],[.575,.76,[-.06,.98,.5,.08,-.88,.42],.34]]]};
 const watch={attack:[[[0,.35,[-.46,1.7,.02,-.62,.68,-.4],-.64],[.342,.58,[-.19,1.39,.58,.19,-.2,.96],.42],[.58,.8,[.17,1.08,.4,.84,-.4,.05],.84]],left,above],
  feint:[[[0,.1,[-.55,1.6,.0,-.7,.62,-.35],-.6],[.1,.17,[-.32,1.42,.43,-.3,.35,.88],.05],[.24,.4,[.22,1.5,.14,.72,.62,-.32],.78],[.415,.58,[-.16,1.3,.61,-.02,.0,1],-.12],[.58,.8,[-.58,1.2,.32,-.95,.02,.24],-.6]]]};
-const moves={zealot_a:choir,zealot_b:choir,rook_bare:watch};
+const moves={zealot_a:choir,zealot_b:choir,rook_bare:watch,...moves5,chorwaechter:{...choir,...moves5.chorwaechter}};
 const ward=[-.2,1.315,.41,.96,.2,.12],spent=[-.34,.79,.34,-.12,-.98,.16],beaten={1:[-.3,.63,.37,-.05,-1,.1],2:[-.34,.5,.33,-.2,-.5,.84]};
 const sample=(values,other,t)=>{for(let i=0;i<6;i++)values[i]=mix(values[i],other[i],t)};
-function rig(c,p,b,mesh,id){
- const phase=(Object.keys(sets).indexOf(id)+1)*1.972,arts=moves[id],hold=carries[id]||rest,resting=rests[id]||{};
+function rig(c,p,b,mesh,id,name=id){
+ const phase=(Object.keys(sets).indexOf(id)+1)*1.972,arts=moves[name]||moves[id],hold=carries[id]||rest,resting=rests[id]||{};
  const xform=new T.Group();
  xform.name='Kettlegate · '+p.id;
  xform.add(mesh);
@@ -386,7 +387,7 @@ function rig(c,p,b,mesh,id){
    b.brows.forEach((o,i)=>{const s=i?1:-1;o.position.y=browY+.0026*up+(i?.0009:-.0009)*think;o.rotation.z=-s*(.13*slant)});
    const smile=spring('smile',(mind.smile||0)*(1-.5*stance)+(act?.smile||0)*show-.9*pain-.4*effort,60,14,delta);
    b.smile.position.y=smileY+.0024*smile;b.smile.scale.x=1+.05*smile+voice*(.09*sin(t*6.7)-.05);
-   b.jaw.rotation.x=(.014+.118*syllable)*voice+.13*hurtW+.1*clamp(jolt)+.055*phaseLean*(action==='heavy'||action==='lunge'?1.6:1)+.02*run*(1+breath)+.12*gasp*(1+.4*sin(time*7.5))+sung*(.115+.07*sin(time*2.1)+.035*sin(time*3.3))+(action==='chorus'?.17*ramp(.05,.3,F)*(1-ramp(.7,1,F)):0);
+   b.jaw.rotation.x=(.014+.118*syllable)*voice+.13*hurtW+.1*clamp(jolt)+.055*phaseLean*(action==='heavy'||action==='lunge'?1.6:1)+.02*run*(1+breath)+.12*gasp*(1+.4*sin(time*7.5))+sung*(.115+.07*sin(time*2.1)+.035*sin(time*3.3))+(action==='chorus'||sings5.has(action)?.17*ramp(.05,.3,F)*(1-ramp(.7,1,F)):0);
    // Blinks come irregularly, sometimes twice, and often with a turn of the head.
    const rhythm=mind.nerves?1.9:3.3,beat=Math.floor(t/rhythm),since=t-(beat+.15+.7*hash(beat))*rhythm,double=hash(beat+50)>.74?1-ramp(0,.075,abs(since-.24)):0;
    const blink=max(1-ramp(.015,.085,abs(since)),double);
@@ -585,14 +586,16 @@ function rig(c,p,b,mesh,id){
  update(0);
  return {root:xform,update,get step(){return (way.falls+footing.landed+.5)*PI},lantern,weapon,weaponTip,...(b.cap?{cap(k){capped=clamp(k)}}:{}),...(p.ghost?{fade(k){mesh.material.userData.fade.value=clamp(k);mesh.visible=k>.004}}:{}),dispose(){mesh.skeleton.dispose();mesh.geometry.dispose()}};
 }
+let borrowed;
 export function createActor(id='player',whole=false){
  if(!Object.hasOwn(sets,id)&&/^(souffleur|diva|maskenmacher|uhrmacherin|turmwaechter|gaswerker|astronom|crabb|lehrling)$/.test(id))id='tobias';// stand-in
- if(!Object.hasOwn(sets,id))throw new Error('Unsupported actor: '+id);
- const p={...sets[id],id:sets[id].as||id,hero:id==='player'};
+ const row=Object.hasOwn(sets,id)?sets[id]:(borrowed??=people5(sets))[id];
+ if(!row)throw new Error('Unsupported actor: '+id);
+ const p={...row,id:row.as||id,hero:id==='player'},like=row===sets[id]?id:p.id;
  const c=new Cutter(),b=makeBones(c,p);
  outfit(c,p,b);
  visage(c,p,b);
  props(c,p,b);finishing(c,p,b);
- const mesh=c.finish(p.ghost);if(!whole)trim(id,mesh.geometry);
- return rig(c,p,b,mesh,id);
+ const mesh=c.finish(p.ghost);if(!whole)trim(like,mesh.geometry);
+ return rig(c,p,b,mesh,like,id);
 }

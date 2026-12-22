@@ -4,7 +4,7 @@
 // movement, update(dt, time), dispose(). words: lines for the fight display.
 import * as T from 'three';
 import {clamp,wrap,heading} from './fight-rules.js';
-const ramp=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+export const ramp=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const teal=[.16,.95,.85],amber=[1.05,.72,.26],gas=[.95,.82,.2],fire=[1.6,.7,.16],brass=[.95,.66,.3];
 // Song, gas and bell strokes have to be seen as well as heard. A wave is a sector
 // of a ring that runs outwards and arrives with the blow, a field on the floor
@@ -21,7 +21,7 @@ function sheets(half,field){
  else{strip([[.8,.03],[.95,.03],[1,.03]],[0,.55,0]);strip([[1,.05],[1,.6],[1,1.1],[1,1.75]],[.25,.8,.5,0]);strip([[.9,.5],[.93,1.1],[.93,1.5]],[0,.32,0])}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,4));g.setIndex(index);return g;
 }
-function waves(scene){
+export function waves(scene){
  pool??={shapes:{},free:Array.from({length:14},()=>{const m=new T.Mesh(undefined,new T.MeshBasicMaterial({vertexColors:true,transparent:true,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}));m.material.forceSinglePass=true;m.frustumCulled=false;m.renderOrder=4;m.visible=false;return m})};
  const live=[],shape=(half,field)=>pool.shapes[half+(field?'f':'w')]??=sheets(half,field);
  const take=(half,field)=>{const mesh=pool.free.pop();if(!mesh)return null;mesh.geometry=shape(half,field);scene.add(mesh);mesh.visible=true;mesh.material.opacity=0;return mesh};
@@ -44,7 +44,7 @@ function waves(scene){
 }
 // Sends every hit of a move on its way so that it arrives exactly when it counts.
 // table: move -> {half, reach, dur, color, from}, field: a floor mark while it is announced.
-function song(ctx,table){
+export function song(ctx,table){
  const {bout,view}=ctx,air=waves(view.scene),sent=new Map();
  return {air,
   windup(k,list){
@@ -65,10 +65,10 @@ function song(ctx,table){
   },
   dispose:()=>air.dispose()};
 }
-const times=(bout,k,f)=>bout.def.moves[k].hits.map(([a])=>a/bout.paceOf(f));
-const speak=(throat,k,on)=>throat?.[k]?.(on.length>1?on:on[0]);
+export const times=(bout,k,f)=>bout.def.moves[k].hits.map(([a])=>a/bout.paceOf(f));
+export const speak=(throat,k,on)=>throat?.[k]?.(on.length>1?on:on[0]);
 // The two creatures gather for the whole announcement and strike in 0.12 s, exactly at the blow.
-function creature(ctx,more){
+export function creature(ctx,more){
  const {bout,lore}=ctx;
  return (dt,time,f,body,m)=>{
   let o={};
