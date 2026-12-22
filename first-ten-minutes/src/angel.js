@@ -92,7 +92,7 @@ function build(){
   const A=[s*.1,1.46,-.15],B=[s*.52,1.74,-.19],C=[s*1.02,1.78,-.21],D=[s*1.42,1.55,-.21],a=j(chest,...A,'wing'),b=j(a,...B,'wing'),d=j(b,...C,'wing'),bones=[a,b,d],spots=[[A,B],[B,C],[C,D]];
   bones.forEach((q,k)=>{
    const [p,e]=spots[k];c.bind(q);c.pipe([[...p,.034-.006*k],[mix(p[0],e[0],.5),mix(p[1],e[1],.5)+.025,mix(p[2],e[2],.5),.026-.005*k],[...e,.024-.007*k]],.03,aged(DEEP,k+s,.4),8);c.ball(...p,.045-.007*k,.045-.007*k,.045-.007*k,GOLD,9,5);
-   const mid=[mix(p[0],e[0],.5),mix(p[1],e[1],.5),p[2]],[link]=hanging(c,q,[mid,[mid[0]+s*.05*k,mid[1]-.5,mid[2]]],{stiff:70,damp:5.5,own:1,fall:.12+.1*k,air:.02,phase:k*1.9+s,floor:false},chains);
+   const mid=[mix(p[0],e[0],.5),mix(p[1],e[1],.5),p[2]],[link]=hanging(c,q,[mid,[mid[0]+s*.05*k,mid[1]-.5,mid[2]]],{stiff:70,damp:5.5,own:1,fall:.12+.1*k,air:.02,phase:k*1.9+s},chains);
    const n=[2,3,3][k];
    for(let row=0;row<3;row++)for(let i=0;i<n;i++){
     // Long bells behind, short ones in front, like primaries and coverts.
@@ -147,6 +147,8 @@ export function createAngel(){
     const [A,B,C]=bones,fold=1-clamp(a,0,1.1);
     A.rotation.set(0,s*(mix(.05,1.08,fold)*(1-close)-1.02*close),s*(mix(.34,-.3,fold)*(1-close)+beat-.12*close),'YXZ');B.rotation.set(0,s*(mix(-.05,.5,fold)*(1-close)-1.02*close),s*(mix(.1,-.42,fold)*(1-close)+beat*.8-.1*close),'YXZ');C.rotation.set(0,s*(mix(-.05,.45,fold)*(1-close)-1.0*close),s*(mix(-.12,-.5,fold)+beat*.9),'YXZ');
    }
+   // Lying down, the wing below her folds out flat over the floor.
+   if(down){const t=ramp(.22,.9,wind),[A,B,C]=wings[0].bones;A.rotation.set(0,mix(A.rotation.y,.82,t),mix(A.rotation.z,.12,t),'YXZ');B.rotation.set(0,mix(B.rotation.y,.1,t),mix(B.rotation.z,.3,t),'YXZ');C.rotation.set(0,mix(C.rotation.y,.1,t),mix(C.rotation.z,.2,t),'YXZ')}
    halo.rotation.set(down?.5*wind:0,0,wheel);
   });
   if(kind==='echo'&&strike>.5&&rang<.5||hurt>.6&&rang<.5)rang=1;if(strike<.3)rang=min(rang,.4);rang*=dt?exp(-dt*2):1;
