@@ -89,7 +89,8 @@ export function buildDocks(material){
  for(const [x,z] of [[10.4,9.6],[24.2,11.2],[43.4,10.3],[52.4,10.8]]){curb.box(x,.009,z,.9,.018,.34,0x13181a);for(let j=0;j<10;j++)curb.box(x+(j-4.5)*.088,.021,z,.036,.028,.32,iron,.7);life.push([0,x,.04,z,1,1])}
  // --- Bollards, ropes ---
  for(const [x,z] of [[7.4,17.7],[13.6,17.7],[26.6,17.7],[34.2,17.7],[40.2,17.75],[46.3,17],[56,17.7]]){bollard(edge,x,z);block(x-.3,z-.3,x+.3,z+.3,.75);blots.push([x,z,.7])}
- slack(edge,[7.55,.5,17.75],[13.45,.5,17.75],.4,{r:.026,n:14});slack(edge,[26.7,.42,17.85],[28.3,.35,20.9],.5,{r:.028,n:10});slack(edge,[40.2,.42,17.95],[40.9,-.1,20.4],.42,{r:.028,n:9});slack(edge,[34.3,.42,17.85],[33.4,.05,20.1],.3,{r:.028,n:8});
+ slack(edge,[7.55,.5,17.75],[13.45,.5,17.75],.4,{r:.026,n:14});// Mooring lines run over the edge of the quay and down to the deck.
+ for(const [x,u,v,y,z] of [[26.6,27.3,28.6,.12,20.9],[40.2,40.4,40.7,.02,20.5],[34.2,34.0,33.5,-.2,20.02]]){slack(edge,[x+.05,.4,17.95],[u,.1,EDGE+.02],.05,{r:.028,n:5});slack(edge,[u,.1,EDGE+.02],[v,y,z],.12,{r:.028,n:6})}
  // --- Goods. Every heap keeps at least 1.6 m to the next ---
  const pile=(g,list)=>{for(const [k,x,z,y=0,s,a] of list)k==='c'?crate(g,x,y,z,s||.86,a??((x*7%5)-2)*.03):k==='b'?barrel(g,x,y,z,s||.38):sack(g,x,z,y,s||0x7c6c55,1,a||0)};
  pile(loose,[['c',3.0,7.0,0,1],['c',3.1,7.95,0,.8],['c',3.05,7.0,1,.75,.2],['b',4.1,6.8],['b',4.55,7.5],['s',3.9,7.75],['c',11.3,6.8,0,.95],['c',11.35,6.8,.95,.7,.15],['b',12.25,6.75],
@@ -177,7 +178,7 @@ function skyline(g,lights,smoke){
  for(let x=-66;x<130;){const w=6+r()*6;house(x+w/2,72+r()*3,w,6+r()*4.5,2+r()*2.4,tint(c,1.5));x+=w+r()*1.4}
  for(let x=-70;x<136;){const w=7+r()*8;house(x+w/2,86+r()*5,w,10+r()*7,2.4+r()*3,tint(c,1.5));x+=w+r()*2}
  // Haze over the basin sets the bridge off from the town, and the town from the sky.
- for(const [z,h,k] of [[63,11,1],[80,19,.7]])lights.sheet(1,6,(u,v)=>[-90+240*u,WATER+h*v,z],(u,v)=>tint(0x3a5f8c,.42*k*(1-v)**1.4),0);
+ for(const [z,h,k] of [[63,11,1],[80,19,.7]])lights.sheet(16,6,(u,v)=>[-100+260*u,WATER+h*v,z],(u,v)=>tint(0x3a5f8c,.42*k*(1-v)**1.4*(1-abs(u*2-1)**3)),0);
  // The dome, a little to the left of the moon.
  {const x=45,z=100,k=tint(c,1.5);g.box(x,9,z,22,20,16,k);for(const s of [-1,1]){g.box(x+s*9,20,z-4,3.4,6,3.4,k);g.turn(x+s*9,23,z-4,[[0,2],[1.6,1.5],[2.6,.4],[5,.02]],k,.1,8)}
   g.post(x,19,z,7.2,6.2,tint(k,1.1),.05,22);for(let i=0;i<18;i++)g.post(x+7.3*sin(i*TAU/18),19,z+7.3*cos(i*TAU/18),.36,6,tint(k,1.35),0,5);for(let i=-3;i<4;i++)window(x+i*1.9,21.6,z-7.6+abs(i)*.35,.3,.95);
