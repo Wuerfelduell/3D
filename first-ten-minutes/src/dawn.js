@@ -15,7 +15,7 @@ function rookery(root){
  }
  const geo=new T.BufferGeometry(),pos=new T.Float32BufferAttribute(positions,3);geo.setIndex(indices);geo.setAttribute('position',pos);
  pos.setUsage(T.DynamicDrawUsage);
- const mesh=new T.Mesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide,color:0x493932,fog:false}));
+ const mesh=new T.Mesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide,color:0x0b0f18,fog:false}));
  mesh.frustumCulled=false;root.add(mesh);
  return t=>{
   let j=0;
@@ -60,7 +60,7 @@ function chimneySteam(root,noise){
    float d=distance(hatch.xy,vec2(.5));float a=(1.-smoothstep(.0,.48,d))*strength;
    float n=texture2D(cloud,hatch.xy*.024+hatch.z*.0086).x;
    n+=.32*texture2D(cloud,hatch.xy*.042-hatch.zz*.0093).x;
-   gl_FragColor=vec4(.19,.178,.166,.296*a*smoothstep(.35,1.1,n));}`});
+   gl_FragColor=vec4(.06,.08,.11,.4*a*smoothstep(.35,1.1,n));}`});
  const mesh=new T.Mesh(geo,material);mesh.frustumCulled=false;root.add(mesh);
  return time=>u.clock.value=time;
 }
