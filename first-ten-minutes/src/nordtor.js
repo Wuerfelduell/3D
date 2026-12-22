@@ -3,7 +3,8 @@ import {PI,TAU,rnd,tint} from './carve.js';
 import {Stone,COURSE} from './crypt-craft.js';
 import {frontage} from './terrace.js';
 import {lamp,wallLamp,iron,brass,sign,hangSigns,crate,barrel} from './iron.js';
-import {quietLife,sack,coil,bucket,broom,churn,handLantern,cat,rat} from './life.js';
+import {quietLife,sack,coil,bucket,broom,churn,handLantern,rat} from './life.js';
+import {cat} from './cat.js';
 import {vapour} from './ebba-craft.js';
 import {front,gate,beam,boards,hookAt,chain,ivy,slack,timber,wet,rust,slate,ashlar} from './docks-craft.js';
 import {chest,chair} from './warehouse-craft.js';
@@ -74,7 +75,7 @@ export function buildNordtor(material){
  pile([['c',51.9,8.2,0,1],['c',51.8,9.2,0,.8],['c',51.9,8.3,1,.72],['b',50.8,6.7],['b',51.6,6.8],['s',50.6,7.5],['b',52.2,18.6],['b',52.3,19.5],['c',52.2,20.5,0,.9],['s',51.5,18.9],['c',39.6,6.5,0,.85],['c',40.5,6.4,0,.7],['b',41.3,6.45],['b',2.6,7.2],['c',2.7,8.2,0,.8],['c',3.0,17.2,0,1],['c',2.9,18.2,0,.8],['b',3.8,17.4],['s',3.7,18.2],['b',29.0,6.6],['c',24.0,6.55,0,.7]]);
  block(51,5.9,54,9.9,1.7);block(50.3,5.9,52,7.9,1);block(51.2,18.2,54,21.1,1);block(39.1,5,41.8,7.0,.9);block(2,6.7,3.2,8.7,.9);block(2,16.6,4.2,18.7,1);block(28.6,5.9,29.4,7,1);block(23.6,5.9,24.4,6.95,.7);
  small.at(49.6,0,24.6,.1,()=>{for(let i=0;i<4;i++)small.box(0,.12+i*.0,-.5+i*.33,2.4,.06,.3,wet,-2);for(let i=0;i<40;i++)small.rod([(small.r()-.5)*2.2,.18+small.r()*.4,(small.r()-.5)*1.1],[(small.r()-.5)*2.4,.2+small.r()*.45,(small.r()-.5)*1.2],.012,0xa58d55,0,3)});block(48.3,23.9,50.9,25.4,.6);
- for(const [x,z] of [[6.4,6.3],[31.0,7.0]])churn(small,x,z);broom(small,23.0,6.4,6.0);bucket(small,47.8,6.5);cat(small,14,1.06,26.1,2.4,0x2c2a2c);
+ for(const [x,z] of [[6.4,6.3],[31.0,7.0]])churn(small,x,z);broom(small,23.0,6.4,6.0);bucket(small,47.8,6.5);
  // Drains, cart tracks and a border of larger stones.
  for(const [x,z] of [[6,11.2],[17,10.6],[27,11.4],[36,10.8],[48,12.6]]){small.box(x,.009,z,.9,.018,.34,0x13181a);for(let j=0;j<10;j++)small.box(x+(j-4.5)*.088,.021,z,.036,.028,.32,iron,.7);life.push([0,x,.04,z,1,1])}
  for(let i=0;i<54;i++){const x=1.6+i*.96;if(abs(x-15)<2||abs(x-34)<2)continue;small.box(x,.02,6.9,.94,.06,.34,tint(0x5c616b,.75+small.r()*.4),.1)}
@@ -82,10 +83,10 @@ export function buildNordtor(material){
  for(const [g,shadow,name,plain] of [[walls,true,'Fronts',1],[stage,false,'Theatre',1],[spire,false,'Clock tower',1],[west,false,'West side',0],[mid,false,'House fronts',0],[east,false,'Gate and east side',1],[south,false,'South side',0],[things,true,'On the square',1],[small,false,'Small things',0],[far,false,'Beyond',0]]){const m=g.make(material,root,shadow);m.name=name;if(!plain)m.layers.set(1)}
  hangSigns(root);
  for(const [x,y,z] of [[12,3.2,8.5],[18.2,3.2,8.5],[43,2.6,8.3],[47.6,2.6,8.3],[53.6,3.9,12]])life.push([1,x,y,z,.02]);for(const [x,y,z,e] of lamps)if(y>2.5&&e>4)life.push([2,x,y,z]);
- const alive=quietLife(root,life,material.userData.noise),drift=vapour(root,smoke,material.userData.noise),scurry=rat(root,material,40,50,25.5);
+ const puss=cat(root,material,14,1.37,26.1,2.7,0x2c2a2c,{bib:0x4a4950,tabby:.15}),alive=quietLife(root,life,material.userData.noise),drift=vapour(root,smoke,material.userData.noise),scurry=rat(root,material,40,50,25.5);
  return {root,blocks,lamps,blots,span:[0,5,56,27],
   grounds:[['stone',[[-30,-2,hx0,40],[hx1,-2,84,40],[hx0,-2,hx1,hz0],[hx0,hz1,hx1,40]]]],
   fumes:(i,r)=>[r()*56,-.4+r()*.9,i%3?8+r()*16:24+r()*8],
   mood:{fog:0x23294a,low:0x2f3f66,east:0x5a4a6a,density:.0135,air:[.42,.13,.34,.5],sun:0x9db0f4,sunlight:1.7,hemi:[0x7c8cd6,0x33293a,1.15],env:.46,lamps:2.9,up:3.1,lamp:1.25,exposure:1.3,moon:[.86,.47,-.02],from:[14,24,24],ember:[.3,.16,.22]},
-  update(dt,t){material.userData.clock.value=t;alive(t);drift(t);scurry(t)}};
+  update(dt,t){material.userData.clock.value=t;alive(t);drift(t);scurry(t);puss(dt,t,this.visitor)}};
 }

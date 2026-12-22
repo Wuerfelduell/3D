@@ -5,7 +5,7 @@ import {surfaces} from './surface.js';
 import {canvas,masonry,rnd,clamp} from './carve.js';
 import {buildStreet} from './street.js';
 import {dawn} from './dawn.js';
-import {lightfield} from './lightfield.js';
+import {lightfield,lamplight} from './lightfield.js';
 import {outline,nearest,see} from './thrift.js';
 import {preparation} from './prepare.js';
 import {steps,Pace} from './pace.js';
@@ -33,57 +33,90 @@ function glow(map,col,size,weight=.65){
  const clone=new T.Sprite(new T.SpriteMaterial({map,color:col,opacity:weight,transparent:true,blending:T.AdditiveBlending,depthWrite:false,rotation:0}));
  clone.scale.setScalar(size);return clone;
 }
+// Drizzle, dust and drifting ground fog. All of it is lit by the lamps nearby.
 function atmosphere(w,noise){
- const r=rnd(w.room?45:91);
- const positions=[],params=[],colors=[];
- const count=w.room?550:1050;
- for(let i=0;i<count;i++){
-  let x=w.yard?(r()-.5)*24:w.room?r()*40:r()*64,y=r()*(w.room?6:9),z=w.yard?(r()-.5)*20:w.room?r()*20:r()*28+5;
-  if(w.span){const [x0,z0,x1,z1]=w.span;x=x0+x/(w.room?40:64)*(x1-x0);z=z0+(w.room?z/20:(z-5)/28)*(z1-z0)}
-  positions.push(x,y,z);params.push(r(),r(),r());
- }
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('param',new T.Float32BufferAttribute(params,3));
- const u={time:{value:0},rain:{value:w.room||w.weather==='ash'?0:1},ash:{value:w.weather==='ash'?1:0}};
- const points=new T.Points(g,new T.ShaderMaterial({
-  uniforms:u,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-  vertexShader:`attribute vec3 param;uniform float time,rain,ash;varying float strength;void main(){
-    vec3 p=position;
-    p.x+=sin(time*.61+param.y*41.)*.26;p.z+=cos(time*.65+param.x*23.)*.32;
-    p.y=mod(p.y+90.-time*(rain>.5?2.16+param.x:ash>.5?.3+.22*param.x:.124),rain+ash>.5?9.:6.);
-    vec4 mv=modelViewMatrix*vec4(p,1.);
-    gl_Position=projectionMatrix*mv;
+ const r=rnd(w.room?45:91),u={time:{value:0},...lamplight.uniforms},wet=!w.room&&w.weather!=='ash';
+ if(wet){
+  // Fine rain. The drops fill a box that travels with the eye, so a few hundred
+  // are enough. The last of them are the rings they leave on stone and water.
+  const RAIN=620,RINGS=90,plane=new T.PlaneGeometry(1,1),g=new T.InstancedBufferGeometry(),seed=[];g.index=plane.index;g.setAttribute('position',plane.attributes.position);
+  for(let i=0;i<RAIN+RINGS;i++)seed.push(r(),r(),r(),i<RAIN?r():-r()-.001);
+  g.setAttribute('drop',new T.InstancedBufferAttribute(new Float32Array(seed),4));g.instanceCount=RAIN+RINGS;
+  const canal=w.grounds?.find(([k])=>k==='water')?.[1][0]||(w.yard?[0,99,0,99,0]:[-27,16.54,120,23.46,-.69]);
+  const rain=new T.Mesh(g,new T.ShaderMaterial({uniforms:{...u,canal:{value:new T.Vector3(canal[1],canal[3],canal[4]||0)}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+   vertexShader:`attribute vec4 drop;uniform float time;uniform vec3 canal;varying vec2 q;varying vec4 ink;${lamplight.code}
+    void main(){
+     q=position.xy*2.;vec3 box=vec3(24.,9.,24.),wind=vec3(.9+.35*sin(time*.31),0.,.3);
+     if(drop.w>=0.){
+      float fast=5.6+2.4*drop.w;vec3 p=drop.xyz*box+wind*time;p.y-=fast*time;
+      p=mod(p-cameraPosition,box)-box*.5;p.y+=2.2;p+=cameraPosition;
+      vec4 a=viewMatrix*vec4(p,1.),b=viewMatrix*vec4(p+(vec3(0.,fast,0.)-wind)*.034,1.);float far=-a.z;
+      vec2 d=normalize(b.xy/b.z-a.xy/a.z+vec2(1e-6));vec4 m=q.y>0.?b:a;m.xy+=vec2(-d.y,d.x)*q.x*max(.0032,far*.00085);
+      vec3 lamp=lamplight(p);ink=vec4(vec3(.055,.075,.11)+lamp*.2,smoothstep(.7,2.2,far)*(1.-smoothstep(7.,12.,far))*step(0.,p.y+.7)*.62);
+      gl_Position=projectionMatrix*m;
+     }else{
+      float beat=time*(1.15+drop.y*.5)-drop.w*31.,n=floor(beat),k=fract(beat);
+      vec2 at=fract(drop.xy+vec2(n*.618,n*.3819+drop.z))*16.;at=mod(at-cameraPosition.xz,16.)-8.+cameraPosition.xz;
+      float inside=step(canal.x,at.y)*step(at.y,canal.y);vec3 p=vec3(at.x,mix(.034,canal.z+.012,inside),at.y);
+      vec4 m=viewMatrix*vec4(p+vec3(q.x,0.,-q.y)*(.02+k*mix(.075,.17,inside)),1.);
+      ink=vec4(vec3(.09,.12,.17)+lamplight(p)*.28,-(1.-k)*(1.-smoothstep(5.,8.,-m.z))*mix(.3,.95,inside)-.0001);gl_Position=projectionMatrix*m;
+     }
+     if(abs(ink.a)<.003)gl_Position=vec4(2.,2.,2.,1.);
+    }`,
+   fragmentShader:`varying vec2 q;varying vec4 ink;void main(){float a;
+    if(ink.a>0.)a=(1.-abs(q.x))*(.35+.65*smoothstep(1.,-.7,q.y))*ink.a;
+    else{float d=length(q);a=-ink.a*(smoothstep(.62,.84,d)*(1.-smoothstep(.86,1.,d))+.35*(1.-smoothstep(.1,.3,abs(d-.42))));}
+    gl_FragColor=vec4(ink.rgb*a,1.);}`}));
+  rain.name='Drizzle';rain.frustumCulled=false;rain.renderOrder=3;rain.layers.set(1);w.root.add(rain);
+ }else{
+  const positions=[],params=[],count=w.room?550:1050;
+  for(let i=0;i<count;i++){
+   let x=w.room?r()*40:r()*64,y=r()*(w.room?6:9),z=w.room?r()*20:r()*28+5;
+   if(w.span){const [x0,z0,x1,z1]=w.span;x=x0+x/(w.room?40:64)*(x1-x0);z=z0+(w.room?z/20:(z-5)/28)*(z1-z0)}
+   positions.push(x,y,z);params.push(r(),r(),r());
+  }
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('param',new T.Float32BufferAttribute(params,3));
+  const points=new T.Points(g,new T.ShaderMaterial({uniforms:{...u,ash:{value:w.weather==='ash'?1:0}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+   vertexShader:`attribute vec3 param;uniform float time,ash;varying vec4 ink;${lamplight.code}void main(){
+    vec3 p=position;float w=param.y*41.;
+    p.x+=sin(time*.61+w)*.26+ash*.5*sin(time*.23+param.z*9.);p.z+=cos(time*.65+param.x*23.)*.32;
+    p.y=mod(p.y+90.-time*(ash>.5?.3+.22*param.x:.124),ash>.5?9.:6.);
+    vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
     gl_PointSize=clamp(23.*(.4+param.z)/max(1.,-mv.z),1.,6.);
-    strength=(.25+param.x*.6)*(1.-smoothstep(1.,20.,-mv.z))*(.53+.37*sin(time*1.6+param.y*91.));
-  }`,fragmentShader:`uniform float rain,ash; varying float strength;
-   void main(){vec2 p=gl_PointCoord-.5;p.x*=1.+rain*2.7;
-    gl_FragColor=vec4(mix(mix(vec3(1.,.75,.39),vec3(.42,.55,.75),rain),vec3(.5,.56,.6),ash),strength*(1.-smoothstep(.085,.51,length(p))));}`
- }));points.frustumCulled=false;w.root.add(points);
- let mist;
+    // Flakes turn as they sink and catch the light for a moment. Dust glows only in it.
+    float glint=.53+.37*sin(time*(1.6+ash*1.7*param.z)+param.y*91.);vec3 lamp=lamplight(p);
+    ink=vec4(mix(vec3(.62,.5,.3),vec3(.5,.56,.6),ash)+lamp*mix(.9,.55,ash),(.22+param.x*.55)*(1.-smoothstep(1.,20.,-mv.z))*glint);
+   }`,
+   fragmentShader:`varying vec4 ink;void main(){vec2 p=gl_PointCoord-.5;gl_FragColor=vec4(ink.rgb,ink.a*(1.-smoothstep(.085,.51,length(p))));}`}));
+  points.name='Dust';points.frustumCulled=false;w.root.add(points);
+ }
  if(!w.room){
-  const count=w.yard?6:32,plane=new T.PlaneGeometry(1,1);
-  const a=new T.InstancedBufferGeometry();a.index=plane.index;a.attributes=plane.attributes;a.instanceCount=count;
+  const count=w.yard?6:32,plane=new T.PlaneGeometry(1,1,4,1),a=new T.InstancedBufferGeometry();a.index=plane.index;a.attributes=plane.attributes;a.instanceCount=count;
   const clouds=[];
   // Drifting ground fog: [x, y, z, phase]. A place can lay its own.
   if(w.fumes)for(let i=0;i<count;i++)clouds.push(...w.fumes(i,r),r()*23.94);
-  else for(let i=0;i<count;i++)clouds.push(w.yard?(r()-.5)*19:r()*96-8,(w.yard?.86:.66)+r()*.714,w.yard?(r()-.5)*18:(i%4?18.9+r()*2.9:8.6+r()*21),r()*23.94);
+  else for(let i=0;i<count;i++)clouds.push(w.yard?(r()-.5)*19:r()*96-8,w.yard?.4+r()*.25:.66+r()*.714,w.yard?(r()-.5)*18:(i%4?18.9+r()*2.9:8.6+r()*21),r()*23.94);
   a.setAttribute('fumes',new T.InstancedBufferAttribute(new Float32Array(clouds),4));
-  mist=new T.Mesh(a,new T.ShaderMaterial({
-   transparent:true,depthWrite:false,uniforms:{time:u.time,grain:{value:noise}},
-   vertexShader:`attribute vec4 fumes;varying vec3 v;varying float far;uniform float time;
-    void main(){v=vec3(uv,fumes.w);vec3 p=fumes.xyz;p.x+=sin(time*.11+v.z)*2.7;
-      vec4 mv=modelViewMatrix*vec4(p,1.);
-      mv.xy+=position.xy*vec2(12.,3.2);
-      far=smoothstep(2.,11.,-mv.z);
-      gl_Position=projectionMatrix*mv;}`,
-   fragmentShader:`varying vec3 v;varying float far;uniform sampler2D grain;uniform float time;
-    void main(){ vec2 p=v.xy-.5;float s=1.-smoothstep(.086,.496,length(p));
-     float f=texture2D(grain,vec2(p.x*.029+v.z+time*.00081,p.y*.013+v.z)).r;
-     f+=.45*texture2D(grain,vec2(p.x*.065-v.z,p.y*.029+time*.00094)).r;
-     gl_FragColor=vec4(.105,.17,.2,s*far*.34*smoothstep(.32,1.26,f));}`
-  }));
-  mist.frustumCulled=false;w.root.add(mist);
+  const mist=new T.Mesh(a,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...u,grain:{value:noise},thick:{value:w.yard?.5:1}},
+   vertexShader:`attribute vec4 fumes;varying vec3 v,hue;varying float far;uniform float time,thick;${lamplight.code}
+    void main(){
+     // Each bank wanders on its own, swells and thins out, and takes the colour
+     // of the lamp it drifts past.
+     float s=fumes.w,breath=.5+.5*sin(time*(.09+.03*sin(s*3.))+s*2.);v=vec3(uv,s);vec3 p=fumes.xyz;p.x+=sin(time*.11+s)*2.7;p.z+=sin(time*.07+s*2.3)*.6;
+     vec4 mv=modelViewMatrix*vec4(p,1.);mv.xy+=position.xy*vec2(11.+2.4*breath,(2.7+.8*breath)*thick);
+     vec3 at=cameraPosition+mv.xyz*mat3(viewMatrix);
+     far=smoothstep(2.,11.,-mv.z)*(.62+.5*breath)*mix(.4,1.,thick);hue=vec3(.092,.165,.205)+lamplight(vec3(at.x,clamp(at.y,1.5,2.7),at.z))*.085;
+     gl_Position=projectionMatrix*mv;}`,
+   fragmentShader:`varying vec3 v,hue;varying float far;uniform sampler2D grain;uniform float time;
+    void main(){vec2 p=v.xy-.5;
+     float n=texture2D(grain,vec2(p.x*.031+v.z+time*.0011,p.y*.014+v.z)).r;
+     float f=n*.62+.38*texture2D(grain,vec2(p.x*.083-v.z-time*.0006,p.y*.031+n*.012+time*.0013)).g;
+     // Torn along the top, lying close to the ground.
+     float s=smoothstep(.5,.06,length(p*vec2(1.,1.+.35*step(0.,p.y)))+(.5-f)*.34);
+     gl_FragColor=vec4(hue*(.78+.5*f),s*far*.36*smoothstep(.24,.8,f));}`}));
+  mist.name='Ground fog';mist.frustumCulled=false;w.root.add(mist);
  }
- return time=>u.time.value=time;
+ return time=>{u.time.value=time};
 }
 export function createView(canvasNode){
  const renderer=new T.WebGLRenderer({canvas:canvasNode,antialias:false,powerPreference:'high-performance'});

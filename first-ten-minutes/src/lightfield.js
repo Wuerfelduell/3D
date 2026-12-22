@@ -66,7 +66,9 @@ export function lightfield(){
       float lfPeak=max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b));
       gl_FragColor.rgb*=mix(1.,min(1.,.12/max(.001,lfPeak)),smoothstep(.62,.9,air));
       gl_FragColor.rgb=mix(gl_FragColor.rgb,mistHue,air);
-     #endif`);
+     #endif
+     // One broken pixel would grow into a pale blot in the glow.
+     gl_FragColor.rgb=min(max(gl_FragColor.rgb,vec3(0.)),vec3(60.));`);
   };
   m.customProgramCacheKey=()=>key()+'|lamps'+name;m.needsUpdate=true;
  }
@@ -75,3 +77,8 @@ export function lightfield(){
   use(w){if(!w.field)bake(w);u.field.value=w.field;u.fieldBox.value.copy(w.fieldBox)}
  };
 }
+// For things that write their own shaders: the same lamps, read once per corner.
+// 'lamplight(p)' is the light that reaches point p from all lamps together.
+export const lamplight={uniforms:u,code:`uniform sampler2D field;uniform vec4 fieldBox,fieldTone;
+ vec3 lamplight(vec3 p){vec4 f=textureLod(field,(p.xz-fieldBox.xy)*fieldBox.zw,0.);
+  float reach=fieldTone.y>0.?exp(-pow(max(0.,abs(p.y-2.1)-.6)/fieldTone.y,2.)):1.;return mix(vec3(1.,.53,.2),vec3(.27,.68,1.),f.a)*(f.r*reach*fieldTone.x);}`};

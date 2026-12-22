@@ -1,6 +1,7 @@
 import {Quaternion} from 'three';
 import {PI,sin,cos,tau,abs,max,min,sqrt,exp,clamp,shade,brass,gilt,bronze,iron,pewter,coal,cloth,leather,tweed,bulb,mix,ramp,vec} from './cast-mesh.js';
 import {harbour,finishing,tools} from './cast-harbour.js';
+import {dressHero,heroCane} from './cast-hero.js';
 
 const boot=leather(0x2a2022),bootLight=leather(0x493533),lining=cloth(0x1f1a1c);
 const ochre=leather(0x8c5636),nut=leather(0x5c361f),umber=leather(0x3a2519);
@@ -101,7 +102,7 @@ function throat(c,p,b){
 
 function torso(c,p,b,g){
  if(p.cut==='night'||p.cut==='stage'){throat(c,p,b);return}
- const vest=p.vest?cloth(p.vest):p.outer,m=16,n=p.hero?30:p.sides||34;
+ const vest=p.vest?cloth(p.vest):p.outer,m=16,n=p.sides||34;
  const open={vest:1.27,jacket:1.2,loose:1.12}[p.cut],edge=y=>open?.62*ramp(open-.02,1.5,y)**.8+.02:-1;
  const angle=i=>{const t=2*i/n-1;return PI*(.62*t+.38*t**3)};
  c.bind(b.chest);
@@ -191,8 +192,8 @@ function skirt(c,p,b,g){
   c.grid(m,n,(j,i,u)=>at(j,u),p.outer,false,s>0);
   c.grid(m,8,(j,i,u)=>{const q=at(j,u,-.007);q[3]*=.8;return q},lining,false,s<0);
   // Turned hem and front edge, so the cloth has thickness.
-  c.pipe(Array.from({length:n+1},(_,i)=>{const q=at(m,i/n);return q}).map(q=>[q[0],q[1],q[2],.0042,1,...q.slice(4)]),.0042,shade(p.outer,.8),p.hero||p.dock?3:4,false);
-  c.pipe(Array.from({length:m+1},(_,j)=>{const q=at(j,0);return [q[0],q[1],q[2],.0042,1,...q.slice(4)]}),.0042,shade(p.outer,.85),p.hero||p.dock?3:4,false);
+  c.pipe(Array.from({length:n+1},(_,i)=>{const q=at(m,i/n);return q}).map(q=>[q[0],q[1],q[2],.0042,1,...q.slice(4)]),.0042,shade(p.outer,.8),p.dock?3:4,false);
+  c.pipe(Array.from({length:m+1},(_,j)=>{const q=at(j,0);return [q[0],q[1],q[2],.0042,1,...q.slice(4)]}),.0042,shade(p.outer,.85),p.dock?3:4,false);
  }
 }
 function gown(c,p,b){
@@ -209,7 +210,7 @@ function gown(c,p,b){
  }
 }
 
-function trousers(c,p,b){
+export function trousers(c,p,b){
  c.bind(b.waist);
  c.grid(6,16,(j,i,u)=>{const a=u*tau,y=[.83,.85,.89,.94,.99,1.03,1.075][j],r=[.07,.13,.166,.173,.166,.158,.15][j],d=[.06,.1,.115,.12,.117,.11,.104][j];return [r*sin(a),y,d*cos(a)*(cos(a)<0?1.08:1),[.4,.5,.7,.9,1,1,1][j]]},p.breeches);
  for(const l of b.sides){
@@ -228,7 +229,7 @@ export function sleeve(c,p,b,l){
  const w=p.cut==='great'?1.1:p.cut==='loose'?1.17:p.sleeve?(p.belly?1.12:p.slight?.93:1.08):p.lady?.8:p.belly?1.08:.98;
  const rows=[[1.49,.001,.001],[1.485,.032,.032],[1.471,.05,.05],[1.446,.06,.064],[1.41,.065,.0735],[1.365,.068,.0775],[1.31,.0655,.0725],[1.25,.064,.069],[1.2,.0615,.066],[1.165,.0605,.064],[1.13,.06,.063],[1.095,.059,.062],[1.05,.0575,.061],[1,.0555,.058],[.95,.053,.055],[.915,.0525,.054],[.89,.0535,.055],[.884,.045,.046],[.899,.001,.001]];
  c.bind(l.arm);const last=roll?13:rows.length-1;
- c.grid(last,p.hero?12:14,(j,i,u)=>{
+ c.grid(last,14,(j,i,u)=>{
   const [y,rx,rz]=rows[j],a=u*tau,near=exp(-(((y-1.145)/.075)**2)),cuff=exp(-(((y-.95)/.045)**2)),top=exp(-(((y-1.4)/.05)**2));
   const f=(.0042*sin(a*2+y*70)+.003*sin(a*3-y*97))*(near+cuff*.8+.3)+.0025*sin(a*4+y*40)*top;
   const puff=p.sleeve&&!roll?.009*exp(-(((y-1)/.07)**2)):0,k=j<2?.4:w;
@@ -258,14 +259,14 @@ export function sleeve(c,p,b,l){
 // Hands with four fingers and a thumb, either relaxed or closed round a grip.
 export function hand(c,p,l,s,x){
  c.bind(l.hand);
- const glove=p.hero?leather(0x3b2417):p.uniform&&!p.lady?leather(0x1d1b20):flesh(p,.88),z=.015,k=p.lady?.86:p.kid?.96:p.belly?1.1:1;
- const hold=p.armed&&(s<0||p.hero)||s>0&&['marlowe','pimm','pip','greta'].includes(p.id)||p.grip===s||p.grip===2;
+ const glove=p.uniform&&!p.lady?leather(0x1d1b20):flesh(p,.88),z=.015,k=p.lady?.86:p.kid?.96:p.belly?1.1:1;
+ const hold=p.armed&&s<0||s>0&&['marlowe','pimm','pip','greta'].includes(p.id)||p.grip===s||p.grip===2;
  const P=(a,h,d,r=0)=>[x+a*k*s,.839+h*k,z+d*k,r*k];
  c.body([[.888,.0245*k,.023*k,z-.012,x],[.872,.0225*k,.026*k,z-.008,x]].reverse(),glove,10,null,false);
  if(hold){
   c.body([[-.038,.011,.027,-.004,.021],[-.026,.016,.035,-.003,.022],[.0,.0175,.0375,-.003,.021],[.024,.018,.034,-.004,.017],[.042,.02,.026,-.007,.006]].map(([h,r,d,e,o])=>[.839+h*k,r*k,d*k,z+e*k,x+s*o*k]),glove,10);
   for(let i=0;i<4;i++){const h=.026-i*.0185,r=.0098-(i===3?.0014:0);
-   c.pipe([[.024,h,.026,r],[.012,h+.001,.036,r*1.06],[-.008,h,.0355,r],[-.0245,h-.001,.022,r*.97],[-.026,h-.001,.004,r*.86],[-.016,h-.001,-.006,r*.6]].map(q=>P(...q)),.01,shade(glove,i%2?1:.93),p.hero?5:6)}
+   c.pipe([[.024,h,.026,r],[.012,h+.001,.036,r*1.06],[-.008,h,.0355,r],[-.0245,h-.001,.022,r*.97],[-.026,h-.001,.004,r*.86],[-.016,h-.001,-.006,r*.6]].map(q=>P(...q)),.01,shade(glove,i%2?1:.93),6)}
   c.pipe([[.004,.036,.012,.0125],[-.013,.03,.024,.0118],[-.0245,.014,.034,.0102],[-.021,.0,.043,.0065]].map(q=>P(...q)),.01,shade(glove,1.06),6);
  }else{
   c.body([[-.04,.0115,.031,.002,-.004],[-.022,.0155,.0355,.002,-.001],[.002,.0165,.0355,.0,0],[.024,.0165,.0285,-.004,0],[.04,.019,.0235,-.009,0]].map(([h,r,d,e,o])=>[.839+h*k,r*k,d*k,z+e*k,x+s*o*k]),glove,10);
@@ -273,7 +274,6 @@ export function hand(c,p,l,s,x){
    c.pipe([[-.002,-.03,d,r],[-.005,-.036-L*.35,d*1.05,r],[-.0125,-.036-L*.7,d,r*.92],[-.022,-.036-L*.97,d*.93,r*.6]].map(q=>P(...q)),.009,shade(glove,i%2?1:.94),6)}
   c.pipe([[-.002,.022,.024,.012],[-.008,.0,.042,.0112],[-.014,-.02,.0485,.0095],[-.019,-.036,.049,.0055]].map(q=>P(...q)),.01,shade(glove,1.05),6);
  }
- if(p.hero)c.body([[.868,.027,.029,z-.008,x],[.872,.031,.033,z-.008,x],[.888,.032,.033,z-.01,x]],nut,10);
 }
 
 export function belt(c,p,b,g){
@@ -380,7 +380,9 @@ function basket(c,b){
 }
 
 export function outfit(c,p,b){
- p.outer=p.hero||p.cap?tweed(p.coat):cloth(p.coat);p.edge=cloth(p.accent);p.breeches=cloth(p.pants);p.warden=p.id==='holt';
+ p.outer=p.cap?tweed(p.coat):cloth(p.coat);p.edge=cloth(p.accent);p.breeches=cloth(p.pants);p.warden=p.id==='holt';
+ // The detective has clothes of his own, see cast-hero.js.
+ if(p.hero){dressHero(c,p,b);satchel(c,b);return}
  const g=form(p);
  torso(c,p,b,g);
  // Those of case 2 rest their arms in their own way, see parish().
@@ -388,7 +390,7 @@ export function outfit(c,p,b){
  for(const l of b.sides){(p.cut==='night'?barefoot:boots)(c,p,l,l.s,l.s*.096);if(!own)sleeve(c,p,b,l)}
  if(['night','cassock','habit'].includes(p.cut));else if(p.lady)gown(c,p,b);else{trousers(c,p,b);skirt(c,p,b,g)}
  neckwear(c,p,b,g);
- if(p.cut==='great'&&!p.dock){great(c,p,b,g);satchel(c,b)}
+ if(p.cut==='great'&&!p.dock)great(c,p,b,g);
  if(p.cut==='tunic'){tunic(c,p,b,g);epaulettes(c,p,b,p.edge);belt(c,p,b,g)}
  if(p.id==='price'){
   c.bind(b.chest);
@@ -761,29 +763,16 @@ function embroidery(c,x,y,z,r,front=true){
 }
 
 function boots(c,p,l,s,x){
- const thin=p.lady?.91:1, black=p.uniform?leather(0x1b1a20):p.hero?leather(0x3a2518):p.kid?leather(0x3d2c22):boot;
+ const thin=p.lady?.91:1, black=p.uniform?leather(0x1b1a20):p.kid?leather(0x3d2c22):boot;
  c.bind(l.knee);
  c.body([[.1,.059,.061,0,x],[.157,.056,.067,0,x],[.19,.06,.062,0,x,.7],[.217,.063,.071,0,x],[.296,.07,.08,-.012,x],[.319,.072,.078,-.01,x]],black,10);
  c.band(x,.318,-.01,.073,.079,.014,bootLight,10);
  c.band(x,.303,-.01,.072,.081,.006,umber,10);
- if(p.hero){
-   c.band(x,.236,-.003,.068,.074,.025,nut,10);
-   c.block(x+.065*s,.236,-.008,.01,.031,.042,brass);
-   c.block(x+.071*s,.236,-.008,.004,.018,.028,boot);
-   for(let j=0;j<5;j++){
-     let y=.174+.024*j;
-     c.pipe([[x-.025,y,.061],[x+.024,y+.014,.064]],.0033,cordDark,3,false);
-     c.pipe([[x+.025,y,.061],[x-.024,y+.014,.064]],.0033,cordDark,3,false);
-   }
- }
  c.bind(l.foot);
  c.body([[0,.057*thin,.048,-.028,x],[.029,.058*thin,.051,-.028,x],[.041,.059*thin,.058,-.025,x]],coal,10);
  const bend=(v,a,b,j)=>{v[0]=x+(v[0]-x)*thin*(1+.1*b);return v};
- c.body([[.009,.068,.143,.062,x,.51],[.033,.073,.145,.062,x],[.043,.074,.143,.062,x],[.047,.072,.137,.063,x]],(j)=>j>1?bootLight:coal,p.hero?11:12,bend);
+ c.body([[.009,.068,.143,.062,x,.51],[.033,.073,.145,.062,x],[.043,.074,.143,.062,x],[.047,.072,.137,.063,x]],(j)=>j>1?bootLight:coal,12,bend);
  c.body([[.045,.07,.14,.062,x,.63],[.071,.069,.138,.061,x],[.091,.066,.127,.053,x],[.112,.061,.099,.025,x],[.148,.056,.068,.002,x],[.17,.055,.063,.001,x]],black,12,bend);
- if(p.hero)c.pipe(Array.from({length:8},(_,j)=>{
-   const a=j*PI/7-PI/2;return [x+.069*sin(a),.068+.029*cos(a),.14-.028*sin(a)**2];
- }),.0028,bootLight,4,false);
 }
 
 function satchel(c,b){
@@ -824,27 +813,15 @@ export function props(c,p,b){
  if(p.lamp)carriagelamp(c,b);
  if(p.tool)tools[p.tool](c,p,b);
  if(!p.armed||p.tool)return;
+ if(p.hero){heroCane(c,p,b);carriagelamp(c,b);return}
  const x=-.232,z=.015;
  c.bind(b.cane);
- const wood=leather(p.hero?0x4d2b1d:0x42281b);
- const end=p.hero?-.024:.113;
+ const wood=leather(0x42281b),end=.113;
  c.body([[end,.009,.009,z,x],[end+.004,.014,.014,z,x],[end+.107,.015,.015,z,x],[.635,.021,.021,z,x],[.722,.022,.022,z,x],[.748,.019,.019,z,x],[.903,.019,.019,z,x]],(j)=>j<2?brass:j===2?bronze:j===3?wood:j===4?brass:umber,10);
  for(let j=0;j<6;j++)c.band(x,.753+.024*j,z,.021,.021,.005,ochre,7);
- if(p.hero){
-   c.body([[.887,.023,.023,z,x],[.906,.029,.029,z,x],[.912,.029,.029,z,x],[.927,.022,.022,z,x],[.945,.035,.036,z+.005,x],[.962,.022,.022,z+.005,x]],j=>j%2?brass:bronze,12);
-   c.pipe([[x,.954,z,.026],[x,.961,z+.036,.025],[x,.958,z+.067,.022],[x,.944,z+.088,.012]],.019,brass,8);
-   c.ball(x,.955,z,.016,.016,.016,gilt,7,4);
-   for(let k=0;k<2;k++){
-      const q=Array.from({length:13},(_,i)=>[x+.022*cos(i*.5+k*PI/2),.53+i*.016,z+.022*sin(i*.5+k*PI/2)]);
-      c.pipe(q,.0019,bronze,3,false);
-   }
- }else{
-   c.body([[end,.025,.025,z,x],[end+.019,.038,.038,z,x],[end+.051,.043,.043,z,x],[.466,.033,.033,z,x],[.586,.025,.025,z,x],[.633,.023,.023,z,x]],wood,10);
-   for(let j=0;j<3;j++)c.band(x,end+.044+.019*j,z,.045,.045,.007,bronze,10);
-   c.ball(x,.904,z,.028,.031,.03,brass,8,4);
-   return;
- }
- carriagelamp(c,b);
+ c.body([[end,.025,.025,z,x],[end+.019,.038,.038,z,x],[end+.051,.043,.043,z,x],[.466,.033,.033,z,x],[.586,.025,.025,z,x],[.633,.023,.023,z,x]],wood,10);
+ for(let j=0;j<3;j++)c.band(x,end+.044+.019*j,z,.045,.045,.007,bronze,10);
+ c.ball(x,.904,z,.028,.031,.03,brass,8,4);
 }
 // Missing-lantern motif carried on the detective's own traveling lamp.
 function carriagelamp(c,b){

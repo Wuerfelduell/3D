@@ -29,7 +29,7 @@ Since the evening of 22 December. Everyone starts from bb6a0ef or later, works o
 | Owner | Files |
 | --- | --- |
 | **Light, loading and integration** (`claude/project-thread-sf8u9q`) | `view.js prepare.js pace.js thrift.js resolve.js sky.js lightfield.js`, fade, start and `foresee` in `main.js`, `index.html build.mjs`, the shared scripts in `qa/`, this file |
-| **Ermittler** | the hero in `cast.js`, `cast-mesh.js cast-outfit.js cast-heads.js cast-trim.js footing.js`, the hero's part of `fight.js` |
+| **Ermittler** | `cast-hero.js cast-coat.js`, the hero in `cast.js`, `cast-mesh.js cast-outfit.js cast-heads.js cast-trim.js footing.js`, the hero's part of `fight.js` |
 | **Enemies** | `hound.js` without `createMist`, `warden.js cast-hidden.js cast-harbour.js`, the poses of Holt, the zealots and Rook in `cast.js`, the enemies' part of `fight.js` |
 | **Water, fog, cloth and effects** | `surface.js fight-fx.js life.js dawn.js frost.js`, `createMist` in `hound.js`, moving parts of places (cloth, flames, smoke, leaves), `atmosphere()` in `view.js` |
 | **Case 4** (`claude/project-thread-yli8e9`) | new files ending in 4 |

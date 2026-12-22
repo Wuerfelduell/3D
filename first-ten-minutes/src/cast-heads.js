@@ -1,13 +1,14 @@
 import * as T from 'three';
 import {PI,sin,cos,tau,abs,max,min,sqrt,exp,clamp,mix,ramp,vec,shade,brass,gilt,bronze,pewter,cloth,leather,tweed,bulb} from './cast-mesh.js';
 import {harbourWigs,headwear} from './cast-harbour.js';
+import {heroCap,heroHair} from './cast-hero.js';
 
 // One sculpted skin per head. Brow, sockets, nose, lips and chin are pushed out
 // of the same surface, so light runs over them without seams. The numbers per
 // person follow the original portraits.
 const plain={w:1,jaw:1,long:0,nose:1,wing:1,hump:0,cheek:1,gaunt:.4,brow:1,lips:1,mouth:1,soft:1,chin:1,eye:1,open:1,slope:0,thick:1,stubble:0,lines:0,corner:0,iris:0x59707a,blush:.5,ear:1};
 const people={
- player:{w:.95,jaw:.92,cheek:1.2,gaunt:.8,brow:.9,slope:.0024,thick:1.05,lips:.75,open:.86,iris:0x5b7a70,corner:-.0006},
+ player:{long:-.005,w:.935,jaw:.9,nose:.9,wing:.84,cheek:1.1,gaunt:.55,brow:.75,slope:.0014,thick:1.35,lips:.78,mouth:.86,open:.96,iris:0x587a6e,eye:1.17,chin:.85,corner:-.0004,cols:30,bend:.0005,stubble:.1},
  holt:{w:1.08,jaw:1.17,nose:1.2,wing:1.25,hump:.4,brow:1.7,gaunt:.2,slope:.003,thick:1.6,lines:1,open:.74,iris:0x5b7688,blush:.9,lips:.8},
  marlowe:{w:.97,jaw:.9,cheek:1.3,gaunt:.7,brow:.6,slope:.0022,thick:.85,lines:.35,open:.86,iris:0x4d6470,lips:.9,eye:1.06,corner:-.0006,blush:.95},
  greta:{long:-.004,w:1,jaw:.88,nose:.86,wing:.9,brow:.35,slope:-.0026,thick:.75,open:1.03,iris:0x6d7a4c,lips:1.12,eye:1.1,blush:1,corner:.0012,gaunt:.1},
@@ -491,7 +492,7 @@ function kerchief(c,p,g){
 
 export function visage(c,p,b){
  const f={...plain,...people[p.face||p.id]},g=sculpt(f),from=c.pos.length/3;
- head(c,p,b,f,g);eyes(c,p,b,f,g);hair(c,p,b,f,g);
+ head(c,p,b,f,g);eyes(c,p,b,f,g);if(p.hero){heroHair(c,p,b,g);heroCap(c,p);return}hair(c,p,b,f,g);
  if(['pimm','halloway','fenwick','souffleur'].includes(p.id))glasses(c,p,b,f,g);
  if(p.cap)flatcap(c,p);
  if(p.helmet)police(c,p);
