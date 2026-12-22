@@ -240,9 +240,9 @@ export function bellFrame(g,sawn){
 // --- The docks ------------------------------------------------------------------
 // The notice, nailed to a bollard. Upper edge at y = 0, hangs on a cylinder of radius R
 // around z = -R.
-export function notice(g,R=.17){
+export function notice(g,R=.315){
  const W=.21,H=.284;g.grid(16,14,(u,v)=>{const a=(u-.5)*W/R,y=-H*(1-v),lift=.004+.03*ease(.7,1,u)*ease(.35,0,v)+.02*ease(.25,0,u)*ease(.2,0,v)+.002*sin(v*14+u*5);return [(R+lift)*sin(a),y+.01*ease(.7,1,u)*ease(.35,0,v),(R+lift)*cos(a)-R]},{cell:'notice',hue:(u,v)=>blend(0xf2e6c6,0xa9a08a,.5*ease(.4,0,v)*cloud(u*5,v*5)),finish:.12});
- for(const s of [-1,1])g.rotate(R*sin(s*.5),-.02,R*cos(.5)-R+.005,PI/2,s*.5,0,()=>g.turn(0,0,0,[[0,.007],[.003,.006],[.004,0]],0x8a6a52,2.4,7));
+ for(const s of [-1,1])g.rotate(R*sin(s*.085/R),-.02,R*cos(.085/R)-R+.005,PI/2,s*.085/R,0,()=>g.turn(0,0,0,[[0,.007],[.003,.006],[.004,0]],0x8a6a52,2.4,7));
 }
 // Nate's cap, soaked, on a crust of frost. Needles of ice grow away from it.
 export function drownedCap(g){

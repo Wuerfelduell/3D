@@ -28,13 +28,13 @@ const closeups={
 };
 const endings={c1_good:[[47.3,1.55,28.9],[48.2,1.18,32],44],c1_half:[[46.1,1.62,27.6],[48.6,1.45,33],48],c1_drowned:[[38.2,1.7,10.6],[43.4,2.5,16.8],47],
  c2_perfect:[[37.3,1.62,36.2],[34.7,1.36,32.07],40],c2_good:[[37.3,1.62,36.2],[34.7,1.36,32.07],40],c2_runaway:[[33.5,1.5,24.6],[32.75,1.25,18.6],42],c2_anselm:[[31.2,1.75,16.6],[33.9,1.3,6],48],
- c3_perfect:[[20.9,1.5,3.9],[17.5,1.12,7.6],46],c3_good:[[20.9,1.5,3.9],[17.5,1.12,7.6],46],c3_holt:[[26.3,1.62,13.6],[28.75,1.36,11.5],40]};
+ c3_perfect:[[20.1,1.5,10.4],[20.2,.98,4.9],42],c3_good:[[20.1,1.5,10.4],[20.2,.98,4.9],42],c3_holt:[[26.3,1.62,13.6],[28.75,1.36,11.5],40]};
 // Before and after a fight: the foe waits, or you come to again.
 const gates={hound:[[53.9,1.72,12.9],[62,1.3,10.2],48],warden:[[14.7,1.85,18.6],[12.7,1.35,10.4],50],wardenlost:[[31.1,1.72,14.9],[35.3,1.05,9.9],48],
  zealots:[[17.4,1.75,16.4],[14.7,1.35,10.4],48],zealotswon:[[17.8,1.7,13.4],[12.4,1.3,6.6],46],rook:[[14.9,1.62,10.3],[12.2,1.36,6.7],42],rookwon:[[11.6,1.62,9.2],[8.6,.86,5.8],44],
  zealotslost:[[30.7,1.3,11.4],[27.7,1.5,9.9],46],rooklost:[[30.7,1.3,11.4],[27.7,1.5,9.9],46]};
 // Where the drowned docker rises at the end of the pier, and how you see him.
-const risen=[21.1,.1,26.7],pier=[[20.1,1.62,22.7],[21.25,1.16,26.5],42];
+const risen=[21.1,.1,26.7],pier=[[20.1,1.62,22.7],[20.0,1.05,26.9],42];
 
 
 const facings={down:0,up:PI,left:-PI/2,right:PI/2};
@@ -178,7 +178,7 @@ export class Stage{
  arrest(bell){
   const w=this.view.worlds.warehouse,rook=this.actors.rook_final,{late}=this;
   w.gone=!bell;this.out=-9;for(const a of this.pair)a.root.visible=false;
-  rook.root.visible=late.root.visible=true;rook.root.position.set(17.2,0,8);rook.root.rotation.y=2.5;late.root.position.set(16.3,0,7.4);late.root.rotation.y=2.2;
+  rook.root.visible=late.root.visible=true;rook.root.position.set(18.15,0,6);rook.root.rotation.y=.35;late.root.position.set(17.35,0,5.7);late.root.rotation.y=.7;
   w.places.find(p=>p.id==='rook_final').pose=undefined;
  }
  // Hester on the steps of the ruin, as Ivy finds her.

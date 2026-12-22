@@ -13,13 +13,13 @@ const views={
  east:['docks',[55.4,1.8,10.4],[30,2,14]],canal:['docks',[33,1.75,9],[33,1.9,40]],pier:['docks',[21,1.75,18],[21,.8,30]],crane:['docks',[43.5,1.75,11.6],[52.5,3.4,15.2]],
  back:['docks',[21,1.75,25.4],[31,3,6]],price:['docks',[25.8,1.7,11.8],[28.2,1.3,10.2],{set:raid}],tobias:['docks',[39.8,1.7,14.2],[41.8,1.3,16.2]],high:['docks',[56,11,38],[27,1,12]],
  hall:['warehouse',[15,1.75,18.4],[15,1.9,4]],ring:['warehouse',[9,2.4,16.8],[16.5,1.2,9.5]],altar:['warehouse',[15,1.7,10],[15,1.2,4]],west_wall:['warehouse',[13,1.75,14],[3,1.8,9]],
- east_wall:['warehouse',[17,1.75,14],[27,1.8,9]],gate:['warehouse',[15,1.75,6.6],[15,2,20]],roof:['warehouse',[22,1.5,17],[10,5.6,5]],bell_saved:['warehouse',[18,1.6,8.4],[19.4,.8,4.9]],
+ east_wall:['warehouse',[17,1.75,14],[27,1.8,9]],gate:['warehouse',[15,1.75,6.6],[15,2,20]],roof:['warehouse',[22,1.5,17],[10,5.6,5]],bell_saved:['warehouse',[18,1.6,8.4],[19.4,.8,4.9]],end_frame:['warehouse',[20.1,1.5,10.4],[20.35,.98,4.9],{fov:42,set:[...raid,'case_03_closed']}],end_bell:['warehouse',[20.1,1.5,10.4],[20.35,.98,4.9],{fov:42,set:raid}],
  dark:['warehouse',[15,1.75,16],[15,1.6,4],{eye:.1,candles:0}],talk:['warehouse',[14.6,1.7,10.6],[14.6,1.3,6.6],{set:[...raid,'zealots_defeated','rook_defeated']}],
  robes:['warehouse',[6.6,1.6,7],[3.3,1.2,7.8]],hatch:['warehouse',[12.3,2.3,4.4],[15.2,-.6,3.2]],table:['warehouse',[24,1.6,9.6],[26.6,.9,7.8]],
  stall:['docks',[17.6,1.7,11.6],[16.6,1.1,7.5]],barge:['docks',[31,1.7,17],[36,.2,21.7]],
  station:['revier',[27.6,1.8,13.8],[28,1.1,18.4],{set:third}],infirmary:['revier',[29.4,1.7,11.4],[34,1.1,8.4],{set:[...third,'hester_awake']}],
  ...Object.fromEntries([['revier','boots'],['revier','roster'],['revier','holt_desk'],['revier','locker'],['revier','cell_sigil'],['ebba','bell'],['docks','crane_note'],['docks','ghost'],['warehouse','hymns']].flatMap(([m,id])=>
-  [[id,[m,id,null,{set:third,sight:id==='cell_sigil'||id==='ghost'?1:0,quests:{drowned:'active'},reading:id}]],[id+'_near',[m,id,null,{set:third,far:1.9,quests:{drowned:'active'}}]]]))
+  [[id,[m,id,null,{set:third,sight:id==='cell_sigil'||id==='ghost'?1:0,quests:{drowned:'active'},reading:id,clues:id==='locker'?['rook_locker']:[]}]],[id+'_near',[m,id,null,{set:third,far:1.9,quests:{drowned:'active'}}]]]))
 };
 const {outputFiles:[{text}]}=await build({stdin:{resolveDir:process.cwd(),contents:`
 import * as T from 'three';import {createView} from './src/view.js';import {Stage} from './src/investigation.js';import {newCase} from './src/case.js';import {views as shots} from './src/evidence3.js';
