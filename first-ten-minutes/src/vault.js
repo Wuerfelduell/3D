@@ -100,10 +100,12 @@ export function buildVault(material){
  // Round walls for feet and camera.
  for(let z=1.5;z<20.6;z+=.5){const q=max(abs(z-CZ),abs(z+.5-CZ)),h=sqrt(max(0,(R-.12)**2-q*q));block(1,z,CX-h,z+.5,7);block(CX+h,z,25,z+.5,7)}
  block(1,0,25,1.6,7);block(1,CZ+R-.15,25,23,7);
- let toll=0,free=0;
+ let toll=0,free=0,down=0;
  return {root,room:true,blocks,lamps,span:[3.4,1.4,22.6,20.6],grounds:[['stone',[[2,1,24,24]]]],
   mood:{fog:0x17343a,low:0x24565a,east:0x2f6a66,density:.02,air:[.8,.13,.1,.35],sun:0x8fd0d6,sunlight:2.2,hemi:[0x86b2b8,0x5c5a48,2.3],env:.42,lamps:2.1,up:0,lamp:1.2,exposure:1.36,from:[9,26,16]},
   // How bright the eye is, how far the bell swings, whether it has cracked, how many voices have left.
   eye(k){eye(max(.12,k))},ring(k){toll=k},crack(k){cracked.visible=k>.02},free(k){free=k},
-  update(dt,t){material.userData.clock.value=t;flicker(t);alive(t);eye.pulse(t);swing.rotation.z=toll*.3*sin(t*2.6)+.004*sin(t*.7);glow.color.setScalar((1-.85*free)*(.86+.14*sin(t*1.3)))}};
+  // The bell torn from its beam: it leans on the broken plinth.
+  fall(k){down=k;swing.position.set(bx-.25*k,PIVOT-.52*k,bz+.35*k);swing.rotation.x=.2*k},
+  update(dt,t){material.userData.clock.value=t;flicker(t);alive(t);eye.pulse(t);swing.rotation.z=.36*down+toll*.3*sin(t*2.6)+.004*sin(t*.7);glow.color.setScalar((1-.85*free)*(.86+.14*sin(t*1.3)))}};
 }

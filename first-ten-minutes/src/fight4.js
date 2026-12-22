@@ -32,10 +32,12 @@ export function waves(scene){
   wave({x,z,yaw=0,half=4,r0=.4,r1=3,dur=.3,fade=.16,color=teal,power=1}){const mesh=take(Math.min(half,Math.PI),false);if(!mesh)return;mesh.position.set(x,0,z);mesh.rotation.y=yaw;mesh.material.color.setRGB(...color);live.push({mesh,t:0,r0,r1,dur,fade,power})},
   // The field follows its owner until he lets go. at() gives x, z, yaw, strength 0..1, or nothing when it is over.
   field({half=4,reach,color=teal,at}){const mesh=take(Math.min(half,Math.PI),true);if(!mesh)return;mesh.scale.set(reach,1,reach);mesh.material.color.setRGB(...color);live.push({mesh,at,t:0})},
+  // A wave whose place and size somebody else knows: at() gives x, z, yaw, strength and radius.
+  follow({half=4,color=teal,at}){const mesh=take(Math.min(half,Math.PI),false);if(!mesh)return;mesh.material.color.setRGB(...color);live.push({mesh,at,t:0})},
   update(dt){
    for(const o of live.slice()){
     o.t+=dt;const {mesh}=o;
-    if(o.at){const q=o.at();if(!q){drop(o);continue}mesh.position.set(q[0],0,q[1]);mesh.rotation.y=q[2];mesh.material.opacity=q[3];continue}
+    if(o.at){const q=o.at();if(!q){drop(o);continue}mesh.position.set(q[0],0,q[1]);mesh.rotation.y=q[2];mesh.material.opacity=q[3];if(q[4])mesh.scale.set(q[4],1,q[4]);continue}
     const u=o.t/o.dur;if(o.t>o.dur+o.fade){drop(o);continue}
     const r=o.r0+(o.r1-o.r0)*Math.min(u,1.06);mesh.scale.set(r,.75+.25*Math.min(u,1),r);mesh.material.opacity=o.power*ramp(0,.25,u)*(1-ramp(o.dur*.92,o.dur+o.fade,o.t));
    }
