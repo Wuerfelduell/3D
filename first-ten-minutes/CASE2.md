@@ -35,7 +35,7 @@ x is east, z is south, y is up, in metres. `src/plans.js` says where people and 
 
 `src/warden.js`: `createWarden()` returns `{root, weapon, weaponTip, eye, update, dispose}`. Feet, or rather the hem, at y 0, facing +z, about 2.3 m tall. `weapon` and `weaponTip` are points at the wrist and claw tip for the trail. `update(dt, {kind, wind, strike, beat, speed, stride, time, look, hurt, rage, ash})`:
 
-- `kind`: `''` (drifts), `claw`, `chorus`, `delay`, `double`, `rise`, `stagger`, `down`.
+- `kind`: `''` (drifts), `claw`, `chorus`, `delay`, `double`, `rise`, `stagger`, `blind` (salt: he shields his eye, the hem burns away), `down`. His brass crown does not burn: it falls into the ash, stays there and is the first thing to rise again.
 - `wind` 0..1 how far the wind-up is, `strike` 0..1 the blow itself, `beat` which blow of a series (0, 1, ...).
 - `hurt` 0..1 fresh hit, `rage` 0 or 1 after he has formed anew, `ash` 0..1 how far he has crumbled to ash. `look` is the angle of the player.
 - `createChoir(parent)` returns `{burst(position, count, spread), wave(position, radius), update(dt, position, rate), dispose()}`: ash and teal sparks around him, and a ring of sound that runs over the floor and stops exactly at `radius`, because that is how far the blow reaches.

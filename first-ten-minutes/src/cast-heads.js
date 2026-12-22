@@ -380,6 +380,8 @@ function hair(c,p,b,f,g){
   if(bald)return k<.7?1.795:k<1.3?mix(1.795,1.69,ramp(.7,1.3,k)):k<1.6?1.69:mix(1.69,1.622,ramp(1.75,2.2,k));
   return k<.75?1.742:k<1.12?mix(1.742,1.705,ramp(.75,1.12,k)):k<1.5?mix(1.705,p.lady?1.69:1.668,ramp(1.12,1.4,k)):k<1.78?1.7:mix(1.7,1.612,ramp(1.78,2.3,k))};
  if(!bald||true)c.grid(7,30,(j,i,u)=>{const a=u*tau-PI,y=mix(line(a),under?1.77:p.crown?mix(1.7001,1.735,ramp(1.4,1.9,abs(a))):1.8079,j/7);return [...g.at(a,y,p.crown&&abs(a)<1.5?-.012:j?.0048:.0004),j?1:.8]},deep,true,false,(j,i)=>[i*.13,j*.05]);
+ // Holt bows his head in the fight: close the hair over the crown, too.
+ if(p.warden)c.grid(4,18,(j,i,u)=>{const k=1-j/4;return [...g.at(u*tau-PI,1.8079-.014*k*k,.0075),.84+.09*((i*5+j)%3)]},deep,true,false,(j,i)=>[i*.13,.4+j*.05]);
  const lock=(pts,w=.011,t=1,thick=.005,seg=6)=>strand(c,pts.map(([a,y,o])=>vec(...g.at(a,y,o))),w,thick,shade(base,t),seg);
  const tint=()=>.78+.42*rnd();
  // Short back and sides, combed down.
