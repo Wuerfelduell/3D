@@ -24,7 +24,7 @@ export const cues5={
  songhold(a,sec=2){a.held?.stop(.05);a.held=a.singer.sing(64,sec,.12,{crowd:3,mouth:'ah',size:1.05,rise:.3,fall:.1,wobble:1.5})},
  songbreak(a){a.held?.stop(.03);a.held=null;a.sample('guard_break',-24,{rate:1.2});a.singer.sing(64,.7,.12,{crowd:2,mouth:'eh',size:1.05,slide:-10,rise:.01,fall:.6,rough:.4});for(let i=0;i<5;i++)a.tone(2600-330*i,.03,.35,i*.05,'triangle',.001,.97)},
  // The stroke first, then its edge running away over the floor.
- ringwave(a){ring(a,50,.1,3);a.brush(700,1.2,.3,.05,.6);a.brush(2300,.9,.12,.25,.8);a.tone(196,.07,1.3,.03,'triangle',.05,.6)},
+ ringwave(a){ring(a,50,.07,3);a.brush(700,1.2,.3,.05,.6);a.brush(2300,.9,.12,.25,.8);a.tone(196,.07,1.3,.03,'triangle',.05,.6)},
  bronzeclang(a){a.sample('block',-21,{rate:.7,echo:1});for(const [f,v] of [[523,.06],[1290,.05],[2140,.035],[3380,.02]])a.tone(f,v,.9,0,'sine',.001,.995)},
  whisper(a){for(let i=0;i<4;i++){a.brush([3100,4300,2500,5100][i],.15,.32,i*.14,1.1);a.singer.sing([69,57,65,60][i],.13,.07,{crowd:1,mouth:'eh',size:1.1,delay:i*.14,slide:i%2?5:-5,rise:.02,breath:.5,pan:i%2?.6:-.6})}},
  swallow(a){a.brush(1500,.5,.25,0,1.4);a.singer.sing(45,.7,.13,{crowd:2,mouth:'oh',size:.72,slide:-12,delay:.4,rise:.03,rough:.5});a.brush(480,.5,.45,.42,.5)},
