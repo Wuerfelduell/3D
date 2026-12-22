@@ -8,7 +8,7 @@ Nobody has checked this by ear while building it. It was recorded from the runni
 - `src/audio.js`: `places` says what each world id sounds like (music, what never stops, what is near something, what is heard now and then), `cues` holds the short sounds of page and story, `steps` the grounds.
 - `src/voices.js`: singers and foes, made from a throat pulse behind the filters of a mouth. `foes(audio)` has the zealots and Rook; every announcement ends at the blow, and `hush()` cuts it off.
 - `src/samples.js`: sounds of the fights.
-- Music: Seb's own recordings where the original plays them (title Foggy Midnight, station The Typewriter's Rhythm, Ashgrove Lane, St. Ebba, canal docks), cut to loops of about a minute. The crypt and the two endings have score pieces of the original, the fights the two boss pieces of Ashen Vigil. A place plays for about two minutes, rests for half a minute, then goes on where it stopped.
+- Music: the original's own recordings where the original plays them (title Foggy Midnight, station The Typewriter's Rhythm, Ashgrove Lane, St. Ebba, canal docks), cut to loops of about a minute. The crypt and the two endings have score pieces of the original, the fights the two boss pieces of Ashen Vigil. A place plays for about two minutes, rests for half a minute, then goes on where it stopped.
 - Settings: music and effects each have loud, medium, quiet and off.
 
 ## Targets
