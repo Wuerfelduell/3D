@@ -203,7 +203,7 @@ export class Sound{
   this.scoreVeil.frequency.setTargetAtTime(vision?620:paused?1100:18000,t,.2);
   if(!home&&!paused&&!fight)for(const [i,[k,every,l]] of (here.far||[]).entries())if(t>this.due[i]){this.due[i]=t+every*(.55+.9*Math.random());this.sample(k,l,{pan:(Math.random()*2-1)*.8,echo:1.3,dull:2600+2500*Math.random(),to:this.bedVeil})}
   // Music. A place plays its piece for about two minutes, then lets the night be heard.
-  let name=this.tune||(home?'tune_title':here.tune),level=this.tune?-20.5:home?-22:-27+(here.quiet||0);
+  let name=this.tune||(home?'tune_title':here.tune),level=this.tune?(this.tune==='tune_rook'?-25:-22.5):home?-22:-27+(here.quiet||0);
   if(!this.tune&&(t<this.hush||!home&&t<this.tuneFrom))name=null;
   if(fight&&!this.tune)level-=location==='yard'?-1:9;
   if(paused)level-=5;else if(soft)level-=2.5;level-=11*clamp(this.boxed*2);
