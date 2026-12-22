@@ -409,7 +409,7 @@ export class Stage{
   if(this.found?.root.visible)this.found.update(this.snap?0:dt,{time:t,speed:0,stride:0,vision:0,look:.04*sin(t*.5),talk:true,action:'talk',progress:.5,variant:0});
   for(const x of later)x.frame(this,dt,t,s,mode,focusId,vision);
   const saved=ending&&focusId==='c1_good';
-  w.traces?.(s,this.vision,t,this.snap?0:dt,mode==='read'?focusId:null);
+  w.traces?.(s,this.vision,t,this.snap?0:dt,mode==='read'||mode==='talk'?focusId:null);
   if(w.id==='ashgrove'){
    this.traces(s,this.vision,t);this.elias.root.visible=saved;
    if(saved){this.elias.root.position.set(49.2,0,31.4);this.elias.root.rotation.y=-2.7;this.elias.update(this.snap?0:dt,{time:t,speed:0,stride:0,vision:0,look:.1*sin(t*.4),talk:false,action:'idle',progress:.5,variant:0})}

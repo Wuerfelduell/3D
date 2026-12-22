@@ -15,20 +15,20 @@ import {createClockwork} from './clockwork.js';
 import {views as clues,buildTraces} from './evidence4.js';
 export const builders={nordtor:buildNordtor,theater:buildTheater,uhrturm:buildClocktower,gaskanaele:buildGasworks,sternwarte:buildObservatory};
 export const views={
- clockface:[[30.6,1.9,13.4],[33.8,13.5,6.4],46],trapdoor_down:[[20.1,1.9,11.9],[18,.1,9.1],44],
- scope:[[8.1,1.75,13.2],[10.2,1.7,11.2],44],charts:[[6.9,1.75,7.3],[5.1,.85,5.5],42],
- phiole:[[9.7,1.62,5.9],[9.3,1.3,3.9],30],vials:[[20.3,1.62,6.5],[20.6,1.35,3.7],44],
+ clockface:[[31.2,1.9,15.4],[37,13.4,5.45],40],trapdoor_down:[[20.1,1.9,11.9],[18,.1,9.1],44],
+ scope:[[8.2,1.72,13.1],[10.15,1.6,12],46],charts:[[6.6,1.8,7.3],[5.7,.8,5.05],44],
+ phiole:clues.vial,vials:[[20.3,1.62,6.5],[20.6,1.35,3.7],44],
  ...clues
 };
 export const endings={
  c4_perfect:[[21,2.2,13],[22.3,2.9,3],56],c4_good:[[20.7,1.75,7.9],[21.75,0.62,3.9],46],
- c4_early:[[15.2,1.55,8.6],[18.3,1.05,12.6],40],c4_mask:[[9.6,1.6,9.6],[7,1.3,7],40]
+ c4_early:[[16.2,1.55,9.3],[17.2,1.1,13.4],44],c4_mask:[[10,1.55,6.7],[7,1.12,5.8],46]
 };
 export const gates={
- gasgeist:[[17.7,1.7,9.6],[22,1.45,7.8],46],gasgeistwon:[[17,1.75,9.4],[23.6,1.2,6.6],50],gasgeistlost:[[4.6,1.5,8.4],[12,1.4,7],50],
+ gasgeist:[[17.7,1.7,9.2],[22.4,1.45,9.6],46],gasgeistwon:[[17,1.75,9.4],[23.6,1.2,6.6],50],gasgeistlost:[[4.6,1.5,8.4],[12,1.4,7],50],
  clockguard:[[13.7,1.65,15],[9.8,1.35,12.8],42],clockguardwon:[[13.7,1.6,15],[9.8,1.2,12.8],42],clockguardlost:[[15.6,1.4,20],[13,2.2,10],50],
- masked:[[19.4,1.6,9.3],[22.8,1.35,7.1],40],maskedwon:[[19.4,1.55,9.3],[22.8,.95,7.1],40],maskedlost:[[5.2,1.5,12.8],[14,1.4,9],48],
- felix:[[15.9,1.6,12.6],[14.9,1.5,8.6],40],felixwon:[[13.9,1.35,7.7],[12.1,.72,5.4],42],felixlost:[[15.6,1.4,20],[14,2.6,8],50]
+ masked:[[19.7,1.55,9.1],[23.5,1.3,8.1],42],maskedwon:[[20.3,1.35,8.9],[23.4,.75,7.9],42],maskedlost:[[5.2,1.5,12.8],[14,1.4,9],48],
+ felix:[[15.6,1.55,12.4],[16.1,1.45,8.8],42],felixwon:[[13.9,1.35,7.7],[12.8,.78,4.85],42],felixlost:[[15.6,1.4,20],[14,2.6,8],50]
 };
 export const poses={diva:'sit'};
 // Where Felix sinks down against the works, and where he is taken away.
@@ -55,7 +55,7 @@ const block=(w,id,on)=>w.walk.away[on?'delete':'add'](id);
 export function cast(stage,s,keep){
  const w=stage.view.worlds,done=k=>s.flags.includes(k),stands=(world,id)=>meets(s,point(world,id).visible_if);
  if(w.theater?.ready){
-  const a=stage.crabb,here=stands(w.theater,'masked'),[x,z]=plans4.theater.at.masked;a.root.visible=here;a.root.position.set(x,0,z);a.root.rotation.y=-1.9;a.mask?.(1);block(w.theater,'masked',here);
+  const a=stage.crabb,here=stands(w.theater,'masked')||!!stage.caught,[x,z]=plans4.theater.at.masked;a.root.visible=here;a.root.position.set(x,0,z);a.root.rotation.y=-1.9;a.mask?.(1);block(w.theater,'masked',here);
   stage.price&&(stage.price.root.visible=false);const p=point(w.theater,'diva');p.pose='sit';
  }
  if(w.uhrturm?.ready){
@@ -87,10 +87,13 @@ export function frame(stage,dt,t,s,mode,focus,vision){
  const w=stage.active,step=stage.snap?0:dt,done=k=>s.flags.includes(k),gate=mode==='hound',p=stage.at;
  if(w.id==='theater'){
   if(mode!=='open')w.trap(0);
-  if(stage.crabb.root.visible)stage.crabb.update(step,{...still,time:t+2,action:gate?'ready':'idle',look:.1*Math.sin(t*.6)});
+  // Beaten he stays on his knees, the mask in his hand, until you leave the house.
+  if(mode==='won'&&!stage.caught){stage.caught=true;cast(stage,s)}
+  if(stage.crabb.root.visible)stage.crabb.update(step,{...still,time:t+2,action:stage.caught?'down':gate?'ready':'idle',progress:stage.caught?1:.5,look:stage.caught?0:.1*Math.sin(t*.6)});
   if(stage.price?.root.visible)stage.price.update(step,{...still,time:t});
   if(stage.led&&mode!=='ending'){const [id]=stage.led,q=point(w,id);q.actor.root.position.set(q.x,0,q.z);stage.led=null}
  }
+ else stage.caught=false;
  if(w.id==='uhrturm'){
   const active=s.quests.clockwork==='active',halt=done('clockwork_stopped');
   if(stage.guard.root.visible)stage.guard.update(step,halt||!s.quests.clockwork?{kind:'down',wind:halt?1:.25,ash:halt?1:0,time:0,speed:0,stride:0,look:0,key:0}:{kind:'',time:t,speed:0,stride:0,look:active?.25*Math.sin(Math.floor(t)*1.7):0,key:1});
