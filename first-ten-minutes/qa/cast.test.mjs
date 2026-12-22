@@ -53,3 +53,10 @@ for(const id of ids)test('Articulated actor · '+id,()=>{
  for(const action of full)for(let k=0;k<=6;k++)pose(action,k/6,k%2);
  actor.dispose();
 });
+test('The list of unseen triangles fits every figure',()=>{
+ for(const id of ids){
+  const count=whole=>{const a=createActor(id,whole),n=a.root.children[0].geometry.index.count/3;a.dispose();return n};
+  assert.ok(count(false)<count(true),id+' changed: run node qa/hidden.mjs '+id);
+  assert.ok(count(false)<=16000,id+' draws '+count(false)+' triangles');
+ }
+});

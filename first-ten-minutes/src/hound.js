@@ -51,6 +51,7 @@ export function createHound(){
  const root=c.bones[0];
  const hips=j(root,0,.9,-.5,'hips'),spine=j(hips,0,.94,-.05,'spine'),chest=j(spine,0,.93,.34,'chest');
  const neck=j(chest,0,1.04,.58,'neck'),head=j(neck,0,1.25,.86,'head'),jaw=j(head,0,1.2,.9,'jaw');
+ const ears=[-1,1].map(s=>j(head,s*.07,1.335,.9,'ear'));
  const tails=[];let last=hips;
  for(let i=0;i<4;i++){last=j(last,0,.93-.05*i,-.68-.18*i,'tail');tails.push(last)}
  const legs=[];
@@ -124,8 +125,10 @@ export function createHound(){
   c.ball(s*.07,1.297,1.032,.03,.026,.025,coal,10,6);
   c.ball(s*.073,1.3,1.047,.0185,.0135,.0145,EYE,10,6);
   // Tall torn ears, hollow towards the front.
+  c.bind(ears[s<0?0:1]);
   const ear=(u,v)=>{const w=.043*(1-u**1.5)*(1+.25*sin(u*9)),x=s*(.066+.062*u+v*w*.75),y=1.342+.205*u-.02*abs(v),z=.905-.075*u-.028*(1-v*v)*(1-u)+(1-abs(v))*-.004;return [x,y,z,.7+.4*abs(v)]};
   c.grid(5,4,(j,i)=>ear(j/5,i/2-1),blendTone(DARK,GUM,.35),false,s<0);c.grid(5,4,(j,i)=>{const q=ear(j/5,i/2-1);q[2]-=.007;return q},HIDE,false,s>0);
+  c.bind(head);
   // Scars of bare gum along the muzzle and two uneven rows of upper teeth.
   c.pipe([[s*.066,1.203,1.02],[s*.058,1.194,1.15],[s*.048,1.187,1.27],[s*.026,1.185,1.342]],.012,GUM,6);
   for(let i=0;i<12;i++){
@@ -220,11 +223,45 @@ export function createHound(){
   return turn1+turn2;
  }
  const target=vec();let veil=0,flash=0;
+ // Everything that hangs, lags or absorbs a blow runs on springs.
+ const springs={};
+ const spring=(k,goal,stiff,damp,dt)=>{
+  const s=springs[k]??={x:goal,v:0};
+  if(!dt){s.x=goal;s.v=0;return goal}
+  for(let n=Math.ceil(dt/.012),h=dt/n;n--;){s.v+=((goal-s.x)*stiff-s.v*damp)*h;s.x+=s.v*h}
+  return s.x;
+ };
+ const way={known:false,x:0,y:0,z:0,yaw:0,ahead:0,side:0,turn:0,push:0,fall:0};
+ function feel(dt){
+  const r=group.position,yaw=group.rotation.y,dx=r.x-way.x,dy=r.y-way.y,dz=r.z-way.z,spun=Math.atan2(sin(yaw-way.yaw),cos(yaw-way.yaw));
+  if(dt&&way.known&&Math.hypot(dx,dz)<1.5){
+   const k=1-Math.exp(-dt*14),ahead=mix(way.ahead,(dx*sin(yaw)+dz*cos(yaw))/dt,k);
+   way.push=clamp((ahead-way.ahead)/dt,-25,25);way.ahead=ahead;way.side=mix(way.side,(dx*cos(yaw)-dz*sin(yaw))/dt,k);
+   way.turn=mix(way.turn,clamp(spun/dt,-7,7),1-Math.exp(-dt*10));
+   const fall=dy/dt;if(way.fall<-.8&&fall>-.2)(springs.land??={x:0,v:0}).v+=clamp(way.fall*.75,-3,0);way.fall=fall;
+  }else{way.ahead=way.side=way.turn=way.push=way.fall=0}
+  way.known=true;way.x=r.x;way.y=r.y;way.z=r.z;way.yaw=yaw;
+ }
+ // One paw: flat on the ground for its share of the cycle, then folded forward.
+ const paw={z:0,lift:0,bend:0};
+ function gait(phase,share,A,height){
+  const turns=phase/tau,u=turns-Math.floor(turns);
+  if(u<share){const g=u/share;paw.z=A*(1-2*g);paw.lift=0;paw.bend=.55*ramp(.72,1,g)}
+  else{
+   const v=(u-share)/(1-share),m=-2*A/share*(1-share),v2=v*v,v3=v2*v;
+   paw.z=-A*(2*v3-3*v2+1)+m*(v3-2*v2+v)+A*(3*v2-2*v3)+m*(v3-v2);
+   paw.lift=height*sin(PI*v**.85);paw.bend=mix(.55+.75*sin(PI*min(1,v*1.4)),-.12,ramp(.25,1,v))*(1-ramp(.93,1,v)*.5);
+  }
+  return paw;
+ }
+ let struck=0,blows=0,pace=0;
  function update(dt,o={}){
   const {kind='',wind=0,strike=0,speed=0,stride=0,time=0,look=0,hidden=0,rage=0,hurt=0}=o;
+  dt=clamp(dt,0,.1);feel(dt);
   Object.assign(goal,rest);
-  const run=ramp(3,5.5,speed),walk=ramp(.1,1,speed);
-  goal.neck=.12+.1*sin(time*1.4)*.3+.1*run;goal.h=-.035-.05*rage+.012*sin(time*3.1);goal.jaw=.14+.05*sin(time*5.2)+.16*rage;goal.head=-.12;goal.tail=.12+.1*sin(time*1.7);
+  pace=mix(pace,speed,dt?1-Math.exp(-dt*12):1);
+  const run=ramp(3,5.5,pace),walk=ramp(.1,1,pace),breath=sin(time*(3+2*rage));
+  goal.neck=.12+.1*sin(time*1.4)*.3+.1*run+.1*walk*(1-run);goal.h=-.035-.05*rage+.012*breath;goal.jaw=.14+.05*sin(time*5.2)+.16*rage;goal.head=-.12-.08*walk*(1-run);goal.tail=.12+.1*sin(time*1.7);
   const p=poses[kind];
   if(p){
    for(const k in p[0])goal[k]=mix(goal[k],p[0][k],wind);
@@ -233,28 +270,47 @@ export function createHound(){
   if(hurt>0){goal.neck-=.3*hurt;goal.head+=.35*hurt;goal.roll+=.09*hurt;goal.z-=.12*hurt;goal.jaw+=.4*hurt}
   const k=dt?1-Math.exp(-dt*(strike>.1?34:kind==='down'?5:17)):1;
   for(const e in cur)cur[e]+=(goal[e]-cur[e])*k;
-  const step=stride,trot=(1-run)*walk;
-  const bob=.02*trot*cos(step*2)+.07*run*sin(step);
-  hips.position.set(0,.9+cur.h+bob,-.5+cur.z);
-  hips.rotation.set(cur.pitch+.11*run*cos(step),cur.yaw*.3,cur.roll+.02*trot*sin(step),'YXZ');
-  spine.rotation.set(-cur.arch-.13*run*sin(step),cur.yaw*.25,-.02*trot*sin(step));
-  chest.rotation.set(cur.arch*.9+.05*run*sin(step+.6),cur.yaw*.25+look*.2,0);
-  neck.rotation.set(cur.neck-cur.pitch*.6-.09*run*cos(step),look*.42,.03*sin(time*1.9),'YXZ');
-  head.rotation.set(cur.head+.02*sin(time*2.3),look*.38,-.05*sin(time*1.15)+.1*hurt,'YXZ');
-  jaw.rotation.x=cur.jaw*.85;
-  tails.forEach((b,i)=>b.rotation.set(-.12+cur.tail*(i?-.12:-.4)+.05*run,.13*sin(time*2.2-i*.8)+cur.yaw*-.2,0));
+  // A blow runs through the whole animal, harder when it wasn't attacking.
+  if(dt&&hurt>struck+.08){blows++;(springs.jolt??={x:0,v:0}).v+=4+11*hurt}struck=hurt;
+  const down=kind==='down'?ramp(0,1,wind):0,jolt=spring('jolt',0,170,12,dt)*(1-down),away=blows%2?1:-1;
+  const land=spring('land',0,190,17,dt),lean=spring('lean',clamp(-way.turn*way.ahead*.014-way.side*.012,-.17,.17)*(1-down),60,10,dt),brake=spring('brake',clamp(way.push*.008,-.13,.1)*(strike>.1||down?0:1),70,11,dt);
+  const air=ramp(.03,.22,group.position.y),grounded=(1-air)*(1-down);
+  const step=stride,trot=(1-run)*walk*grounded,dash=run*grounded;
+  // Trot: two small bounces a stride. Gallop: the back coils and stretches.
+  const coil=dash*sin(step+.5),prowl=trot*sin(step);
+  hips.position.set(.018*prowl,.9+cur.h+.017*trot*cos(step*2)+.055*dash*sin(step-.5)-.05*walk*grounded+land*.9-.03*jolt,-.5+cur.z-.06*jolt-.03*coil);
+  hips.rotation.set(cur.pitch+.13*dash*cos(step-.3)-brake*.6-.05*jolt,cur.yaw*.3+.07*prowl+.1*jolt*away,cur.roll+.045*prowl-lean+.1*jolt*away,'YXZ');
+  spine.rotation.set(-cur.arch-.19*coil+.1*jolt+brake*.3,cur.yaw*.25-.06*prowl-way.turn*.02+.14*jolt*away,-.03*prowl+.012*breath);
+  chest.rotation.set(cur.arch*.9+.13*dash*sin(step+1.1)-.3*land,cur.yaw*.25+look*.2-.05*prowl-way.turn*.03,-.035*prowl);
+  // The skull stays on its prey while the shoulders work underneath.
+  const nod=spring('nod',.3*jolt,110,9,dt);
+  neck.rotation.set(cur.neck-cur.pitch*.6-.15*dash*cos(step-.1)+.03*trot*cos(step*2+.6)-.42*jolt+.5*land,look*.42+.05*prowl+way.turn*.035+.28*jolt*away,.03*sin(time*1.9)-lean*.4,'YXZ');
+  head.rotation.set(cur.head+.02*sin(time*2.3)+.07*dash*cos(step-.1)-.03*trot*cos(step*2+.6)+.5*jolt-.55*nod-.4*land,look*.38+.04*prowl-.3*nod*away,-.05*sin(time*1.15)+.1*hurt+lean*.6+.3*jolt*away,'YXZ');
+  jaw.rotation.x=cur.jaw*.85+.06*dash*(1+sin(step))+.22*max(0,jolt)-.35*min(0,land);
+  // Ears lie flat for an attack or a blow and flick when it listens.
+  const flick=max(0,sin(time*1.31+2*sin(time*.37)))**24,flat=clamp(.85*(p&&kind!=='howl'?max(wind,strike):0)+.45*dash+1.2*abs(jolt)+.25*rage);
+  ears.forEach((e,i)=>{const s=i?1:-1;e.rotation.set(spring('ear'+i,-.95*flat-.03*breath,150,12,dt),s*(.12*flat+.45*flick*(i?1:.3)),-s*(.28*flat-.1*flick))});
+  // The tail is dragged behind: each link follows the one before.
+  let pull=spring('tail',clamp(-way.turn*.13-.12*prowl+.5*jolt*away,-.8,.8),38,6,dt),rise=spring('rise',cur.tail-.22*coil-way.fall*.05-.5*land,46,7,dt);
+  tails.forEach((b,i)=>{
+   b.rotation.set(-.12+rise*(i?-.12:-.4)+.05*run-.06*dash*sin(step-.7*i),.13*sin(time*2.2-i*.8)*(1-.5*walk)+pull*.45+cur.yaw*-.2,0);
+   pull=spring('tail'+i,pull,52,7,dt);
+  });
   mesh.updateWorldMatrix(true,false);
-  const airborne=kind==='pounce'?strike:0;
+  const airborne=kind==='pounce'?strike:0,going=Math.hypot(way.ahead,way.side),sure=ramp(.1,.5,going),toZ=mix(1,clamp(way.ahead/max(going,.1),-1,1),sure),toX=clamp(way.side/max(going,.1),-1,1)*sure;
   for(const l of legs){
-   const lead=l.front?0:PI,ph=step+(l.s>0?PI:0)+lead,gallop=step+(l.front?0:2.7)+l.s*.33;
-   const reach=.2*trot*cos(ph)+.36*run*cos(gallop),lift=.1*trot*max(0,-sin(ph))+.2*run*max(0,-sin(gallop));
-   const sway=kind==='down'?ramp(0,1,wind):0;
-   const y=(l.front?cur.fy:cur.hy)+lift+cur.roll*l.s*.16,z=l.paw+reach+(l.front?cur.fz:cur.hz)+cur.z*(airborne||sway?.7:.12);
-   const foot=lift*2.4+airborne*(l.front?-.7:.95);
+   const ph=(l.s>0?PI:0)+(l.front?0:PI)+step,gallop=step+(l.front?0:2.7)+l.s*.33;
+   gait(ph,.36,.312,.13);const z1=paw.z*trot,y1=paw.lift*trot,b1=paw.bend*trot;
+   gait(gallop,.25,.314,.24);const z2=(paw.z*1.12)*dash,y2=paw.lift*dash,b2=paw.bend*dash;
+   // In the air the legs gather or stretch by the pose alone.
+   const reach=z1+z2,lift=y1+y2,fidget=(1-walk)*(1-down)*(p?0:1)*max(0,sin(time*.8+l.s*1.3+(l.front?0:2)))**30*.05;
+   const y=(l.front?cur.fy:cur.hy)+lift+fidget+cur.roll*l.s*.16,z=l.paw+reach*toZ+(l.front?cur.fz:cur.hz)+cur.z*(airborne||down?.7:.12);
+   const foot=(b1+b2)*(l.front?1:.8)+airborne*(l.front?-.7:.95);
    const [ay,az]=l.ankle,cs=cos(foot),sn=sin(foot);
-   target.set(l.x+l.s*cur.splay+sway*l.s*.02,max(.02,y)+ay*cs-az*sn*.4+cur.roll*.32*sway,z+az+ay*sn);
+   target.set(l.x+l.s*cur.splay+down*l.s*.02,max(.02,y)+ay*cs-az*sn*.4+cur.roll*.32*down,z+az+ay*sn);
    const angle=solve(l,target);
-   l.d.rotation.x=foot-angle-hips.rotation.x*(l.front?1:1)-(l.front?spine.rotation.x+chest.rotation.x:0);
+   l.a.rotation.z+=(reach*toX*.9-hips.position.x)/.75-hips.rotation.z*(1-down)*.6;
+   l.d.rotation.x=foot-angle-hips.rotation.x-(l.front?spine.rotation.x+chest.rotation.x:0);
   }
   veil+=(hidden-veil)*(dt?1-Math.exp(-dt*9):1);flash=hurt>flash?hurt:max(0,flash-dt*6);
   hide.userData.time.value=time%200;hide.userData.veil.value=veil;hide.userData.flash.value=flash*.32;
