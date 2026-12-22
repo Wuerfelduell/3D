@@ -31,9 +31,9 @@ function painted(actor,number){
 // Height above the aim, distance and height of the aim, for a grown figure.
 const far=[[.25,4,.9],[1.7,3.7,.9],[-.6,3.6,.9]],near=[[-.3,1.05,1.6],[.1,.9,1.62],[.62,1,1.58],[.2,1.7,1.25]];
 // What the people of case 3 do besides: their blows and the poses they keep.
-const blow=[.2,.35,.58,.75],swings=a=>[0,1,2].map(variant=>[a,blow,{variant,cap:1}]),choir=[...swings('attack'),...swings('chorus'),['delay',[.2,.45,.58,.75]],['ready',[0]],['hurt',[.18]],['down',[.5,1]],['idle',[0],{pose:'sing'}],['idle',[0],{pose:'kneel'}]];
+const blow=[.2,.35,.58,.75],dazed=[['reel',[.2,.35,.5,.65]],['blind',[.4]]],swings=a=>[0,1,2].map(variant=>[a,blow,{variant,cap:1}]),choir=[...swings('attack'),...swings('chorus'),['delay',[.2,.45,.58,.75]],['ready',[0]],['hurt',[.18]],['down',[.5,1]],['idle',[0],{pose:'sing'}],['idle',[0],{pose:'kneel'}],...dazed];
 const lit={glow:1},felix=[...[0,1].map(variant=>['aria',blow,{...lit,variant}]),...[0,1].map(variant=>['choir',blow,{...lit,variant}]),['high',[.13,.4,.58,.75],lit],['whisper',blow,lit],['open',[.5],lit],['down',[.35,.7,1],lit],['ready',[0],lit],['hurt',[.18],lit]];
-const moves={souffleur:felix,zealot_a:choir,zealot_b:choir,rook_bare:[...swings('attack'),['feint',[.2,.4,.58,.75],{cap:1}],['guard',[.5,1],{cap:1}],['open',[.3,.7],{cap:1}],['ready',[0],{cap:1}],['hurt',[.18],{cap:1}],['down',[.5,1],{cap:1}],['idle',[0],{pose:'sit',cap:1}],['idle',[0],{pose:'sit'}]]};
+const moves={holt:dazed,souffleur:felix,zealot_a:choir,zealot_b:choir,rook_bare:[...swings('attack'),['feint',[.2,.4,.58,.75],{cap:1}],['guard',[.5,1],{cap:1}],['open',[.3,.7],{cap:1}],['ready',[0],{cap:1}],['hurt',[.18],{cap:1}],['down',[.5,1],{cap:1}],['idle',[0],{pose:'sit',cap:1}],['idle',[0],{pose:'sit'}],...dazed.map(a=>[...a,{cap:1}])]};
 function views(id){
  const fights=id==='player'||id==='holt',list=[];
  const add=(action,progress,time,extra,cams)=>list.push([{action,progress,time,...extra},cams]);
@@ -45,7 +45,7 @@ function views(id){
  if(id==='player')for(const s of [.4,1.6,2.7,3.8,5,6])add('run',0,s,{speed:1,stride:s},far);
  if(fights){for(const a of ['attack','heavy','lunge'])for(const p of [.2,.35,.58,.75])add(a,p,1,{},far);
   for(const [a,p] of [['parry',.5],['dodge',.45],['hurt',.18],['heal',.5],['inspect',.5],['victory',.5],['down',.5],['down',1],['roll',.15],['roll',.35],['roll',.5],['roll',.7]])add(a,p,1,{},far)}
- if(moves[id])for(const [action,steps,extra] of moves[id])for(const p of steps)add(action,p,1,extra||{},far);
+ if(moves[id])for(const [action,steps,extra] of moves[id])for(const p of steps)add(action,p,1,extra||{},action==='reel'?[...far,near[2]]:far);
  return list;
 }
 function pose(actor,state){

@@ -1,0 +1,70 @@
+import {vec,sin,abs,mix,ramp} from './cast-mesh.js';
+
+// How a whole body works in a fight: it loads, throws its weight into the blow,
+// is carried on by it, and gives way when it is hit. The hands and the weapon
+// keep their own paths in cast.js, so reach and timing are not touched here.
+// Each row: progress, then how far he stands higher, bends forward, turns to
+// his left, tips his head down, moves ahead, stands on his toes, leans to his left.
+const still=[0,0,0,0,0,0,0],max0=x=>x>0?x:0;
+const row=(...keys)=>[[0,...still],...keys,[1,...still]],flip=keys=>keys.map(([t,h,b,turn,head,go,toes,side])=>[t,h,b,-turn,head,go,toes,-side]);
+const grow=(keys,k)=>keys.map(([t,...v])=>[t,...v.map(x=>x*k)]);
+// Two hands on something far too heavy: everything goes along with it.
+const heave=row([.18,-.03,-.06,-.12,-.03,-.03,0,-.05],[.36,-.055,-.13,-.27,-.06,-.07,0,-.1],[.45,-.065,-.16,-.34,-.08,-.085,0,-.12],[.56,-.05,.24,.24,-.12,.11,0,.05],[.7,-.1,.36,.46,.02,.12,0,.12],[.84,-.07,.2,.24,.03,.05,0,.06]);
+const fell=row([.2,0,-.12,-.05,-.12,-.03,.015,0],[.42,.015,-.24,-.08,-.24,-.07,.035,0],[.56,-.08,.38,.08,-.2,.13,0,0],[.7,-.17,.56,.1,-.06,.13,0,.03],[.85,-.09,.3,.05,.04,.05,0,0]);
+const choir={attack:[heave],chorus:[flip(heave),heave,fell],
+ // Up early and held. The last stretch is the only warning, so it goes through the whole body.
+ delay:[row([.13,.005,-.13,-.06,-.16,-.03,.012,0],[.34,.01,-.17,-.08,-.22,-.04,.018,0],[.45,.03,-.3,-.1,-.34,-.09,.045,0],[.565,-.1,.44,.1,-.24,.15,0,0],[.7,-.21,.64,.12,-.08,.15,0,.03],[.86,-.11,.34,.06,.04,.06,0,0])]};
+// Learned on the drill ground: short, upright, the weight on the front foot.
+const chop=row([.34,-.025,-.09,-.2,-.03,-.06,0,-.05],[.45,-.035,-.13,-.27,-.04,-.08,0,-.07],[.56,-.04,.18,.22,-.06,.13,0,.03],[.7,-.065,.22,.36,0,.13,0,.06],[.85,-.03,.1,.16,.02,.05,0,.03]);
+const watch={attack:[chop,flip(chop),grow(fell,.72)],
+ feint:[row([.1,-.03,-.13,-.24,-.03,-.06,.008,-.06],[.17,-.05,.13,.08,-.06,.07,0,0],[.25,-.07,-.05,.32,-.02,-.05,0,.08],[.4,-.085,-.12,.44,-.05,-.09,0,.11],[.57,-.05,.26,-.26,-.08,.15,0,-.05],[.72,-.1,.33,-.44,0,.14,0,-.1],[.86,-.05,.15,-.2,.02,.05,0,-.04])]};
+// A heavy man who knows how much weight he has, and only uses half of it.
+const holt={attack:[grow(heave,.8),grow(heave,.9)],
+ lunge:[row([.2,-.05,-.04,-.16,-.04,-.07,0,0],[.36,-.09,-.08,-.34,-.08,-.13,0,-.04],[.46,-.1,-.1,-.4,-.1,-.15,0,-.05],[.57,-.08,.34,.2,-.26,.22,0,.02],[.72,-.09,.3,.18,-.12,.22,0,.02],[.87,-.04,.12,.08,0,.08,0,0])]};
+// A fencer: hardly any weight, all of it behind the point.
+const fence={attack:[grow(chop,.7),flip(grow(chop,.7)),grow(holt.lunge[0],.85)],lunge:[grow(holt.lunge[0],1.05)]};
+// He gives way backwards, the knees hit the boards, then the head sinks.
+const kneel=[[0,...still],[.13,-.02,-.24,.14,-.32,-.12,0,.08],[.42,-.03,.1,.06,.12,-.02,0,.03],[.7,-.045,.3,0,.28,.03,0,0],[.79,.012,.2,0,.16,.03,0,0],[1,-.015,.27,0,.36,.03,0,0]];
+const styles={zealot_a:choir,zealot_b:choir,rook_bare:watch,holt,crabb:fence},out=[...still];
+export const trained=id=>Object.hasOwn(styles,id);
+// blow swings back after a hit, -1 to 1. side says from where it came.
+export function weigh(id,{action,variant=0,F=0,time=0,blow=0,side=1}){
+ const own=styles[id],parts=own[action],keys=parts?parts[abs(variant)%parts.length]:action==='down'?kneel:null;
+ if(keys){let i=0;while(i<keys.length-2&&keys[i+1][0]<=F)i++;const a=keys[i],b=keys[i+1],t=ramp(a[0],b[0],F);for(let n=0;n<7;n++)out[n]=mix(a[n+1],b[n+1],t)}else out.fill(0);
+ // The held candlestick trembles in his hands.
+ if(action==='delay'){const k=ramp(.12,.2,F)*(1-ramp(.44,.48,F));out[2]+=.014*k*sin(time*29);out[6]+=.012*k*sin(time*23)}
+ // Knocked silly: he looks for his feet and nearly goes over, first one way, then the other.
+ if(action==='reel'){const k=ramp(0,.1,F)*(1-ramp(.82,1,F)),a=F*13;out[0]=-.05*k-.035*k*max0(sin(a*1.1));out[1]=(-.1+.09*sin(a*.8))*k;out[2]=.26*k*sin(a*.55+.6)*side;out[3]=(.16+.12*sin(a*1.3))*k;out[4]=.07*k*sin(a*.7+2);out[6]=.24*k*sin(a*.62)*side}
+ // Light in his eyes: he turns his face away behind his arm.
+ if(action==='blind'){const k=ramp(0,.12,F)*(1-ramp(.75,1,F));out[0]=-.05*k;out[1]=-.12*k;out[2]=-.42*k;out[3]=.12*k+.03*k*sin(time*19);out[4]=-.1*k;out[6]=-.12*k}
+ if(blow){const w=abs(blow);out[0]-=.09*w;out[1]-=.55*blow;out[2]+=.62*blow*side;out[3]-=.35*blow;out[4]-=.24*blow;out[6]+=.4*blow*side}
+ return out;
+}
+
+// The cloth of everyone else, lit by the candle he carries, and a blow lights up
+// along the edges. One shader for all fighters, everyone has his own flame.
+export function fighter(mesh,torch){
+ const cloth=mesh.material,m=cloth.clone(),u={flame:{value:vec(0,-9,0)},glow:{value:0},flash:{value:0}};
+ m.name='Kettlegate · fighter';m.userData={};m.customProgramCacheKey=()=>'fighter';
+ m.onBeforeCompile=shader=>{
+  cloth.onBeforeCompile(shader);Object.assign(shader.uniforms,u);
+  shader.vertexShader='uniform vec3 flame;varying vec3 vFlame;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vFlame=(viewMatrix*vec4(flame,1.)).xyz-mvPosition.xyz;');
+  shader.fragmentShader='uniform float glow,flash;varying vec3 vFlame;\n'+shader.fragmentShader
+   .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+    if(glow>0.){
+     float near2=dot(vFlame,vFlame);vec3 toFlame=vFlame/sqrt(near2+1e-5);
+     float lit=clamp(.18+.82*dot(normal,toFlame),0.,1.)*glow/(near2+.09);
+     reflectedLight.directDiffuse+=vec3(1.,.56,.22)*lit*BRDF_Lambert(diffuseColor.rgb);
+     // Eyes, brass and sweat catch the flame.
+     float shine=pow(clamp(dot(normal,normalize(toFlame+normalize(vViewPosition))),0.,1.),mix(90.,9.,roughnessFactor));
+     reflectedLight.directSpecular+=vec3(1.,.62,.28)*shine*lit*mix(vec3(.035),diffuseColor.rgb,metalnessFactor);
+    }`)
+   .replace('#include <opaque_fragment>',`
+    float rim=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+    outgoingLight+=vec3(1.1,.7,.36)*flash*(.03+rim*rim*rim*.9);
+    #include <opaque_fragment>`);
+ };
+ mesh.material=m;
+ if(torch)mesh.onBeforeRender=()=>u.flame.value.setFromMatrixPosition(torch.matrixWorld);
+ return u;
+}

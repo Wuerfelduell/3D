@@ -136,16 +136,16 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   let action='ready',progress=0,variant=0,pose,talk=false;
   if(m){const i=Math.min(f.hit,m.hits.length-1);action=m.pose;variant=i;progress=swingPose(m.hits[i],m.hits[i+1]?.[0]??m.end+(pair&&lore?.35:0),f.t,i?m.hits[i-1][1]:0);talk=m.pose==='chorus'}
   else if(f.state==='open'){action='open';progress=clamp(f.t/(lore?2.3:1.1),0,1)}
-  else if(f.state==='blind'){action='hurt';progress=.3+.12*Math.sin(f.t*17)}
+  else if(f.state==='blind'){action='blind';progress=clamp(f.t/(f.blind||1),0,1)}
   else if(f.state==='howl'){talk=true;if(f.intro&&pair&&f.t<1.2){action='idle';pose='sing'}else if(pair){action='hurt';progress=.35+.5*ramp(.4,1.4,f.t)}}
-  else if(f.state==='stagger'){action='hurt';progress=.2+.1*Math.sin(f.t*9)*(1-f.t/2.2)+.75*ramp(1.6,2.2,f.t)}
+  else if(f.state==='stagger'){action='reel';progress=clamp(f.t/2.2,0,1)}
   else if(f.state==='down'){action='down';progress=clamp(f.t/1,0,1)}
   else if(f.flinch>.05&&!(f.guard>.5)){action='hurt';progress=1-f.flinch}
   else if(f.guard>.04){action='guard';progress=f.guard}
   const along=(f.vx*Math.sin(f.yaw)+f.vz*Math.cos(f.yaw))>=-.2?1:-1;
   // Rook puts his cap on for this, as if he were on duty.
   if(rook)actor.cap?.(ramp(.25,.95,clock));
-  actor.update(dt,{time:time+f.i*1.3,speed:clamp(v/4.2,0,1),stride:f.stride*along,talk,look:0,vision:0,action,progress,variant,pose});
+  actor.update(dt,{time:time+f.i*1.3,speed:clamp(v/4.2,0,1),stride:f.stride*along,talk,look:0,vision:0,action,progress,variant,pose,flash:f.flinch,flinch:m?f.flinch*.4:0});
  }
  function poseFoe(dt,time){
   if(!hound&&!warden){bout.foes.forEach((o,i)=>posePerson(dt,time,o,bodies[i]));return}

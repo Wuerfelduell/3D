@@ -34,9 +34,9 @@ Object.assign(sets,{
  miriam:{dock:'miriam',cut:'jacket',coat:0x5b646b,accent:0x6d777d,pants:0x3a3d44,vest:0x463834,hair:0xbcc2c4,skin:0xe6c3a4,lips:0xa35a4d,scarf:0xded6bf,stature:.95,lady:true,sides:30,grip:-1,crane:.004,sink:.006,nod:.01,slim:.8},
  tobias:{dock:'tobias',cut:'loose',coat:0x4a352b,accent:0x594236,pants:0x2d2c30,hair:0x4a3022,skin:0xc98f68,hat:0x4c5338,linen:0xb9ac8c,stature:1.01,bulk:1.15,knit:true,grip:-1,crane:.01,sink:.018,nod:.03},
  nate:{dock:'nate',cut:'loose',coat:0x3f5661,accent:0x4b6470,pants:0x30434c,hair:0x33464e,skin:0x9dbabc,linen:0x7f8f88,stature:.965,bulk:.93,ghost:true,crane:.02,sink:.022,nod:.12},
- zealot_a:{dock:'habit',cut:'habit',coat:0x33414f,accent:0x45576a,pants:0x22262e,hair:0x2c2320,skin:0xc9a184,hat:0x3f5062,stature:1.02,bulk:1,armed:true,hood:true,tool:'candlestick',candles:'three',yields:2,crane:.012,sink:.014,nod:.06},
- zealot_b:{dock:'habit',cut:'habit',coat:0x76818a,accent:0x8d979c,pants:0x2b2d33,hair:0xd3cbb4,skin:0xdcb596,lips:0x9c5a4c,hat:0x808b93,stature:.945,bulk:1.04,lady:true,armed:true,tool:'candlestick',candles:'one',yields:2,crane:.006,sink:.01,nod:.02},
- rook_bare:{...sets.rook,dock:'patrol',cut:'great',accent:0x303d50,helmet:false,armed:true,tool:'truncheon',yields:1,face:'rook',wig:'rook_bare',grip:1,crane:.004,sink:.004,nod:.02},
+ zealot_a:{dock:'habit',cut:'habit',coat:0x4c443a,accent:0x6b5f4c,pants:0x22262e,hair:0x2c2320,skin:0xc9a184,hat:0x574e42,stature:1.02,bulk:1,armed:true,hood:true,tool:'candlestick',candles:'three',yields:2,crane:.012,sink:.014,nod:.06},
+ zealot_b:{dock:'habit',cut:'habit',coat:0x857b69,accent:0xa3957a,pants:0x2b2d33,hair:0xd3cbb4,skin:0xdcb596,lips:0x9c5a4c,hat:0x8f8571,stature:.945,bulk:1.04,lady:true,armed:true,tool:'candlestick',candles:'one',yields:2,crane:.006,sink:.01,nod:.02},
+ rook_bare:{...sets.rook,dock:'patrol',cut:'great',coat:0x24272d,accent:0x3a3d42,hat:0x23262c,helmet:false,armed:true,tool:'truncheon',yields:1,face:'rook',wig:'rook_bare',grip:1,crane:.004,sink:.004,nod:.02},
  hester_bed:{...sets.hester_awake,seated:true},
  price_lamp:{...sets.price,as:'price',lamp:true,grip:1}
 });
