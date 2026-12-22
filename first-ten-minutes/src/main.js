@@ -24,6 +24,8 @@ const rivals={hound:{encounter:'fog_hound',map:'ashgrove',at:[55.6,11.2,Math.PI*
  rook:{encounter:'rook_fight',map:'warehouse',at:[11.2,9.4,-2.6],lost:{map:'docks',at:[30.4,10.8,-1.9]}}};
 // Doors that open before your eyes the first time: the flag they set, seconds, sounds.
 const opening={crypt_door:{flag:'crypt_open',time:2.9,run:g=>g.extra.slab(2.1)},door7:{flag:'raid_open',time:2.5,run:g=>{g.audio.play('whistle');setTimeout(()=>g.audio.play('burst'),700)}}};
+// Where each case mostly takes place.
+const homes=[,'ashgrove','ebba','docks'];
 // Volume steps of the settings: full, half, quiet, off.
 const louder=v=>({1:.5,.5:.25,.25:0})[v]??1;
 function read(key){try{return localStorage.getItem(key)}catch{return null}}
@@ -43,7 +45,7 @@ class Game{
   this.fightNode=$('#fight');this.ui=$('#ui');this.modal=$('#modal');this.hud=$('#hud');this.tools=$('#tools');
   this.clock=0;this.lastSave=0;this.now=0;this.s=newCase();this.paused=false;this.mode='boot';this.busy=false;this.vision=false;
   this.saved=loadCase(read(slot));this.storageOK=true;this.calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  this.lastWalk=0;this.bout=null;this.drag=null;this.quiet=0;
+  this.lastWalk=0;this.bout=null;this.drag=null;this.quiet=this.stirred=this.built=0;
  }
  t(a,b){return choose(this.lang,a,b)}
  l(s){return tr(this.lang,s)}
@@ -59,8 +61,7 @@ class Game{
   await nextFrame();
   this.stage.setup('ashgrove');this.title();
   performance.mark('street');
-  this.bind();
-  await nextFrame();
+  await nextFrame();await this.view.ready();this.bind();
   this.draw(.016);
   performance.mark('first-draw');
   this.now=performance.now();this.loop=this.loop.bind(this);requestAnimationFrame(this.loop);
@@ -93,7 +94,7 @@ class Game{
   if(this.busy)return;this.busy=true;this.pressed.clear();this.drag=null;
   $('#toast').classList.remove('show');$('#veil').classList.add('active');
   try{
-   await wait(this.calm?32:338);await nextFrame();action();
+   await wait(this.calm?32:338);await nextFrame();action();await this.view.ready();
    this.stage.snap=true;this.view.force();this.draw(.016);await nextFrame();await nextFrame();
    this.now=performance.now();
   }catch(e){failure(e)}
@@ -248,7 +249,7 @@ class Game{
   v.show(stage.setup(rival?.map||'yard'));if(rival)stage.cast(s);
   v.scene.add(stage.hero.root);stage.hero.root.visible=true;
   if(!rival)v.scene.add(stage.actors.holt.root);
-  this.bout=createFight({kind,root:this.fightNode,view:v,world:v.world,hero:stage.hero,holt:stage.actors.holt||stage.setup('revier')&&stage.actors.holt,rivals:{warden:[stage.warden],zealots:stage.pair,rook:[stage.actors.rook_final]}[kind],ash:kind==='warden'?stage.choir:null,around:rival?.map==='warehouse'?(dt,t)=>stage.watch(kind,dt,t):null,noise:v.noise,lang:this.lang,items:s.items,lore:!!foe&&meets(s,foe.weak_if),audio:this.audio,pressed:this.pressed,
+  v.steady=true;this.bout=createFight({kind,root:this.fightNode,view:v,world:v.world,hero:stage.hero,holt:stage.actors.holt||stage.setup('revier')&&stage.actors.holt,rivals:{warden:[stage.warden],zealots:stage.pair,rook:[stage.actors.rook_final]}[kind],ash:kind==='warden'?stage.choir:null,around:rival?.map==='warehouse'?(dt,t)=>stage.watch(kind,dt,t):null,noise:v.noise,lang:this.lang,items:s.items,lore:!!foe&&meets(s,foe.weak_if),audio:this.audio,pressed:this.pressed,
    finish:()=>{
     if(rival){
      consequences(s,foe.on_win);s.hp=40;
@@ -263,8 +264,25 @@ class Game{
     this.fade(()=>{this.disposeFight();stage.set(back.map,...back.at);this.doorway();stage.cast(s);this.show('lost',kind);this.save()});
    }});
  }
+ // While you read, the places you are likely to enter next get ready, a piece
+ // at a time. Nothing of it is needed: whoever is faster waits a little longer.
+ foresee(now){
+  if(this.busy||this.paused||document.hidden||['play','fight','open','boot'].includes(this.mode)||now-this.stirred<450||now-this.built<90)return;
+  const world=this.view.world,next=[];
+  if(this.mode==='title'||this.mode==='confirm')next.push(this.saved?.map||this.s.map);
+  else{
+   next.push(this.course,...(world.places||[]).filter(a=>doors[a.id]).map(a=>doors[a.id].map));
+   next.push(...destinations(this.s));
+   // The report on one case ends with the way to the next.
+   if(this.s.stage==='report')next.unshift(homes[chapter(this.s)+1]);
+   else if(this.s.map==='revier'&&!this.s.flags.includes('training_done'))next.unshift('yard');
+  }
+  const id=next.find(m=>m&&!this.view.worlds[m]?.warm);if(!id)return;
+  if(this.stage.prepare(id)){const w=this.view.worlds[id];w.warm=true;this.view.ahead(w.root)}
+  this.built=performance.now();
+ }
  disposeFight(){
-  this.bout.dispose();this.bout=null;this.quiet=performance.now()+700;
+  this.view.steady=false;this.bout.dispose();this.bout=null;this.quiet=performance.now()+700;
   this.view.worlds.revier?.root.add(this.stage.actors.holt.root);
   this.stage.hero.root.scale.setScalar(1);this.stage.snap=true;this.view.force();
  }
@@ -446,6 +464,7 @@ class Game{
  }
  bind(){
   const canvas=$('#world');
+  for(const e of ['keydown','pointerdown','pointermove'])document.addEventListener(e,()=>{this.stirred=performance.now()});
   document.addEventListener('keydown',e=>{
    if(e.altKey||e.ctrlKey||e.metaKey||e.code==='F11'||e.code==='F12'||e.code==='F5'||e.code==='F10')return;
    if(e.code==='Tab'&&!['play','journal','fight'].includes(this.mode))return;
@@ -604,6 +623,7 @@ class Game{
     }
     this.audio.hear(this.mode,this.stage);this.audio.step(dt,this.view.world.id,this.vision,this.paused);
     if(!this.busy)this.draw(this.paused?0:dt);
+    this.foresee(now);
    }
    requestAnimationFrame(this.loop);
   }catch(e){failure(e)}
