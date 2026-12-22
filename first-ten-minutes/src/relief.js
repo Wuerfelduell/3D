@@ -76,8 +76,7 @@ export function interiors(){
    for(let x=0;x<=w;x+=102){fill('#241208',x-4,20,9,h);fill('#7b4319',x-4,20,1.5,h)}
    fill('#241208',0,20,w,7);
    for(const x of at)lamp(x,52+r()*14);
-   // Somebody behind the counter, then the counter and the goods in the window.
-   if(k%2===0){const x=170+r()*160;c.fillStyle='#170b07';c.beginPath();c.arc(x,96,13,0,TAU);c.fill();c.beginPath();c.ellipse(x,146,27,40,0,0,TAU);c.fill()}
+   // The counter and the goods in the window.
    fill('#1e0e07',0,158,w,50);fill('#6b3917',0,157,w,3);
    for(let x=10;x<w-20;x+=26+r()*17)if(r()<.8)things[k](x,199,22+r()*7);
    fill('#120805',0,199,w,9);

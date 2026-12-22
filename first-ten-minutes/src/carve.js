@@ -29,7 +29,7 @@ export function quad(group,texture,x,y,z,w,h,ang=0,glow=false){
 // -2 weathered timber along the longer side, 10+ a window with a room behind it.
 const V=new T.Vector3(),N=new T.Vector3(),Q=new T.Quaternion(),Y=new T.Vector3(0,1,0),E=new T.Euler();
 export class Carve{
- constructor(){this.pos=[];this.norm=[];this.colors=[];this.uv=[];this.finish=[];this.indices=[];this.m=new T.Matrix4();this.normal=new T.Matrix3()}
+ constructor(){this.pos=[];this.norm=[];this.colors=[];this.uv=[];this.finish=[];this.indices=[];this.swing=[];this.wind=null;this.m=new T.Matrix4();this.normal=new T.Matrix3()}
  transform(x,y,z,q,fn){
   const was=this.m;
   this.m=was.clone().multiply(new T.Matrix4().makeRotationFromQuaternion(q).setPosition(x,y,z));
@@ -38,8 +38,12 @@ export class Carve{
  }
  at(x,y,z,angle,fn){this.transform(x,y,z,Q.setFromAxisAngle(Y,angle),fn)}
  rotate(x,y,z,rx,ry,rz,fn){this.transform(x,y,z,Q.setFromEuler(E.set(rx,ry,rz,'YXZ')),fn)}
+ // Everything written inside fn moves in the wind. 'wind' gives reach in metres
+ // and phase for a point in the world.
+ sway(wind,fn){const was=this.wind;this.wind=wind;fn(this);this.wind=was}
  vertex(x,y,z,nx,ny,nz,c,k=0,u=x,v=y,ao=1){
   const p=V.set(x,y,z).applyMatrix4(this.m);
+  if(this.wind){const [a,b]=this.wind(p.x,p.y,p.z);this.swing.push(a,b)}else this.swing.push(0,0);
   this.pos.push(p.x,p.y,p.z);
   N.set(nx,ny,nz).applyMatrix3(this.normal);
   this.norm.push(N.x,N.y,N.z);this.colors.push(c.r*ao,c.g*ao,c.b*ao);
@@ -65,15 +69,17 @@ export class Carve{
   const a=w/2,b=h/2;this.rect([x-a,y-b,z],[x+a,y-b,z],[x+a,y+b,z],[x-a,y+b,z],light,10+room);
  }
  // Turned timber, cast iron, finials and glass. Each row is [height,radius,depth?,shade?].
- turn(x,y,z,rows,c,k=0,sides=12,shift=0){
-  const cc=color(c);
+ turn(x,y,z,rows,c,k=0,sides=12,shift=0,soft=false){
+  // soft: neighbouring bands share their normals, for cloth and other round things.
+  const cc=color(c),slope=j=>{const [a,r]=rows[j-1],[b,s]=rows[j],l=Math.hypot(r-s,b-a)||1;return [(b-a)/l,(r-s)/l]};
+  const lean=(j,own)=>{if(!soft||j<1||j>rows.length-2)return own;const p=slope(j),q=slope(j+1),l=Math.hypot(p[0]+q[0],p[1]+q[1])||1;return [(p[0]+q[0])/l,(p[1]+q[1])/l]};
   for(let j=1;j<rows.length;j++){
    const [a,r,t=r,aa=1]=rows[j-1],[b,s,u=s,ab=1]=rows[j],base=this.pos.length/3;
-   const dr=r-s,dh=b-a,inv=1/(Math.sqrt(dr*dr+dh*dh)||1),rx=dh*inv,dy=dr*inv;
+   const own=slope(j),[rx,dy]=lean(j-1,own),[ux,uy]=lean(j,own);
    for(let p=0;p<sides;p++){
     let an=p*TAU/sides+shift,sn=Math.sin(an),cs=Math.cos(an);
     this.vertex(x+r*sn,y+a,z+t*cs,sn*rx,dy,cs*rx,cc,k,r*an,a,aa);
-    this.vertex(x+s*sn,y+b,z+u*cs,sn*rx,dy,cs*rx,cc,k,s*an,b,ab);
+    this.vertex(x+s*sn,y+b,z+u*cs,sn*ux,uy,cs*ux,cc,k,s*an,b,ab);
     const m=base+p*2,n=base+((p+1)%sides)*2;
     this.indices.push(m,n,n+1,m,n+1,m+1);
    }
@@ -104,7 +110,7 @@ export class Carve{
  make(mat,parent,shadow=true){
   if(!this.pos.length)return;
   const g=new T.BufferGeometry();
-  for(let [key,arr,n] of [['position',this.pos,3],['normal',this.norm,3],['color',this.colors,3],['uv',this.uv,2],['finish',this.finish,1]])
+  for(let [key,arr,n] of [['position',this.pos,3],['normal',this.norm,3],['color',this.colors,3],['uv',this.uv,2],['finish',this.finish,1],['swing',this.swing,2]])
    g.setAttribute(key,new T.Float32BufferAttribute(arr,n));
   g.setIndex(this.indices);g.computeBoundingSphere();
   let m=new T.Mesh(g,mat);m.castShadow=shadow;m.receiveShadow=true;parent?.add(m);return m;
@@ -112,11 +118,11 @@ export class Carve{
 }
 export function masonry(noise){
  const brick=courses(512,{rows:16,cols:6,seed:367,round:3.4,edge:4.4,joint:1.4,uneven:.09,rough:.8,slope:82}),rooms=interiors();
- const m=new T.MeshPhongMaterial({vertexColors:true,shininess:38,specular:0x656568});
+ const m=new T.MeshPhongMaterial({vertexColors:true,shininess:38,specular:0x656568}),clock=m.userData.clock={value:0};m.userData.noise=noise;
  m.onBeforeCompile=s=>{
-  s.uniforms.brickMap={value:brick};s.uniforms.patina={value:noise};s.uniforms.rooms={value:rooms};
-  s.vertexShader='attribute float finish; varying vec3 vSurface, vReal;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vSurface=vec3(uv,finish);vReal=(modelMatrix*vec4(position,1.)).xyz;');
-  s.fragmentShader='varying vec3 vSurface, vReal;uniform sampler2D patina,brickMap,rooms;\n'+s.fragmentShader
+  s.uniforms.brickMap={value:brick};s.uniforms.patina={value:noise};s.uniforms.rooms={value:rooms};s.uniforms.wind=clock;
+  s.vertexShader='attribute float finish;attribute vec2 swing;uniform float wind; varying vec3 vSurface, vReal;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.xz+=swing.x*vec2(sin(wind*1.35+swing.y)+.35*sin(wind*2.9+swing.y*2.3),.5*sin(wind*1.1+swing.y*1.7));\n vSurface=vec3(uv,finish);vReal=(modelMatrix*vec4(position,1.)).xyz;');
+  s.fragmentShader='varying vec3 vSurface, vReal;uniform sampler2D patina,brickMap,rooms;uniform float wind;\n'+s.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
     float f=vSurface.z,pane=0.,damp=0.;
     vec2 slope=vec2(0.),q=vSurface.xy;
@@ -132,6 +138,15 @@ export function masonry(noise){
      vec2 at=vec2(q.x,1.-q.y)*.74+.13+clamp(shift*vec2(k<5.5&&size.x>.3?.05:.13,.09),-.115,.115);
      float dirt=texture2D(patina,vReal.xy*.021).r;
      room=texture2D(rooms,base+at*size).rgb*(.72+.5*dirt);
+     // Lamps breathe, and shopkeepers cross their shops.
+     float who=floor(vReal.x*.125+.5)+floor(vReal.z*.05)*3.;
+     room*=.95+.05*sin(wind*(2.1+mod(who,3.))+who*4.+sin(wind*5.3+who));
+     if(f<15.5){
+      float walk=wind*.052+who*.37,way=fract(walk);way=abs(way*2.-1.)*1.5-.25+.045*sin(wind*.7+who);
+      vec2 body=vec2((at.x-way)*2.46,at.y);
+      float shade=min(length((body-vec2(0.,.42))*vec2(1.2,1.))/.075,length((body-vec2(0.,.86))/vec2(.165,.37)));
+      room*=mix(.13,1.,smoothstep(.86,1.06,shade));
+     }
     }else{
      vec2 p=vReal.xy+vReal.z*vec2(.73,.38);
      float n=texture2D(patina,p*.035).r;
@@ -154,7 +169,7 @@ export function masonry(noise){
      damp=(1.-smoothstep(.05,1.5,vReal.y+n*.8-.3))*step(f,.42)*step(-.4,vReal.y);
      weather*=grime*(1.-.42*damp);
      diffuseColor.rgb*=weather;
-     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.026,.047,.03),damp*smoothstep(.5,.72,n)*.6);
+     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.026,.04,.03),damp*(f<-.5?.6*smoothstep(.5,.72,n):.3*smoothstep(.35,.95,n)));
     }`)
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
     if(f<-.5&&f>-1.5){vec3 up=viewMatrix[1].xyz;normal=normalize(normal+normalize(cross(up,normal)+vec3(1e-5))*slope.x*1.9+up*slope.y*1.9);}`)
@@ -165,7 +180,7 @@ export function masonry(noise){
      vec2 tile=floor(q*vec2(6.,4.));float tilt=fract(sin(dot(tile,vec2(12.9,78.2))+f)*437.5);
      // vColor above one lights the lamp in the room, below it the room is asleep.
      outgoingLight=room*vec3(.95,1.16,1.12)*vColor*1.95+(vec3(.014,.023,.038)*(.45+tilt*.7+q.y*.5)+vec3(.07,.1,.14)*skin*(.5+tilt))*(1.-.8*min(1.,vColor.r));
-    }else if(f>1.1){outgoingLight=diffuseColor.rgb*f+outgoingLight*.1;}
+    }else if(f>1.1){outgoingLight=diffuseColor.rgb*f*(.96+.04*sin(wind*6.7+vReal.x*3.+sin(wind*11.)))+outgoingLight*.1;}
     else if(f>.45)outgoingLight+=diffuseColor.rgb*.45*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
     #include <opaque_fragment>`);
  };return m;
