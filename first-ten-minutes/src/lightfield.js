@@ -41,6 +41,10 @@ export function lightfield(){
      vec3 lfUp=normal*mat3(viewMatrix);
      float lfReach=fieldTone.y>0.?exp(-pow(max(0.,abs(lfSpot.y-2.1)-.6)/fieldTone.y,2.)):1.;
      float lfFacing=clamp(.3+.62*dot(lfUp.xz,lfAt.yz)+.3*lfUp.y,0.,1.);
+     #ifdef FIGURE
+     // Pure amber turns brown wool orange, so people get a paler lamplight.
+     lfHue=mix(lfHue,vec3(dot(lfHue,vec3(.4,.4,.2)))*vec3(1.12,1.,.86),.42);
+     #endif
      reflectedLight.indirectDiffuse+=lfHue*(lfAt.r*lfFacing*lfReach*fieldTone.x)*BRDF_Lambert(diffuseColor.rgb);
      #ifdef FIGURE
       // People stay readable: cold sky light along the edges, a little fill.

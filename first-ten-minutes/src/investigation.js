@@ -84,7 +84,7 @@ export class Stage{
   this.hero.root.rotation.y=this.yaw;this.settle();
  }
  // Forget every motion that is still running.
- settle(){this.pace.set(0,0,0);this.speed=this.cruise=this.spin=this.turning=this.tilting=0;this.want=this.hero.root.rotation.y;this.looked=-9}
+ settle(){this.pace.set(0,0,0);this.speed=this.cruise=this.spin=this.turning=this.tilting=0;this.want=this.hero.root.rotation.y;this.looked=-9;this.walkStride=Math.floor(this.hero.step/PI)}
  get active(){return this.view.world}
  setup(id){
   const view=this.view;
@@ -182,8 +182,9 @@ export class Stage{
   const moved=hypot(p.x-ox,p.z-oz);
   this.speed=smooth(this.speed,min(1,moved/dt/4.008),18,dt);
   this.stride+=moved*(this.speed>.74?3.84:4.559);
-  const foot=Math.floor((this.stride+.44)/PI);
-  if(foot!==this.walkStride&&moved>.001){
+  // The figure counts its own steps, also the last one of a stop or a turn.
+  const foot=Math.floor(this.hero.step/PI);
+  if(foot!==this.walkStride&&(moved>.001||this.speed>.01||abs(this.spin)>.3)){
    this.sound.foot(!!room,this.speed);this.walkStride=foot;
    this.view.ground.step(p.x,p.z,this.clock);
   }
@@ -265,7 +266,7 @@ export class Stage{
    const speaking=talking&&a.id===focusId;
    const dy=speaking?a.interview:reach(p,a)<3.15&&a.id!=='barnaby'?Math.atan2(p.x-a.x,p.z-a.z):a.home;
    rot.y+=delta(rot.y,dy)*(this.snap||speaking&&change?1:1-Math.exp(-dt*4.25));
-   actor.update(this.snap?0:dt,{time:t+a.x*.73,speed:0,stride:0,vision:0,look:speaking?.02* Math.sin(t):0,talk:speaking,action:speaking?'talk':'idle',progress:.5,variant:0});
+   actor.update(this.snap?0:dt,{time:t+a.x*.73,speed:0,stride:0,vision:0,look:speaking?.02*Math.sin(t):!talking&&reach(p,a)<4.4?clamp(delta(rot.y,Math.atan2(p.x-a.x,p.z-a.z)),-.9,.9):0,talk:speaking,action:speaking?'talk':'idle',progress:.5,variant:0});
   }
   const saved=ending&&focusId==='c1_good';
   if(!w.room){
