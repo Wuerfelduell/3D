@@ -342,16 +342,24 @@ export function createMist(parent,noise,count=72){
  const place=new T.InstancedBufferAttribute(new Float32Array(count*4),4).setUsage(T.DynamicDrawUsage),look=new T.InstancedBufferAttribute(new Float32Array(count*2),2).setUsage(T.DynamicDrawUsage);
  geo.setAttribute('place',place);geo.setAttribute('look',look);
  const mesh=new T.Mesh(geo,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{grain:{value:noise}},
-  vertexShader:`attribute vec4 place;attribute vec2 look;varying vec3 v;varying float a;
-   void main(){v=vec3(uv,look.y);a=look.x;vec4 m=modelViewMatrix*vec4(place.xyz,1.);m.xy+=position.xy*place.w;a*=smoothstep(.5,2.2,-m.z);gl_Position=projectionMatrix*m;}`,
-  fragmentShader:`varying vec3 v;varying float a;uniform sampler2D grain;
-   void main(){float d=length(v.xy-.5);float n=texture2D(grain,v.xy*.021+v.z).r*.7+texture2D(grain,v.xy*.047-v.z).g*.45;
-    gl_FragColor=vec4(.17,.225,.23,a*(1.-smoothstep(.08,.5,d))*smoothstep(.2,.95,n));}`}));
+  vertexShader:`attribute vec4 place;attribute vec2 look;varying vec4 v;varying float a;
+   void main(){
+    // Each wisp turns while it thins out, some one way and some the other.
+    float t=(look.y-.5)*1.3+(look.y>.5?1.:-1.)*place.w*.17,c=cos(t),s=sin(t);v=vec4(uv-.5,look.y,place.w);a=look.x;
+    vec4 m=modelViewMatrix*vec4(place.xyz,1.);m.xy+=mat2(c,s,-s,c)*position.xy*vec2(1.3,.72)*place.w;
+    // Close to the eye it opens, so it never hides the hound or the hero.
+    a*=smoothstep(1.4,4.6,-m.z);gl_Position=a>.002?projectionMatrix*m:vec4(2.,2.,2.,1.);}`,
+  fragmentShader:`varying vec4 v;varying float a;uniform sampler2D grain;
+   void main(){
+    // Torn at the edge and curled, so it is fog and not a ball of cotton.
+    float d=length(v.xy)*2.,q=texture2D(grain,v.xy*.02+v.z).r;vec2 curl=vec2(-v.y,v.x)*(q-.5)*.05;
+    float n=q*.5+texture2D(grain,v.xy*.052+curl-v.z+v.w*.004).g*.5,k=smoothstep(.98,.1,d+(.5-n)*1.35)*smoothstep(.24,.7,n);
+    gl_FragColor=vec4(mix(vec3(.12,.175,.19),vec3(.21,.285,.29),n-.25+v.y*.5),a*k);}`}));
  mesh.frustumCulled=false;mesh.renderOrder=3;parent.add(mesh);
  const puffs=Array.from({length:count},()=>({t:9,life:1,p:vec(),v:vec(),r:1,a:0,k:Math.random()}));let next=0,due=0;
  function puff(p,spread,size,alpha,life,rise=.25){
   const q=puffs[next++%count];q.p.set(p.x+(Math.random()-.5)*spread,p.y+Math.random()*spread*.6,p.z+(Math.random()-.5)*spread);
-  q.v.set((Math.random()-.5)*.7,rise*(.4+Math.random()),(Math.random()-.5)*.7);q.t=0;q.life=life*(.7+Math.random()*.6);q.r=size;q.a=alpha;
+  q.v.set((Math.random()-.5)*1.5,rise*(.15+.55*Math.random()),(Math.random()-.5)*1.5);q.t=0;q.life=life*(.7+Math.random()*.6);q.r=size*(.75+.4*Math.random());q.a=alpha*.68;
  }
  return {
   burst(p,n=22,size=1.5){for(let i=0;i<n;i++)puff(p,1.5,size,.4,1.3,.6)},
