@@ -1,6 +1,7 @@
 import {choose,tr,db,facts,sources,nextStep,certain} from './case.js';
 import {icon,crest} from './icons.js';
 import atlas from '../data/Kettlegate.png';
+import {pictures} from './clue-pictures.js';
 const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'];
 const keys=(a,b,extra='')=>'<span class="guide '+extra+'"><kbd>'+a+'</kbd>'+b+'</span>';
 const time=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -49,7 +50,7 @@ export function paint(g){
    if(node.rank){const rank=db.ranks.filter(o=>s.honor>=o.min).at(-1);body+='\n\n'+l(rank.name)+'  ·  '+s.honor+'\n'+l(rank.text)}
    let items=choices.map((o,i)=>button('reply-'+i,'<span>'+l(o.text)+'</span><kbd>'+(i+1)+'</kbd>','choice'+(g.cursor===i?' selected':''),'data-next="'+(o.next||'end')+'"')).join('');
    if(!items)items=next('reply-0',more);
-   const loot=found.map(k=>'<div class="loot">'+icon('book')+l(db.clues[k].name)+'</div>').join('');
+   const loot=found.map(k=>(pictures[k]?'<img class="exhibit" src="'+pictures[k]+'" alt="">':'')+'<div class="loot">'+icon('book')+l(db.clues[k].name)+'</div>').join('');
    html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+cap(l(npc.role))+'<h2>'+l(npc.name)+'</h2>'+rule+prose(body)+loot+'<div class="choices">'+items+'</div><div class="footnote">'+keys('↑ ↓',t('Auswählen','Choose'))+keys('E',t('Antworten','Reply'))+'</div></div></section>');break;
   }
   case 'travel':{
@@ -87,7 +88,7 @@ export function paint(g){
     return button('link-'+id,icon('link')+'<span>'+l(d.name)+'<small>'+ (certain(s,id)?t('Gesichert','Confirmed'):t('Weitere Quelle nötig','Needs corroboration'))+'</small></span>','linkrow');
    }).join('');
    const items=empty?prose(l(db.quests.case_01.summary)):sources(s,sel).map(k=>{
-    const clue=db.clues[k];return '<div class="source">'+cap(l(clue.source))+'<h3>'+l(clue.name)+'</h3>'+prose(l(clue.text))+'</div>';
+    const clue=db.clues[k];return '<div class="source">'+(pictures[k]?'<img class="exhibit" src="'+pictures[k]+'" alt="">':'')+cap(l(clue.source))+'<h3>'+l(clue.name)+'</h3>'+prose(l(clue.text))+'</div>';
    }).join('');
    const pinName=g.pin===sel?t('Auswahl aufheben','Clear selection'):g.pin?t('Fakten verbinden','Connect facts'):t('Fakt auswählen','Select fact');
    html('<section class="wash journal interactive fade"><header><div><span class="caps">'+fall+' · '+caseTitle+'</span><h2>'+notebook+'</h2></div><span class="counter">'+s.clues.length+' '+(s.clues.length===1?t('Hinweis','Clue'):t('Hinweise','Clues'))+' &nbsp; · &nbsp; '+s.links.length+' '+(s.links.length===1?t('Schluss','Deduction'):t('Schlüsse','Deductions'))+'</span>'+round('close','close',close)+'</header><div class="pages"><section class="facts">'+cap(t('Fakten','Facts'))+(empty?'<p style="margin-top:1rem">'+helper+'</p>':rows)+

@@ -4,7 +4,7 @@ const read=p=>file(p,'utf8');
 const font=(name,w)=>'data:font/woff2;base64,'+file('node_modules/@fontsource/'+name+'/files/'+name+'-latin-'+w+'-normal.woff2').toString('base64');
 const css=(read('src/style.css')+'\n'+read('src/fight.css')).replace('FONT_HEAD',font('cinzel',500)).replace('FONT_BODY',font('eb-garamond',400));
 const licenses=['three/LICENSE','@fontsource/cinzel/LICENSE','@fontsource/eb-garamond/LICENSE'].map(p=>read('node_modules/'+p)).join('\n\n');
-const {outputFiles:[{text}]}=await build({entryPoints:['src/main.js'],bundle:true,format:'iife',target:'es2022',write:false,minify:true,loader:{'.png':'dataurl','.ogg':'dataurl'},legalComments:'inline'});
+const {outputFiles:[{text}]}=await build({entryPoints:['src/main.js'],bundle:true,format:'iife',target:'es2022',write:false,minify:true,loader:{'.png':'dataurl','.webp':'dataurl','.ogg':'dataurl'},legalComments:'inline'});
 const html=read('src/index.html').replace('/*STYLE*/',()=>css).replace('/*GAME*/',()=>text.replaceAll('</script','<\\/script'))+'\n<!--\n'+licenses.replaceAll('--','—')+'\n-->';
 const output=process.argv.includes('--preview')?'qa/preview.html':'Nebelakten-3D.html';
 write(output,html);console.log(output,Math.ceil(Buffer.byteLength(html)/1024)+' KiB');

@@ -142,6 +142,11 @@ function carriage(g,x,z,angle){
   const r=rnd(77);for(let i=0;i<46;i++){const u=r()*2.8-1.4,s=r()<.5?-1:1;g.rod([u,1.42+r()*.1,s*.62],[u+(r()-.5)*.4,1.3-r()*.32,s*(.74+r()*.1)],.008,r()<.5?0xa58d55:0x8a7445,0,3)}
  });
 }
+// A fallen leaf: two halves bent up along the vein.
+function leaf(g,l,w,c){
+ const h=w*.45;
+ g.rect([0,0,l],[w,h,l*.2],[w*.65,h*.8,-l*.5],[0,0,-l],c);g.rect([0,0,-l],[-w*.65,h*.8,-l*.5],[-w,h,l*.2],[0,0,l],c);
+}
 export function buildStreet(mat){
  const root=new T.Group(),blocks=[],lamps=[],blots=[];
  const block=(x,z,w,d,h=1.5)=>blocks.push([x-w*.5,z-d*.5,x+w*.5,z+d*.5,h]);
@@ -237,7 +242,7 @@ export function buildStreet(mat){
   }
   for(let i=0;i<665;i++){
    const x=roll()*63,z=i%2?6.196+roll()*9.59:24.334+roll()*7.991;
-   g.rotate(x,.016+roll()*.012,z,0,roll()*TAU,.046,()=>g.box(0,0,0,.056+roll()*.084,.008,.031+roll()*.038,[0x74422a,0x965129,0x9d703c,0x573b29,0x4b4230][i%5]));
+   g.rotate(x,.016+roll()*.012,z,0,roll()*TAU,.046,()=>leaf(g,.03+roll()*.03,.016+roll()*.016,[0x74422a,0x965129,0x9d703c,0x573b29,0x4b4230][i%5]));
   }
  },false);
  const life=[],scurry=rat(root,mat,10.2,15.6,6.02);
