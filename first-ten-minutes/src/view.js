@@ -5,8 +5,17 @@ import {surfaces} from './surface.js';
 import {canvas,masonry,rnd,clamp} from './carve.js';
 import {buildStreet} from './street.js';
 import {dawn} from './dawn.js';
+import {lightfield} from './lightfield.js';
 
-const gloom=new T.Color(0x4a5d62),mix=(a,b,k)=>a+(b-a)*k;
+// The colours of each place. Blue hour outside, lamplight and one cold window
+// wall inside. lamps and up shape the baked lamplight, air the fog.
+const moods={
+ ashgrove:{fog:0x1f3346,low:0x30505a,east:0xb06a3c,density:.026,air:[.4,.13,.55,.5],sun:0x9dbcf0,sunlight:1.45,hemi:[0x7898d0,0x2c2a34,.92],env:.42,lamps:2.9,up:3.1,lamp:1.25,exposure:1.16},
+ yard:{fog:0x22344a,low:0x33505c,east:0xa8653c,density:.03,air:[.5,.13,.3,.5],sun:0xa3c0f2,sunlight:1.6,hemi:[0x7898d0,0x34303a,1.05],env:.45,lamps:3.1,up:3.1,lamp:1.3,exposure:1.18},
+ revier:{fog:0x3c5058,low:0x4d5a58,east:0x53676a,density:.024,air:[1,.1,0,.1],sun:0xb9d2f5,sunlight:1.75,hemi:[0x9fb6d6,0x5a3f2c,.86],env:.4,lamps:1.5,up:0,lamp:1.2,exposure:1.14},
+ hound:{fog:0x1b3138,low:0x35595c,east:0x2c4a4c,density:.047,air:[.62,.12,.1,.55],sun:0x9fc6d8,sunlight:.95,hemi:[0x6f98ac,0x24303a,.95],env:.34,lamps:2.7,up:3,lamp:1.25,exposure:1.2}
+};
+const gloom=new T.Color(0x1b3138),mix=(a,b,k)=>a+(b-a)*k;
 const v=new T.Vector3(),forward=new T.Vector3(),aim=new T.Vector3();
 function haloTexture(){
  return canvas(192,192,c=>{
@@ -41,7 +50,7 @@ function atmosphere(w,noise){
     strength=(.25+param.x*.6)*(1.-smoothstep(1.,20.,-mv.z))*(.53+.37*sin(time*1.6+param.y*91.));
   }`,fragmentShader:`uniform float rain; varying float strength;
    void main(){vec2 p=gl_PointCoord-.5;p.x*=1.+rain*2.7;
-    gl_FragColor=vec4(mix(vec3(1.,.75,.39),vec3(.69,.78,.9),rain),strength*(1.-smoothstep(.085,.51,length(p))));}`
+    gl_FragColor=vec4(mix(vec3(1.,.75,.39),vec3(.42,.55,.75),rain),strength*(1.-smoothstep(.085,.51,length(p))));}`
  }));points.frustumCulled=false;w.root.add(points);
  let mist;
  if(!w.room){
@@ -62,7 +71,7 @@ function atmosphere(w,noise){
     void main(){ vec2 p=v.xy-.5;float s=1.-smoothstep(.086,.496,length(p));
      float f=texture2D(grain,vec2(p.x*.029+v.z+time*.00081,p.y*.013+v.z)).r;
      f+=.45*texture2D(grain,vec2(p.x*.065-v.z,p.y*.029+time*.00094)).r;
-     gl_FragColor=vec4(.47,.523,.506,s*far*.23*smoothstep(.32,1.26,f));}`
+     gl_FragColor=vec4(.105,.17,.2,s*far*.34*smoothstep(.32,1.26,f));}`
   }));
   mist.frustumCulled=false;w.root.add(mist);
  }
@@ -74,52 +83,50 @@ export function createView(canvasNode){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(51,1,.047,193);
  scene.fog=new T.FogExp2(0x899698,.021);
- const noise=grain(),sky=makeSky(scene,renderer,noise),resolve=makeResolve(renderer),material=masonry(noise),ground=surfaces(renderer,noise),flare=haloTexture();
+ const noise=grain(),sky=makeSky(scene,renderer,noise),resolve=makeResolve(renderer),material=masonry(noise),ground=surfaces(renderer,noise),field=lightfield(),flare=haloTexture();
  const sun=new T.DirectionalLight(0xffdaaa,3.54);
  sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.normalBias=.023;sun.shadow.bias=-.0002;
  Object.assign(sun.shadow.camera,{left:-14,right:14,bottom:-14,top:14,near:1,far:93});
  const hemi=new T.HemisphereLight(0xb8d4ff,0x896650,1.38);
- const fill=new T.DirectionalLight(0xb7d2fa,.84);fill.position.set(-5,7,5);
- const points=Array.from({length:3},()=>new T.PointLight(0xffb050,6,6.37,1.58));
+ const points=Array.from({length:2},()=>new T.PointLight(0xffb050,6,7.2,1.5));
  const palm=new T.PointLight(0xffae51,2.1,3.05,1.7),lampglow=glow(flare,0xff9832,1.09,.86);
- scene.add(sun,sun.target,hemi,fill,...points,palm,lampglow);
+ scene.add(sun,sun.target,hemi,...points,palm,lampglow);
  const sunlight=new T.Vector3(35,21,6);
  const worlds={},capacity={high:1080,medium:810,low:570};
- let world,hero,force=true,viewport='auto',panel=true,frame=0,lastHeight=0,auto=720;
+ let world,hero,base=moods.ashgrove,force=true,viewport='auto',panel=true,frame=0,lastHeight=0,auto=720;
  let measured=0,span=0,damp=0;
  function add(w){
   if(!w.root)throw Error('World missing root');
   worlds[w.id]=w;
   w.flares=(w.lamps||[]).map(([x,y,z,lum,col])=>{
-   const spread=w.room?2.06:3.26;
+   const spread=w.room?2.06:4.6;
    const glowball=glow(flare,col||0xffb565,spread,w.room?.56:.71);
    w.root.add(glowball);
    return {x,y,z,lum:lum??4,col:col??0xffb565,glowball,d:0};
   });
   w.ranked=w.flares.slice();
-  w.air=atmosphere(w,noise);if(w.id==='ashgrove')w.dawn=dawn(w,noise);ground.add(w);
+  field.adopt(w.root);w.air=atmosphere(w,noise);if(w.id==='ashgrove')w.dawn=dawn(w,noise);ground.add(w);
   return w;
+ }
+ function tone(m){
+  base=m;scene.fog.color.set(m.fog);scene.fog.density=m.density;scene.environmentIntensity=m.env;
+  field.u.airLow.value.set(m.low);field.u.airEast.value.set(m.east);field.u.airShape.value.set(...m.air);field.u.fieldTone.value.set(m.lamps,m.up,m.fill??1,m.rim??.8);
+  sun.color.set(m.sun);sun.intensity=m.sunlight;hemi.color.set(m.hemi[0]);hemi.groundColor.set(m.hemi[1]);hemi.intensity=m.hemi[2];
+  renderer.toneMappingExposure=m.exposure;
  }
  function show(w){
   if(typeof w==='string')w=worlds[w];
   if(world===w)return;
   if(world)scene.remove(world.root);
   world=w;scene.add(w.root);
-  const room=w.room;
-  sky.visible=!room;
-  scene.fog.color.set(room?0x53676a:0x84959b);scene.fog.density=room?.032:w.yard?.032:.019;
-  scene.environmentIntensity=room?.47:.79;
-  sun.color.set(room?0xffdda3:0xffd49b);sun.intensity=room?1.57:3.52;
-  hemi.intensity=room?1.04:1.55;fill.intensity=room?.58:.93;
-  if(room)sunlight.set(16,26,-26);else sunlight.set(35,21,6);
+  sky.visible=!w.room;field.adopt(scene);field.use(w);tone(moods[w.id]||moods.ashgrove);
+  sunlight.set(...(w.room?[16,26,-26]:[35,21,6]));
   force=true;
  }
  // Thick cold fog for the hound. Zero restores the morning.
  function mood(k){
-  const w=world;if(!w||w.room)return;
-  sky.material.uniforms.gloom.value=k*.93;scene.fog.color.set(0x84959b).lerp(gloom,k);scene.fog.density=mix(.019,.052,k);
-  sun.intensity=mix(3.52,1.25,k);hemi.intensity=mix(1.55,1.02,k);fill.intensity=mix(.93,.62,k);
-  scene.environmentIntensity=mix(.79,.5,k);force=true;
+  if(!world||world.room)return;field.adopt(scene);
+  sky.material.uniforms.gloom.value=k*.9;tone(k?moods.hound:moods[world.id]);force=true;
  }
  function resize(mode=viewport,isTitle=panel){
   viewport=mode;panel=isTitle;
@@ -139,8 +146,8 @@ export function createView(canvasNode){
   world.update?.(dt,time);world.air(time);world.dawn?.(time);sky.material.uniforms.dawn.value=time;
   if(portrait){
    palm.position.copy(camera.position).addScaledVector(forward,.93);
-   palm.position.y+=.59;palm.position.x+=forward.z*.48;palm.position.z-=forward.x*.48;
-   palm.color.set(0xffddb5);palm.intensity=2.76;lampglow.visible=false;
+   palm.position.y+=.26;palm.position.x+=forward.z*.85;palm.position.z-=forward.x*.85;
+   palm.color.set(0xffcf9c);palm.intensity=7.5;palm.distance=5;lampglow.visible=false;
   }else if(localHero?.lantern&&localHero.root.visible){
    localHero.lantern.getWorldPosition(palm.position);
    lampglow.position.copy(palm.position).addScaledVector(forward,-.123);
@@ -163,7 +170,7 @@ export function createView(canvasNode){
   world.ranked.sort((a,b)=>a.d-b.d);
   for(let i=0;i<points.length;i++){
    const l=points[i],a=world.ranked[i];if(!a){l.intensity=0;continue}
-   l.position.set(a.x,a.y-.16,a.z);l.color.set(a.col);l.intensity=a.lum*(world.room?1.17:1.74)*clamp((200-a.d)/80,0,1);
+   l.position.set(a.x,a.y-.16,a.z);l.color.set(a.col);l.intensity=a.lum*(world.room?1.05:base.lamp)*clamp((200-a.d)/80,0,1);
   }
   if(force||frame%2===0){
    const b=world.room?1.5:3.2;
@@ -191,7 +198,7 @@ export function createView(canvasNode){
  }
  resize();
  const api={renderer,camera,material,scene,draw,resize,add,show,worlds,ground,
-  force(){force=true},noise,blaze:0,mood,get world(){return world},get height(){return lastHeight},
+  force(){force=true},adopt:field.adopt,noise,blaze:0,mood,get world(){return world},get height(){return lastHeight},
   setHero(h){hero=h},street(){return worlds.ashgrove||add(buildStreet(material))}};
  return api;
 }

@@ -21,7 +21,7 @@ small,.caps,.label,.counter{font-size:.697rem;text-transform:uppercase;letter-sp
 #world.dragging{cursor:grabbing}
 #glass,#ui,#hud,#veil,.wash{pointer-events:none}
 #ui button,#ui .interactive,#modal .interactive,#hud button,#tools button{pointer-events:auto}
-#glass{background:radial-gradient(ellipse at 50% 43%,transparent 40%,#03060726 74%,#06090e87 100%);transition:background .38s}
+#glass{background:radial-gradient(ellipse at 50% 43%,transparent 40%,#02040a1f 78%,#04071270 100%);transition:background .38s}
 #hud{background:linear-gradient(to bottom,#01050a94,transparent 16%,transparent 78%,#04070dc4);text-shadow:0 2px 5px #000,0 1px 3px #000}
 .center,#boot{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}
 #boot{background:radial-gradient(ellipse at 50% 44%,#223235,#0a1418 55%,#05090d);z-index:25}
@@ -96,7 +96,7 @@ kbd{font-size:.72em;letter-spacing:.025em;min-width:1.8em;padding:.15em .48em;di
 @keyframes zone{0%,100%{opacity:0}15%,74%{opacity:1}}
 #toast{position:absolute;z-index:11;bottom:21vh;left:50%;transform:translateX(-50%);text-align:center;display:flex;justify-content:center;align-items:center;gap:.6rem;min-width:16rem;max-width:80%;background:linear-gradient(90deg,transparent,#050f14ec 12%,#050f14ec 88%,transparent);padding:.6rem 2.62rem;opacity:0;transition:opacity .23s;pointer-events:none;text-shadow:0 1px 2px #000;white-space:pre-line}
 #toast.show{opacity:1}#toast .icon{color:var(--gold)}
-.scene-panel{display:flex;justify-content:flex-end;align-items:center;padding:3.45vh 4.46vw;background:linear-gradient(90deg,transparent 20%,#05090d5e 44%,#050d12ed 60%,#070d12fb 100%),linear-gradient(0deg,#00000067,transparent 24%)}
+.scene-panel{display:flex;justify-content:flex-end;align-items:center;padding:3.45vh 4.46vw;background:linear-gradient(90deg,transparent 20%,#04081652 42%,#050b17e6 58%,#060b16f7 100%),linear-gradient(0deg,#00000067,transparent 24%)}
 .conversation{width:min(40vw,32rem);display:flex;flex-direction:column;max-height:92vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ad8c5987 transparent;padding:.46rem}
 .conversation>*{flex-shrink:0}
 .conversation h2{color:#ffebc4;font-size:1.85rem;margin:.39rem 0 .62rem}

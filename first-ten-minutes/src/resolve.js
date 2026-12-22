@@ -1,7 +1,7 @@
 import * as T from 'three';
 
 export function makeResolve(renderer){
-  const sceneMap=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType});
+  const sceneMap=new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
   const u={vision:{value:0}, time:{value:0}, world:{value:sceneMap.texture},px:{value:new T.Vector2()}};
   const pass=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     uniforms:u,depthWrite:false,depthTest:false,
@@ -26,8 +26,17 @@ export function makeResolve(renderer){
       vec3 col=mix(center,adj,w*smoothstep(.068,.43,hi-lo));
       vec2 uv=v-.5;
       float vignette=dot(uv,uv);
-      col*=1.025-.77*vignette;
-      col=mix(col,vec3(.018,.04,.063),.04);
+      // Glow from the small copies of the picture, no extra pass needed.
+      vec2 q=px*22.;vec3 soft=vec3(0.),wide=vec3(0.);
+      soft+=min(textureLod(world,v+q*vec2(.38,.92),4.).rgb,6.)+min(textureLod(world,v+q*vec2(-.92,.38),4.).rgb,6.)+min(textureLod(world,v+q*vec2(-.38,-.92),4.).rgb,6.)+min(textureLod(world,v+q*vec2(.92,-.38),4.).rgb,6.);
+      q*=3.6;
+      wide+=min(textureLod(world,v+q*vec2(.7,.7),5.6).rgb,6.)+min(textureLod(world,v+q*vec2(-.7,.7),5.6).rgb,6.)+min(textureLod(world,v+q*vec2(-.7,-.7),5.6).rgb,6.)+min(textureLod(world,v+q*vec2(.7,-.7),5.6).rgb,6.);
+      vec3 bloom=max(soft*.25-.42,0.)*.2+max(wide*.25-.2,0.)*.16;
+      col+=bloom*vec3(1.05,.93,.82);
+      // Blue in the shadows, amber in the light.
+      float tone=intensity(col);
+      col*=mix(vec3(.86,.99,1.17),vec3(1.07,1.,.9),smoothstep(.08,.62,tone));
+      col*=1.03-.85*vignette;
       if(vision>.001){
         float l=dot(col,vec3(.282,.597,.121));
         float e=clamp((hi-lo)*2.,0.,1.);
