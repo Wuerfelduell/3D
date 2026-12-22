@@ -7,7 +7,7 @@ import {has} from './case.js';
 // Physical traces of the third case and the close-ups that show them. The
 // positions belong to plans.js and nav.js.
 // The text covers the right half of the picture, so the camera looks past the thing.
-function shot(eye,at,fov,side=.42){
+export function shot(eye,at,fov,side=.42){
  const d=at.map((v,i)=>v-eye[i]),flat=Math.hypot(d[0],d[2]),off=Math.hypot(...d)*Math.tan(fov*Math.PI/360)*16/9*side;
  return [eye,[at[0]-d[2]/flat*off,at[1],at[2]+d[0]/flat*off],fov];
 }
