@@ -83,7 +83,7 @@ export function buildNordtor(material){
  for(const [g,shadow,name,plain] of [[walls,true,'Fronts',1],[stage,false,'Theatre',1],[spire,false,'Clock tower',1],[west,false,'West side',0],[mid,false,'House fronts',0],[east,false,'Gate and east side',1],[south,false,'South side',0],[things,true,'On the square',1],[small,false,'Small things',0],[far,false,'Beyond',0]]){const m=g.make(material,root,shadow);m.name=name;if(!plain)m.layers.set(1)}
  hangSigns(root);
  for(const [x,y,z] of [[12,3.2,8.5],[18.2,3.2,8.5],[43,2.6,8.3],[47.6,2.6,8.3],[53.6,3.9,12]])life.push([1,x,y,z,.02]);for(const [x,y,z,e] of lamps)if(y>2.5&&e>4)life.push([2,x,y,z]);
- const alive=quietLife(root,life,material.userData.noise),drift=vapour(root,smoke,material.userData.noise),scurry=rat(root,material,40,50,25.5),puss=cat(root,material,14,1.37,26.1,2.7,0x2c2a2c,{bib:0x4a4950,tabby:.15});
+ const puss=cat(root,material,14,1.37,26.1,2.7,0x2c2a2c,{bib:0x4a4950,tabby:.15}),alive=quietLife(root,life,material.userData.noise),drift=vapour(root,smoke,material.userData.noise),scurry=rat(root,material,40,50,25.5);
  return {root,blocks,lamps,blots,span:[0,5,56,27],
   grounds:[['stone',[[-30,-2,hx0,40],[hx1,-2,84,40],[hx0,-2,hx1,hz0],[hx0,hz1,hx1,40]]]],
   fumes:(i,r)=>[r()*56,-.4+r()*.9,i%3?8+r()*16:24+r()*8],
