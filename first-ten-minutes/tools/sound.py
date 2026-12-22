@@ -51,7 +51,7 @@ sfx=lambda f:f'{NEBEL}/public/audio/sfx/{f}.ogg'
 vigil=lambda f:f'{VIGIL}/assets/audio-ui/audio/{f}.ogg'
 score=lambda f:f'{SCORE}/{f}.f32'
 jobs=[
- # Seb's own recordings, at the places where the original plays them.
+ # The original's own recordings, at the places where the original plays them.
  (loop,'tune_title',music('foggy_midnight'),73.12,58.76,27),(loop,'tune_ashgrove',music('ort_ashgrove'),54.04,60.84,27),
  (loop,'tune_revier',music('the_typewriters_rhythm'),78.48,57.88,27),(loop,'tune_ebba',music('ort_ebba'),48.56,50.0,27),
  (loop,'tune_docks',music('ort_kanalhafen'),125.40,61.36,27),
