@@ -3,6 +3,7 @@
 import {PI,sin,cos,tau,abs,max,min,sqrt,exp,clamp,shade,brass,gilt,bronze,iron,pewter,coal,cloth,leather,tweed,bulb,mix,ramp,vec} from './cast-mesh.js';
 import {strap,button,strip,over,wrist,place,count,soil,grain,sleeve,hand,flesh,longskirts,epaulettes,belt,trail} from './cast-outfit.js';
 import {strand,whorl} from './cast-heads.js';
+import {north,northwear,northWigs} from './cast-north.js';
 
 const silk=cloth(0xd9ceb2),nut=leather(0x5c361f),umber=leather(0x3a2519),ink=cloth(0x17161b),lining=cloth(0x1f1a1c);
 
@@ -11,7 +12,7 @@ function rope(c,path,r,t,n=5,lay=1){
  c.pipe(path.map(q=>[q[0],q[1],q[2],r,1,...q.slice(3)]),r,(j,i)=>shade(t,(i+j*lay)%n<2?.62:1.08),n,false);
 }
 // Two rows of gathered lace round the neck.
-function ruffle(c,b,color,rows=2,low=1.522){
+export function ruffle(c,b,color,rows=2,low=1.522){
  c.bind(b.chest);
  for(let k=0;k<rows;k++)for(const back of [false,true])c.grid(2,back?26:52,(j,i,u)=>{const a=u*tau,w=back?0:sin(a*13+k*2)*.0026*j;return [(.0485+[0,.0075,.0155][j]+w)*sin(a),low+.0135*k+[0,.012,.004][j]-.02*max(0,cos(a))-(back?.0015:0),(.049+[0,.0075,.0155][j]+w)*cos(a)+.004+.004*k,(back?.5:[.6,1,1.06][j])+w*50]},color,true,back);
  c.grid(2,24,(j,i,u)=>{const a=u*tau;return [(.0525-.002*j)*sin(a),low-.024+.016*j-.02*max(0,cos(a)),(.0535-.002*j)*cos(a)+.003,.7+.12*j]},color,true,true);
@@ -49,7 +50,7 @@ function sleeveLace(c,l,t){
 }
 
 // ---- Tobias Lowe ------------------------------------------------------------
-function shirtcollar(c,p,b,tone){
+export function shirtcollar(c,p,b,tone){
  c.bind(b.chest);
  for(const s of [-1,1])for(const under of [false,true])c.grid(2,7,(j,i,u)=>{const a=s*(.24+u*(PI-.24)),r=[.0585,.069,.09][j]-(under?.002:0);return [r*1.1*sin(a),[1.532,1.55,mix(1.488,1.528,ramp(0,.45,u))][j]-.016*max(0,cos(a)),r*cos(a)+.002,(under?.55:1)*[.65,1.1,.95][j]]},tone,false,s>0===!under);
 }
@@ -74,9 +75,9 @@ function tobias(c,p,b,g){
 }
 
 // ---- Dr. Fenwick --------------------------------------------------------------
-function fenwick(c,p,b,g){
- for(const l of b.sides)sleeve(c,p,b,l);
- const hide=leather(0x59603f),edge=shade(hide,.62);
+// A leather apron with a bib. The doctor's also has a pocket with his instruments.
+export function bibapron(c,p,b,g,hide,{medical=true}={}){
+ const edge=shade(hide,.62);
  c.bind(b.chest);
  // The bib of a waxed apron on two leather straps.
  const bib=(j,u)=>{const h=j/6,a=(u-.5)*2*mix(.92,.62,h),q=g.at(a,mix(1.03,1.335,h),.0245+.003*sin(u*9+h*4));q.push(j===0?.8:1);return q};
@@ -93,10 +94,15 @@ function fenwick(c,p,b,g){
  c.grid(7,16,(j,i,u)=>low(j,u),hide,false,true);c.grid(4,8,(j,i,u)=>{const q=low(j*7/4,u,-.006);q[3]=.55;return q},hide,false,false);
  c.pipe([...Array.from({length:8},(_,j)=>low(j,0)),...Array.from({length:9},(_,i)=>low(7,(i+1)/9)),...Array.from({length:7},(_,j)=>low(6-j,1))].map(q=>[q[0],q[1],q[2],.0034,1,...q.slice(4)]),.0034,edge,4,false);
  c.grid(2,28,(j,i,u)=>{const q=g.at(u*tau,1.04+j*.013,[.021,.0265,.021][j]);q.push([.7,1,.75][j]);return q},nut);
+ if(!medical)return;
  // Pocket with probes, scissors and a wooden stethoscope.
  const pocket=(j,u,o)=>{const q=low(1.3+j*.62,.6+.24*u,o);return q};
  c.grid(2,4,(j,i,u)=>pocket(j,u,.0085),shade(hide,.88),false,true);c.pipe(Array.from({length:5},(_,i)=>{const q=pocket(0,i/4,.009);return [q[0],q[1],q[2],.003,1,...q.slice(4)]}),.003,edge,4,false);
  for(const [u,h,r,t] of [[.2,.05,.0032,pewter],[.36,.062,.0028,pewter],[.52,.044,.0036,pewter],[.78,.058,.0085,leather(0x8a5a35)]]){const q=pocket(.4,u,.006),e=q.slice(4);c.pipe([[q[0],q[1]-.02,q[2],r,1,...e],[q[0],q[1]+h,q[2]+.004,r,1,...e]],r,t,6);if(r>.008)c.pipe([[q[0],q[1]+h,q[2]+.004,.008,1,...e],[q[0],q[1]+h+.012,q[2]+.005,.017,1,...e]],.01,t,8);if(h===.044)for(const s of [-1,1])c.pipe(Array.from({length:8},(_,i)=>{const a=i/7*tau;return [q[0]+s*.009+.0075*sin(a),q[1]+h+.008+.0095*cos(a),q[2]+.004,.0016,1,...e]}),.0016,pewter,4,false)}
+}
+function fenwick(c,p,b,g){
+ for(const l of b.sides)sleeve(c,p,b,l);
+ bibapron(c,p,b,g,leather(0x59603f));
  // Old stains that never quite came out.
  soil(c,0,(x,y,z)=>[z>.12&&abs(x)<.2&&y<1.2?.6*ramp(.66,.86,grain(x*1.6,y*.9,z)):0,cloth(0x3c1f1c)]);
  // Doctor's bag on a strap, behind the right hip.
@@ -240,7 +246,7 @@ export function seat(c,b){
 }
 
 const wear={miriam,tobias,fenwick,patrol,habit,nate};
-export function harbour(c,p,b,g){wear[p.dock](c,p,b,g);trail(c,p)}
+export function harbour(c,p,b,g){(wear[p.dock]||north[p.dock])(c,p,b,g);trail(c,p)}
 export function finishing(c,p,b){if(p.ghost)drown(c);if(p.seated)seat(c,b)}
 
 // ---- Weapons ------------------------------------------------------------------------
@@ -289,18 +295,19 @@ export function headwear(c,p,b,f,g){
  c.bind(b.head);
  if(p.knit)knitted(c,p);
  if(p.hood)cowl(c,p,b);
+ if(north[p.dock])northwear(c,p,b,f,g);
 }
 
 // ---- Hair -----------------------------------------------------------------------------
 // Beard of short strands along the jaw. from, to: how far round it grows.
-function beard({c,p,b,f,g,rnd},color,len,thick=.0085,rows=4){
+export function beard({c,p,b,f,g,rnd},color,len,thick=.0085,rows=4){
  const base=shade(color,.8,.74,0,5),y0=a=>mix(1.592,1.655,ramp(.35,1.25,abs(a)));
  c.bind(b.jaw);
  for(let r=0;r<rows;r++)for(let i=0;i<21;i++){const a=mix(-1.3,1.3,(i+.5*(r%2))/20.5),y=y0(a)-r*.009+.002*rnd(),l=len*(.7+.6*rnd())*(1-.45*ramp(.5,1.25,abs(a))),d=.1*(rnd()-.5);
   strand(c,[[a,y,.0005],[a+d*.5,y-l*.45,.0065],[a+d,y-l,.004+.004*rnd()]].map(q=>vec(...g.at(...q))),thick*(.8+.4*rnd()),.0042,shade(base,.8+.4*rnd()),4)}
  c.bind(b.head);
 }
-function moustache({c,f,g,rnd},color,wide=.03,drop=.006){
+export function moustache({c,f,g,rnd},color,wide=.03,drop=.006){
  const base=shade(color,.8,.74,0,5);
  for(const s of [-1,1])for(let i=0;i<6;i++){const h=i/5,y=1.6345-h*.007;strand(c,[[.002,y,.004],[.012,y-.0005-.003*h,.0062],[.022,y-.004-.004*h,.0055],[wide+.004*rnd(),y-.009-drop,.002]].map(([x,yy,o])=>vec(s*x,yy+g.shift(yy),g.front(s*x,max(yy,1.612))+o-(x<.01?.0105*f.nose:0))),.0046,.003,shade(base,.85+.35*rnd()),5,q=>vec(q.x*.5,-.15,1))}
 }
@@ -380,4 +387,4 @@ const under={
   for(let i=0;i<10;i++){const a=rnd()*tau;lock([[a,1.795,.006],[a+.2,1.806,.022],[a+.5,1.797,.026]],.015,tint(),.007,5)}
  }
 };
-export {under as harbourWigs};
+export const harbourWigs=id=>under[id]||northWigs[id];

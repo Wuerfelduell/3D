@@ -40,6 +40,16 @@ Object.assign(sets,{
  hester_bed:{...sets.hester_awake,seated:true},
  price_lamp:{...sets.price,as:'price',lamp:true,grip:1}
 });
+// Case 4. dock: which pattern in cast-north.js. mute: the mouth stays shut. scribe: the hands stay busy on a seat.
+Object.assign(sets,{
+ souffleur:{dock:'souffleur',cut:'vest',coat:0x4b3026,accent:0x5e4031,pants:0x34302e,hair:0x5f3a22,skin:0xe0b48c,scarf:0x7c5236,sleeve:0xc6b694,stature:.865,bulk:.92,sides:28,slight:true,duet:true,yields:2,crane:.012,sink:.01,nod:.04},
+ diva:{dock:'diva',cut:'stage',coat:0x6b3a2c,accent:0x8a5640,pants:0x54302a,hair:0x43281f,skin:0xe6c3a0,lips:0x8e3a34,stature:.955,lady:true,slim:.8,sides:30,seated:true,scribe:true,mute:true,grip:2,crane:.004,sink:.004,nod:.01},
+ maskenmacher:{dock:'maskenmacher',cut:'vest',coat:0xb0966e,accent:0xc2a981,pants:0x312d2f,hair:0x583624,skin:0xdcae86,scarf:0x27364a,sleeve:0xb0966e,stature:1.0,bulk:.95,sides:28,slight:true,mute:true,grip:-1,crane:.006,sink:.006,nod:.02},
+ uhrmacherin:{dock:'uhrmacherin',cut:'dress',coat:0x44352b,accent:0x5a4636,pants:0x3b2f2a,hair:0x73899a,skin:0xe0b184,shawl:0x4c4a38,stature:.885,lady:true,old:true,sides:28,crane:.024,sink:.018,nod:.08},
+ turmwaechter:{dock:'turmwaechter',cut:'vest',coat:0x45312a,accent:0x55403a,pants:0x36322c,hair:0x6d7058,skin:0xcda37c,scarf:0x743a2c,sleeve:0x8d937c,stature:1.03,bulk:.84,old:true,slight:true,sides:28,longarm:1.07,crane:.026,sink:.02,nod:.08},
+ gaswerker:{dock:'gaswerker',cut:'vest',coat:0x8b7352,accent:0x9b8462,pants:0x37322b,hair:0x9aa39c,skin:0xcf9c70,sleeve:0x8b7352,stature:.975,bulk:1.12,old:true,helm:true,sides:28,crane:.01,sink:.014,nod:.03},
+ astronom:{dock:'astronom',cut:'great',coat:0x2b384c,accent:0x384a62,pants:0x2b2b33,hair:0xe4e0d2,beard:0xe6e2d4,skin:0xd8b092,stature:1.0,bulk:.97,old:true,sides:28,crane:.02,sink:.014,nod:.05}
+});
 
 export const flesh=(p,k)=>{const q=shade(p.skin,k,.62,0,4);return {...q,g:q.g*.9,b:q.b*.78}};
 const curve=rows=>{
@@ -87,7 +97,7 @@ function throat(c,p,b){
 }
 
 function torso(c,p,b,g){
- if(p.cut==='night'){throat(c,p,b);return}
+ if(p.cut==='night'||p.cut==='stage'){throat(c,p,b);return}
  const vest=p.vest?cloth(p.vest):p.outer,m=16,n=p.hero?30:p.sides||34;
  const open={vest:1.27,jacket:1.2,loose:1.12}[p.cut],edge=y=>open?.62*ramp(open-.02,1.5,y)**.8+.02:-1;
  const angle=i=>{const t=2*i/n-1;return PI*(.62*t+.38*t**3)};
@@ -212,7 +222,7 @@ function trousers(c,p,b){
 
 export function sleeve(c,p,b,l){
  const s=l.s,x=s*.232,t=p.sleeve?cloth(p.sleeve):p.outer,roll=p.id==='holt';
- const w=p.cut==='great'?1.1:p.cut==='loose'?1.17:p.sleeve?(p.belly?1.12:1.08):p.lady?.8:p.belly?1.08:.98;
+ const w=p.cut==='great'?1.1:p.cut==='loose'?1.17:p.sleeve?(p.belly?1.12:p.slight?.93:1.08):p.lady?.8:p.belly?1.08:.98;
  const rows=[[1.49,.001,.001],[1.485,.032,.032],[1.471,.05,.05],[1.446,.06,.064],[1.41,.065,.0735],[1.365,.068,.0775],[1.31,.0655,.0725],[1.25,.064,.069],[1.2,.0615,.066],[1.165,.0605,.064],[1.13,.06,.063],[1.095,.059,.062],[1.05,.0575,.061],[1,.0555,.058],[.95,.053,.055],[.915,.0525,.054],[.89,.0535,.055],[.884,.045,.046],[.899,.001,.001]];
  c.bind(l.arm);const last=roll?13:rows.length-1;
  c.grid(last,p.hero?12:14,(j,i,u)=>{
@@ -331,9 +341,9 @@ function holtGear(c,p,b,g){
  // Whistle chain
  c.pipe([[.05,1.2],[.25,1.155],[.45,1.16],[.62,1.18]].map(([a,y])=>g.at(a,y,.012)),.0024,gilt,5);
 }
-function shawl(c,p,b,g){
+export function shawl(c,p,b,g){
  // Knitted shawl over both shoulders, crossed and pinned.
- const wool=tweed(0x6b4638),dark=shade(wool,.7);
+ const wool=tweed(p.shawl||0x6b4638),dark=shade(wool,.7);
  c.bind(b.chest);
  const at=(j,a,o=0)=>{const h=j/8,k=cos(a),s=abs(sin(a)),hem=mix(mix(1.17,1.2,s),1.24,max(0,k))-.09*max(0,-k)**3,top=1.512-.075*max(0,k)**2,y=mix(top,hem,h**1.75);
   const arm=b.sides[sin(a)<0?0:1].arm.index,drape=(sin(a*9+h)+.6*sin(a*14-h*2))*.0045*h;
