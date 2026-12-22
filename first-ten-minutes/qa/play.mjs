@@ -1,11 +1,14 @@
-// Plays the whole opening through the real page: guidance, talks, clues, both
-// fights and an ending. The page clock is stepped, so it also works without a GPU.
-// node qa/play.mjs [en] [half|drowned] [quick]   Pictures go to qa/.
+// Plays the game through the real page: guidance, talks, clues, fights and an
+// ending. The page clock is stepped, so it also works without a GPU.
+// node qa/play.mjs [en] [half|drowned] [quick]           case 1
+// node qa/play.mjs both [half|drowned] [quick]           case 1 and on into case 2
+// node qa/play.mjs second [runaway|anselm|good] [quick]  case 2 from the title
+// Pictures go to qa/.
 import {launch} from './browser.mjs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
-const args=process.argv.slice(2),en=args.includes('en'),quick=args.includes('quick'),finale=args.includes('drowned')?0:args.includes('half')?1:2;
+const args=process.argv.slice(2),en=args.includes('en'),quick=args.includes('quick'),finale=args.includes('drowned')?0:args.includes('half')?1:2,second=args.includes('second'),both=args.includes('both'),verdict=args.includes('runaway')?0:args.includes('anselm')?1:args.includes('good')?2:3;
 const b=await launch(),p=await b.newPage({viewport:{width:1280,height:720}}),errors=[],began=Date.now(),log=(...a)=>console.log(Math.round((Date.now()-began)/1000)+'s',...a);
 p.setDefaultTimeout(120000);
 p.on('pageerror',e=>{errors.push(e.message);console.error(String(e.stack||e).slice(0,900))});
@@ -34,7 +37,9 @@ const install=()=>p.evaluate(()=>{
     g.pressed.clear();
     if(on&&F.t>m.hits[F.hit][0]-.13&&T.last!==F.state+F.hit){T.last=F.state+F.hit;if(o.lesson===2)T.guard=.5;else send('Space')}
     if(!m)T.last='';T.guard-=1/60;if(T.guard>0)g.pressed.add('KeyF');
-    if(d>2.45-(o.kind==='holt'?.45:0))g.pressed.add('KeyW');
+    if(on&&m.arc>3){if(F.t>.25)g.pressed.add('KeyS')}
+    else if(o.kind==='warden'&&!on&&o.items.bannsalz>0&&d<4&&F.state==='stalk'&&P.state==='move'&&o.time>4+6*(3-o.items.bannsalz))send('KeyQ');
+    else if(d>2.45-(o.kind==='holt'?.45:o.kind==='warden'?.3:0))g.pressed.add('KeyW');
     else if(!on&&P.stamina>30&&o.lesson!==1&&o.lesson!==2&&Math.floor(o.time*4)!==T.beat){T.beat=Math.floor(o.time*4);send(o.lesson===3?'KeyR':o.lesson===4?'KeyI':'KeyE')}
     if(P.hp<40&&o.items.verband>0&&!on)send('KeyI');
     g.clock+=1/60;g.tick(1/60);
@@ -49,10 +54,12 @@ const calm=()=>p.waitForFunction(()=>!nebelakten.busy&&performance.now()>nebelak
 const key=async c=>{await calm();await p.evaluate(c=>tour.send(c),c);await calm()};
 const click=async a=>{await calm();await p.locator('[data-act="'+a+'"]:visible').first().click();await calm()};
 let shots=0;
-const snap=async name=>{if(quick)return;await calm();await p.evaluate(()=>{if(nebelakten.mode!=='fight')tour.settle();else tour.draw(2)});await p.screenshot({path:'qa/play-'+(en?'en-':'')+String(++shots).padStart(2,'0')+'-'+name+'.jpg',quality:88,animations:'disabled'})};
+const snap=async name=>{if(quick)return;await calm();await p.evaluate(()=>{if(nebelakten.mode!=='fight')tour.settle();else tour.draw(2)});await p.waitForTimeout(450);await p.screenshot({path:'qa/play-'+(en?'en-':'')+String(++shots).padStart(2,'0')+'-'+name+'.jpg',quality:88,animations:'disabled'})};
 const fight=async name=>{
  for(let i=0;i<260;i++){
   const r=await p.evaluate(()=>tour.fight(.5));
+  // The figure has to face the way the rules say.
+  if(!i)assert(await p.evaluate(()=>{const e=nebelakten.stage.hero.root.matrixWorld.elements,a=nebelakten.bout?.bout.p.yaw;return a===undefined||e[8]*Math.sin(a)+e[10]*Math.cos(a)>.5}),'the hero looks the wrong way');
   if([2,5,9,14,19,25].includes(i))await snap(name+'-'+i);
   if(r==='won'||r==='lost'||r==='gone'){log(name,r,'after',i/2,'s');if(r==='won'){await p.evaluate(()=>tour.fight(1.2));await snap(name+'-won')}for(let k=0;k<12;k++)if(await p.evaluate(()=>tour.fight(.5))==='gone'||await p.evaluate(()=>nebelakten.busy))break;await p.waitForFunction(()=>nebelakten.mode!=='fight'&&!nebelakten.busy);return r}
  }
@@ -60,7 +67,7 @@ const fight=async name=>{
 };
 try{
  await calm();await snap('title');if(en){await click('lang')}
- await click('new');await snap('intro');await key('Escape');
+ if(second)await click('second');else{await click('new');await snap('intro');await key('Escape')}
  const been=new Set();let asked='',last='',same=0;
  for(let n=0;n<220;n++){
   const s=await st(),sig=JSON.stringify(s);same=sig===last?same+1:0;last=sig;if(same>4)throw Error('stuck: '+sig);
@@ -70,11 +77,13 @@ try{
    const list=await p.evaluate(()=>nebelakten.convo.choices.map(c=>typeof c.next==='string'?c.next:c.next?'special':null));
    const who=s.ref.split('/')[0];
    if(s.ref==='price/accuse'){await key('Digit'+(finale+1));continue}
+   if(s.ref==='marlowe/accuse'){await key('Digit'+(verdict+1));continue}
    if(s.ref==='holt/training_ausgang'){await key('Digit'+(list.indexOf('training_go_fall')+1));continue}
-   let i=list.findIndex(k=>k&&k!=='caught'&&!(who==='price'&&k!=='accuse')&&k!=='training_go_fall'&&(!been.has(who+'/'+k)||k==='start'&&!s.ref.endsWith('/start')));
+   let i=list.findIndex(k=>k&&k!=='caught'&&k!=='smash_unsure'&&!(who==='price'&&k!=='accuse')&&k!=='training_go_fall'&&(!been.has(who+'/'+k)||k==='start'&&!s.ref.endsWith('/start')));
    if(i<0)i=Math.max(0,list.indexOf(null));
    await key('Digit'+(i+1));if((await st()).ref===s.ref&&(await st()).mode==='talk')await key('KeyE');
-  }else if(s.mode==='travel'){await snap('map');await key('KeyE');await snap(s.goal==='exit'?'arrive':'place')}
+  }else if(s.mode==='open'){await p.evaluate(()=>tour.run(1.5));await snap('slab');await p.evaluate(()=>tour.run(2));await calm();await snap('arrive-crypt')}
+  else if(s.mode==='travel'){await snap('map');await key('KeyE');await snap('arrive-'+await p.evaluate(()=>nebelakten.s.map))}
   else if(s.mode==='fight')assert.notEqual(await fight(await p.evaluate(()=>nebelakten.kind)),'x');
   else if(['read','link','hound','lost','won','ending'].includes(s.mode)){await snap(s.mode+(s.mode==='read'?'-'+await p.evaluate(()=>nebelakten.reading.id):''));await key('KeyE')}
   else if(s.mode==='journal'){
@@ -85,9 +94,11 @@ try{
     return g.s.links.length>n;
    });assert(done,'nothing to connect');
   }
+  else if(s.mode==='result'&&(both||second)&&await p.evaluate(()=>nebelakten.closing)===1){await snap('chapter');been.clear();await key('KeyE')}
   else if(s.mode==='result'){
    await snap('result');log('finished',JSON.stringify(await p.evaluate(()=>({ending:nebelakten.s.ending,clues:nebelakten.s.clues.length,links:nebelakten.s.links.length,honor:nebelakten.s.honor,seconds:Math.round(nebelakten.s.seconds),falls:nebelakten.s.falls}))));
-   assert.equal(await p.evaluate(()=>nebelakten.s.ending),['c1_drowned','c1_half','c1_good'][finale]);
+   if(!second)assert.equal(await p.evaluate(()=>nebelakten.s.ending),['c1_drowned','c1_half','c1_good'][finale]);
+   if(both||second)assert.equal(await p.evaluate(()=>nebelakten.s.ending2),['c2_runaway','c2_anselm','c2_good','c2_perfect'][verdict]);
    await key('KeyE');assert.equal((await st()).mode,'play');
    await p.evaluate(()=>nebelakten.save());await p.reload();await p.waitForFunction(()=>document.querySelector('#boot').hidden);await install();
    await click('continue');assert.equal((await st()).clues,s.clues);log('saved and loaded');break;

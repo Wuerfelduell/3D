@@ -3,10 +3,10 @@
 import {db,choose,has,sources,certain,newCase} from './case.js';
 export const chapter=s=>s.flags.includes('briefed_02')?2:1;
 // Where the city map can take you, and where you arrive: x, z, direction.
-export const arrivals={revier:[18.2,16.9,Math.PI-.361],ashgrove:[2,10,Math.PI*.5],ebba:[32,37.2,Math.PI]};
+export const arrivals={revier:[18.2,16.9,Math.PI-.361],ashgrove:[2,10,Math.PI*.5],ebba:[32,35.4,Math.PI]};
 export const destinations=s=>['revier','ashgrove','ebba'].filter(k=>k!==s.map&&(k!=='ebba'||s.flags.includes('travel_ebba')));
 // Doors that lead straight from one place into the next.
-export const doors={crypt_door:{map:'crypt',at:[13,17.5,Math.PI]},stairs:{map:'ebba',at:[32,11.7,0]}};
+export const doors={crypt_door:{map:'crypt',at:[13,15.4,Math.PI]},stairs:{map:'ebba',at:[32,11.7,0]}};
 // The evening after a well solved first case, for starting here directly.
 export function secondCase(){
  const s=newCase(),first=['case_01','side'];

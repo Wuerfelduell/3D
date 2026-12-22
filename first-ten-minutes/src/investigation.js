@@ -24,9 +24,9 @@ const closeups={
  ...views
 };
 const endings={c1_good:[[47.3,1.55,28.9],[48.2,1.18,32],44],c1_half:[[46.1,1.62,27.6],[48.6,1.45,33],48],c1_drowned:[[38.2,1.7,10.6],[43.4,2.5,16.8],47],
- c2_perfect:[[37.3,1.62,36.2],[34.1,1.36,32.6],40],c2_good:[[37.3,1.62,36.2],[34.1,1.36,32.6],40],c2_runaway:[[33.5,1.5,24.6],[32.2,1.25,18.6],42],c2_anselm:[[31.2,1.75,16.6],[32.2,1.3,6],48]};
+ c2_perfect:[[37.3,1.62,36.2],[34.7,1.36,32.07],40],c2_good:[[37.3,1.62,36.2],[34.7,1.36,32.07],40],c2_runaway:[[33.5,1.5,24.6],[32.75,1.25,18.6],42],c2_anselm:[[31.2,1.75,16.6],[33.9,1.3,6],48]};
 // Before and after a fight: the foe waits, or you come to again.
-const gates={hound:[[53.9,1.72,12.9],[62,1.3,10.2],48],warden:[[14.7,1.85,18.6],[12.7,1.35,10.4],50],wardenlost:[[34.6,1.75,14.6],[31.6,.35,8.4],48]};
+const gates={hound:[[53.9,1.72,12.9],[62,1.3,10.2],48],warden:[[14.7,1.85,18.6],[12.7,1.35,10.4],50],wardenlost:[[31.1,1.72,14.9],[35.3,1.05,9.9],48]};
 
 
 const facings={down:0,up:PI,left:-PI/2,right:PI/2};
@@ -234,7 +234,9 @@ export class Stage{
    let t=this.active.walk.ray(a.x,1.48,a.z,ex,.07,ez,id);
    const dot=sin(b)*(hero.x-a.x)+cos(b)*(hero.z-a.z);
    const h=Math.abs(cos(b)*(hero.x-a.x)-sin(b)*(hero.z-a.z));
-   const score=3.014*t-.75*abs(offset+.22)-(dot>0&&dot<t*d+.2&&h<.513?4:0);
+   // A lamp on a desk is no wall, but it would fill the picture.
+   const glare=this.active.lamps.some(([x,y,z])=>{const f=clamp((x-a.x)*sin(b)+(z-a.z)*cos(b),0,t*d);return y<1.75&&f>.9&&hypot(x-a.x-sin(b)*f,z-a.z-cos(b)*f)<.62});
+   const score=3.014*t-.75*abs(offset+.22)-(dot>0&&dot<t*d+.2&&h<.513?4:0)-(glare?1.6:0);
    if(score>best){best=score;bestView=[a.x+ex*t,1.585,a.z+ez*t];choice=b}
   }
   // Interview composition reserves the right side for the text column.
@@ -245,10 +247,10 @@ export class Stage{
  }
  // Before the fight he is only half a shape in a whirl of ash. He draws himself
  // up when someone comes near, and a heap is all that stays of him.
- haunt(s,dt,t){
+ haunt(s,dt,t,roused=false){
   const h=this.warden,p=this.at,o=h.root.position,down=s.flags.includes('warden_defeated'),box=s.flags.includes('box_destroyed');
   const d=hypot(p.x-o.x,p.z-o.z),near=clamp((6.5-d)/3,0,1),to=Math.atan2(p.x-o.x,p.z-o.z);dt=this.snap?0:dt;
-  this.risen=down?0:smooth(this.risen??.3,.3+.3*near,2.4,dt);
+  this.risen=down?0:smooth(this.risen??.3,roused?.93:.3+.3*near,roused?1.6:2.4,dt);
   if(!down)h.root.rotation.y+=delta(h.root.rotation.y,near>.05?to:0)*(1-Math.exp(-dt*2));
   h.update(dt,down?{kind:'down',wind:1,ash:1,time:t}:{kind:'rise',wind:this.risen+.03*sin(t*.9),time:t,look:clamp(delta(h.root.rotation.y,to),-.8,.8)});
   this.choir.update(dt,o,down?0:9+9*near);
@@ -282,6 +284,11 @@ export class Stage{
   }else if(gate){
    const drift=calm?0:.12*sin(t*.3);
    const [e,a,f]=gates[focusId+(w.id==='ebba'?'lost':'')]||gates.hound;eye.set(e[0]+drift,e[1],e[2]);aim.set(...a);fov=f;
+   if(w.id==='crypt'){
+    // Over the shoulder, from whichever side of the grave the hero came.
+    const o=this.warden.root.position,d=hypot(o.x-p.x,o.z-p.z)||1,x=(o.x-p.x)/d,z=(o.z-p.z)/d;
+    eye.set(clamp(p.x-x*2.1-z*1.05+drift,5,21),1.95,clamp(p.z-z*2.1+x*1.05,3.8,18.5));aim.set(o.x-z*.55,1.3,o.z+x*.55);
+   }
   }else if(inspect){
    hideHero=true;
    const [e,a,f]=closeups[focusId];eye.set(...e);aim.set(...a);fov=f;
@@ -313,10 +320,10 @@ export class Stage{
    const h=this.awake,ivy=this.actors.ivy.root,here=h.root.visible=ending&&(focusId==='c2_good'||focusId==='c2_perfect');
    if(here){h.root.rotation.y=.9;ivy.rotation.y=-.55;h.update(this.snap?0:dt,{time:t,speed:0,stride:0,vision:0,look:.25+.1*sin(t*.5),talk:false,action:'idle',progress:.5,variant:0})}
   }
-  if(w.id==='crypt')this.haunt(s,dt,t);
+  if(w.id==='crypt')this.haunt(s,dt,t,mode==='hound');
   if(this.found?.root.visible)this.found.update(this.snap?0:dt,{time:t,speed:0,stride:0,vision:0,look:.04*sin(t*.5),talk:true,action:'talk',progress:.5,variant:0});
   const saved=ending&&focusId==='c1_good';
-  w.traces?.(s,this.vision,t,this.snap?0:dt);
+  w.traces?.(s,this.vision,t,this.snap?0:dt,mode==='read'?focusId:null);
   if(w.id==='ashgrove'){
    this.traces(s,this.vision,t);this.elias.root.visible=saved;
    if(saved){this.elias.root.position.set(49.2,0,31.4);this.elias.root.rotation.y=-2.7;this.elias.update(this.snap?0:dt,{time:t,speed:0,stride:0,vision:0,look:.1*sin(t*.4),talk:false,action:'idle',progress:.5,variant:0})}

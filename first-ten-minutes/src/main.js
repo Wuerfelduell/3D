@@ -139,7 +139,8 @@ class Game{
   this.node(id,key);
  }
  node(id,key){
-  this.convo=talk(this.s,id,key,this.history);this.cursor=0;
+  const whole=!this.s.flags.includes('box_destroyed');this.convo=talk(this.s,id,key,this.history);this.cursor=0;
+  if(whole&&this.s.flags.includes('box_destroyed'))this.extra.smash();
   if(this.convo.found.length)this.audio.play('clue');
   if(this.convo.key==='lullaby')this.audio.play('song');
   this.stage.cast(this.s,id);

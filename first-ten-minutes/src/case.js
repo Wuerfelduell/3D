@@ -11,7 +11,7 @@ export function flag(s,key){if(!s.flags.includes(key))s.flags.push(key)}
 export const has=(s,key)=>s.clues.includes(key);
 export function sources(s,id){return s.clues.filter(k=>db.clues[k]?.fact===id)}
 // The notebook only shows the case you are working on.
-export const facts=s=>[...new Set(s.clues.map(k=>db.clues[k].fact))].filter(f=>(db.facts[f].case==='case_02')===(chapter(s)===2));
+export const facts=s=>[...new Set(s.clues.map(k=>db.clues[k].fact))].filter(f=>(db.facts[f].case==='case_02')===(chapter(s)===2)).sort((a,b)=>refuted(s,a)-refuted(s,b));
 export function refuted(s,id){const f=db.facts[id];return !!f.refuted_by?.some(k=>has(s,k))||!!f.refuted_if_likely?.some(k=>sources(s,k).length>=2)}
 export function evidence(s,id){
  if(!db.clues[id]||has(s,id))return false;

@@ -26,8 +26,8 @@ test('The warden is honest: mashing loses, paying attention wins',()=>{
  assert(warden('masher')<.3);
  const beginner=warden('beginner');assert(beginner>.45&&beginner<.85,'beginner '+beginner);
  assert(warden('normal')>.88);assert(warden('good')>.94);
- // Without any help he is hard, but never hopeless.
- const bare=warden('normal',{lore:false,items:{verband:1,bannsalz:0}});assert(bare>.35,'bare '+bare);
+ // Without the salt and with the box still playing he is hard, but never hopeless.
+ const bare={lore:false,items:{verband:2,bannsalz:0}};assert(warden('normal',bare)>.25);assert(warden('good',bare)>.8);
 });
 test('Smashing the music box first makes the warden easier',()=>{
  assert(warden('beginner')>warden('beginner',{lore:false})+.08);

@@ -60,7 +60,7 @@ export function paint(g){
    html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+cap(l(npc.role))+'<h2>'+l(npc.name)+'</h2>'+rule+prose(body)+loot+'<div class="choices">'+items+'</div><div class="footnote">'+keys('↑ ↓',t('Auswählen','Choose'))+keys('E',t('Antworten','Reply'))+'</div></div></section>');break;
   }
   case 'travel':{
-   const dest=g.course,open=destinations(s),label=k=>t('Nach ','Go to ')+l(db.maps[k].name);
+   const dest=g.course,open=destinations(s),label=k=>t({revier:'Zum ',ebba:'Zur '}[k]||'Nach ','Go to ')+l(db.maps[k].name);
    const pin=k=>'<button class="pin '+(k===dest?'dest ':'')+k+'" data-act="'+(open.includes(k)?'to-'+k:'close')+'" style="left:'+spots[k][0]+'%;top:'+spots[k][1]+'%"><i class="pin-dot"></i><span class="tag">'+l(db.maps[k].name)+'</span></button>';
    html('<section class="wash travel fade center"><article class="interactive rise">'+cap(t('Stadtkarte','City map'))+'<h2>Kettlegate</h2><div class="map"><img src="'+atlas+'" alt="Kettlegate">'+['revier','ebba','ashgrove'].filter(k=>k===s.map||open.includes(k)).map(pin).join('')+'</div>'+primary('depart',label(dest))+open.filter(k=>k!==dest).map(k=>button('to-'+k,label(k),'action pale')).join('')+button('close',keys('Esc',t('Bleiben','Stay')),'action pale')+'</article></section>');break;
   }
@@ -96,8 +96,9 @@ export function paint(g){
    const items=empty?prose(l(db.quests[part===2?'case_02':'case_01'].summary)):sources(s,sel).map(k=>{
     const clue=db.clues[k];return '<div class="source">'+(pictures[k]?'<img class="exhibit" src="'+pictures[k]+'" alt="">':'')+cap(l(clue.source))+'<h3>'+l(clue.name)+'</h3>'+prose(l(clue.text))+'</div>';
    }).join('');
+   const clues=s.clues.filter(k=>(db.facts[db.clues[k].fact].case==='case_02')===(part===2)).length,made=s.links.filter(id=>(db.deductions.find(a=>a.id===id).case==='case_02')===(part===2)).length;
    const pinName=g.pin===sel?t('Auswahl aufheben','Clear selection'):g.pin?t('Fakten verbinden','Connect facts'):t('Fakt auswählen','Select fact');
-   html('<section class="wash journal interactive fade"><header><div><span class="caps">'+fall+' · '+caseTitle+'</span><h2>'+notebook+'</h2></div><span class="counter">'+s.clues.length+' '+(s.clues.length===1?t('Hinweis','Clue'):t('Hinweise','Clues'))+' &nbsp; · &nbsp; '+s.links.length+' '+(s.links.length===1?t('Schluss','Deduction'):t('Schlüsse','Deductions'))+'</span>'+round('close','close',close)+'</header><div class="pages"><section class="facts">'+cap(t('Fakten','Facts'))+(empty?'<p style="margin-top:1rem">'+helper+'</p>':rows)+
+   html('<section class="wash journal interactive fade"><header><div><span class="caps">'+fall+' · '+caseTitle+'</span><h2>'+notebook+'</h2></div><span class="counter">'+clues+' '+(clues===1?t('Hinweis','Clue'):t('Hinweise','Clues'))+' &nbsp; · &nbsp; '+made+' '+(made===1?t('Schluss','Deduction'):t('Schlüsse','Deductions'))+'</span>'+round('close','close',close)+'</header><div class="pages"><section class="facts">'+cap(t('Fakten','Facts'))+(empty?'<p style="margin-top:1rem">'+helper+'</p>':rows)+
    (links?'<div class="links">'+cap(t('Schlüsse','Deductions'))+links+'</div>':'')+'</section><section class="leaf">'+items+
    (empty?'':button('fact-'+sel,icon('link')+pinName,'action'))+'<div class="links">'+cap(t('Nächster Schritt','Next step'))+'<p>'+objective.text+'</p></div></section></div><footer><span>'+helper+'</span>'+button('hint',keys('H',hint),'action')+button('close',keys('J',close),'action')+'</footer></section>');
    g.ui.querySelector('.fact.selected')?.scrollIntoView({block:'nearest'});break;

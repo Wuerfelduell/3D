@@ -20,7 +20,7 @@ let shared;
 export function createFight({kind,root,view,world,hero,holt,rival=null,ash=null,noise,lang,items,lore,audio,pressed,finish,lost}){
  const {scene,camera}=view,set=arenas[kind],shots=room[kind],calm=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  const hound=kind==='hound'?createHound():null,warden=kind==='warden'?rival:null,foe=hound||warden||holt;
- const kept=[hero.root,holt.root,...(warden?[warden.root]:[])].map(n=>[n,n.position.clone(),n.quaternion.clone()]);
+ const kept=[hero.root,holt.root,...(warden?[warden.root]:[])].map(n=>[n,n.position.clone(),n.rotation.clone()]);
  const bank_=shared??=bank(audio);bank_.warm();
  if(hound){scene.add(hound.root);view.mood(1)}
  const voice=choir(audio),extra=extras(audio),fx=lights(scene,hero,foe,warden?[.16,.62,.55]:undefined),mist=hound?createMist(scene,noise):null;
@@ -150,7 +150,7 @@ export function createFight({kind,root,view,world,hero,holt,rival=null,ash=null,
   }else beat=-1;
   if(f.state==='howl'){
    rate=24;
-   if(f.intro)o={kind:'rise',wind:.34+.66*ramp(.1,1.9,f.t)};
+   if(f.intro)o={kind:'rise',wind:.8+.2*ramp(.1,1.6,f.t)};
    else if(lore)o={kind:'chorus',wind:ramp(0,.5,f.t)*(1-ramp(1.5,1.9,f.t))};
    else o=f.t<.7?{kind:'down',wind:ramp(0,.6,f.t),ash:.85*ramp(.05,.7,f.t)}:{kind:'rise',wind:ramp(.7,1.85,f.t)};
   }else if(f.state==='stagger')o={kind:'stagger',wind:ramp(0,.2,f.t)*(1-ramp(1.7,2.15,f.t))};
@@ -166,7 +166,7 @@ export function createFight({kind,root,view,world,hero,holt,rival=null,ash=null,
   if(snap){yaw=heading(p,f);swing=0}else{swing=mix(swing,wrap(heading(p,f)-yaw)*rate,1-Math.exp(-dt*16));yaw+=swing*dt}
   wide=mix(wide,!calm&&p.run?1.6:0,snap?1:1-Math.exp(-dt*6));
   near=mix(near,over==='won'?3.4:clamp(3.35+d*.13,3.55,4.6),snap?1:1-Math.exp(-dt*3));
-  const s=Math.sin(yaw),c=Math.cos(yaw),side=mix(1.62,1.05,clamp((d-2)/6,0,1)),high=hound||warden?2.42:2.34;
+  const s=Math.sin(yaw),c=Math.cos(yaw),side=mix(warden?2.35:1.62,warden?1.7:1.05,clamp((d-2)/6,0,1)),high=hound?2.42:warden?2.55:2.34;
   at.set(p.x,1.5,p.z);
   goal.set(p.x-s*near-c*side,high,p.z-c*near+s*side);
   goal.x=clamp(goal.x,shots.x0,shots.x1);goal.z=clamp(goal.z,shots.z0,shots.z1);
@@ -203,7 +203,7 @@ export function createFight({kind,root,view,world,hero,holt,rival=null,ash=null,
  function dispose(){
   bank_.music(false);bank_.on=bank_.cry=false;view.blaze=0;fx.dispose();mist?.dispose();hud.dispose();
   if(hound){hound.root.removeFromParent();hound.dispose();view.mood(0)}
-  for(const [n,a,q] of kept){n.position.copy(a);n.quaternion.copy(q)}
+  for(const [n,a,q] of kept){n.position.copy(a);n.rotation.copy(q)}
  }
  bank_.on=bank_.cry=false;update(0,0);
  return {update,key,press,dispose,bout,focus:()=>at.set(mix(p.x,f.x,.4),0,mix(p.z,f.z,.4))};

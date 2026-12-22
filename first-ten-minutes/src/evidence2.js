@@ -98,8 +98,8 @@ function ebba(world){
  const dust=new Contact();dust.add(-.04,-.001,.03,.8,.62,0,-.55);dust.add(.03,.0005,-.005,.34,.26,0,.8);dust.build(brooch);
  const air=coldAir(root,[31.1,7.7,32.9,9.9]);
  const glint=lights(brooch,1,26,'p=vec3(.012,.018,.03);a=pow(max(0.,sin(time*1.9)),14.)+.5*pow(max(0.,sin(time*1.3+2.)),24.);','float s=max(0.,1.-abs(q.x*q.y)*340.)*max(0.,1.-d*2.);gl_FragColor=vec4(1.,.88,.62,a*(s*s+pow(max(0.,1.-d*2.),6.)));');
- return (state,vision,time)=>{
-  brooch.visible=state.quests.medallion==='active'&&!has(state,'medallion');glint.u.time.value=time;
+ return (state,vision,time,dt=0,focus=null)=>{
+  brooch.visible=state.quests.medallion==='active'&&(!has(state,'medallion')||focus==='medallion');glint.u.time.value=time;
   air(time,Math.max(has(state,'cold_draft')?.13:0,vision*.95));
  };
 }
@@ -112,7 +112,7 @@ function crypt(world){
    p=vec3(${X.toFixed(2)},${(Y+.14).toFixed(2)},${Z.toFixed(2)})+vec3(sin(b)*(.05+.2*t),t*.62,cos(b)*(.03+.12*t));a=sin(t*3.14159)*(.45+.55*sin(time*3.+position.y*40.));`,
   `gl_FragColor=vec4(${teal},max(0.,a)*force*(1.6*exp(-d*d*300.)+.5*max(0.,1.-d*2.)*exp(-d*d*22.)));`);
  let gone=1,was=null;
- return (state,vision,time,dt=0)=>{
+ return (state,vision,time,dt=0,focus=null)=>{
   const smashed=!!state.flags.box_destroyed||state.flags.includes('box_destroyed');if(smashed&&was===false)gone=0;was=smashed;gone=Math.min(1,gone+dt/1.4);
   box.visible=!smashed;rest.visible=smashed;sparks.p.visible=!smashed;sparks.u.time.value=time;sparks.u.force.value=.62+.38*vision;
   if(smashed){

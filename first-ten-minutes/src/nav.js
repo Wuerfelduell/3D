@@ -27,8 +27,10 @@ export function solids(map,extra=[]){
   }
   blocks.push([1,1.16,37,2.035,9]);
  }
+ // Behind the gate and up the stairs is where the camera must not go.
+ if(map==='ebba')blocks.push([28.9,39.5,35.1,40.4,5]);
  // The warden keeps you at a distance, but he is no wall for the camera.
- if(map==='crypt'){const [x,z]=plans.crypt.at.warden;blocks.push([x-2.4,z-2.4,x+2.4,z+2.4,.05,'warden'])}
+ if(map==='crypt'){blocks.push([11.5,18.95,14.5,20.5,5]);const [x,z]=plans.crypt.at.warden;blocks.push([x-2.4,z-2.4,x+2.4,z+2.4,.05,'warden'])}
  for(let a of places(map))if(a.npc)blocks.push([a.x-.194,a.z-.194,a.x+.194,a.z+.194,1.69,a.id]);
  return blocks;
 }
