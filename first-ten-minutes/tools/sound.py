@@ -16,7 +16,8 @@ def read(path,ch):
  b=subprocess.run(['ffmpeg','-v','error',*raw,'-i',path,'-ac',str(ch),'-ar',str(R),'-f','f32le','-'],capture_output=True,check=True).stdout
  return np.frombuffer(b,np.float32).reshape(-1,ch).astype(np.float64)
 def write(name,x,rate):
- peak=np.abs(x).max();x=x*min(1,.89/peak)
+ # Some scores are written very quietly, so lift those too.
+ peak=np.abs(x).max();x=x*(.89/peak if peak>.89 or peak<.1 else 1)
  subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(R),'-ac',str(x.shape[1]),'-i','-','-c:a','libopus','-b:a',f'{rate}k','-vbr','on','-compression_level','10','-application','audio','-map_metadata','-1','-fflags','+bitexact',f'{OUT}/{name}.ogg'],input=x.astype(np.float32).tobytes(),check=True)
  return x
 PAD=.25
@@ -56,6 +57,7 @@ jobs=[
  (loop,'tune_revier',music('the_typewriters_rhythm'),78.48,57.88,27),(loop,'tune_ebba',music('ort_ebba'),48.56,50.0,27),
  (loop,'tune_docks',music('ort_kanalhafen'),125.40,61.36,27),
  (loop,'tune_theater',music('ort_theater'),138.20,34.36,24),(loop,'tune_night',score('kettlegate_nacht'),8.0,20.0,18,1),
+ (loop,'tune_foundry',music('ort_giesserei'),111.68,32.56,22),(loop,'tune_stars',music('ort_sternwarte'),185.12,25.32,20),(loop,'tune_angel',score('hg_engelswaechter'),10.96,41.52,18,1),
  # Score pieces of the original and the fight music of Ashen Vigil.
  (loop,'tune_crypt',score('geistsicht'),12.60,24.0,20,1),(loop,'tune_fight',vigil('music/boss_phase1'),16.08,41.72,30,2,True),
  (loop,'tune_rook',vigil('music/boss_phase2'),6.40,36.52,30),

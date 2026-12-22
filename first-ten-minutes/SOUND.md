@@ -32,3 +32,10 @@ Are the sung voices eerie or silly (Ash Warden, zealots, Rook's humming)? Do the
 - Cues for `audio.play`: `trapdoor`, `valve`, `phial_open`, `phials_smashed`, `three` (the three notes of 3:33), `stroke` (one bell stroke in the tower).
 - Voices in `foes(audio)`: `felix()` with `aria choir high whisper open`; `gasghost()` with `breath flicker burst`; `clockguard()` with `tick quarter hour stuck`; `masked()` with `thrust feint finale`. All have `hurt(heavy) stagger phase beaten hush`. Attacks take the seconds until the blow, one number or a list.
 - Measured: `node qa/listen.mjs <folder> <page> nordtor,theater,uhrturm,gaskanaele,sternwarte` walks through the places even before they are built; `ONLY='felix|ghost'` limits `voices` to some of them.
+
+## Case 5
+
+- Places and cues: `src/sound5.js`. `air` holds what a place sings by itself: functions that play a piece and say after how many seconds they go on (the hum under the foundry, the lullaby in House Vey, the seven voices and the bell in the chamber).
+- Cues: `songhold` (seconds as second argument) and `songbreak`, which cuts it off, `ringwave bronzeclang whisper swallow silence fork lullaby mask bellcrack sevenfree`. `audio.silence(seconds)` turns everything of the place and the music off for that long.
+- Voices in `foes(audio)`: `warder()` with `baton note forte`; `eater()` with `whisper swallow silence`; `angel()` with `bell echo fall skin`; `miriam()` with `baton voices lullaby toll mask`. All have `hurt(heavy) stagger phase beaten hush`.
+- `bank.music(true,'angel')` plays the original's score "Der Engelswächter" (choir, bell and anvil), used for the clockwork guard, the angel and Miriam. The names in `src/samples.js` say who gets which piece.
