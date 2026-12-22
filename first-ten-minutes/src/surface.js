@@ -112,8 +112,8 @@ export function surfaces(renderer,noise){
       #elif defined(SAND_PASS)
        // Trodden sand and sawdust, dry.
        vec3 drift=texture2D(grain,p*vec2(.21,.33)).rgb,bits=texture2D(grain,p*1.7).rgb;
-       n=.09*(drift.rg-.5)+.13*(bits.rg-.5);wet=.05;
-       stone=mix(vec3(.2,.125,.062),vec3(.33,.225,.12),drift.b)*(.68+.62*bits.b)*(.8+.4*wax);
+       n=.09*(drift.rg-.5)+.13*(bits.rg-.5);wet=-.2;
+       stone=mix(vec3(.24,.145,.045),vec3(.4,.265,.085),drift.b)*(.68+.62*bits.b)*(.8+.4*wax);
        stone=mix(stone,vec3(.42,.3,.15),smoothstep(.71,.8,bits.g)*.5);
       #else
        high=smoothstep(.02,.42,flag.b);
@@ -150,6 +150,9 @@ export function surfaces(renderer,noise){
       float amt=(.05+.3*fres+.34*wet*wet)*(.14+.86*high);
       #ifdef WOOD_PASS
        amt*=.72;
+      #endif
+      #ifdef SAND_PASS
+       amt*=.3;
       #endif
       vec2 blur=vec2(.0013,.0036)*(1.79-wet);
      #endif
