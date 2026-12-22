@@ -15,7 +15,7 @@ const inside={hester_awake:[34.74,9.55],fenwick:[32.3,7.5],boots:[30.5,18],roste
 const facing={halloway:'up',hester_awake:'left',fenwick:'down',...facing4,...facing5};
 export function places(map){
  const d=db.maps[map],scale=map==='revier'?1.3:2,plan=plans[map];
- if(plan)return [...d.npcs,...d.interactables].map(a=>({...a,facing:plan.face[a.id],npc:!!db.np[a.id]&&!a.talk,x:plan.at[a.id][0],z:plan.at[a.id][1],h:plan.high[a.id]??1.965,r:plan.reach[a.id]||2.26}));
+ if(plan)return [...d.npcs,...d.interactables].map(a=>({...a,facing:plan.face?.[a.id],npc:!!db.np[a.id]&&!a.talk,x:plan.at[a.id][0],z:plan.at[a.id][1],h:plan.high[a.id]??1.965,r:plan.reach[a.id]||2.26}));
  return [...d.npcs,...d.interactables].map(a=>{
   const [x,z]=(map==='revier'?inside:moved)[a.id]||a.tile.map(n=>n*scale);
   return {...a,facing:facing[a.id]||a.facing,npc:!!db.np[a.id],x,z,h:heights[a.id]??1.965,r:reachById[a.id]||2.26};

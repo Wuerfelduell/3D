@@ -2627,6 +2627,207 @@
       "on_lose": {},
       "lose_text": "Der Maskenspieler tippt dir mit dem Degen an die Nase und verschwindet hinter dem Vorhang. Das Publikum, das es nicht gibt, klatscht.",
       "win_text": "Die Maske fällt. Darunter ein rotes, verschwitztes Gesicht: Lionel Crabb. „Ich war gut, oder? Sag, dass ich gut war.“"
+    },
+    "chorwaechter": {
+      "name": "Chorwächter",
+      "sprite": "npc:cultist",
+      "hp": 104,
+      "fleeable": true,
+      "intro": "Ein Mann in weißer Chorrobe tritt aus dem Ofenschatten. Er singt einen einzigen Ton und hört nicht auf.",
+      "attacks": [
+        {
+          "name": "Taktstock",
+          "damage": 8,
+          "hits": [
+            700,
+            1000
+          ]
+        },
+        {
+          "name": "Gehaltener Ton",
+          "action": "taunt",
+          "value": 8,
+          "text": "Der Ton bohrt sich in dein Ohr. -8 Nerven."
+        },
+        {
+          "name": "Fortissimo",
+          "damage": 15,
+          "hits": [
+            1800
+          ]
+        }
+      ],
+      "on_win": {
+        "sets_flags": [
+          "chorwaechter_defeated"
+        ]
+      },
+      "win_text": "Der Ton bricht ab. Der Mann sinkt zusammen und atmet, als hätte er es seit Tagen nicht getan."
+    },
+    "stimmenfresser": {
+      "name": "Stimmenfresser",
+      "sprite": "apparition",
+      "occult": true,
+      "hp": 108,
+      "fleeable": true,
+      "intro": "Im Schatten hinter Lilians Bett bewegt sich ein Mund ohne Gesicht. Er flüstert mit deiner Stimme deinen Namen.",
+      "attacks": [
+        {
+          "name": "Flüstern",
+          "damage": 4,
+          "hits": [
+            500,
+            750,
+            1000,
+            1250
+          ],
+          "nerves": 2
+        },
+        {
+          "name": "Verschlucken",
+          "damage": 11,
+          "hits": [
+            1500
+          ]
+        },
+        {
+          "name": "Stille",
+          "action": "veil",
+          "value": 0,
+          "text": "Es wird ganz still. Nur ein präziser Treffer findet den Mund."
+        }
+      ],
+      "on_win": {
+        "sets_flags": [
+          "stimmenfresser_defeated"
+        ]
+      },
+      "win_text": "Der Mund schließt sich und ist nur noch ein Fleck an der Wand."
+    },
+    "bronzeengel": {
+      "name": "Bronzener Engel",
+      "sprite": "warden",
+      "occult": true,
+      "hp": 126,
+      "fleeable": false,
+      "intro": "An der Treppe steht eine Engelsfigur aus frischer Bronze, noch warm vom Guss. Als du näherkommst, hebt sie den Klöppel wie ein Schwert.",
+      "attacks": [
+        {
+          "name": "Glockenschlag",
+          "damage": 11,
+          "hits": [
+            1200
+          ]
+        },
+        {
+          "name": "Nachklang",
+          "damage": 4,
+          "hits": [
+            600,
+            900,
+            1200,
+            1500
+          ]
+        },
+        {
+          "name": "Bronzehaut",
+          "action": "guard",
+          "value": 6,
+          "text": "Das Metall wird dicker. Panzer 6."
+        },
+        {
+          "name": "Sturz",
+          "damage": 16,
+          "hits": [
+            2100
+          ]
+        }
+      ],
+      "on_win": {
+        "sets_flags": [
+          "bronzeengel_defeated"
+        ],
+        "gives_items": {
+          "glockenzunge": 1
+        }
+      },
+      "lose_to": {
+        "map": "giesserei",
+        "spawn": "kammer"
+      },
+      "lose_text": "Du wachst auf der Treppe auf. Unten summt die Glocke weiter.",
+      "win_text": "Der Engel kippt und zerspringt am Boden in zwei Hälften. Sein Klöppel rollt dir vor die Füße.",
+      "armor": 1
+    },
+    "miriam": {
+      "name": "Miriam Vey",
+      "sprite": "npc:miriam",
+      "occult": true,
+      "boss": true,
+      "hp": 115,
+      "fleeable": false,
+      "intro": "Miriam Vey steht vor der Glocke, das geliehene Gesicht halb abgestreift. „Du hättest zuhören sollen, Ermittler. Nur ein einziges Mal zuhören.“\n\nSie hebt den Taktstock, und die Glocke antwortet.",
+      "attacks": [
+        {
+          "name": "Wiegenlied",
+          "action": "taunt",
+          "value": 15,
+          "text": "Lilians Wiegenlied, ganz leise. Deine Augen werden schwer. -15 Nerven."
+        },
+        {
+          "name": "Sieben Stimmen",
+          "damage": 5,
+          "hits": [
+            600,
+            850,
+            1100,
+            1350
+          ]
+        },
+        {
+          "name": "Taktstock",
+          "damage": 9,
+          "hits": [
+            800,
+            1200
+          ]
+        },
+        {
+          "name": "Der erste Schlag",
+          "damage": 16,
+          "hits": [
+            2200
+          ]
+        },
+        {
+          "name": "Ein fremdes Gesicht",
+          "action": "heal",
+          "value": 8,
+          "text": "Sie streicht über ihr Gesicht, und die Wunde gehört plötzlich jemand anderem. +8 Leben."
+        }
+      ],
+      "weak_if": {
+        "requires_certain": [
+          "break_bell"
+        ]
+      },
+      "weak_text": "Du hältst Hetties Stimmgabel hoch. Der falsche Ton zittert durch die Kammer, und die Glocke stöhnt. Vey verliert den Takt.",
+      "on_win": {
+        "sets_flags": [
+          "vey_beaten"
+        ],
+        "honor": 5,
+        "honor_reason": "Miriam Vey bezwungen"
+      },
+      "lose_to": {
+        "map": "giesserei",
+        "spawn": "kammer"
+      },
+      "lose_text": "Du kommst oben in der Gießerei zu dir. Aus der Kammer klingt ein Wiegenlied. Es ist noch nicht Neumond. Noch nicht ganz.",
+      "win_text": "Vey sinkt gegen die Glocke. Der Taktstock fällt ihr aus der Hand. Die Glocke summt weiter, sieben Stimmen tief.",
+      "armor": 1,
+      "ramp": 0.02,
+      "deckel_leben": 1.6
     }
   },
   "items": {
@@ -2678,6 +2879,42 @@
       "name": "Weiße Halbmaske",
       "kind": "key",
       "desc": "Porzellan, innen mit Samt gefüttert. Riecht nach Gin und Theaterschminke."
+    },
+    "stimmgabel_silber": {
+      "name": "Silberne Stimmgabel",
+      "kind": "key",
+      "desc": "Von Meisterin Hettie gestimmt. Ihr Ton ist um ein Haar falsch, und genau darum geht es.",
+      "inspect": "inspect_stimmgabel_silber"
+    },
+    "giessform": {
+      "name": "Stück der Gussform",
+      "kind": "key",
+      "desc": "Gebrannter Lehm, innen glatt wie Haut. Wenn du ihn ans Ohr hältst, hörst du sieben Atemzüge."
+    },
+    "veys_tagebuch": {
+      "name": "Veys Tagebuch",
+      "kind": "key",
+      "desc": "Die letzten Seiten sind voller Noten, die nicht zusammenpassen, und eines Namens: Lilian.",
+      "inspect": "inspect_veys_tagebuch"
+    },
+    "chorliste": {
+      "name": "Chorliste von St. Ebba",
+      "kind": "key",
+      "desc": "Sieben Frauennamen in Miriams Handschrift. Hinter jedem steht ein Ton: C, Es, G …"
+    },
+    "lilians_spieluhr": {
+      "name": "Lilians Spieluhr",
+      "kind": "key",
+      "desc": "Eine winzige Spieldose. Sie spielt drei Töne und bleibt dann stehen, als würde sie auf eine Antwort warten.",
+      "inspect": "inspect_lilians_spieluhr"
+    },
+    "glockenzunge": {
+      "weight": 6,
+      "name": "Glockenzunge",
+      "kind": "weapon",
+      "atk": 8,
+      "occult": true,
+      "desc": "Der Klöppel des bronzenen Engels. Schwer, aber jeder Schlag klingt nach."
     }
   },
   "maps": {
@@ -3752,6 +3989,23 @@
               "hound_defeated"
             ]
           }
+        },
+        {
+          "id": "vey_door",
+          "kind": "door",
+          "to": "haus_vey",
+          "spawn": "default",
+          "tile": [
+            33,
+            2
+          ],
+          "prompt": "Das Haus Vey betreten",
+          "marker": true,
+          "visible_if": {
+            "requires_flags": [
+              "briefed_05"
+            ]
+          }
         }
       ],
       "decor": [
@@ -4074,6 +4328,19 @@
           "figure": "barnaby"
         },
         {
+          "id": "waescherin",
+          "tile": [
+            40,
+            13
+          ],
+          "facing": "left",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_05"
+            ]
+          }
+        },
+        {
           "id": "kit_late",
           "tile": [
             37,
@@ -4087,6 +4354,19 @@
             ]
           },
           "figure": "kit"
+        },
+        {
+          "id": "kuenstler",
+          "tile": [
+            0,
+            0
+          ],
+          "facing": "down",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_05"
+            ]
+          }
         }
       ]
     },
@@ -4922,6 +5202,32 @@
             ]
           },
           "figure": "price_lamp"
+        },
+        {
+          "id": "kaminkehrer",
+          "tile": [
+            8,
+            9
+          ],
+          "facing": "right",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_05"
+            ]
+          }
+        },
+        {
+          "id": "kind_streuner",
+          "tile": [
+            0,
+            0
+          ],
+          "facing": "left",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_05"
+            ]
+          }
         }
       ],
       "decor": [
@@ -7560,6 +7866,1346 @@
           }
         }
       ]
+    },
+    "giesserei": {
+      "id": "giesserei",
+      "name": "Glockengießerei Brannock",
+      "tiles": "j_giesserei",
+      "ambient": {
+        "night": 0.78,
+        "fog": 0.12
+      },
+      "spawns": {
+        "default": [
+          16,
+          15
+        ],
+        "kammer": [
+          24,
+          12
+        ]
+      },
+      "lights": [
+        {
+          "tile": [
+            4,
+            3
+          ],
+          "radius": 60,
+          "intensity": 0.55,
+          "color": "#e08a3a",
+          "glow": 0.25
+        },
+        {
+          "tile": [
+            30,
+            3
+          ],
+          "radius": 60,
+          "intensity": 0.55,
+          "color": "#e08a3a",
+          "glow": 0.25
+        },
+        {
+          "tile": [
+            17,
+            8
+          ],
+          "radius": 46,
+          "intensity": 0.4,
+          "color": "#c86a2a",
+          "glow": 0.2
+        }
+      ],
+      "rows": [
+        "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+        "IsCCCCssssssssssssssssssssssCCCCsI",
+        "IsCCCCssssssssssssssssssssssCCCCsI",
+        "IssssssssssssssssssssssssssssssssI",
+        "IOssssssssssssssssssssssssssssssOI",
+        "IsssssssssssssCCCCCCsssssssssssssI",
+        "IsssssssssssssCCCCCCsssssssssssssI",
+        "IsssssssssssssCCCCCCsssssssTTTsssI",
+        "IsVVVsssssssssCCCCCCsssssssssssssI",
+        "IsVssssssssssssssssssssssssssssssI",
+        "IssssssssssssssssssssssssssssBBBsI",
+        "IOssssssssssssssssssssssssssssssOI",
+        "IsssssssCCCCsssssssssssssssssssssI",
+        "IssssssssssssssssssssssssssssssssI",
+        "IssssssssssssssssssssssssssssssssI",
+        "IssssssssssssssssssssssssssssssssI",
+        "IIIIIIIIIIIIIIIIEEIIIIIIIIIIIIIIII"
+      ],
+      "npcs": [
+        {
+          "id": "brannock",
+          "tile": [
+            24,
+            9
+          ],
+          "facing": "left",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_05"
+            ]
+          }
+        },
+        {
+          "id": "nachtwaechter",
+          "tile": [
+            6,
+            15
+          ],
+          "facing": "up",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_05"
+            ]
+          }
+        }
+      ],
+      "interactables": [
+        {
+          "id": "exit",
+          "kind": "travel",
+          "tile": [
+            16,
+            16
+          ],
+          "prompt": "Gießerei verlassen (Stadtkarte)",
+          "marker": false,
+          "reach": 26
+        },
+        {
+          "id": "mould",
+          "clue": "giessform_seen",
+          "tile": [
+            17,
+            10
+          ],
+          "prompt": "Die Gussform untersuchen",
+          "effects": {
+            "gives_items": {
+              "giessform": 1
+            }
+          },
+          "visible_if": {
+            "requires_quests_active": [
+              "case_05"
+            ]
+          }
+        },
+        {
+          "id": "ledger",
+          "clue": "ledger_mv",
+          "tile": [
+            28,
+            9
+          ],
+          "prompt": "Das Auftragsbuch lesen",
+          "sprite": "paper",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_05"
+            ]
+          }
+        },
+        {
+          "id": "tin",
+          "kind": "read",
+          "tile": [
+            3,
+            11
+          ],
+          "prompt": "Die Fässer ansehen",
+          "title": "Zinnfässer",
+          "text": "Auf den Deckeln ist ein Anker in einem Kettenring eingebrannt, das Zeichen der Rostbrüder. Die Fässer sind voll. Niemand hat das Zinn angerührt."
+        },
+        {
+          "id": "guard",
+          "kind": "combat",
+          "encounter": "chorwaechter",
+          "tile": [
+            10,
+            11
+          ],
+          "sprite": "ow_chorwaechter",
+          "marker": false,
+          "prompt": "Den Mann in der Chorrobe stellen",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_05"
+            ],
+            "hide_if_flags": [
+              "chorwaechter_defeated"
+            ]
+          }
+        },
+        {
+          "id": "kammer",
+          "kind": "door",
+          "to": "resonanzkammer",
+          "spawn": "default",
+          "tile": [
+            24,
+            13
+          ],
+          "sprite": "j_giesserei_props_hatch_open",
+          "marker": true,
+          "prompt": "In die Resonanzkammer hinabsteigen",
+          "visible_if": {
+            "requires_flags": [
+              "case_05_showdown"
+            ],
+            "hide_if_flags": [
+              "case_05_closed"
+            ]
+          }
+        }
+      ],
+      "decor": [
+        {
+          "sprite": "j_giesserei_props_furnace",
+          "tile": [
+            3,
+            3
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            40,
+            12,
+            0,
+            -6
+          ]
+        },
+        {
+          "sprite": "j_giesserei_props_crane",
+          "tile": [
+            29,
+            3
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            24,
+            10,
+            0,
+            -5
+          ]
+        },
+        {
+          "sprite": "j_giesserei_props_sand_sacks",
+          "tile": [
+            28,
+            3
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "j_giesserei_props_bronze_ingots",
+          "tile": [
+            31,
+            3
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "j_giesserei_props_coal_heap",
+          "tile": [
+            6,
+            3
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            28,
+            10
+          ]
+        },
+        {
+          "sprite": "j_giesserei_props_bronze_bell",
+          "tile": [
+            16,
+            8
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "j_giesserei_props_mould",
+          "tile": [
+            17,
+            10
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "j_giesserei_props_blackboard",
+          "tile": [
+            20,
+            1
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 40
+        },
+        {
+          "sprite": "j_giesserei_props_workbench",
+          "tile": [
+            28,
+            8
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "j_giesserei_props_ladle_rack",
+          "tile": [
+            5,
+            10
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            10,
+            6
+          ]
+        },
+        {
+          "sprite": "j_giesserei_props_sample_shimmer",
+          "tile": [
+            21,
+            12
+          ],
+          "ysort": true,
+          "alpha": 1
+        }
+      ]
+    },
+    "haus_vey": {
+      "id": "haus_vey",
+      "name": "Haus Vey in Ashgrove",
+      "tiles": "j_haus_vey",
+      "ambient": {
+        "night": 0.84,
+        "fog": 0.1
+      },
+      "spawns": {
+        "default": [
+          5,
+          11
+        ]
+      },
+      "lights": [
+        {
+          "tile": [
+            18,
+            5
+          ],
+          "radius": 40,
+          "intensity": 0.35,
+          "color": "#9ab8d8",
+          "glow": 0.25
+        }
+      ],
+      "rows": [
+        "IIIIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIIIIIIIIII",
+        "IBBBwwwwwwOIwBBwwwwwOI",
+        "IwwwwwwwwwwIwwwwwTTTwI",
+        "IwwwwTTwwwwIwwwwwTTTwI",
+        "IwwwwwwwwwwIwwwwwwwwwI",
+        "IwwwwwwwwwwIwwwwwwwwwI",
+        "IwwwwwwwwwwIwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwIwwwwwwwwwI",
+        "IwwwwwwwVVwIwwwwwwwwwI",
+        "IwwwwwwwwwwIwwwwwwwwwI",
+        "IwwwwwwwwwwIwwwwwwwwwI",
+        "IIIIIEEIIIIIIIIIIIIIII"
+      ],
+      "npcs": [
+        {
+          "id": "oda_vey",
+          "tile": [
+            3,
+            6
+          ],
+          "facing": "right",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_05"
+            ]
+          }
+        }
+      ],
+      "interactables": [
+        {
+          "id": "vey_out",
+          "kind": "door",
+          "to": "ashgrove",
+          "spawn": "vey",
+          "tile": [
+            5,
+            12
+          ],
+          "prompt": "Hinaus nach Ashgrove",
+          "marker": false,
+          "reach": 22
+        },
+        {
+          "id": "diary",
+          "clue": "diary_lilian",
+          "tile": [
+            6,
+            5
+          ],
+          "prompt": "Das Tagebuch auf dem Tisch lesen",
+          "sprite": "paper",
+          "effects": {
+            "gives_items": {
+              "veys_tagebuch": 1
+            }
+          },
+          "visible_if": {
+            "requires_quests_active": [
+              "case_05"
+            ]
+          }
+        },
+        {
+          "id": "choir_list",
+          "clue": "chorliste_seen",
+          "tile": [
+            2,
+            3
+          ],
+          "prompt": "Zwischen den Noten suchen",
+          "sprite": "paper",
+          "effects": {
+            "gives_items": {
+              "chorliste": 1
+            }
+          },
+          "visible_if": {
+            "requires_quests_active": [
+              "case_05"
+            ]
+          }
+        },
+        {
+          "id": "lilian_echo",
+          "kind": "dialogue",
+          "dialogue": "lilian_echo",
+          "title": "Lilian",
+          "role": "Ein Echo",
+          "tile": [
+            18,
+            6
+          ],
+          "hidden": true,
+          "prompt": "Mit dem Mädchen sprechen",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_05"
+            ]
+          },
+          "sprite": "npc:lilian_echo",
+          "talk": true
+        },
+        {
+          "id": "toys",
+          "kind": "read",
+          "tile": [
+            13,
+            3
+          ],
+          "prompt": "Das Spielzeugregal ansehen",
+          "title": "Lilians Regal",
+          "text": "Eine Puppe ohne Gesicht, ein Kreisel, ein Platz ohne Staub, wo etwas Kleines gestanden hat. Eine Spieldose vielleicht.",
+          "effects": {
+            "gives_items": {
+              "lilians_spieluhr": 1
+            },
+            "sets_flags": [
+              "spieluhr_found"
+            ]
+          },
+          "done_flag": "spieluhr_found",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_05"
+            ]
+          },
+          "scene": "kinderzimmer"
+        },
+        {
+          "id": "eater",
+          "kind": "combat",
+          "encounter": "stimmenfresser",
+          "tile": [
+            15,
+            9
+          ],
+          "sprite": "ow_stimmenfresser",
+          "marker": false,
+          "prompt": "Dem Flüstern im Schatten folgen",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_05"
+            ],
+            "hide_if_flags": [
+              "stimmenfresser_defeated"
+            ]
+          }
+        }
+      ],
+      "decor": [
+        {
+          "sprite": "j_haus_vey_props_fireplace",
+          "tile": [
+            7,
+            2
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            28,
+            8
+          ]
+        },
+        {
+          "sprite": "j_haus_vey_props_grandfather_clock",
+          "tile": [
+            9,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            10,
+            6
+          ]
+        },
+        {
+          "sprite": "j_haus_vey_props_desk_open",
+          "tile": [
+            5,
+            4
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "j_haus_vey_props_music_stand_2",
+          "tile": [
+            4,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "j_haus_vey_props_covered_sofa",
+          "tile": [
+            4,
+            7
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            28,
+            10
+          ]
+        },
+        {
+          "sprite": "j_haus_vey_props_covered_armchair",
+          "tile": [
+            7,
+            8
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            12,
+            10
+          ]
+        },
+        {
+          "sprite": "j_haus_vey_props_covered_piano",
+          "tile": [
+            2,
+            10
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            28,
+            12
+          ]
+        },
+        {
+          "sprite": "j_haus_vey_props_mirror_covered",
+          "tile": [
+            1,
+            6
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "j_haus_vey_props_child_bed",
+          "tile": [
+            18,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "j_haus_vey_props_music_wall",
+          "tile": [
+            16,
+            1
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 40
+        },
+        {
+          "sprite": "j_haus_vey_props_dollhouse",
+          "tile": [
+            15,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            24,
+            10
+          ]
+        },
+        {
+          "sprite": "j_haus_vey_props_rocking_horse",
+          "tile": [
+            15,
+            10
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "j_haus_vey_props_wardrobe",
+          "tile": [
+            20,
+            8
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            12,
+            6
+          ]
+        },
+        {
+          "sprite": "j_haus_vey_props_window_seat",
+          "tile": [
+            13,
+            11
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "ysort": true,
+          "alpha": 1
+        }
+      ]
+    },
+    "resonanzkammer": {
+      "id": "resonanzkammer",
+      "name": "Resonanzkammer unter der Gießerei",
+      "tiles": "j_resonanzkammer",
+      "ambient": {
+        "night": 0.9,
+        "fog": 0.18
+      },
+      "spawns": {
+        "default": [
+          9,
+          13
+        ]
+      },
+      "lights": [
+        {
+          "tile": [
+            10,
+            4
+          ],
+          "radius": 70,
+          "intensity": 0.5,
+          "color": "#d8b86a",
+          "glow": 0.3
+        }
+      ],
+      "rows": [
+        "IIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIIIIIIII",
+        "IssssssssssssssssssI",
+        "IsOsssssCCCCsssssOsI",
+        "IsssssssCCCCsssssssI",
+        "IsssssssCCCCsssssssI",
+        "IssssssssssssssssssI",
+        "IssssssssssssssssssI",
+        "IssVVssssssssssVVssI",
+        "IssssssssssssssssssI",
+        "IssssssssssssssssssI",
+        "IssssssssssssssssssI",
+        "IsOssssssssssssssOsI",
+        "IssssssssssssssssssI",
+        "IssssssssssssssssssI",
+        "IIIIIIIIIEEIIIIIIIII"
+      ],
+      "interactables": [
+        {
+          "id": "up",
+          "kind": "door",
+          "to": "giesserei",
+          "spawn": "kammer",
+          "tile": [
+            9,
+            14
+          ],
+          "prompt": "Hinauf in die Gießerei",
+          "marker": false,
+          "reach": 22
+        },
+        {
+          "id": "angel",
+          "kind": "combat",
+          "encounter": "bronzeengel",
+          "tile": [
+            10,
+            10
+          ],
+          "sprite": "ow_bronzeengel",
+          "marker": false,
+          "prompt": "Den bronzenen Engel stellen",
+          "visible_if": {
+            "requires_flags": [
+              "case_05_showdown"
+            ],
+            "hide_if_flags": [
+              "bronzeengel_defeated"
+            ]
+          }
+        },
+        {
+          "id": "miriam",
+          "kind": "combat",
+          "encounter": "miriam",
+          "tile": [
+            10,
+            7
+          ],
+          "sprite": "npc:miriam",
+          "marker": true,
+          "prompt": "Miriam Vey stellen",
+          "visible_if": {
+            "requires_flags": [
+              "case_05_showdown",
+              "bronzeengel_defeated"
+            ],
+            "hide_if_flags": [
+              "vey_beaten"
+            ]
+          }
+        },
+        {
+          "id": "glocke5",
+          "kind": "dialogue",
+          "dialogue": "glocke5",
+          "title": "Die Glocke",
+          "role": "",
+          "tile": [
+            10,
+            6
+          ],
+          "marker": true,
+          "prompt": "Vor die Glocke treten",
+          "visible_if": {
+            "requires_flags": [
+              "vey_beaten"
+            ],
+            "hide_if_flags": [
+              "case_05_closed"
+            ]
+          },
+          "talk": true
+        }
+      ],
+      "decor": [
+        {
+          "sprite": "j_resonanzkammer_props_clapper_swing",
+          "tile": [
+            9,
+            4
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "j_resonanzkammer_props_pillar_idle",
+          "tile": [
+            5,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            8,
+            6
+          ]
+        },
+        {
+          "sprite": "j_resonanzkammer_props_pillar_idle",
+          "tile": [
+            14,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            8,
+            6
+          ]
+        },
+        {
+          "sprite": "j_resonanzkammer_props_pillar_idle",
+          "tile": [
+            2,
+            6
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            8,
+            6
+          ]
+        },
+        {
+          "sprite": "j_resonanzkammer_props_pillar_idle",
+          "tile": [
+            17,
+            6
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            8,
+            6
+          ]
+        },
+        {
+          "sprite": "j_resonanzkammer_props_pillar_idle",
+          "tile": [
+            2,
+            9
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            8,
+            6
+          ]
+        },
+        {
+          "sprite": "j_resonanzkammer_props_pillar_idle",
+          "tile": [
+            17,
+            9
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            8,
+            6
+          ]
+        },
+        {
+          "sprite": "j_resonanzkammer_props_pillar_idle",
+          "tile": [
+            5,
+            12
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            8,
+            6
+          ]
+        },
+        {
+          "sprite": "j_resonanzkammer_props_pillar_idle",
+          "tile": [
+            14,
+            12
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            8,
+            6
+          ]
+        },
+        {
+          "sprite": "j_resonanzkammer_props_pillar_idle",
+          "tile": [
+            6,
+            6
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            8,
+            6
+          ]
+        },
+        {
+          "sprite": "j_resonanzkammer_props_pillar_idle",
+          "tile": [
+            13,
+            6
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            8,
+            6
+          ]
+        },
+        {
+          "sprite": "j_resonanzkammer_props_pillar_idle",
+          "tile": [
+            7,
+            13
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            8,
+            6
+          ]
+        },
+        {
+          "sprite": "j_resonanzkammer_props_pillar_idle",
+          "tile": [
+            12,
+            13
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            8,
+            6
+          ]
+        },
+        {
+          "sprite": "j_resonanzkammer_props_lectern",
+          "tile": [
+            7,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            8,
+            6
+          ]
+        },
+        {
+          "sprite": "j_resonanzkammer_props_empty_chair",
+          "tile": [
+            12,
+            4
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "j_resonanzkammer_props_empty_chair",
+          "tile": [
+            13,
+            8
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "j_resonanzkammer_props_empty_robe_0",
+          "tile": [
+            4,
+            5
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "j_resonanzkammer_props_empty_robe_1",
+          "tile": [
+            15,
+            5
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "j_resonanzkammer_props_empty_robe_2",
+          "tile": [
+            9,
+            13
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "j_resonanzkammer_props_empty_phials",
+          "tile": [
+            11,
+            13
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "j_resonanzkammer_props_candle_flicker",
+          "tile": [
+            5,
+            9
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "light": {
+            "radius": 30,
+            "intensity": 0.6,
+            "color": "#ffb060",
+            "flicker": 0.3
+          }
+        },
+        {
+          "sprite": "j_resonanzkammer_props_candle_flicker",
+          "tile": [
+            14,
+            9
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "light": {
+            "radius": 30,
+            "intensity": 0.6,
+            "color": "#ffb060",
+            "flicker": 0.3
+          }
+        },
+        {
+          "sprite": "j_resonanzkammer_props_candle_flicker",
+          "tile": [
+            5,
+            11
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "light": {
+            "radius": 30,
+            "intensity": 0.6,
+            "color": "#ffb060",
+            "flicker": 0.3
+          }
+        },
+        {
+          "sprite": "j_resonanzkammer_props_candle_flicker",
+          "tile": [
+            14,
+            11
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "light": {
+            "radius": 30,
+            "intensity": 0.6,
+            "color": "#ffb060",
+            "flicker": 0.3
+          }
+        }
+      ],
+      "npcs": []
     }
   },
   "np": {
@@ -7974,6 +9620,106 @@
     "phiole": {
       "name": "Stimmphiole",
       "role": "Uhrturm am Nordtor"
+    },
+    "brannock": {
+      "name": "Meister Hugh Brannock",
+      "role": "Glockengießer",
+      "dialogue": "brannock",
+      "palette": {
+        "coat": "#4a3a2a",
+        "hat": "#2a2420",
+        "skin": "#c8906a",
+        "hair": "#8a8a8a",
+        "legs": "#2a2420"
+      }
+    },
+    "oda_vey": {
+      "name": "Oda Vey",
+      "role": "Miriams Schwester",
+      "dialogue": "oda_vey",
+      "palette": {
+        "coat": "#3a3a4a",
+        "hat": "#2a2a34",
+        "skin": "#e0c0a8",
+        "hair": "#5a4a4a",
+        "legs": "#2a2a34"
+      }
+    },
+    "lilian_echo": {
+      "name": "Lilian Vey",
+      "role": "Ein Echo",
+      "dialogue": "lilian_echo",
+      "palette": {
+        "coat": "#c8d8e8",
+        "hat": "#c8d8e8",
+        "skin": "#e8f0f8",
+        "hair": "#d8d8e0",
+        "legs": "#c8d8e8"
+      }
+    },
+    "nachtwaechter": {
+      "name": "Tam Pruett",
+      "role": "Nachtwächter der Gießerei",
+      "dialogue": "nachtwaechter",
+      "palette": {
+        "coat": "#4a4450",
+        "hat": "#2a2630",
+        "skin": "#d8b898",
+        "hair": "#4a3a2a",
+        "legs": "#2a2630"
+      }
+    },
+    "waescherin": {
+      "name": "Martha Doyle",
+      "role": "Wäscherin",
+      "dialogue": "waescherin",
+      "palette": {
+        "coat": "#4a4450",
+        "hat": "#2a2630",
+        "skin": "#d8b898",
+        "hair": "#4a3a2a",
+        "legs": "#2a2630"
+      }
+    },
+    "kaminkehrer": {
+      "name": "Ben Sotheby",
+      "role": "Kaminkehrer",
+      "dialogue": "kaminkehrer",
+      "palette": {
+        "coat": "#4a4450",
+        "hat": "#2a2630",
+        "skin": "#d8b898",
+        "hair": "#4a3a2a",
+        "legs": "#2a2630"
+      }
+    },
+    "kind_streuner": {
+      "name": "Nan Kettle",
+      "role": "Anführerin der Straßenkinder",
+      "dialogue": "kind_streuner",
+      "palette": {
+        "coat": "#4a4450",
+        "hat": "#2a2630",
+        "skin": "#d8b898",
+        "hair": "#4a3a2a",
+        "legs": "#2a2630"
+      }
+    },
+    "kuenstler": {
+      "name": "Emil Szabo",
+      "role": "Maler",
+      "dialogue": "kuenstler",
+      "palette": {
+        "coat": "#4a4450",
+        "hat": "#2a2630",
+        "skin": "#d8b898",
+        "hair": "#4a3a2a",
+        "legs": "#2a2630"
+      }
+    },
+    "glocke5": {
+      "name": "Die Glocke",
+      "role": "Resonanzkammer unter der Gießerei"
     }
   },
   "dialogues": {
@@ -8032,6 +9778,57 @@
           ],
           "hide_if_flags": [
             "epilogue4_seen"
+          ]
+        },
+        {
+          "node": "epilogue5",
+          "requires_flags": [
+            "case_05_closed",
+            "vey_arrested"
+          ],
+          "hide_if_flags": [
+            "epilogue5_seen"
+          ]
+        },
+        {
+          "node": "epilogue5_early",
+          "requires_flags": [
+            "case_05_closed",
+            "vey_fled",
+            "bell_rang"
+          ],
+          "hide_if_flags": [
+            "epilogue5_seen"
+          ]
+        },
+        {
+          "node": "epilogue5_fled",
+          "requires_flags": [
+            "case_05_closed",
+            "vey_fled"
+          ],
+          "hide_if_flags": [
+            "epilogue5_seen"
+          ]
+        },
+        {
+          "node": "epilogue5_bad",
+          "requires_flags": [
+            "case_05_closed",
+            "c5_wrong"
+          ],
+          "hide_if_flags": [
+            "epilogue5_seen"
+          ]
+        },
+        {
+          "node": "brief_05",
+          "requires_flags": [
+            "case_04_closed",
+            "epilogue4_seen"
+          ],
+          "hide_if_flags": [
+            "briefed_05"
           ]
         },
         {
@@ -8189,6 +9986,16 @@
               ],
               "hide_if_flags": [
                 "case_04_showdown"
+              ]
+            },
+            {
+              "text": "Ich weiß, wo die Glocke hängt.",
+              "next": "accuse5",
+              "requires_quests_active": [
+                "case_05"
+              ],
+              "hide_if_flags": [
+                "case_05_showdown"
               ]
             },
             {
@@ -8676,6 +10483,185 @@
           "text": "Pell sitzt noch unten in der Zelle. Er hat mir auf seiner Tafel geschrieben, dass er dir verzeiht. Ich weiß nicht, ob ich das kann.\n\nDie Turmuhr singt jede Nacht. Und jede Woche verliert eine Sängerin ihre Stimme.\n\n(Ende von Fall 4. Sprich Marlowe noch einmal an.)",
           "sets_flags": [
             "epilogue4_seen"
+          ],
+          "choices": [
+            {
+              "text": "Wie stehe ich im Revier?",
+              "next": "standing"
+            },
+            {
+              "text": "Es tut mir leid.",
+              "next": "hub"
+            }
+          ]
+        },
+        "brief_05": {
+          "text": "Marlowe legt eine Liste vor dich: sieben Frauennamen. „Alle aus dem alten Chor von St. Ebba. Alle verschwunden, in einer Woche. Und nachts hört man am Kanal eine Glocke, die es nicht gibt.\n\nDie Gießerei Brannock glüht seit Tagen, obwohl Brannock behauptet, sie sei zu. Price will die Rostbrüder hochnehmen. Ich will wissen, was Miriam Vey mit einer Glocke vorhat.“",
+          "sets_flags": [
+            "briefed_05",
+            "travel_giesserei"
+          ],
+          "start_quests": [
+            "case_05"
+          ],
+          "gives_clues": [
+            "police_rost"
+          ],
+          "choices": [
+            {
+              "text": "Ich fahre zur Gießerei.",
+              "next": "hub"
+            }
+          ]
+        },
+        "accuse5": {
+          "text": "Marlowe dreht die Liste mit den sieben Namen um. „Wer, und wo? Was du jetzt sagst, kommt so in die Akte.“",
+          "choices": [
+            {
+              "text": "Die Rostbrüder. Price hat recht.",
+              "next": "end_rust"
+            },
+            {
+              "text": "Miriam Vey, unter fremdem Gesicht. Sie hat die Stimmen in eine Glocke gegossen, und die schlägt bei Neumond unter der Gießerei.",
+              "next": [
+                {
+                  "node": "showdown5",
+                  "requires_certain": [
+                    "voice_bell",
+                    "veiled_vey"
+                  ]
+                },
+                {
+                  "node": "unsure5"
+                }
+              ],
+              "requires_conclusions": [
+                "voice_bell",
+                "veiled_vey"
+              ],
+              "requires_any_clues": [
+                "brannock_hour",
+                "ezra_hum"
+              ]
+            },
+            {
+              "text": "Miriam Vey hat die Gießerei gemietet. Wo die Glocke ist, weiß ich nicht.",
+              "next": "early5",
+              "requires_conclusions": [
+                "veiled_vey"
+              ]
+            },
+            {
+              "text": "Noch nicht.",
+              "next": "hub"
+            }
+          ]
+        },
+        "showdown5": {
+          "text": "Marlowe ist schon auf den Beinen. „Neumond ist heute Nacht.“\n\n„Price riegelt den Kanal ab. Du gehst in die Kammer hinunter. Und Ermittler: Diesmal entkommt sie uns nicht.“",
+          "sets_flags": [
+            "case_05_showdown"
+          ],
+          "honor": 3,
+          "honor_reason": "Miriam Veys Glocke gefunden",
+          "choices": [
+            {
+              "text": "Zur Gießerei."
+            }
+          ]
+        },
+        "unsure5": {
+          "text": "„Ich glaube dir. Aber wenn wir Vey stellen und uns irren, verschwindet sie wieder für Jahre.“ Marlowe tippt zweimal auf deine Notizen. „Zweite Quellen. Für beides.“",
+          "choices": [
+            {
+              "text": "Ich hole sie.",
+              "next": "hub"
+            }
+          ]
+        },
+        "early5": {
+          "text": "„Dann schicke ich Price mit zwanzig Mann zur Gießerei, und wir hoffen, dass die Glocke dort hängt.“ Marlowe wartet. „Oder du suchst weiter.“",
+          "choices": [
+            {
+              "text": "Schick ihn.",
+              "next": "early5_go"
+            },
+            {
+              "text": "Ich suche weiter.",
+              "next": "hub"
+            }
+          ]
+        },
+        "early5_go": {
+          "text": "Marlowe klingelt nach Price.",
+          "ending": "c5_early",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ]
+        },
+        "end_rust": {
+          "text": "Marlowe sieht dich lange an. „Wie du meinst.“",
+          "ending": "c5_rust",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ]
+        },
+        "epilogue5": {
+          "text": "Miriam Vey sitzt in der tiefsten Zelle, die wir haben, und Fenwick hat Kreide auf jede Wand gezeichnet. Sie spricht kein Wort. Nur nachts summt sie ein Wiegenlied.\n\nDie sieben Frauen sind zu Hause. Sie singen wieder, sagt man in Ashgrove. Gute Arbeit, Ermittler.",
+          "sets_flags": [
+            "epilogue5_seen"
+          ],
+          "choices": [
+            {
+              "text": "Wie stehe ich im Revier?",
+              "next": "standing"
+            },
+            {
+              "text": "Danke.",
+              "next": "hub"
+            }
+          ]
+        },
+        "epilogue5_early": {
+          "text": "Price hat Haus um Haus durchsucht. Schleier, Silber, Noten, aber keine Vey. Und in der Neumondnacht hat die Glocke unter der Stadt geschlagen. Die sieben Frauen sind nicht zurückgekommen.\n\nIrgendwann sehen wir Vey wieder. Ich hoffe, wir erkennen sie dann.",
+          "sets_flags": [
+            "epilogue5_seen"
+          ],
+          "choices": [
+            {
+              "text": "Wie stehe ich im Revier?",
+              "next": "standing"
+            },
+            {
+              "text": "Wir finden sie.",
+              "next": "hub"
+            }
+          ]
+        },
+        "epilogue5_fled": {
+          "text": "Die Glocke ist zerbrochen. Fünf der Frauen sind wieder da, aber stumm, zwei fehlen noch. Und Vey ist durch den Kanal entkommen, mit einem neuen Gesicht, nehme ich an.\n\nIrgendwann sehen wir sie wieder. Ich hoffe, wir erkennen sie dann.",
+          "sets_flags": [
+            "epilogue5_seen"
+          ],
+          "choices": [
+            {
+              "text": "Wie stehe ich im Revier?",
+              "next": "standing"
+            },
+            {
+              "text": "Wir finden sie.",
+              "next": "hub"
+            }
+          ]
+        },
+        "epilogue5_bad": {
+          "text": "Price hat acht Rostbrüder eingesperrt. Und in der Neumondnacht hat die Glocke unter der Stadt geschlagen. Jeder in Ashgrove hat sie gehört.\n\nSeitdem stehen in den Fenstern Kinder, die keiner kennt. Sie winken.",
+          "sets_flags": [
+            "epilogue5_seen"
           ],
           "choices": [
             {
@@ -11713,6 +13699,16 @@
               ]
             },
             {
+              "text": "Wie bricht man eine frisch gegossene Glocke?",
+              "next": "flaw",
+              "hide_if_clues": [
+                "hettie_flaw"
+              ],
+              "requires_quests_active": [
+                "case_05"
+              ]
+            },
+            {
               "text": "Ich sehe mich um."
             }
           ]
@@ -11792,7 +13788,32 @@
               ]
             },
             {
+              "text": "Wie bricht man eine frisch gegossene Glocke?",
+              "next": "flaw",
+              "hide_if_clues": [
+                "hettie_flaw"
+              ],
+              "requires_quests_active": [
+                "case_05"
+              ]
+            },
+            {
               "text": "Bis bald."
+            }
+          ]
+        },
+        "flaw": {
+          "text": "Hettie nimmt eine silberne Stimmgabel vom Haken, feilt zweimal daran und schlägt sie an. Der Ton tut weh.",
+          "gives_clues": [
+            "hettie_flaw"
+          ],
+          "gives_items": {
+            "stimmgabel_silber": 1
+          },
+          "choices": [
+            {
+              "text": "Danke, Hettie.",
+              "next": "start"
             }
           ]
         }
@@ -11817,6 +13838,16 @@
             {
               "text": "Warum die Watte?",
               "next": "cotton"
+            },
+            {
+              "text": "Hörst du eine Glocke, die es nicht gibt?",
+              "next": "hum",
+              "hide_if_clues": [
+                "ezra_hum"
+              ],
+              "requires_quests_active": [
+                "case_05"
+              ]
             },
             {
               "text": "Nichts."
@@ -11846,6 +13877,19 @@
             }
           ],
           "mood": "erschrocken"
+        },
+        "hum": {
+          "text": "Ezra zieht beide Wattebäusche heraus.",
+          "gives_clues": [
+            "ezra_hum"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Ezra.",
+              "next": "start"
+            }
+          ],
+          "mood": "lauschen"
         }
       }
     },
@@ -11949,6 +13993,16 @@
               ]
             },
             {
+              "text": "Was kann eine Glocke zerstören?",
+              "next": "flaw",
+              "hide_if_clues": [
+                "starling_flaw"
+              ],
+              "requires_quests_active": [
+                "case_05"
+              ]
+            },
+            {
               "text": "Ich wollte nur die Sterne sehen."
             }
           ],
@@ -12007,7 +14061,29 @@
               ]
             },
             {
+              "text": "Was kann eine Glocke zerstören?",
+              "next": "flaw",
+              "hide_if_clues": [
+                "starling_flaw"
+              ],
+              "requires_quests_active": [
+                "case_05"
+              ]
+            },
+            {
               "text": "Gute Nacht."
+            }
+          ]
+        },
+        "flaw": {
+          "text": "Starling reißt die Augen auf und wirbelt eine Linse herum.",
+          "gives_clues": [
+            "starling_flaw"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Professor.",
+              "next": "start"
             }
           ]
         }
@@ -12140,6 +14216,511 @@
               "text": "Den Korken festdrücken."
             }
           ]
+        }
+      }
+    },
+    "brannock": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Ein breiter Mann mit Lederschürze und versengten Augenbrauen wischt sich Ruß von den Händen. „Hugh Brannock. Die Gießerei ist zu. Seit einer Woche. Familienangelegenheit.“",
+          "choices": [
+            {
+              "text": "Wer hat deine Öfen gemietet?",
+              "next": "rost",
+              "hide_if_clues": [
+                "brannock_lady"
+              ],
+              "requires_quests_active": [
+                "case_05"
+              ]
+            },
+            {
+              "text": "Hier steht „M. V.“ in deinem Auftragsbuch. Keine Rostbrüder.",
+              "next": "lady",
+              "requires_clues": [
+                "ledger_mv"
+              ],
+              "hide_if_clues": [
+                "brannock_lady"
+              ],
+              "requires_quests_active": [
+                "case_05"
+              ]
+            },
+            {
+              "text": "Wo hängt die Glocke jetzt?",
+              "next": "hour",
+              "requires_clues": [
+                "brannock_lady"
+              ],
+              "hide_if_clues": [
+                "brannock_hour"
+              ],
+              "requires_quests_active": [
+                "case_05"
+              ]
+            },
+            {
+              "text": "Was gießt du sonst?",
+              "next": "trade"
+            },
+            {
+              "text": "Schon gut."
+            }
+          ],
+          "text_wieder": "Brannock wischt sich Ruß von den Händen. „Du schon wieder. Die Gießerei ist immer noch zu.“"
+        },
+        "rost": {
+          "text": "Er sieht zur Seite. „Rostbrüder. Die mit den Ketten. Frag die.“ Seine Hand zittert, als er den Hammer weglegt. Er lügt, und er weiß, dass du es siehst.",
+          "choices": [
+            {
+              "text": "Ich komme wieder.",
+              "next": "start"
+            }
+          ]
+        },
+        "lady": {
+          "text": "Brannock setzt sich schwer auf einen Amboss.",
+          "gives_clues": [
+            "brannock_lady"
+          ],
+          "choices": [
+            {
+              "text": "Weiter.",
+              "next": "start"
+            }
+          ]
+        },
+        "hour": {
+          "text": "„Ich hab sie gefragt, wozu eine Glocke unter der Erde gut ist. Sie hat gelacht und gesagt: damit die Toten sie zuerst hören.“",
+          "gives_clues": [
+            "brannock_hour"
+          ],
+          "sets_flags": [
+            "kammer_known"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Meister Brannock.",
+              "next": "start"
+            }
+          ]
+        },
+        "trade": {
+          "text": "„Kirchenglocken, Schiffsglocken, Türglocken. Dreihundert Jahre Brannock am Kanal. Und jetzt singt meine Grube nachts.“",
+          "choices": [
+            {
+              "text": "Verstehe.",
+              "next": "start"
+            }
+          ],
+          "scene": "giessgrube"
+        }
+      }
+    },
+    "oda_vey": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Eine grauhaarige Frau im Trauerkleid öffnet nur einen Spalt. „Oda Vey. Wenn du Miriam suchst: Sie wohnt hier nicht mehr. Seit zwölf Jahren nicht.“",
+          "choices": [
+            {
+              "text": "Hast du deine Schwester gesehen?",
+              "next": "face",
+              "hide_if_clues": [
+                "oda_face"
+              ],
+              "requires_quests_active": [
+                "case_05"
+              ]
+            },
+            {
+              "text": "Wer war Lilian?",
+              "next": "lilian",
+              "requires_quests_active": [
+                "case_05"
+              ]
+            },
+            {
+              "text": "Entschuldige die Störung."
+            }
+          ],
+          "scene": "oda",
+          "text_wieder": "Oda Vey öffnet wieder nur einen Spalt. „Du schon wieder. Miriam wohnt hier immer noch nicht.“"
+        },
+        "face": {
+          "text": "Oda schließt die Augen.",
+          "gives_clues": [
+            "oda_face"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "lilian": {
+          "text": "„Miriams Tochter. Sieben Jahre alt, als die Kapelle brannte. Miriam hat danach nie wieder gesungen. Nur noch zugehört. Ihr Zimmer oben ist, wie es war. Ich bringe es nicht über mich.“",
+          "choices": [
+            {
+              "text": "Darf ich mich umsehen?",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "lilian_echo": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Auf der Bettkante sitzt ein kleines Mädchen, kaum mehr als ein Schimmer. Es hält eine Spieluhr, die nicht spielt.",
+          "gives_clues": [
+            "echo_lilian"
+          ],
+          "choices": [
+            {
+              "text": "Ich werde deiner Mutter sagen, dass du schlafen willst.",
+              "next": "promise"
+            },
+            {
+              "text": "Leise zurücktreten."
+            }
+          ],
+          "scene": "lilian"
+        },
+        "promise": {
+          "text": "Das Mädchen nickt und ist fort. Nur die Spieluhr dreht sich einmal, ganz von allein.",
+          "sets_flags": [
+            "lilian_promise"
+          ],
+          "choices": [
+            {
+              "text": "…"
+            }
+          ]
+        }
+      }
+    },
+    "nachtwaechter": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Ein alter Mann mit Laterne und Ratsche stampft gegen die Kälte. „Tam Pruett, Nachtwache am Kanal. Was willst du um die Zeit?“",
+          "choices": [
+            {
+              "text": "Was ist in der Gießerei passiert?",
+              "next": "night",
+              "hide_if_clues": [
+                "tam_night"
+              ],
+              "requires_quests_active": [
+                "case_05"
+              ]
+            },
+            {
+              "text": "Ruhige Nacht?",
+              "next": "calm"
+            },
+            {
+              "text": "Nichts."
+            }
+          ]
+        },
+        "night": {
+          "text": "Tam spuckt in den Kanal.",
+          "gives_clues": [
+            "tam_night"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "calm": {
+          "text": "„Ruhig ist sie nie. Aber früher waren es Diebe. Jetzt summt das Wasser.“",
+          "choices": [
+            {
+              "text": "Gute Nacht.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "waescherin": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Eine Frau mit roten Händen schlägt Laken gegen ein Waschbrett. „Martha Doyle. Wenn du Hemden hast, leg sie hin. Wenn nicht, geh mir aus dem Licht.“",
+          "choices": [
+            {
+              "text": "Fehlen dir Kundinnen?",
+              "next": "robes",
+              "hide_if_clues": [
+                "martha_robes"
+              ],
+              "requires_quests_active": [
+                "case_05"
+              ]
+            },
+            {
+              "text": "Viel zu tun?",
+              "next": "work"
+            },
+            {
+              "text": "Schon gut."
+            }
+          ],
+          "text_wieder": "Martha Doyle schlägt weiter Laken aufs Brett. „Du schon wieder. Aus dem Licht, oder du hilfst mit.“"
+        },
+        "robes": {
+          "text": "Sie hört auf zu schlagen.",
+          "gives_clues": [
+            "martha_robes"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "work": {
+          "text": "„In Ashgrove stirbt man viel. Und für Beerdigungen wäscht man Weiß.“",
+          "choices": [
+            {
+              "text": "Verstehe.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "kaminkehrer": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Ein Mann, rußschwarz vom Kopf bis zu den Stiefeln, grinst mit weißen Zähnen. „Ben Sotheby, Kamine und Glück. Ein Schilling für die Hand.“",
+          "choices": [
+            {
+              "text": "Warst du oben auf der Gießerei?",
+              "next": "slag",
+              "hide_if_clues": [
+                "ben_slag"
+              ],
+              "requires_quests_active": [
+                "case_05"
+              ]
+            },
+            {
+              "text": "Bringst du wirklich Glück?",
+              "next": "luck"
+            },
+            {
+              "text": "Heute nicht."
+            }
+          ],
+          "text_wieder": "Ben Sotheby grinst mit weißen Zähnen. „Du schon wieder! Noch ein bisschen Glück gefällig?“"
+        },
+        "slag": {
+          "text": "Er zieht ein Stück grünliches Metall aus der Tasche und schnippt dagegen. Es klingt viel zu lange.",
+          "gives_clues": [
+            "ben_slag"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "luck": {
+          "text": "„Mir hat's noch keins gebracht. Aber dir vielleicht.“",
+          "choices": [
+            {
+              "text": "Danke, Ben.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "kind_streuner": {
+      "start": [
+        {
+          "node": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Ein Mädchen in einer viel zu großen Jacke beobachtet dich von einer Kiste aus. „Nan Kettle. Für einen Penny weiß ich alles.“",
+          "choices": [
+            {
+              "text": "Ein Penny für die Schleierfrau.",
+              "next": "face",
+              "hide_if_clues": [
+                "nan_face"
+              ],
+              "requires_quests_active": [
+                "case_05"
+              ]
+            },
+            {
+              "text": "Wo wohnst du?",
+              "next": "home"
+            },
+            {
+              "text": "Lauf nach Hause."
+            }
+          ]
+        },
+        "face": {
+          "text": "Sie beißt auf die Münze und senkt die Stimme.",
+          "gives_clues": [
+            "nan_face"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Nan.",
+              "next": "start"
+            }
+          ]
+        },
+        "home": {
+          "text": "„Hier. Und da. Und unter dem Fischstand, wenn's regnet.“",
+          "choices": [
+            {
+              "text": "Pass auf dich auf.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "kuenstler": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Ein hagerer Maler mit farbigen Fingern steht vor einer Staffelei im Nebel. „Emil Szabo. Bitte nicht ins Bild treten.“",
+          "choices": [
+            {
+              "text": "Was malst du da?",
+              "next": "fog",
+              "hide_if_clues": [
+                "emil_fog"
+              ],
+              "requires_quests_active": [
+                "case_05"
+              ]
+            },
+            {
+              "text": "Verkaufst du Bilder?",
+              "next": "sell"
+            },
+            {
+              "text": "Entschuldigung."
+            }
+          ]
+        },
+        "fog": {
+          "text": "„Den Nebel. Und was darin geht.“",
+          "gives_clues": [
+            "emil_fog"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "sell": {
+          "text": "„Manchmal. Meist bezahle ich damit die Farben, mit denen ich die nächsten male.“",
+          "choices": [
+            {
+              "text": "Viel Glück.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "glocke5": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Die Glocke hängt in der Mitte der Kammer, schwarz und warm. In ihrem Metall bewegen sich Gesichter, sieben, und ihre Münder sind offen. Miriam Vey liegt am Boden und lacht leise. „Schlag sie, Ermittler. Dann hörst du meine Tochter.“",
+          "choices": [
+            {
+              "text": "Die Stimmgabel anschlagen und an den Rand halten.",
+              "next": "perfect",
+              "requires_certain": [
+                "break_bell"
+              ],
+              "requires_items": [
+                "stimmgabel_silber"
+              ]
+            },
+            {
+              "text": "„Lilian will schlafen. Sie hat es mir selbst gesagt.“",
+              "next": "lilian",
+              "requires_conclusions": [
+                "for_lilian"
+              ],
+              "requires_flags": [
+                "lilian_promise"
+              ],
+              "hide_if_flags": [
+                "lilian_told"
+              ]
+            },
+            {
+              "text": "Die Glocke vom Balken schlagen.",
+              "next": "smash"
+            },
+            {
+              "text": "Noch nicht."
+            }
+          ]
+        },
+        "lilian": {
+          "text": "Miriam hört auf zu lachen. Lange sagt sie nichts. Dann, sehr leise: „Sie hat immer zu früh geschlafen.“ Sie wehrt sich nicht mehr.",
+          "sets_flags": [
+            "lilian_told"
+          ],
+          "honor": 2,
+          "honor_reason": "Miriam Vey die Wahrheit gesagt",
+          "choices": [
+            {
+              "text": "…",
+              "next": "start"
+            }
+          ]
+        },
+        "perfect": {
+          "text": "Der silberne Ton ist um ein Haar zu hoch.",
+          "ending": "c5_perfect",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ],
+          "scene": "stimmen_frei"
+        },
+        "smash": {
+          "text": "Du stemmst dich gegen den Balken.",
+          "ending": "c5_good",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ],
+          "scene": "glocke_sinkt"
         }
       }
     }

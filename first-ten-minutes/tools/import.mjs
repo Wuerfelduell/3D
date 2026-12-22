@@ -9,7 +9,7 @@ const root=path.resolve(process.argv[2]||'../../nebelakten');
 process.chdir(fileURLToPath(new URL('..',import.meta.url)));
 const load=p=>fs.readFileSync(path.join(root,p),'utf8').replace(/^\uFEFF/,'');
 const read=p=>JSON.parse(load('src/data/'+p+'.json'));
-const pick=(all,names)=>Object.fromEntries(names.split(' ').map(k=>{
+const pick=(all,names)=>Object.fromEntries(names.split(' ').filter(Boolean).map(k=>{
   if(!all[k])throw Error('Missing opening record '+k);
   return [k,structuredClone(all[k])];
 }));
@@ -93,7 +93,8 @@ const items=pick(read('items'),('spazierstock verband tonikum bannsalz glocke '+
 const maps={};
 const spots={revier:'exit rules medkit cot archive_a archive_b cell_sigil boots roster holt_desk locker',ashgrove:'exit lamp_bridge seal pole scratches bottle prints coat coins hound',
  ebba:'exit grave shovel jacket hymn draft book medallion crypt_door bell',crypt:'stairs box warden',
- docks:'exit door7 coldspot crane_note',warehouse:'out zealots hymns',...Object.assign({},...later.map(x=>x.spots))};
+ docks:'exit door7 coldspot crane_note',warehouse:'out zealots hymns'};
+for(const x of later)for(const [id,keys] of Object.entries(x.spots))spots[id]=spots[id]?spots[id]+' '+keys:keys;
 // Who appears under another name because they say something else there, and as which figure.
 const aside={kit_ebba:'kit',barnaby_free:'barnaby',hester_awake:'hester_bed',price_docks:'price_lamp',rook_final:'rook_bare',vey:'miriam',...Object.assign({},...later.map(x=>x.aside))};
 for(const [id,keys] of Object.entries(spots)){

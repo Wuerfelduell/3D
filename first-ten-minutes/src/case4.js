@@ -102,10 +102,10 @@ export const arrivalNotes4=[
 ];
 // Pictures of the endings that need another place: ending id -> {at: [map, x, z, yaw], back: [map, [x, z, yaw]], keep, show(stage)}.
 export const scenes4={
- c4_perfect:{at:['uhrturm',15,12.4,Math.PI],show:g=>g.release(true)},
- c4_good:{at:['uhrturm',15,12.4,Math.PI],show:g=>g.release(false)},
- c4_early:{at:['theater',14,11.6,1.2],show:g=>g.taken('souffleur')},
- c4_mask:{at:['theater',9.6,8.4,-1.9],show:g=>g.taken('maskenmacher')}
+ c4_perfect:{at:['uhrturm',15,12.4,Math.PI],show:stage=>stage.release(true)},
+ c4_good:{at:['uhrturm',15,12.4,Math.PI],show:stage=>stage.release(false)},
+ c4_early:{at:['theater',14,11.6,1.2],show:stage=>stage.taken('souffleur')},
+ c4_mask:{at:['theater',9.6,8.4,-1.9],show:stage=>stage.taken('maskenmacher')}
 };
 // What happens at a line of a talk: 'person/node' -> function(game).
 export const talks4={
