@@ -6,8 +6,8 @@ const silk=cloth(0xd9ceb2),cord=cloth(0xc39561),cordDark=cloth(0x7b5036),ink=clo
 // cut: which pattern the tailor uses. Everything else is colour and build.
 export const sets={
  player:{cut:'great',coat:0x4c3524,accent:0x3b281b,pants:0x25262e,hair:0x2a1c15,skin:0xd2a37f,hat:0x4f4e36,scarf:0x6a3a28,stature:1,cap:true,armed:true},
- holt:{cut:'vest',coat:0x27323f,accent:0x374554,pants:0x23252e,hair:0xb4bfc6,skin:0xdba682,scarf:0x15161c,sleeve:0xc3ae8a,stature:1.05,bulk:1.13,belly:.03,old:true,armed:true},
- marlowe:{cut:'jacket',coat:0x3a2c2c,accent:0x4b3833,pants:0x2b2427,vest:0x4d3027,hair:0xa3b0ba,skin:0xe2b38c,scarf:0xd8d8d2,stature:.963,lady:true,uniform:true},
+ holt:{cut:'vest',coat:0x27323f,accent:0x374554,pants:0x23252e,hair:0x8f9ca3,skin:0xdba682,scarf:0x15161c,sleeve:0xc3ae8a,stature:1.05,bulk:1.13,belly:.03,old:true,armed:true},
+ marlowe:{cut:'jacket',coat:0x3a2c2c,accent:0x4b3833,pants:0x2b2427,vest:0x4d3027,hair:0x85929c,skin:0xe2b38c,scarf:0xd8d8d2,stature:.963,lady:true,uniform:true},
  greta:{cut:'dress',coat:0x5a3a30,accent:0x6e4736,pants:0x3c2a29,hair:0x5a3520,skin:0xdca680,hat:0xa98d62,scarf:0xd9ceb2,stature:.91,lady:true},
  rook:{cut:'tunic',coat:0x25303f,accent:0x333f52,pants:0x20242f,hair:0xa47c4d,skin:0xe3b088,hat:0x212a39,scarf:0x232938,stature:.976,uniform:true,helmet:true},
  pimm:{cut:'jacket',coat:0x4d4038,accent:0x65503f,pants:0x383030,vest:0x5a4630,hair:0x8c5228,skin:0xe0b28a,scarf:0x7a3d26,stature:.9,lady:true},
@@ -70,12 +70,10 @@ function torso(c,p,b,g){
  },p.outer);
  // Shirt and waistcoat are laid into the opening.
  if(open){
-  const panel=(low,top,k,o,t)=>c.grid(9,10,(j,i,u)=>{const y=mix(low,1.497,j/9),q=g.at((2*u-1)*k(y),y,o+.0012*sin(y*90+u*5));q.push(1-.22*(2*u-1)**4);return q},t,false,false);
+  const panel=(low,top,k,o,t)=>c.grid(9,10,(j,i,u)=>{const y=mix(low,1.5085,j/9),q=g.at((2*u-1)*k(y),y,o+.0012*sin(y*90+u*5));q.push(1-.22*(2*u-1)**4);return q},t,false,false);
   panel(open-.015,1.5,y=>edge(y)+.03,.0026,p.vest?vest:silk);
   if(p.vest){const e=y=>.02+.5*ramp(1.27,1.49,y)**.8;panel(1.275,1.5,e,.0062,silk);for(const s of [-1,1])c.pipe(Array.from({length:8},(_,i)=>{const y=mix(1.275,1.49,i/7);return g.at(s*e(y),y,.006)}),.0032,shade(vest,.8),5,false)}
  }
- // Bound armholes on a waistcoat.
- if(p.sleeve)for(const s of [-1,1])c.pipe(Array.from({length:15},(_,i)=>{const e=i/14*tau;return [s*(.158*1+.022*(1-cos(e))*.5+.012),1.4+.094*cos(e),.108*sin(e)*(sin(e)>0?1.03:1)+.0]}),.005,shade(p.outer,.7),5,false);
  // Neck: tendons, collar pit, and a dark shade under the jaw.
  c.weld=false;
  const neck=p.lady||p.kid?.86:p.belly?1.16:p.old?.95:1;
@@ -97,7 +95,7 @@ function torso(c,p,b,g){
  }
  // Shirt collar with two points.
  if(['vest','jacket'].includes(p.cut)&&p.id!=='marlowe')for(const s of [-1,1])c.grid(3,12,(j,i,u)=>{
-  const a=s*(.1+u*(PI-.1)),r=[.0,.004,.009,.0185][j],k=ramp(.75,0,abs(a)),h=[1.51,1.546,1.548,mix(1.52,1.487,k)][j],w=neck;
+  const a=s*(.045+u*(PI-.045)),r=[.0,.004,.009,.0185][j],k=ramp(.75,0,abs(a)),h=[1.51,1.546,1.548,mix(1.52,1.487,k)][j],w=neck;
   return [(.058*w+r)*sin(a)+(j===3?s*.013*k:0),h-.012*max(0,cos(a)),(.057*w+r)*cos(a)-.004+(j===3?.004*k:0),[.6,.85,1.05,.95][j]]},silk,false,s>0);
 }
 
@@ -120,7 +118,7 @@ function neckwear(c,p,b,g){
   for(const s of [-1,1])strip(c,[vec(0,1.476,z),vec(s*.018,1.446,z+.004),vec(s*.03,1.405,z+.008)],.016,shade(tie,.9),t=>.5+.7*t-1.1*max(0,t-.8));
  }else if(['vest','jacket'].includes(p.cut)){
   strap(c,g,[[0,1.487,.011],[0,1.44,.017],[0,1.36,.022],[0,1.24,.024]],tie,.009,.003,10);
-  const q=g.at(0,1.496,.013);c.body([[1.481,.0105,.009],[1.491,.0145,.0115],[1.506,.017,.011],[1.51,.011,.008]].map(([y,r,d])=>[y,r,d,q[2],0]),shade(tie,1.12),10);
+  const q=g.at(0,1.496,.013);c.body([[1.481,.0105,.009],[1.492,.0145,.0115],[1.514,.018,.013],[1.52,.012,.009]].map(([y,r,d])=>[y,r,d,q[2],0]),shade(tie,1.12),10);
  }
 }
 // A free-hanging flat piece of cloth.
@@ -182,7 +180,7 @@ function trousers(c,p,b){
 function sleeve(c,p,b,l){
  const s=l.s,x=s*.232,t=p.sleeve?cloth(p.sleeve):p.outer,roll=p.id==='holt';
  const w=p.cut==='great'?1.1:p.cut==='loose'?1.17:p.sleeve?(p.belly?1.12:1.08):p.lady?.8:p.belly?1.08:.98;
- const rows=[[1.489,.012,.016],[1.485,.032,.04],[1.474,.048,.057],[1.452,.06,.07],[1.415,.0665,.0775],[1.365,.068,.0775],[1.31,.0655,.0725],[1.25,.064,.069],[1.2,.0615,.066],[1.165,.0605,.064],[1.13,.06,.063],[1.095,.059,.062],[1.05,.0575,.061],[1,.0555,.058],[.95,.053,.055],[.915,.0525,.054],[.89,.0535,.055],[.884,.045,.046]];
+ const rows=[[1.49,.001,.001],[1.486,.03,.038],[1.474,.048,.057],[1.452,.06,.07],[1.415,.0665,.0775],[1.365,.068,.0775],[1.31,.0655,.0725],[1.25,.064,.069],[1.2,.0615,.066],[1.165,.0605,.064],[1.13,.06,.063],[1.095,.059,.062],[1.05,.0575,.061],[1,.0555,.058],[.95,.053,.055],[.915,.0525,.054],[.89,.0535,.055],[.884,.045,.046]];
  c.bind(l.arm);const last=roll?13:rows.length-1;
  c.grid(last,16,(j,i,u)=>{
   const [y,rx,rz]=rows[j],a=u*tau,near=exp(-(((y-1.145)/.075)**2)),cuff=exp(-(((y-.95)/.045)**2)),top=exp(-(((y-1.4)/.05)**2));
@@ -242,7 +240,7 @@ function belt(c,p,b,g){
 function epaulettes(c,p,b,plain){
  c.bind(b.chest);
  for(const s of [-1,1]){
-  const at=(u,v)=>{const x=mix(.088,.206,u),y=mix(1.527,1.4985,u**1.25)+.004-.012*abs(v);return [s*x,y,v*.027+.004]};
+  const at=(u,v)=>{const x=mix(.088,.206,u),y=mix(1.522,1.483,u**1.5)+.004-.01*abs(v);return [s*x,y,v*.027+.004]};
   c.grid(5,4,(j,i)=>at(j/5,i/2-1),plain,false,s>0);
   c.pipe([[0,-1],[.5,-1],[1,-1],[1.06,0],[1,1],[.5,1],[0,1]].map(([u,v])=>at(u,v)),.0028,gilt,5,true);
   const q=at(.12,0);c.ball(q[0],q[1]+.003,q[2],.0075,.004,.0075,gilt,8,5);

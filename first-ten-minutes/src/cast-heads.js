@@ -117,28 +117,28 @@ function head(c,p,b,f,g){
 }
 
 function eyes(c,p,b,f,g){
- const white=shade(0xd9d2c6,.9,.28),dark=shade(0x17100f,1,.3),lash=shade(p.lady?0x1d1313:p.hair,p.lady?1:.35),lid=shade(p.skin,.8,.62,0,4);
- const iris=shade(f.iris,1.25,.22),R=.0142,hw=.0128*f.eye;
+ const white=shade(0xd2c8ba,.72,.3),dark=shade(0x17100f,1,.3),lash=shade(0x1c1210,1),lid=shade(p.skin,.8,.62,0,4);
+ const iris=shade(f.iris,.72,.22),R=.0142,hw=.0128*f.eye;
  for(const s of [-1,1]){
   const X=EYE[0]*f.w*s,Y=EYE[1],cz=g.front(X,Y)-R+.0036;
   const on=(dx,dy,r=R)=>[X+dx,Y+dy,cz+sqrt(max(0,r*r-dx*dx*.62-dy*dy))-.0008*max(0,dx*s/hw)];
   const up=t=>.0068*f.eye*f.open*(1-abs(t)**2.2)+.0011*t,down=t=>-.0044*f.eye*(.55+.45*f.open)*(1-t*t)+.0011*t;
   c.bind(b.eyes);
-  c.grid(4,10,(j,i,u)=>{const t=(2*u-1);return [...on(t*hw,mix(down(t*s),up(t*s),j/4)),j===4?.52:j===3?.86:abs(t)>.9?.75:1]},white,false);
+  c.grid(4,10,(j,i,u)=>{const t=(2*u-1);return [...on(t*hw,mix(down(t*s),up(t*s),j/4)),j===4?.3:j===3?.72:abs(t)>.9?.75:1]},white,false);
   const r=.0061*(.6+.4*f.eye),rings=[0,.4,.42,.8,1.04],ox=-.0006*s;
   c.grid(4,16,(j,i,u)=>{
    const dx=ox+r*rings[j]*sin(tau*u),t=dx/hw*s;
-   const dy=clamp(.0006+r*rings[j]*cos(tau*u),down(t)+.0002,up(t)-.0002);return [...on(dx,dy,R+.0006),cos(tau*u)<0?1.35:.72];
-  },j=>j<2?dark:j===4?shade(f.iris,.34,.3):iris,true,false);
+   const dy=clamp(.0006+r*rings[j]*cos(tau*u),down(t)+.0002,up(t)-.0002);return [...on(dx,dy,R+.0006),cos(tau*u)<0?1.4:.5];
+  },j=>j<2?dark:j===4?shade(f.iris,.16,.3):iris,true,false);
   c.ball(X-.0021,Y+.0026,cz+R+.0002,.0014,.0014,.0008,bulb(0xfff2dc,.75),6,4);
-  c.pipe(Array.from({length:10},(_,i)=>{const t=(i/9*2-1)*1.04;return [...on(t*hw,up(clamp(t*s,-1,1)),R+.0007),.0007+.0007*(1-t*t)+(p.lady?.0004:0)]}),.001,lash,5,false);
+  c.pipe(Array.from({length:10},(_,i)=>{const t=(i/9*2-1)*1.04;return [...on(t*hw,up(clamp(t*s,-1,1)),R+.0007),.0009+.0009*(1-t*t)+(p.lady?.0005:0)]}),.001,lash,5,false);
   if(p.lady)c.pipe([[...on(s*hw*.97,up(.97),R+.0007),.0011],[...on(s*hw*1.13,up(.9)+.0011,R-.0006),.0002]],.001,lash,4);
   c.bind(b.head);
   // Upper lid with its crease, lower lid rim.
   c.grid(3,10,(j,i,u)=>{const t=2*u-1;const e=on(t*hw*1.05,up(clamp(t*s,-1,1))+[.0002,.0022,.0044,.0062][j]*(1-.35*t*t),R+[.0009,.0013,.0006,-.0018][j]);return [...e,[.86,1,.92,.66][j]]},lid,false);
   c.pipe(Array.from({length:9},(_,i)=>{const t=(i/8*2-1);return [...on(t*hw,down(t*s)-.0006,R+.0001),.0011]}),.0011,shade(lid,.92),5,false);
   // Brow: short strokes that follow the bone.
-  const hair=shade(p.hair,p.old?.62:.5,.8,0,5),path=[[.0105,-.0012],[.02,.0012],[.032,.0036],[.043,.0034],[.0525,-.0006]].map(([x,y],i)=>{
+  const hair=shade(p.hair,p.warden||p.id==='marlowe'?.42:p.old?.5:.45,.8,0,5),path=[[.0105,-.0012],[.02,.0012],[.032,.0036],[.043,.0034],[.0525,-.0006]].map(([x,y],i)=>{
    const yy=1.6985+y+f.slope*(i-1.6)*.8+(s>0?.0006:0),xx=x*f.w*s;return vec(xx,yy,g.front(xx,yy)+.0011)});
   strand(c,path,.0036*f.thick,.0016*(.6+.4*f.thick),hair,7,(q)=>vec(q.x*.6,.0,1),t=>.55+.6*sin(PI*(t*.75+.15))-.35*t);
   if(f.lines>.5)for(const k of [0,1])c.pipe([[s*.0475*f.w,1.6805-k*.004,g.front(s*.0475*f.w,1.6805)],[s*.056*f.w,1.6812-k*.0075,g.front(s*.056*f.w,1.68)]],.0007,shade(lid,.62),4,false);
@@ -167,11 +167,11 @@ function hair(c,p,b,f,g){
  const under=p.cap||p.helmet||p.id==='greta',bald=p.id==='halloway';
  // Hairline: brow, temple, sideburn, behind the ear, nape.
  const line=a=>{const k=abs(a);
-  if(bald)return k<.95?1.795:k<1.25?mix(1.795,1.7,ramp(.95,1.25,k)):k<1.6?1.69:mix(1.69,1.622,ramp(1.75,2.2,k));
+  if(bald)return k<.7?1.795:k<1.3?mix(1.795,1.69,ramp(.7,1.3,k)):k<1.6?1.69:mix(1.69,1.622,ramp(1.75,2.2,k));
   return k<.75?1.742:k<1.12?mix(1.742,1.705,ramp(.75,1.12,k)):k<1.5?mix(1.705,p.lady?1.69:1.668,ramp(1.12,1.4,k)):k<1.78?1.7:mix(1.7,1.612,ramp(1.78,2.3,k))};
  if(!bald||true)c.grid(7,30,(j,i,u)=>{const a=u*tau-PI,y=mix(line(a),under?1.77:1.8079,j/7);return [...g.at(a,y,j?.0048:.0004),j?1:.8]},deep,true,false,(j,i)=>[i*.13,j*.05]);
  const lock=(pts,w=.011,t=1,thick=.005,seg=6)=>strand(c,pts.map(([a,y,o])=>vec(...g.at(a,y,o))),w,thick,shade(base,t),seg);
- const tint=()=>.84+.34*rnd();
+ const tint=()=>.78+.42*rnd();
  // Short back and sides, combed down.
  const crop=(rows,len,w,o=.007,from=1.2)=>{for(let r=0;r<rows;r++){const n=11;for(let i=0;i<n;i++){
   const a=mix(from,tau-from,(i+.5*(r%2))/(n-.5)),k=a>PI?a-tau:a,y=1.735-r*.034+.006*rnd(),e=max(line(k)-.004,y-len*(.8+.5*rnd()));

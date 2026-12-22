@@ -119,8 +119,8 @@ function rig(c,p,b,mesh){
    const tuck=action==='roll'?ramp(0,.17,F)*(1-ramp(.77,1,F)):0;
    const low=p.id==='barnaby'?.06:0;
    const height=.942+bounce-.03*walkMix-.027*run-.069*stance-.205*dodge-.052*hurtW-.109*examining-.41*knock-.4*tuck-low;
-   b.waist.position.set(.007*sway+.022*step+.117*dodge*side,height,.011+.022*walkMix+.09*lunge-.222*knock);
-   b.waist.rotation.set(.008+.055*run-.15*hurtW-.165*knock,.113*step+.19*stance+.33*twist,-.024*step+.068*side*dodge,'YXZ');
+   b.waist.position.set((p.armed?.007:.019)*sway*(1-walkMix)+.022*step+.117*dodge*side,height,.011+.022*walkMix+.09*lunge-.222*knock);
+   b.waist.rotation.set(.008+.055*run-.15*hurtW-.165*knock,.113*step+.19*stance+.33*twist,-.024*step+.068*side*dodge+(p.armed?0:.026*sway*(1-walkMix)),'YXZ');
    wq.copy(b.waist.quaternion);
    b.chest.rotation.set(.013+.012*breath+.121*run+.21*examining+.19*attackLean+.33*dodge-.272*hurtW-.219*knock+1.02*tuck+low*1.6+.03*speech*sin(t*3.47),
      -.235*step+.021*sway+.17*look-.386*stance+.87*twist+.34*parry-.37*dodge*side+.141*knock,
@@ -221,7 +221,15 @@ function rig(c,p,b,mesh){
        else if(news)spin(armQ,-.26,.19,.54);
        else spin(armQ,carrying?.043:-gesture-.588*stance,carrying?.171:-s*.218,-s*.104+.039*armPhase);
      }
-     limbs(cq,l.arm,l.elbow,l.hand,dest,f.set(s*.289,-.73,-1),armQ);
+     // Everyone rests in their own way: Price with his thumbs in the belt,
+     // Halloway wringing his hands, Kit with one fist in the coat.
+     if(!vMove&&!p.armed){
+       const rub=.012*sin(t*2.6+s),raise=speech*max(0,sin(t*1.35+(s>0?1.2:0)));
+       if(p.id==='price'){dest.set(s*(.212+.05*raise),1.0+.17*raise,.158+.12*raise);spin(armQ,-1.0-.4*raise,-s*.95,s*.35)}
+       else if(p.id==='halloway'){dest.set(s*(.036+.1*raise),1.075+.05*(s<0?1:0)+rub+.06*raise,.262+.5*rub+(s<0?.02:0)+.05*raise);spin(armQ,-1.25,-s*.75,-s*.35)}
+       else if(p.id==='kit'&&s<0){dest.set(-.19,.93,.09);spin(armQ,-.45,.5,.1)}
+     }
+     limbs(cq,l.arm,l.elbow,l.hand,dest,f.set(s*(p.id==='price'?.95:.289),-.73,p.id==='price'?-.45:-1),armQ);
      if(activeHand){
         b.cane.rotation.set(0,0,0);
      }else if(p.hero){
