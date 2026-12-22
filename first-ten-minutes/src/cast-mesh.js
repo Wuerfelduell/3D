@@ -62,7 +62,11 @@ function costume(){
       float broad=kind<.5?.5:texture2D(castFibre,vWeave*.137).r;
       float wear=kind<.5?0.:kind<1.5?(texel.r-.54)*.59:kind<2.5?(texel.g-.5)*.49:kind<3.5?(texel.b-.52)*.91:kind<4.5?(texel.r-.54)*.13:(texel.b-.5)*.8;
       diffuseColor.rgb*=1.+wear+(kind<.5||kind>3.5?0.:(broad-.52)*.55);
-      totalEmissiveRadiance+=diffuseColor.rgb*max(0.,vTrim.w);
+      #ifdef CAST_GLOW
+       totalEmissiveRadiance+=diffuseColor.rgb*(vTrim.w<0.?-vTrim.w*castGlow:vTrim.w);
+      #else
+       totalEmissiveRadiance+=diffuseColor.rgb*max(0.,vTrim.w);
+      #endif
     `)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vTrim.x-.21*wear,.17,.98);')
     .replace('#include <metalnessmap_fragment>','float metalnessFactor=vTrim.y;')
@@ -95,6 +99,13 @@ function spectre(){
    #include <color_fragment>`)
    .replace('#include <opaque_fragment>','outgoingLight+=vec3(.05,.42,.4)*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.2)*(.35+.65*spectreFade);\n #include <opaque_fragment>');
  };
+ return m;
+}
+
+// The same cloth, with parts that light up on demand: their emission is negative.
+function kindled(){
+ const cloth=costume(),m=cloth.clone(),glow={value:0};m.name='Kettlegate · kindled';m.userData.glow=glow;m.defines={...m.defines,CAST_GLOW:1};
+ m.onBeforeCompile=shader=>{cloth.onBeforeCompile(shader);shader.uniforms.castGlow=glow;shader.fragmentShader='uniform float castGlow;\n'+shader.fragmentShader};
  return m;
 }
 
@@ -232,14 +243,14 @@ export class Cutter{
    }
    for(const {list,n} of seen.values())if(list.length>1){const l=Math.hypot(...n)||1;for(const i of list)normal.setXYZ(i,n[0]/l,n[1]/l,n[2]/l)}
  }
- finish(ghost=false){
+ finish(ghost=false,lit=false){
    const geo=new T.BufferGeometry();
    for(const [k,a,n] of [['position',this.pos,3],['color',this.colors,3],['uv',this.uv,2],['tailoring',this.trim,4],['skinWeight',this.weights,4]]){
      geo.setAttribute(k,new T.Float32BufferAttribute(a,n));
    }
    geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(this.skin,4));
    geo.setIndex(this.indices);geo.computeVertexNormals();this.join(geo.attributes.normal);
-   const mesh=new T.SkinnedMesh(geo,ghost?spectre():costume());
+   const mesh=new T.SkinnedMesh(geo,ghost?spectre():lit?kindled():costume());
    const skeleton=new T.Skeleton(this.bones);
    mesh.add(this.bones[0]);mesh.bind(skeleton);
    // Conservative volume for lunges, staff tips and coat tails.

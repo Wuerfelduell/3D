@@ -32,7 +32,7 @@ function draw(poses,mode='full'){
  const spacing=mode==='head'?.4:mode==='torso'?.915:1.174;
  camera.position.set(0,focus+(mode==='full'?.28:.06),dist);camera.lookAt(0,focus,0);
  poses.forEach(([id,angle,action,progress,extra],i)=>{
-    const actor=actors[id+i]??=createActor(id);actor.cap?.(['idle',undefined].includes(action)?0:1);
+    const actor=actors[id+i]??=createActor(id);actor.cap?.(['idle',undefined].includes(action)?0:1);actor.glow?.(extra?.glow||0);
     const {root}=actor;
     const s=root.children[0].scale.y;const gap=id==='hound'||poses.some(p=>p[0]==='hound')?2:1;
     if(actor.lantern&&!actor.lantern.children.length)actor.lantern.add(new T.PointLight(0xff8a30,.113,1.3));
@@ -86,6 +86,16 @@ try{
    choir2:[[['zealot_a',.6,'delay',.3],['zealot_a',.6,'delay',.58],['zealot_b',.5,'ready',0],['zealot_b',.5,'down',1],['zealot_a',.5,'idle',0,{pose:'kneel'}]]],
    watch1:[[['rook_bare',.6,'attack',.33],['rook_bare',.6,'attack',.58],['rook_bare',.6,'feint',.2],['rook_bare',.6,'feint',.41],['rook_bare',.6,'feint',.58]]],
    watch2:[[['rook_bare',.6,'guard',1],['rook_bare',.6,'open',.4],['rook_bare',.6,'down',1],['rook_bare',.6,'idle',0,{pose:'sit'}],['zealot_b',.3,'idle',0,{pose:'sing'}]]],
+   north1:[[['souffleur',.3],['diva',.35],['maskenmacher',-.1],['uhrmacherin',-.2]]],
+   north2:[[['turmwaechter',.3],['gaswerker',.1],['astronom',-.25]]],
+   north3:[[['souffleur',2.8],['diva',2.9],['maskenmacher',3.5],['uhrmacherin',2.6]]],
+   north4:[[['turmwaechter',2.8],['gaswerker',3.5],['astronom',2.6]]],
+   northheads1:[[['souffleur',.35],['diva',-.3],['maskenmacher',.3]],'head'],
+   northheads2:[[['uhrmacherin',.35],['turmwaechter',-.35],['gaswerker',-.35]],'head'],
+   northheads3:[[['astronom',.3],['astronom',2.4],['diva',2.4]],'head'],
+   felix1:[[['souffleur',1.3,'ready',0,{glow:1}],['souffleur',1.3,'aria',.49,{glow:1}],['souffleur',1.3,'aria',.58,{glow:1}],['souffleur',1.3,'aria',.49,{variant:1,glow:1}],['souffleur',1.3,'aria',.58,{variant:1,glow:1}]]],
+   felix2:[[['souffleur',.4,'choir',.45,{glow:1}],['souffleur',.4,'choir',.58,{glow:1}],['souffleur',.4,'choir',.34,{variant:1,glow:1}],['souffleur',.8,'high',.42,{glow:1}],['souffleur',.8,'high',.6,{glow:1}]]],
+   felix3:[[['souffleur',1.3,'whisper',.45,{glow:1}],['souffleur',1.3,'whisper',.58,{glow:1}],['souffleur',.4,'open',.5,{glow:1}],['souffleur',.4,'hurt',.18,{glow:1}],['souffleur',.4,'down',1,{glow:.3}]]],
    end:[[['player',.53,'dodge',.47],['player',.16,'down',1],['holt',-.54,'down',1]]]
  };
  for(const [name,params] of Object.entries(shots)){

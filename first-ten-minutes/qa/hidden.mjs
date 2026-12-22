@@ -32,7 +32,8 @@ function painted(actor,number){
 const far=[[.25,4,.9],[1.7,3.7,.9],[-.6,3.6,.9]],near=[[-.3,1.05,1.6],[.1,.9,1.62],[.62,1,1.58],[.2,1.7,1.25]];
 // What the people of case 3 do besides: their blows and the poses they keep.
 const blow=[.2,.35,.58,.75],swings=a=>[0,1,2].map(variant=>[a,blow,{variant,cap:1}]),choir=[...swings('attack'),...swings('chorus'),['delay',[.2,.45,.58,.75]],['ready',[0]],['hurt',[.18]],['down',[.5,1]],['idle',[0],{pose:'sing'}],['idle',[0],{pose:'kneel'}]];
-const moves={zealot_a:choir,zealot_b:choir,rook_bare:[...swings('attack'),['feint',[.2,.4,.58,.75],{cap:1}],['guard',[.5,1],{cap:1}],['open',[.3,.7],{cap:1}],['ready',[0],{cap:1}],['hurt',[.18],{cap:1}],['down',[.5,1],{cap:1}],['idle',[0],{pose:'sit',cap:1}],['idle',[0],{pose:'sit'}]]};
+const lit={glow:1},felix=[...[0,1].map(variant=>['aria',blow,{...lit,variant}]),...[0,1].map(variant=>['choir',blow,{...lit,variant}]),['high',[.13,.4,.58,.75],lit],['whisper',blow,lit],['open',[.5],lit],['down',[.35,.7,1],lit],['ready',[0],lit],['hurt',[.18],lit]];
+const moves={souffleur:felix,zealot_a:choir,zealot_b:choir,rook_bare:[...swings('attack'),['feint',[.2,.4,.58,.75],{cap:1}],['guard',[.5,1],{cap:1}],['open',[.3,.7],{cap:1}],['ready',[0],{cap:1}],['hurt',[.18],{cap:1}],['down',[.5,1],{cap:1}],['idle',[0],{pose:'sit',cap:1}],['idle',[0],{pose:'sit'}]]};
 function views(id){
  const fights=id==='player'||id==='holt',list=[];
  const add=(action,progress,time,extra,cams)=>list.push([{action,progress,time,...extra},cams]);
@@ -48,7 +49,7 @@ function views(id){
  return list;
 }
 function pose(actor,state){
- actor.cap?.(state.cap||0);
+ actor.cap?.(state.cap||0);actor.glow?.(state.glow||0);actor.mask?.(state.mask??1);
  if(!state.play)return actor.update(0,state);
  actor.update(0,{action:'idle',time:0});for(let t=0;t<state.play;t+=.05)actor.update(.05,{...state,time:t});
 }
