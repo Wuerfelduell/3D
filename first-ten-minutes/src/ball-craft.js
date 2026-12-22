@@ -30,7 +30,7 @@ export function tracery(g,x,{w,sill,spring},c=0x7f8a86){
  g.box(x,sill-.04,-.12,2*w+.3,.12,.6,c,.1);
 }
 // The city at night, standing north of the house: sky, moon, rows of roofs with lit windows.
-export function nightCity(g,x0,x1,z,moon){
+export function nightCity(g,x0,x1,z,moon,dome=21.9){
  g.sheet(20,10,(u,v)=>[x0+(x1-x0)*u,-3+20*v,z],(u,v)=>{const h=-3+20*v,c=.5+.5*sin(u*15+2*sin(v*9+u*6))*sin(v*13+u*7);return tint(0x31547a,.55+.35*c).lerp(tint(0x7a93a0,.95),max(0,1-h/8)*.62)},1.2);
  g.at(moon[0],moon[1],z+.05,0,()=>{for(const [r,c,o] of [[1.75,0x54748f,0],[1.25,0x7292a6,.01]])g.sheet(26,1,(u,v)=>[r*v*cos(u*TAU)||1e-4*cos(u*TAU),r*v*sin(u*TAU)||1e-4*sin(u*TAU),o],c,1.15,{flip:true});g.sheet(26,1,(u,v)=>[(.01+.8*v)*cos(u*TAU),(.01+.8*v)*sin(u*TAU),.02],0xf2ecd2,1.9,{flip:true})});
  for(const [d,c,top,lit] of [[.7,0x2f4960,5.2,.1],[1.7,0x1f3247,4.0,.2],[2.9,0x131f2f,2.7,.34]]){let x=x0;const Z=z+d;while(x<x1){const w=1.1+g.r()*1.9,h=top*(.55+.6*g.r()),k=tint(c,.85+.3*g.r()),X=x+w/2;
@@ -38,7 +38,7 @@ export function nightCity(g,x0,x1,z,moon){
    at([x+w*.2,h,Z],[x+w*.2+.2,h,Z],[x+w*.2+.2,h+.75,Z],[x+w*.2,h+.75,Z]);
    for(let i=.28;i<w-.25;i+=.36)for(let j=h-.45;j>-.5;j-=.5)if(g.r()<lit)g.face([x+i,j-.22,Z+.02],[x+i+.12,j-.22,Z+.02],[x+i+.12,j,Z+.02],[x+i,j,Z+.02],tint(0xffb24e,(.35+.6*g.r())*(.5+d*.2)),1.6,{to:[0,0,1]});
    x+=w*(.86+.2*g.r())}}
- g.at(21.9,3.7,z+1.2,0,()=>{const k=0x294258;g.sheet(16,1,(u,v)=>[1.55*cos(PI*u)*v||1e-4,2.0*sin(PI*u)*v||1e-4,0],k,1.15,{flip:true});g.box(0,-1.2,0,3.3,2.5,.02,k,1.15);g.box(0,2.3,0,.34,.8,.02,k,1.15);g.box(0,2.9,0,.05,.7,.02,k,1.15);for(let i=0;i<7;i++)g.box(-1.2+i*.4,-.35,.03,.12,.42,.01,0xffb24e,1.6)});
+ g.at(dome,3.7,z+1.2,0,()=>{const k=0x294258;g.sheet(16,1,(u,v)=>[1.55*cos(PI*u)*v||1e-4,2.0*sin(PI*u)*v||1e-4,0],k,1.15,{flip:true});g.box(0,-1.2,0,3.3,2.5,.02,k,1.15);g.box(0,2.3,0,.34,.8,.02,k,1.15);g.box(0,2.9,0,.05,.7,.02,k,1.15);for(let i=0;i<7;i++)g.box(-1.2+i*.4,-.35,.03,.12,.42,.01,0xffb24e,1.6)});
 }
 // A fluted pilaster on a wall that faces +z, gilded at head and foot.
 export function pilaster(g,x,h,c=teal,w=.62){

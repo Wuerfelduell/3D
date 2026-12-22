@@ -33,7 +33,7 @@ export function dustSheet(g,w,d,top,{c=linen,seed=1,nu=76,folds=13,hem=.05,open=
  g.sheet(nu,11,(u,v)=>{const p=at(u,v);return p},c,.05,{flip:false,ao:(u,v)=>v<.55?.92+.08*sin(u*40):(.72+.26*sin(-u*TAU*folds+seed+1.2*sin(-u*TAU*3+seed)+.6))*(.72+.28*(1-(v-.55)/.45))});
 }
 export function frame(g,x,y,z,w,h,{oval=false,c=gild,ink=0x2c3a3c,tilt=0}={}){
- g.rotate(x,y,z,-.03,0,tilt,()=>{if(oval){for(const [q,r] of [[1,.035],[.88,.014]])g.ring(0,0,.02,w/2*q,r,c,.65,26,0,TAU,h/2*q);g.sheet(18,2,(u,v)=>{const a=u*TAU;return [w*.44*v*cos(a),h*.44*v*sin(a),.012]},ink,.2);g.ball(0,h*.06,.016,w*.13,tint(ink,.35),0,9,h*.12,.003);g.ball(0,-h*.2,.014,w*.27,tint(ink,.35),0,9,h*.17,.003)}
+ g.rotate(x,y,z,-.03,0,tilt,()=>{if(oval){for(const [q,r] of [[1,.035],[.88,.014]])g.ring(0,0,.02,w/2*q,r,c,.65,26,0,TAU,h/2*q);g.sheet(18,2,(u,v)=>{const a=u*TAU;return [w*.44*(.01+v)*cos(a),h*.44*(.01+v)*sin(a),.008]},ink,.2,{flip:true});g.ball(0,h*.06,.016,w*.13,tint(ink,.35),0,9,h*.12,.003);g.ball(0,-h*.2,.014,w*.27,tint(ink,.35),0,9,h*.17,.003)}
   else{for(const s of [-1,1]){g.box(s*w/2,0,.02,.09,h+.09,.05,c,.55);g.box(0,s*h/2,.02,w+.09,.09,.05,c,.55);g.box(s*(w/2-.06),0,.025,.018,h-.1,.04,tint(c,1.2),.7)}g.face([-w/2,-h/2,.012],[w/2,-h/2,.012],[w/2,h/2,.012],[-w/2,h/2,.012],ink,.25,{to:[0,0,1],ao:[.6,.6,1.3,1.3]});for(let i=0;i<5;i++){const u=-w*.36+i*w*.17,q=h*(.1+.12*abs(sin(i*2.3+w*9)));g.face([u-w*.07,-h*.3,.016],[u+w*.07,-h*.3,.016],[u,-h*.3+q*2,.016],[u,-h*.3+q*2,.016],tint(ink,.45),0,{to:[0,0,1]})}}});
 }
 export function stand(g,x,z,turn,lean=0){
