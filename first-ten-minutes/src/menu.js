@@ -86,7 +86,7 @@ export function paint(g){
    const spot=g.reading,a=spot.clue?db.clues[spot.clue]:spot,gained=(spot.found||[]).map(k=>(pictures[k]?'<img class="exhibit" src="'+pictures[k]+'" alt="">':'')+'<div class="loot">'+icon('book')+l(db.clues[k].name)+'</div>').join('');
    const content=cap(spot.clue?l(a.source):l(db.maps[s.map].name))+'<h2>'+l(a.name||a.title)+'</h2>'+rule+prose(l(a.text))+
      (spot.clue?'<div class="loot">'+icon('book')+t('Im Notizbuch vermerkt','Recorded in your notebook')+'</div>':gained)+(spot.note?'<p class="subtle">'+l(spot.note)+'</p>':'')+primary('close',more);
-   if(spot.clue||['crane_note','hymns','playbill','wall','shards'].includes(spot.id)||spot.found?.length||spot.lock&&spot.note==='')html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+content+'</div></section>');else html(pane('paper-note',content));break;
+   if(spot.clue||['crane_note','hymns','playbill','wall','shards','toys','tin'].includes(spot.id)||spot.found?.length||spot.lock&&spot.note==='')html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+content+'</div></section>');else html(pane('paper-note',content));break;
   }
   case 'journal':{
    const list=facts(s),sel=list[g.cursor],empty=!list.length;

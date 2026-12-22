@@ -106,6 +106,22 @@ export function easel(g){
  for(let i=0;i<5;i++)g.rotate(-.24+i*.035,1.0,.098,0,.2,PI/2-.1,()=>{g.turn(0,-.08,0,[[0,.003],[.13,.0045]],[0x7a3a24,0x2a2a30][i%2],.5,5);g.turn(0,-.08,0,[[.13,.005],[.15,.006],[.17,.001]],[0xdfe6e0,0x4a6a76,0xd8a24a][i%3],.6,5)});
  g.at(.46,0,.1,.3,()=>{g.wear('wood',3,()=>{g.beam(0,.23,0,.36,.03,.3,0x6a4a30,.4,{b:.004});for(const x of [-.14,.14])for(const z of [-.11,.11])g.beam(x,.11,z,.03,.22,.03,0x5a3e28,.3,{b:.003});g.beam(0,.262,0,.3,.035,.2,0x8a6440,.4,{b:.004})});for(let i=0;i<8;i++)g.ball(-.11+(i%4)*.072,.284,-.045+floor(i/4)*.085,.022,[0xdfe6e0,0x4a6a76,0x1d3040,0xd8a24a,0x8aa6a6,0x5a5148,0x243640,0xa03a2a][i],.8,7,.008)});
 }
+// The little music box in the lap of Lilian's echo, lid up, front towards +z.
+export function lapBox(g){
+ g.beam(0,.034,0,.14,.068,.1,0xffffff,.3,{b:.006});g.beam(0,.071,.0,.146,.008,.106,0xffffff,.3,{b:.002});g.rotate(0,.075,-.05,-1.15,0,0,()=>g.beam(0,.0,.05,.146,.016,.106,0xffffff,.3,{b:.005}));
+ g.rotate(.074,.035,.0,0,0,-PI/2,()=>g.turn(0,0,0,[[0,.004],[.02,.004]],0xffffff,.3,6));g.rod([.094,.035,0],[.094,.06,.012],.003,0xffffff,.3,5);g.ball(.1,.062,.013,.006,0xffffff,.3,6);
+ g.turn(0,.075,.004,[[0,.03],[.004,.03],[.005,.004],[.02,.004],[.024,.016],[.04,.006],[.05,.007],[.056,0]],0xffffff,.3,10);
+}
+// A sweep's things: a bucket with two brushes standing in it, rods and a sack of soot.
+export function sweepKit(g){
+ const r=rnd(61),soot=0x17161a,cane=0x9a7648;
+ g.turn(0,0,0,[[0,0],[0,.125],[.02,.13],[.26,.165],[.27,.172],[.28,.166],[.26,.155],[.2,.148],[.2,0]],0x5a5e62,2.35,16,0,true);g.tube(Array.from({length:9},(_,i)=>{const a=i*PI/8;return [.168*cos(a),.255-.14*sin(a)*.4,.03+.168*sin(a)]}),.005,{steps:12,sides:5,cell:'tin',hue:0x6a6e72,finish:2.5});
+ const star=(x,y,z,R,n)=>{for(let i=0;i<n;i++){const a=i*TAU/n+r()*.1,k=R*(.88+r()*.16),up=(r()-.5)*.09;g.tube([[x,y,z],[x+k*.5*cos(a),y+up*.4+.012,z+k*.5*sin(a)],[x+k*cos(a),y+up-.012,z+k*sin(a)]],.0034,{steps:3,sides:3,cell:'wool',hue:tint(0x2a2622,.7+r()*.7),finish:.15})}g.turn(x,y-.03,z,[[0,.012],[.01,.022],[.05,.022],[.06,.012],[.075,0]],0x6a4a30,.4,9)};
+ g.rotate(-.03,.05,-.03,-.1,0,.13,()=>{g.turn(0,0,0,[[0,.0105],[1.42,.0095]],cane,.45,7);star(0,1.42,0,.2,34)});g.rotate(.05,.05,.02,.07,0,-.2,()=>{g.turn(0,0,0,[[0,.0105],[1.02,.0095]],tint(cane,.8),.45,7);star(0,1.02,0,.15,28)});
+ for(let i=0;i<4;i++)g.rotate(.34+i*.03,.014+(i===3?.022:0),.05,PI/2,.35+i*.03,0,()=>g.turn(0,-.5,0,[[0,.011],[.96,.011],[.96,.015],[1.0,.015]],i%2?cane:tint(cane,.75),.45,6));
+ g.at(-.38,0,.08,.4,()=>{g.grid(16,9,(u,v)=>{const a=u*TAU,q=(v<.8?mix(.17,.13,v)*(1+.1*sin(v*4)):mix(.05,.09,(v-.8)*5))*(1+.06*sin(a*5+v*7));return [q*sin(a),.4*v,q*.8*cos(a)]},{cell:'cloth',uv:(u,v)=>[u*3,v*2],hue:(u,v)=>blend(0x3a342e,soot,cloud(u*7,v*6)),finish:.08});g.ring(0,.325,0,.055,.008,0x9a8458,.1,10)});
+ for(let i=0;i<30;i++){const a=r()*TAU,d=.15+r()*.4;g.ball(d*cos(a),.002,d*sin(a)*.7,.006+r()*.016,soot,.05,5,.004)}
+}
 // --- Only for the notebook --------------------------------------------------------------------
 export function slag(g){
  const r=rnd(71);g.grid(30,16,(u,v)=>{const a=u*TAU,b=(v-.5)*PI,n=1+.42*(cloud(sin(a)*2.3+7,v*6+cos(a)*2.3+4)-.5)+.3*(crumb(sin(a)*3+5,v*7+cos(a)*3)-.5);return [.075*n*cos(b)*sin(a),.045+.05*n*sin(b),.058*n*cos(b)*cos(a)]},{cell:'clay',uv:(u,v)=>[u*3,v*2],hue:(u,v)=>blend(blend(0xa8743a,0x4a9a80,ease(.4,.62,cloud(sin(u*TAU)*2.6+6,v*7+cos(u*TAU)*2.6+5))),0x241c1a,ease(.62,.8,crumb(u*14,v*9))),finish:(u,v)=>cloud(sin(u*TAU)*2.6+6,v*7+cos(u*TAU)*2.6+5)>.52?.7:2.62});
