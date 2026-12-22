@@ -26,7 +26,7 @@ export const endings={
 };
 export const gates={
  gasgeist:[[17.7,1.7,9.2],[22.4,1.45,9.6],46],gasgeistwon:[[17,1.75,9.4],[23.6,1.2,6.6],50],gasgeistlost:[[4.6,1.5,8.4],[12,1.4,7],50],
- clockguard:[[13.7,1.65,15],[9.8,1.35,12.8],42],clockguardwon:[[13.7,1.6,15],[9.8,1.2,12.8],42],clockguardlost:[[15.6,1.4,20],[13,2.2,10],50],
+ clockguard:[[13.7,1.65,15],[10.5,1.25,11.7],44],clockguardwon:[[13.7,1.6,15],[10.5,1.15,11.7],44],clockguardlost:[[15.6,1.4,20],[13,2.2,10],50],
  masked:[[19.7,1.55,9.1],[23.5,1.3,8.1],42],maskedwon:[[20.3,1.35,8.9],[23.4,.75,7.9],42],maskedlost:[[5.2,1.5,12.8],[14,1.4,9],48],
  felix:[[15.6,1.55,12.4],[16.1,1.45,8.8],42],felixwon:[[13.9,1.35,7.7],[12.8,.78,4.85],42],felixlost:[[15.6,1.4,20],[14,2.6,8],50]
 };
@@ -60,8 +60,7 @@ export function cast(stage,s,keep){
  }
  if(w.uhrturm?.ready){
   const g=stage.guard,[x,z]=plans4.uhrturm.at.clockguard;g.root.visible=true;
-  // He stays where the spring gave way.
-  if(!done('clockwork_stopped')){g.root.position.set(x,.006,z);g.root.rotation.y=1.5}
+  g.root.position.set(x,.006,z);g.root.rotation.y=1.5;
   block(w.uhrturm,'clockguard',!done('clockwork_stopped')||stage.halted);
   const a=stage.singer,waits=stands(w.uhrturm,'felix'),beaten=done('felix_beaten')&&!done('case_04_closed'),[u,v]=plans4.uhrturm.at.felix;
   a.root.visible=waits||beaten;block(w.uhrturm,'felix',waits);
@@ -110,6 +109,10 @@ export function frame(stage,dt,t,s,mode,focus,vision){
 // What moves around a fight: nobody else stands in the way.
 export function around(stage,kind,dt,t,s){
  const {away}=stage.active.walk;if(!rivals4[kind])return;away.add(kind);stage.active.traces?.(s,0,t,dt,null);
+ for(const r of stage.rivals[kind])r.root.visible=true;
+ // Against Felix the brass man stands at the wall. Felix himself waits elsewhere while it still walks.
+ if(kind==='clockguard')stage.singer.root.visible=false;
+ if(kind==='felix'){stage.guard.root.position.set(5.35,.006,12.2);away.add('clockguard')}
  if(kind==='felix')stage.guard.update(dt,{kind:'down',wind:1,ash:1,time:0,speed:0,stride:0,look:0,key:0});
  if(kind==='clockguard'||kind==='felix')stage.halted=true;
  // The prompter has slipped into his box. He would stand in the middle of it.

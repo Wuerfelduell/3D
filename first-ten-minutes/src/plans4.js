@@ -49,7 +49,7 @@ export const stands4={clockguard:['uhrturm',.5,2],felix:['uhrturm',.35,1.7],mask
 // The floors where the fights happen. They stay empty and flat.
 export const stageRing={x0:11,z0:4.8,x1:25,z1:13.6};
 export const towerRing={x0:6.2,z0:7,x1:23.8,z1:16.8};
-export const gasRing={x0:15.2,z0:4,x1:29,z1:12.4};
+export const gasRing={x0:15.6,z0:4.5,x1:28.8,z1:11.9};
 const PI=Math.PI;
 // More people and things in places that exist already.
 export const extra4={},moved4={},inside4={},facing4={};
@@ -82,14 +82,14 @@ export const foes4={
  // The ghost of the leaking main. Mott's valve keeps it from filling up again.
  // Gas burns: a flash of the lantern while it gathers blows it apart, and
  // whoever stands too close with it.
- gasgeist:{hp:830,radius:.55,poise:160,speed:1.9,near:2.7,rest:[.55,1.34],howls:true,reform:.72,fuel:105,moves:{
+ gasgeist:{trail:[.5,.42,.12],hp:830,radius:.55,poise:160,speed:1.9,near:2.7,rest:[.6,1.4],howls:true,reform:.92,fuel:105,moves:{
   breath:{damage:20,hits:[[.9,1.04],[1.3,1.44]],end:2.2,reach:3.1,arc:.62,lunge:1,range:[0,4.6],weight:3,fuel:true},
   flicker:{damage:8,hits:[[.62,.72],[1.02,1.12],[1.42,1.52],[1.82,1.92]],end:2.78,reach:2.25,arc:.95,lunge:.28,range:[0,3.2],weight:2.5},
   burst:{damage:42,hits:[[2,2.16]],end:3.05,reach:3.45,arc:4,lunge:0,range:[0,4.6],weight:2,heavy:true,fuel:true}
  }},
  // The clockwork guard. It turns slowly and jams after every attack. Hettie
  // knows where the winding key sits: in its back.
- clockguard:{hp:1220,radius:.55,poise:220,speed:1.7,near:2.6,rest:[.74,1.27],howls:true,turn:1.9,jam:[1.64,1.22],key:true,moves:{
+ clockguard:{trail:[.8,.58,.26],hp:1220,radius:.55,poise:220,speed:1.7,near:2.6,rest:[.74,1.27],howls:true,turn:1.9,jam:[1.64,1.22],key:true,moves:{
   tick:{damage:22,hits:[[1,1.15]],end:1.55,reach:2.75,arc:.95,lunge:2,range:[0,4.8],weight:3,opens:true},
   quarter:{damage:10,hits:[[.62,.72],[1.02,1.12],[1.42,1.52],[1.82,1.92]],end:2.38,reach:2.35,arc:1,lunge:.55,range:[0,3.7],weight:2.6,opens:true},
   hour:{damage:44,hits:[[2.1,2.26]],end:2.7,reach:3.35,arc:4,lunge:0,range:[0,4.4],weight:2,heavy:true,opens:true}

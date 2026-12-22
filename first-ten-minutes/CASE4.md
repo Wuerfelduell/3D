@@ -124,4 +124,40 @@ Music and ambience for the five places, from the original where it has some: rai
 
 ## The fights
 
-Rules in `src/fight-rules.js`, by the lead of case 4. The hint of the original helps in each: Mott's valve stops the ghost from filling up again. Hettie's key: the guard is open from behind and jams longer. What the hero knows about the phials: at every stroke of the clock Felix's voices tangle.
+Rules in `src/fight-rules.js`, numbers in `foes4` of `src/plans4.js`, look and words in `src/fight4.js`. What people tell the hero helps in three of them:
+
+- **Masked player** (theatre stage): one actor, three moves. Far thrusts, a feint with a second blow, and the grand finale: a deep bow, then a five metre lunge. No hint.
+- **Gas ghost** (gas main): gas burns. While it draws gas in (breath and burst), the lantern (Q) blows it apart. Whoever stands closer than 2.35 m is singed. Without Mott's valve it fills up again once.
+- **Clockwork guard** (clock room): turns slowly and jams after every attack, 1.6 s if Hettie told you about the winding key, 1.2 s if not. The key is in its back, blows from behind count more.
+- **Felix** (clock room): keeps his distance and sings. Every 9 s the great clock strikes. If you know how the phials work, he loses the beat for 2.2 s.
+
+Song, gas and bell strokes run outwards as thin rings and arrive exactly with the blow. A field on the floor shows the reach of the heavy ones.
+
+| Won out of 100, with the hint / without | Mashing | Beginner | Normal | Good |
+| --- | --- | --- | --- | --- |
+| Masked player (no hint) | 23 | 77 | 98 | 100 |
+| Gas ghost | 14 / 13 | 74 / 51 | 90 / 71 | 98 / 95 |
+| Clockwork guard | 23 / 1 | 74 / 34 | 86 / 70 | 95 / 93 |
+| Felix | 29 / 7 | 60 / 12 | 88 / 68 | 94 / 91 |
+
+If you lose, you come to at the edge of the place and can try again at once, with everything you carried.
+
+## What it draws
+
+Medium graphics, people, shadows and reflections included, the worst of many views (`node qa/case4-load.mjs`). The street of case 1 draws 1,070,000 triangles in 266 calls by the same count.
+
+| | triangles | calls |
+| --- | --- | --- |
+| Square | 383,000 | 85 |
+| Theatre / fight | 319,000 / 315,000 | 86 / 83 |
+| Clock room / guard / Felix | 334,000 / 331,000 / 318,000 | 99 / 101 / 112 |
+| Gas main / fight | 185,000 / 183,000 | 67 / 64 |
+| Observatory | 198,000 | 57 |
+
+Not timed on the Intel UHD 620.
+
+## State
+
+All parts are in: places, people, clues and sound. The four endings pass in automatic play (`node qa/play.mjs fourth [mask|early|smash]`), all four cases in a row too (`node qa/play.mjs saga`). `node qa/case4-scenes.mjs <folder> [scene ...]` sets up every talk, gate, fight moment and ending in the real page (build first), `node qa/camera.mjs [fight]` measures how the camera copes with walls. The built HTML is committed by the lead thread only.
+
+Decided here, not in the original: the actor's fight takes place on the stage and Felix slips into his box meanwhile; what the opponents leave behind are bandages, because our fights use no herbs; the slaughterhouse with its false trail to Finn is left out, so he is only a witness; the clock tower's guard stays where its spring gave way.

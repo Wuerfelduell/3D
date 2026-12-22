@@ -59,7 +59,7 @@ for(const id of ids)test('Articulated actor · '+id,()=>{
   for(let progress=.52;progress<=.68;progress+=.01){pose(action,progress,variant);reach=Math.max(reach,actor.weaponTip.getWorldPosition(vec()).z)}
   assert.ok(reach>1.05&&reach<1.79,id+' '+action+variant+' reach '+reach);
  }
- if(armed.includes(id))for(const action of ['chorus','delay','feint','guard','open'])for(let k=0;k<=6;k++)pose(action,k/6,k%3);
+ if(armed.includes(id)||id==='holt')for(const action of ['chorus','delay','feint','guard','open','reel','blind'])for(let k=0;k<=6;k++)pose(action,k/6,k%3);
  // Felix throws his voice with the right hand, then with the left, and shows it before.
  if(id==='souffleur'){
   actor.glow(1);const [right,left]=['fist','fist'].map((n,i)=>mesh.skeleton.bones.filter(b=>b.name===n)[i]),ahead=(b,a,q,v)=>{pose(a,q,v);return b.getWorldPosition(vec()).z};

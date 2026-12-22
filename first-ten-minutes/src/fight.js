@@ -33,7 +33,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
  const hud=fightHud(root,bout,lang,cmd=>press(cmd));
  const p=bout.p,eye=new T.Vector3(),aim=new T.Vector3(),goal=new T.Vector3(),look=new T.Vector3(),at=new T.Vector3();
  // f is the opponent you face. It changes when there are two.
- let f=bout.f;let yaw=heading(p,f),beside=0,stop=0,shake=0,stride=0,foeStride=0,beat=-1,clock=0,ended=0,done=false,snap=true,near=5,flash=0,swing=0,wide=0,turn=1,lean=1,hid=0,ease=0;
+ let f=bout.f;let yaw=heading(p,f),beside=0,stop=0,shake=0,stride=0,foeStride=0,beat=-1,clock=0,ended=0,done=false,snap=true,near=5,flash=0,swing=0,wide=0,turn=1,lean=1,hid=0,ease=0,bend=0,veer=0,pick=0,think=0;
  const seen={x:f.x,z:f.z};
  const say=(k,extra)=>hud.say(k,extra);
  const on=(m,o)=>m.hits.map(([a])=>a/bout.paceOf(o));
@@ -144,16 +144,16 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   if(style?.pose?.(dt,time,f,actor,m))return;
   if(m){const i=Math.min(f.hit,m.hits.length-1);action=m.pose;variant=i;progress=swingPose(m.hits[i],m.hits[i+1]?.[0]??m.end+(pair&&lore?.35:0),f.t,i?m.hits[i-1][1]:0);talk=m.pose==='chorus'||!!m.sung}
   else if(f.state==='open'){action='open';progress=clamp(f.t/bout.jam,0,1)}
-  else if(f.state==='blind'){action='hurt';progress=.3+.12*Math.sin(f.t*17)}
+  else if(f.state==='blind'){action='blind';progress=clamp(f.t/(f.blind||1),0,1)}
   else if(f.state==='howl'){talk=true;if(f.intro&&choir&&f.t<1.2){action='idle';pose='sing'}else if(pair){action='hurt';progress=.35+.5*ramp(.4,1.4,f.t)}}
-  else if(f.state==='stagger'){action='hurt';progress=.2+.1*Math.sin(f.t*9)*(1-f.t/2.2)+.75*ramp(1.6,2.2,f.t)}
+  else if(f.state==='stagger'){action='reel';progress=clamp(f.t/2.2,0,1)}
   else if(f.state==='down'){action='down';progress=clamp(f.t/1,0,1)}
   else if(f.flinch>.05&&!(f.guard>.5)){action='hurt';progress=1-f.flinch}
   else if(f.guard>.04){action='guard';progress=f.guard}
   const along=(f.vx*Math.sin(f.yaw)+f.vz*Math.cos(f.yaw))>=-.2?1:-1;
   // Rook puts his cap on for this, as if he were on duty.
   if(rook)actor.cap?.(ramp(.25,.95,clock));
-  actor.update(dt,{time:time+f.i*1.3,speed:clamp(v/4.2,0,1),stride:f.stride*along,talk,look:0,vision:0,action,progress,variant,pose});
+  actor.update(dt,{time:time+f.i*1.3,speed:clamp(v/4.2,0,1),stride:f.stride*along,talk,look:0,vision:0,action,progress,variant,pose,flash:f.flinch,flinch:m?f.flinch*.4:0});
  }
  function poseFoe(dt,time){
   if(!hound&&!warden){bout.foes.forEach((o,i)=>posePerson(dt,time,o,bodies[i]));return}
@@ -217,12 +217,22 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   if(snap){yaw=facing;swing=0}else{swing=mix(swing,wrap(facing-yaw)*rate,1-Math.exp(-dt*16));yaw+=swing*dt}
   wide=mix(wide,!calm&&p.run?1.6:0,snap?1:1-Math.exp(-dt*6));
   near=mix(near,over==='won'?3.4:clamp(3.35+d*.13,3.55,4.6)+.7*beside,snap?1:1-Math.exp(-dt*3));
-  const s=Math.sin(yaw),c=Math.cos(yaw),side=lean*mix(warden?2.35:1.62+.85*beside,warden?1.7:1.05+.4*beside,clamp((d-2)/6,0,1)),high=foes[kind].high||(hound?2.42:warden?2.55:2.34);
+  const side=lean*mix(warden?2.35:1.62+.85*beside,warden?1.7:1.05+.4*beside,clamp((d-2)/6,0,1)),high=foes[kind].high||(hound?2.42:warden?2.55:2.34);
   at.set(p.x,1.5,p.z);
-  goal.set(p.x-s*near-c*side,high,p.z-c*near+s*side);
-  goal.x=clamp(goal.x,shots.x0,shots.x1);goal.z=clamp(goal.z,shots.z0,shots.z1);
-  const q=look.copy(goal).sub(at),free=(kind!=='holt'?world.walk:props).ray(at.x,at.y,at.z,q.x,q.y,q.z,null,.2);
-  goal.copy(at).addScaledVector(q,Math.max(.22,free));if(!hound)goal.y+=(1-free)*(warden?.35:.9);
+  let s,c,free;
+  const place=b=>{
+   s=Math.sin(yaw+b);c=Math.cos(yaw+b);goal.set(p.x-s*near-c*side,high,p.z-c*near+s*side);
+   goal.x=clamp(goal.x,shots.x0,shots.x1);goal.z=clamp(goal.z,shots.z0,shots.z1);
+   const q=look.copy(goal).sub(at);free=(kind!=='holt'?world.walk:props).ray(at.x,at.y,at.z,q.x,q.y,q.z,null,.2);
+   goal.copy(at).addScaledVector(q,Math.max(.22,free));return Math.hypot(goal.x-p.x,goal.z-p.z);
+  };
+  // With a wall at the hero's back the camera walks along it instead of into his coat.
+  think-=dt;if(snap||think<0){
+   think=.12;const enough=Math.min(near,2.7);
+   if(mate||over)pick=0;else if(pick||place(0)<enough-.35){let best=9;for(const b of [0,.35,-.35,.7,-.7,1.05,-1.05,1.35,-1.35]){const cost=Math.max(0,enough-place(b))*1.5+Math.abs(b)*.5+Math.abs(b-pick)*.3;if(cost<best){best=cost;pick=b}}}
+  }
+  if(snap){bend=pick;veer=0}else{veer=mix(veer,(pick-bend)*2.8,1-Math.exp(-dt*9));bend+=veer*dt}
+  const gap=place(bend);if(!hound)goal.y+=(1-free)*(warden?.35:.9);goal.y+=clamp((1.7-gap)*.55,0,.75);
   const w=clamp(.5-d*.012,.34,.5);
   look.set(mix(p.x,g.x,w)-c*.3*lean,(hound?.92:warden?1.12:1.06)+f.air*.25,mix(p.z,g.z,w)+s*.3*lean);
   const k=snap?1:1-Math.exp(-dt*10);eye.lerp(goal,k);aim.lerp(look,snap?1:1-Math.exp(-dt*9));
