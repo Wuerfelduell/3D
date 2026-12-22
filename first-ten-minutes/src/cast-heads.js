@@ -28,7 +28,7 @@ const people={
  hester:{long:-.019,w:.935,jaw:.93,nose:.5,wing:.72,soft:1.1,brow:.15,slope:-.0024,thick:.72,open:1.06,iris:0x2f8d88,lips:.95,eye:1.32,blush:.5,gaunt:0,cheek:.85,chin:.65,corner:.0002,cols:40,mouth:.76,ear:.92,bare:1.77},
  // Case 3, at the canal docks.
  fenwick:{w:.955,jaw:.95,long:.002,nose:1.22,wing:1.08,hump:.5,cheek:1.4,gaunt:1.1,brow:1.3,slope:-.001,thick:1.5,lines:.9,open:.82,iris:0x5f7480,lips:.7,corner:-.0006,blush:.95,chin:1,age:.75,stubble:1.7,cols:40,bend:.0008,bare:1.776,shaggy:.55},
- chorwaechter:{w:.98,jaw:.98,long:.002,nose:1.22,wing:1.15,hump:.6,cheek:1.35,gaunt:1.2,brow:1.4,slope:-.0004,thick:1.6,lines:1,open:.76,iris:0x6a7378,lips:.7,corner:-.0012,blush:.7,stubble:.5,age:.8,cols:32},
+ chorwaechter:{w:.98,jaw:.98,long:.002,nose:1.22,wing:1.15,hump:.6,cheek:1.35,gaunt:1.2,brow:1.4,slope:-.0004,thick:1.6,lines:1,open:.76,iris:0x6a7378,lips:.7,corner:-.0012,blush:.7,stubble:.5,age:.8,cols:30},
  miriam:{w:.94,jaw:.89,long:.001,nose:.9,wing:.84,hump:.15,cheek:1.3,gaunt:.65,brow:.45,slope:-.0006,thick:.72,lines:.4,open:.9,iris:0xa9c3cc,lips:.92,eye:1.1,corner:.0006,blush:.55,age:.42,cols:34,bare:1.772,chin:.9},
  tobias:{w:1.0,jaw:1.07,long:.005,nose:1.14,wing:1.2,hump:.35,cheek:1.1,gaunt:.35,brow:1.35,slope:-.0012,thick:1.4,open:.82,iris:0x5c4530,lips:.95,corner:-.0008,blush:.9,stubble:.62,cols:40,bend:.0014,chin:1.15,ear:1.08},
  nate:{w:.96,jaw:.98,long:-.003,nose:.98,wing:1,hump:.1,cheek:1.2,gaunt:1.1,brow:.8,slope:-.0036,thick:1.1,open:.96,iris:0x7fc4c2,lips:.85,eye:1.1,corner:-.001,blush:0,cols:40,bare:1.768},

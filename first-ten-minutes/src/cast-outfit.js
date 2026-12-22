@@ -116,7 +116,7 @@ function throat(c,p,b){
 }
 
 function torso(c,p,b,g){
- if(p.cut==='night'||p.cut==='stage'){throat(c,p,b);return}
+ if(p.cut==='night'||p.cut==='stage'){c.bind(b.chest);throat(c,p,b);return}
  const vest=p.vest?cloth(p.vest):p.outer,m=16,n=p.sides||34;
  const open={vest:1.27,jacket:1.2,loose:1.12}[p.cut],edge=y=>open?.62*ramp(open-.02,1.5,y)**.8+.02:-1;
  const angle=i=>{const t=2*i/n-1;return PI*(.62*t+.38*t**3)};
