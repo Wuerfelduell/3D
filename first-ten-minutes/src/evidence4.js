@@ -9,11 +9,11 @@ import {has} from './case.js';
 // Physical traces of the fourth case and the close-ups that show them. The
 // positions belong to plans4.js and CASE4.md.
 const PI=Math.PI;
-export const places={mirror_table:[32.56,0,6.4],prompter:[18,.12,14.3],trapdoor:[18.7,0,9.2],rack:[9.6,1.84,4.0],vial:[9.3,1.18,3.95],shards:[3,1.1,7.6],vials:[20.6,0,3.62],playbill:[9.4,2.05,8.35],wall:[31.2,.92,5.2]};
+export const places={mirror_table:[32.56,0,6.4],prompter:[18,.12,14.3],trapdoor:[18.7,0,9.2],rack:[9.6,1.84,4.0],vial:[9.3,1.18,3.95],shards:[3,1.1,7.6],vials:[20.6,0,3.62],playbill:[9.4,2.05,8.35],wall:[31.29,.838,5.16]};
 export const views={
  mirror_table:shot([30.3,1.5,6.3],[32.6,1.27,6.4],37),prompter:shot([18.05,1.72,13.0],[18,.13,14.28],24,.36),trapdoor:shot([21.2,2,10],[19.0,0,9.2],30),rack:shot([9.9,1.6,6.6],[9.6,1.24,4],33),
  vial:shot([9.5,1.5,6.0],[9.3,1.3,3.95],19),shards:shot([4.6,2.1,7.7],[3,1.12,7.6],14),vials:shot([20.4,1.6,8.3],[20.6,1.1,3.62],36),
- playbill:shot([9.5,1.62,11],[9.4,1.6,8.35],25),wall:shot([31.35,1.45,7],[31.24,.98,5.2],13)
+ playbill:shot([9.5,1.62,11],[9.4,1.6,8.35],25),wall:shot([31.6,1.4,6.9],[31.3,.87,5.16],15)
 };
 // Things are only drawn near the camera. Each clue is one mesh.
 function put(root,id,[x,y,z],angle,far,fn,shadow=true){
