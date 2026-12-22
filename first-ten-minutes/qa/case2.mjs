@@ -21,7 +21,7 @@ const view=createView(document.querySelector('canvas')),stage=new Stage(view,{fo
 window.snap=([map,eye,to,fov,sight=0,set=[],t=3])=>{
  if(typeof eye==='string'){const near=fov===0&&to===0;[set,sight,eye,to,fov]=[Array.isArray(set)&&set.length?set:Array.isArray(sight)?sight:[],typeof fov==='number'?fov:0,...shots[eye]];if(near)eye=eye.map((v,i)=>to[i]+(v-to[i])*1.9)}
  const w=stage.setup(map),c=view.camera,p=new T.Vector3(to[0],0,to[2]),s=newCase();s.map=map;for(const f of set){s.flags[f]=true;s.clues.push(f)}
- view.show(w);stage.cast(s);stage.hero.root.visible=false;c.fov=fov||52;view.resize('high',false);c.position.set(...eye);c.lookAt(...to);
+ view.show(w);w.door?.(set.includes('crypt_known')?1:0);w.eye?.(1);stage.cast(s);stage.hero.root.visible=false;c.fov=fov||52;view.resize('high',false);c.position.set(...eye);c.lookAt(...to);
  const draw=(d,t)=>{for(const a of w.npcs)a.actor.update(d,{time:t+a.x,action:'idle',speed:0,look:0,stride:0});w.traces?.(s,sight,t,d);view.draw(d,t,p,sight,null,false,false)};
  for(let i=0;i<4;i++)draw(.016,t+i/60);
  view.force();view.renderer.info.reset();draw(.016,t+.1);const {triangles,calls}=view.renderer.info.render;return {triangles,calls}};
