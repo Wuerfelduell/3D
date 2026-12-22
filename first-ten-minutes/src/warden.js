@@ -6,9 +6,9 @@ import {rnd} from './carve.js';
 // it, held together by ash. The head is a brass monstrance around one burning
 // eye, the hands are charred bone. He looks along +Z, hem at y 0, 2.3 m tall.
 // Modelled with the arms stretched out sideways. His left is +X.
-const INK=cloth(0x212c38),SOOT=cloth(0x161b22),MOSS=cloth(0x4d5036),COAT=cloth(0x5c523d),TAN=cloth(0x93805a),RUST=cloth(0x5b3a29),LINEN=cloth(0xc3cbc2);
-const SILK=shade(0x7a4d31,1,.56,.05,7),ENGRAVED=shade(0xc88a48,1.05,.36,.7,6),GILT=shade(0xf0bd72,1.1,.3,.7,1),GLASS=shade(0x0a1318,1,.2,.1,0);
-const CHAR=shade(0x2a2320,1,.62,.03,1),BONE=shade(0x9a9784,1,.5,.02,1),CLAW=shade(0xd0c8ac,1,.36,.03,1,.05),ASH=shade(0x7d786c,1,.95,0,9),PAPER=shade(0xb7a582,1,.9,0,8);
+const INK=cloth(0x1c222b),SOOT=cloth(0x131418),MOSS=cloth(0x35352a),COAT=cloth(0x3f382e),TAN=cloth(0x6b5c45),RUST=cloth(0x4d2a1e),LINEN=cloth(0xa39c88);
+const SILK=shade(0x6e2620,1,.5,.05,7),ENGRAVED=shade(0xa8713a,1,.34,.8,6),GILT=shade(0xe0a95c,1.05,.28,.8,1),GLASS=shade(0x0a1318,1,.24,.1,0);
+const CHAR=shade(0x1d1816,1,.66,.03,1),BONE=shade(0x8f8268,1,.52,.02,1),CLAW=shade(0xd8cba6,1,.34,.03,1,.05),ASH=shade(0x6a665e,1,.95,0,9),PAPER=shade(0xb7a582,1,.9,0,8);
 const sign=Math.sign,blend=(a,b,k)=>({...a,r:mix(a.r,b.r,k),g:mix(a.g,b.g,k),b:mix(a.b,b.b,k)});
 // Negative light marks how far cloth has burnt away, 0 whole to -1 gone.
 const burnt=(c,k)=>({...c,emit:-clamp(k)});
@@ -42,26 +42,29 @@ function robeMaterial(base,u){
    // Torn ends flutter, the more the further they have burnt.
    vRest=position;float slack=max(0.,-tailoring.w);
    transformed+=(normal*.032*sin(drift*2.9+position.y*8.+position.x*11.)+vec3(.022,.0,.018)*sin(drift*1.9+position.y*6.+position.z*9.))*slack;`);
-  s.fragmentShader='uniform sampler2D ashen;uniform float drift,rage,sing,flash;uniform vec2 heat,gone;varying vec3 vRest;\n'+s.fragmentShader
+  s.fragmentShader='uniform sampler2D ashen;uniform float drift,rage,sing,flash,lamp;uniform vec2 heat,gone;varying vec3 vRest;\n'+s.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
-    float sort=vTrim.z,ember=0.,crumble=0.,crackle=0.;bool fabric=sort>1.5&&sort<3.5||sort>6.5&&sort<7.5;
+    float sort=vTrim.z,ember=0.,crumble=0.,crackle=0.,smoulder=0.,seam=0.;bool fabric=sort>1.5&&sort<3.5||sort>6.5&&sort<7.5,crownwork=vRest.y>1.5&&(sort<.5||vTrim.y>.5),bone=sort<1.5&&vTrim.y<.3&&!crownwork;
     vec4 soot=texture2D(ashen,vWeave*.105);
     if(vTrim.w<0.){
      float tear=texture2D(ashen,vWeave*vec2(.21,.045)).b*.6+soot.r*.4+.22+vTrim.w*1.22;
      tear=min(tear,(.9+vTrim.w*.12-texture2D(ashen,vWeave*.061+.31).r)*1.6);
      if(tear<0.)discard;
-     float blur=fwidth(tear);ember=(1.-smoothstep(.0,.012+1.1*blur,tear))*(1.-.7*smoothstep(.02,.09,blur))*smoothstep(.42,.72,texture2D(ashen,vRest.xy*.33+vec2(.0,.012)*drift).r);diffuseColor.rgb*=.16+.84*smoothstep(.02,.24,tear);
+     float blur=fwidth(tear);ember=(1.-smoothstep(.0,.012+1.1*blur,tear))*(1.-.7*smoothstep(.02,.09,blur))*smoothstep(.42,.72,texture2D(ashen,vRest.xy*.33+vec2(.0,.012)*drift).r);diffuseColor.rgb*=.1+.9*smoothstep(.02,.3,tear);
+     // Behind the burnt edge the cloth goes on smouldering, in patches that wander.
+     smoulder=exp(-max(0.,tear)*15.)*smoothstep(.4,.66,texture2D(ashen,vRest.xy*.47+vRest.z*.3+vec2(.004,-.017)*drift).r);
     }
     // Ash eats him from the hem upwards and from the crown downwards.
-    if(sort<7.5){
+    if(sort<7.5&&!crownwork){
      float eat=(texture2D(ashen,vRest.xy*.62+vRest.z*.41).r-.5)*.62+(soot.a-.5)*.09;
      float left=min(vRest.y+eat-gone.x,gone.y-vRest.y+eat);
      if(left<0.)discard;
-     crumble=1.-smoothstep(0.,.16,left);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.33,.32),crumble);
+     crumble=1.-smoothstep(0.,.2,left);diffuseColor.rgb=mix(diffuseColor.rgb*(1.-.8*smoothstep(0.,.5,crumble)),vec3(.2,.2,.19),smoothstep(.55,.95,crumble)*soot.r);
     }
     if(!gl_FrontFacing)diffuseColor.rgb*=.3;
     if(fabric){
-     diffuseColor.rgb*=.62+.72*soot.r;
+     // Singed from below, stained all over.
+     diffuseColor.rgb*=(.5+.95*soot.r)*mix(.42,1.,smoothstep(.1,1.15,vRest.y+soot.r*.5-.2));
      crackle=(1.-smoothstep(.02,.1,texture2D(ashen,vWeave*.074+vec2(.0,.003)*drift).g))*smoothstep(.36,.66,texture2D(ashen,vWeave*.043+.6).r);
     }
     if(sort>6.5&&sort<7.5){
@@ -73,7 +76,12 @@ function robeMaterial(base,u){
      float thread=1.-smoothstep(.0022,.0022+px,line);
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.74,.46,.19)*(.6+.6*soot.a),thread*mix(.85,.3,smoothstep(.0012,.004,px))*float(gl_FrontFacing));
     }
-    if(sort>8.5){float grit=texture2D(ashen,vWeave*.21).a,clod=texture2D(ashen,vWeave*.29).r;diffuseColor.rgb*=.25+.9*clod*clod+.7*grit*grit;ember=smoothstep(.9,1.,grit)*step(.55,clod)*.35;}
+    if(bone){
+     // Burnt bone: black where it has cracked, pale only where it is worn.
+     float crack=texture2D(ashen,vRest.xy*1.55+vRest.zx*1.1).g;seam=1.-smoothstep(.03,.17,crack);
+     diffuseColor.rgb*=(.45+.8*soot.r)*(.3+.7*smoothstep(.0,.3,crack));
+    }
+    if(sort>8.5&&sort<9.5){float grit=texture2D(ashen,vWeave*.21).a,clod=texture2D(ashen,vWeave*.29).r;diffuseColor.rgb*=.25+.9*clod*clod+.7*grit*grit;ember=smoothstep(.86,1.,grit)*step(.5,clod)*.6;seam=(1.-smoothstep(.02,.16,texture2D(ashen,vRest.xz*.9+.2).g))*smoothstep(.42,.7,clod);}
     float cut=0.;
     if(sort>5.5&&sort<6.5){
      // Letters and marks cut into the front of the ring.
@@ -82,21 +90,37 @@ function robeMaterial(base,u){
      diffuseColor.rgb*=1.-.72*cut;diffuseColor.rgb*=.66+.5*soot.r;
     }`)
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+    // Besides the fine creases, broad folds that fall with the cloth.
+    if(fabric){vec4 drape=texture2D(castCrease,vWeave*.17+.13);fold.rg=clamp(fold.rg+(drape.rg-.5)*1.7,0.,1.);diffuseColor.rgb*=(1.16-.62*drape.b)*(1.-.3*fold.b);}
     // Pale ash lies on everything that looks upwards.
     vec3 upward=normal*mat3(viewMatrix);
-    float dust=smoothstep(.38,1.,upward.y+(soot.r-.5)*.7)*(sort>8.5?.12:sort<1.5?.3:.62)*float(gl_FrontFacing);
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.4,.43,.39),dust);`)
+    float dust=crownwork?0.:smoothstep(.45,1.,upward.y+(soot.r-.5)*1.3)*(.35+.65*soot.a)*(sort>8.5?.3:sort<1.5?.25:.6)*float(gl_FrontFacing);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.29,.28,.255),dust);`)
+   // Old cloth and burnt bone do not shine like slate along their edges.
+   .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n if(fabric||sort>8.5&&sort<9.5)material.specularF90=.25;')
+   .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n if(!crownwork)reflectedLight.indirectSpecular*=fabric?.28:.5;')
    .replace('#include <opaque_fragment>',`
     float edge=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.4);
     vec3 teal=vec3(.16,1.,.82);
-    outgoingLight+=vec3(.05,.1,.105)*edge*(.45+.55*upward.y)*float(gl_FrontFacing);
+    outgoingLight+=vec3(.035,.075,.08)*edge*(.45+.55*upward.y)*float(gl_FrontFacing);
+    if(vTrim.y>.5){
+     // Brass mirrors the vault: candles low down, cold light from above, the eye from within.
+     vec3 mirrored=reflect(-normalize(vViewPosition),normal)*mat3(viewMatrix);float rub=.55+.6*soot.r;
+     vec3 seen=vec3(1.,.62,.27)*(exp(-pow((mirrored.y+.02)*3.6,2.))*1.05+.09)+vec3(.42,.62,.7)*pow(max(0.,mirrored.y),3.)*.75;
+     outgoingLight=outgoingLight*.55+diffuseColor.rgb*seen*rub*(crownwork?1.15:.7);
+     if(crownwork){vec2 hub=vRest.xy-vec2(0.,1.9);float within=smoothstep(.235,.19,length(hub));outgoingLight+=teal*diffuseColor.rgb*within*lamp*.7;}
+    }
+    float seamed=1.-smoothstep(.02,.13,texture2D(ashen,vRest.xy*.8+vRest.z*.5).g);
     // Burnt edges still glimmer, cracks open once he has formed anew.
     float breath=.65+.35*sin(drift*2.3+vRest.y*7.+vRest.x*5.);
-    outgoingLight+=mix(vec3(.95,.3,.06),teal*.55,max(rage*.8,.35*step(.6,soot.r)))*ember*breath;
-    outgoingLight+=teal*crackle*(rage*(1.1+.5*breath)+sing*.35+.015);
+    vec3 fire=mix(vec3(1.25,.36,.06),teal*.75,rage*.85);
+    outgoingLight+=fire*(ember*1.15*breath+smoulder*smoulder*.5*(.35+.65*breath)+(sort>8.5?seam*.55*breath*breath:0.));
+    outgoingLight+=mix(vec3(1.1,.3,.05),teal,max(rage,min(1.,sing)))*crackle*(rage*(1.1+.5*breath)+sing*.35+.05*breath*smoothstep(1.1,.3,vRest.y));
+    // The glow climbs through the bones of the arm that is about to strike.
+    if(bone){float arm=vRest.x<0.?heat.x:heat.y;outgoingLight+=mix(vec3(1.,.3,.05),teal,smoothstep(.0,.5,arm+rage))*seam*(.1*breath+1.25*arm)*smoothstep(.35,1.25,abs(vRest.x)+.35*arm);}
     outgoingLight+=teal*cut*sing*1.6;
-    outgoingLight+=mix(vec3(.5,.22,.07),teal*.8,.6)*crumble*crumble*.42;
-    if(vTrim.w>.01&&sort<1.5)outgoingLight+=teal*(vRest.x<0.?heat.x:heat.y)*(.35+edge);
+    outgoingLight+=mix(vec3(1.,.2,.025),teal*.8,rage*.6)*(pow(crumble,7.)*.8+crumble*crumble*seamed*.5);
+    if(vTrim.w>.01&&bone)outgoingLight+=teal*(vRest.x<0.?heat.x:heat.y)*(.35+edge);
     outgoingLight+=vec3(.9,.85,.62)*flash*(.12+edge*1.4+.5*diffuseColor.g);
     #include <opaque_fragment>`);
  };
@@ -163,7 +187,7 @@ function buildFigure(){
  const cape=(x,y,z)=>{const X=abs(x),w=ramp(.17,.36,X)*.72;return [...torso(x,y).map(([b,k])=>[b,k*(1-w)]),[arms[x>0?0:1].upper,w]]};
  sheet(9,44,(v,u)=>{
   const a=u*tau,s=abs(sin(a)),side=s**1.5,f=ramp(.25,1,v)*(.55*cos(7*a+.8)+.45*cos(12*a+2)),k=1+.07*f,rx=mix(.1,.415,v**.8),rz=mix(.1,.215,v**.7);
-  const points=.09*abs(sin(a*3.5+.4))+.05*sin(a*2+1),knob=side*ramp(.35,.55,v)*(1-ramp(.6,.8,v));
+  const points=.15*abs(sin(a*3.5+.4))**1.6+.05*sin(a*2+1),knob=side*ramp(.35,.55,v)*(1-ramp(.6,.8,v));
   return [rx*k*sin(a),1.585-.06*ramp(.1,1,cos(a))*(1-v)-.03*v-mix(.33,.19,side)*v**2-points*v*v*mix(1,.7,side)+.055*knob,rz*k*cos(a)-.01,.42+.62*ramp(-.8,.7,f)+.35*knob,max(.02,ramp(.7,1.04,v)*.62)];
  },(v,u)=>blend(TAN,COAT,.2+.5*ramp(.45,1,v)),cape,{closed:true});
  // A cowl wound round the neck in three slanting folds.
@@ -222,13 +246,17 @@ function buildFigure(){
   if(ghost)return;
   // The sleeve hangs from the forearm like a wing, pale at the cuff, black inside.
   const [d0,d1]=arm.sleeve;
-  sheet(11,20,(v,u)=>{
-   const a=u*tau,t=cos(a),low=max(0,-t),x=mix(.14,1+.02*low+.02*sin(a*5),v),deep=mix(.15,.64,v**1.15)*(1+.13*sin(v*19+s)*v),f=sin(x*30+low*4)*low;
-   return [s*x,1.49+(t>0?t*mix(.07,.062,v):t*deep),-.01+sin(a)*mix(.085,.17,v**1.2)*(1-.66*low**1.5)*(1+.14*sin(a*6+v*5)*v)+.016*f*v,.5+.3*sin(a*6+v*5)*v+.32*(1-low)+.25*ramp(.88,1,v)-.18*f,max(ramp(.9,1.03,v)*.4,ramp(.66,1.04,low)*ramp(.35,.9,v)*.8,.018)];
-  },(v,u)=>blend(blend(COAT,TAN,.75*ramp(.1,.8,v)),LINEN,.4*ramp(.9,.98,v)),(x,y)=>{
+  const wave=v=>cos(v*20+s*1.1),drop=v=>mix(.15,.6,v**1.15)*(1+(.3*abs(sin(v*8.4+s*.6))-.13)*ramp(.3,.6,v));
+  sheet(13,22,(v,u)=>{
+   const a=u*tau,t=cos(a),low=max(0,-t),x=mix(.14,1+.03*low+.03*sin(a*5),v),f=wave(v)*ramp(.1,.55,low)*ramp(.1,.4,v),g=sin(low*9-v*6)*ramp(.05,.4,low)*(1-low);
+   return [s*x,1.49+(t>0?t*mix(.066,.058,v):t*drop(v)),-.01+sin(a)*mix(.08,.165,v**1.2)*(1-.62*low**1.5)*(1+.14*sin(a*6+v*5)*v+.2*g)+.034*f*v,.44+.26*sin(a*6+v*5)*v*(1-low)+.34*(1-low)+.25*ramp(.88,1,v)-.3*f+.22*g,max(ramp(.9,1.03,v)*.5,ramp(.62,1.02,low)*ramp(.3,.85,v)*.9,.018)];
+  },(v,u)=>blend(blend(COAT,TAN,.6*ramp(.1,.8,v)),LINEN,.3*ramp(.9,.98,v)),(x,y)=>{
    const X=abs(x),k=ramp(.48,.82,X),m=ramp(.14,.34,X),d=ramp(1.43,1.22,y)*ramp(.4,.72,X),e=ramp(1.24,1.06,y);
    return [[arm.clav,(1-m)*(1-d)],[upper,m*(1-k)*(1-d)],[fore,m*k*(1-d)],[d0,d*(1-e)],[d1,d*e]];
   },{closed:true,flip:s>0,uv:(v,u,p)=>[abs(p[0])*3.25,p[1]*3.25+p[2]*2]});
+  // Rags on the hem of the sleeve, each burnt to a point.
+  for(let i=0;i<4;i++){const v0=.5+.15*i,x=mix(.14,1,v0),top=1.5-drop(v0)*.86,long=[.2,.3,.24,.34][i],z=(i%2?1:-1)*.022;
+   sheet(4,2,(v,u)=>{const e=2*u-1,w=.05*(1-.85*v**1.4);return [s*(x+e*w+.03*v*sin(i*2+v*4)),top-long*v,-.01+z*(1+v)+.012*sin(v*7+i),.5+.4*(1-abs(e)),max(ramp(.35,1.1,v)*.75,abs(e)*.3*v)]},[COAT,INK,TAN,SOOT][i],()=>[[d0,.25],[d1,.75]]);}
  };
  arms.forEach(limb);
  // Collar bones and the charred spine that carries the ring.
@@ -236,9 +264,9 @@ function buildFigure(){
  c.bind(neck);for(let i=0;i<6;i++){const y=1.53+i*.028,z=.0+.004*i;c.ball(0,y,z,.036,.0155,.034,blend(CHAR,BONE,.18+.1*(i%2)),8,4);for(const s of [1,-1])c.pipe([[s*.02,y,z-.01,.009],[s*.064,y-.008,z-.03,.003]],.008,CHAR,4)}
 
  // The monstrance: a dark lens, ribs behind it, an engraved ring with rays.
- const hy=1.9,hz=.05;c.bind(head);
+ const bare=c.indices.length,hy=1.9,hz=.05;c.bind(head);
  c.grid(5,28,(m,n,u,v)=>[.212*v*sin(u*tau),hy+.212*v*cos(u*tau),hz+.068*(1-v*v)-.005,.5+.5*v],GLASS,true,true);
- c.grid(4,24,(m,n,u,v)=>[.212*v*sin(u*tau),hy+.212*v*cos(u*tau),hz-.012-.125*Math.sqrt(1-v*v*.98),.8],blend(CHAR,GLASS,.4),true,false);
+ c.grid(4,24,(m,n,u,v)=>[.212*v*sin(u*tau),hy+.212*v*cos(u*tau),hz-.012-.125*Math.sqrt(1-v*v*.98),.8],{...blend(CHAR,GLASS,.4),surface:GLASS.surface},true,false);
  for(let i=0;i<8;i++){const a=i*tau/8;c.pipe([0,.3,.6,.85,1].map(v=>[.215*v*sin(a),hy+.215*v*cos(a),hz-.02-.127*Math.sqrt(1-v*v*.98),.0085-.002*v]),.008,shade(0x8a5a2f,.8,.42,.6,1),4,false)}
  c.ball(0,hy,hz-.15,.03,.03,.018,ENGRAVED,8,4);
  c.pipe(Array.from({length:37},(_,i)=>[.196*sin(i/36*tau),hy+.196*cos(i/36*tau),hz+.021]),.0055,GILT,5,false);
@@ -253,16 +281,19 @@ function buildFigure(){
  // What is left of him: a low heap with a charred sheet of music on it.
  const whole=c.indices.length;
  c.bind(heap);const lump=a=>1+.14*sin(a*3+1)+.09*sin(a*5+2)+.06*sin(a*11);
- c.grid(7,30,(m,n,u,v)=>{const a=u*tau,r=.56*v*lump(a);return [r*sin(a),.25*(1-v*v)**1.7*(1+.2*sin(a*3+v*7)*v)+.045*(1-v)*v*4*sin(a*7+v*13)*sin(a*2+v*5)+.004,r*cos(a)*.86,.5+.35*(1-v)+.3*sin(a*7+v*13)]},(m,n)=>burnt(blend(ASH,n*7%3===0?MOSS:SOOT,.12+(n*7+m*5)%5*.12),ramp(4.2,7,m)*.8),true,true);
+ c.grid(7,30,(m,n,u,v)=>{const a=u*tau,r=.64*v*lump(a);return [r*sin(a),.25*(1-v*v)**1.7*(1+.2*sin(a*3+v*7)*v)+.045*(1-v)*v*4*sin(a*7+v*13)*sin(a*2+v*5)+.004,r*cos(a)*.86,.5+.35*(1-v)+.3*sin(a*7+v*13)]},(m,n)=>burnt(blend(ASH,n*7%3===0?MOSS:SOOT,.12+(n*7+m*5)%5*.12),ramp(4.2,7,m)*.8),true,true);
  for(let i=0;i<9;i++){const a=i*2.4,r=.14+.042*i;c.ball(r*sin(a),.15-.017*i,r*cos(a)*.86,.03+.012*(i%3),.02,.034,blend(ASH,CHAR,.3*(i%3)),6,4)}
- sheet(5,4,(v,u)=>{const e=2*u-1;return [.06+.085*e+.05*v,.13+.12*v+.02*e*e,.3-.2*v+.03*e,1-.3*v,max(ramp(.7,1,abs(e))*.4,ramp(.72,1,v)*.5,ramp(.3,0,v)*.3)]},PAPER,()=>[[heap,1]],{uv:(v,u)=>[u*1.2,v*3]});
+ // One hand still reaches out of it.
+ for(let k=0;k<5;k++){const o=k-2,q=(d,h,w)=>[-.29+.034*o+d*(-.4+.17*o),h+.055-.25*max(0,d),.31+d*(1-.05*o*o),w],l=k===4?.72:1;
+  c.pipe([q(-.06,.1,.014),q(.05,.135,.0125),q(.075,.13,.0145),q(.075+.1*l,.095,.0095),q(.09+.1*l,.085,.0125),q(.1+.155*l,.03,.001)],.01,i=>({...blend(CHAR,BONE,[.1,.3,.7,.3,.75,.9][i]),surface:PAPER.surface}),5)}
+ sheet(5,4,(v,u)=>{const e=2*u-1;return [-.1+.085*e+.05*v,.15+.12*v+.02*e*e,.24-.2*v+.03*e,1-.3*v,max(ramp(.7,1,abs(e))*.4,ramp(.72,1,v)*.5,ramp(.3,0,v)*.3)]},PAPER,()=>[[heap,1]],{uv:(v,u)=>[u*1.2,v*3]});
 
  const solid=c.indices.length;ghosts.forEach(limb);
  const mesh=c.finish(),geo=mesh.geometry,index=geo.index.array;
  // The ghostly arms share every vertex buffer and only have their own index.
  const extra=new T.BufferGeometry();for(const k in geo.attributes)extra.setAttribute(k,geo.attributes[k]);
  extra.setIndex(Array.from(index.subarray(solid)));geo.setIndex(Array.from(index.subarray(0,solid)));
- return {mesh,extra,arms,ghosts,chains,whole,solid,bones:{hips,spine,chest,neck,head,ring,heap}};
+ return {mesh,extra,arms,ghosts,chains,bare,whole,solid,bones:{hips,spine,chest,neck,head,ring,heap}};
 }
 
 // Eye, glow and halo in one additive mesh that sits in the head. part 0 the
@@ -367,26 +398,28 @@ const POSES={
   after:pose([-.14,-.08,.42,.24,-.74,-.08,.1,.12,-.16],[-.66,1.12,.94, .5,.3,.6, -.9,-.1,.2, -.3,-.1,-.95, .4,.18],flip([.6,1.2,-.1, .8,-.3,-.5, .5,-.4,.7, -.3,-.6,-.7, .4,.2])),arc:[.4,.02,.35,0,0,0],ready:.8,hand:0}
 };
 const STAGGER=pose([-.36,.05,.1,.52,.1,.1,.34,1.02,.3],[.32,.36,.62, .8,.2,-.5, .05,-1,.12, -.2,-.1,-.9, .2,.08],flip([.36,.44,.5, .8,.2,-.5, .1,-1,.05, -.2,-.1,-.9, .16,.08]));
-const DOWN=pose([-.74,0,.02,.7,.12,.05,.62,1.25,.2],[.2,.12,.42, .9,.3,-.2, -.5,-.4,.7, -.1,-.9,-.3, .6,.05],flip([.24,.12,.36, .9,.3,-.2, -.4,-.4,.7, -.1,-.9,-.3, .6,.05]));
+// What held him together lets go: crown thrown back, arms wide, for a moment.
+const ARCH=pose([.16,0,-.12,-.3,0,-.05,-.36,-.62,.1],[.92,1.5,-.12, .5,-.7,-.4, .8,.45,-.1, -.2,.5,.85, .05,.46],flip([.86,1.72,-.06, .5,-.7,-.4, .7,.65,-.1, -.2,.5,.85, .05,.46]));
+const DOWN=pose([-.76,0,.02,.7,.12,.05,.66,1.25,.2],[.42,.08,.5, .7,-.25,-.6, -.1,-.4,.9, -.1,-.9,-.3, .6,.05],flip([.36,.08,.62, .7,-.25,-.6, .1,-.4,.9, -.1,-.9,-.3, .6,.05]));
 const RISEN=pose([.12,0,0,-.1,0,0,-.1,-.12,0],[.72,1.3,.2, .5,-.8,-.4, .8,-.1,.5, -.2,.8,.5, .2,.3],flip([.72,1.3,.2, .5,-.8,-.4, .8,-.1,.5, -.2,.8,.5, .2,.3]));
 const HAUNT=[.86,1.74,-.24, .1,.9,-.5, .5,-.5,.75, -.4,-.8,.1, .55,.26];
 
 export function createWarden(){
- const ashen=ashTexture(),val=v=>({value:v}),u={ashen:val(ashen),drift:val(0),rage:val(0),sing:val(0),flash:val(0),heat:val(new T.Vector2()),gone:val(new T.Vector2(-9,9)),open:val(.6),power:val(1),gaze:val(new T.Vector2()),halo:val(0),beat:val(0)};
- const {mesh,extra,arms,ghosts,chains,whole,solid,bones:{hips,spine,chest,neck,head,ring,heap}}=buildFigure();
+ const ashen=ashTexture(),val=v=>({value:v}),u={ashen:val(ashen),drift:val(0),rage:val(0),sing:val(0),flash:val(0),heat:val(new T.Vector2()),gone:val(new T.Vector2(-9,9)),open:val(.6),power:val(1),lamp:val(1),gaze:val(new T.Vector2()),halo:val(0),beat:val(0)};
+ const {mesh,extra,arms,ghosts,chains,bare,whole,solid,bones:{hips,spine,chest,neck,head,ring,heap}}=buildFigure();
  mesh.material=robeMaterial(mesh.material,u);mesh.boundingSphere=new T.Sphere(vec(0,1.1,.3),2.7);
  const group=new T.Group();group.name='Aschewächter';group.add(mesh);
  const light=lightMesh(u);head.add(light);
  const spirit=new T.SkinnedMesh(extra,ghostMaterial(u));spirit.frustumCulled=false;spirit.renderOrder=3;spirit.visible=false;mesh.add(spirit);spirit.bind(mesh.skeleton,mesh.bindMatrix);
  // The flakes he forms from and falls into start on his own surface.
  const N=240,flakes=flakePoints(N),seed=rnd(5511),pos=mesh.geometry.attributes.position,skins=mesh.geometry.attributes.skinIndex,own=mesh.geometry.index;group.add(flakes.points);
- const bits=Array.from({length:N},()=>{let i;do i=own.getX(Math.floor(seed()*own.count));while(skins.getX(i)===heap.index);return {i,y:pos.getY(i),a:seed()*tau,r:seed(),k:seed(),h:seed()}});
+ const bits=Array.from({length:N},()=>{let i;do i=own.getX(Math.floor(seed()*own.count));while(skins.getX(i)===heap.index||skins.getX(i)===head.index||skins.getX(i)===ring.index);return {i,y:pos.getY(i),a:seed()*tau,r:seed(),k:seed(),h:seed()}});
  const weapon=new T.Object3D(),weaponTip=new T.Object3D(),eye=new T.Object3D();group.add(weapon,weaponTip);eye.position.set(0,0,.09);head.add(eye);
 
  const M=IDLE.length,cur=IDLE.slice(),goal=IDLE.slice(),haunt=[HAUNT.slice(),HAUNT.slice()];
  const toRoot=new T.Matrix4(),m4=new T.Matrix4(),q0=new T.Quaternion(),q1=new T.Quaternion(),q2=new T.Quaternion(),S=vec(),D=vec(),Q=vec(),E=vec(),ex=vec(),ey=vec(),ez=vec();
  const spring=(s,goal,stiff,damp,dt)=>{if(!dt){s.x=goal;s.v=0;return goal}for(let n=Math.ceil(dt/.012),h=dt/n;n--;){s.v+=((goal-s.x)*stiff-s.v*damp)*h;s.x+=s.v*h}return s.x};
- const jolt={x:0,v:0},sag={x:0,v:0},way={known:false,x:0,z:0,yaw:0,ahead:0,side:0,turn:0};
+ const jolt={x:0,v:0},sag={x:0,v:0},thud={x:0,v:0},squall={k:0,out:0,to:vec()},seat=head.position.clone(),way={known:false,x:0,z:0,yaw:0,ahead:0,side:0,turn:0};
  // No joint flips from one picture to the next, whatever the pose asks for.
  const turn=(b,q,step)=>step?b.quaternion.rotateTowards(q,step):b.quaternion.copy(q);
  // Cloth hangs in the world, not on the body: it stays behind and swings after.
@@ -395,10 +428,12 @@ export function createWarden(){
   for(const l of chains){
    const b=l.bone;b.parent.updateWorldMatrix(false,false);
    m4.copy(b.parent.matrixWorld);S.copy(b.position).applyMatrix4(m4);q0.setFromRotationMatrix(m4);
-   D.copy(l.dir).applyQuaternion(q0).multiplyScalar(l.own??1);D.y-=l.fall*(1+.3*l.i);
+   D.copy(l.dir).applyQuaternion(q0).multiplyScalar(l.own??1);D.y-=l.fall*(1+.3*l.i)*(1-.42*crown);if(crown>.02){D.x+=.2*crown*sin(time*8.5+l.phase*2.3+l.i);D.z+=.2*crown*cos(time*7.3+l.phase*1.9+l.i)}
    // A slow breath of air through the crypt.
    D.x+=.08+.09*sin(time*1.3+l.phase+l.i*.9);D.z+=.07*sin(time*1.05+l.phase*1.7+l.i*.8)-.05;
    Q.copy(S).addScaledVector(D.normalize(),l.len);
+   // A hit blows it back, a blow that lands blows it outwards.
+   if(dt&&(squall.k||squall.out)){E.copy(squall.to).multiplyScalar(squall.k*(.55+.4*l.i)*(.75+.35*sin(l.phase*7.3+blows*2.1)));if(squall.out){const x=S.x-group.position.x,z=S.z-group.position.z,d=Math.hypot(x,z)||1,k=squall.out*(.4+.45*l.i);E.x+=x/d*k;E.z+=z/d*k;E.y+=.45*k}l.v.add(E)}
    if(!dt||l.p.distanceToSquared(Q)>1.4){l.p.copy(Q);l.v.set(0,0,0)}
    else for(let n=Math.ceil(dt/.012),h=dt/n;n--;){
     E.subVectors(Q,l.p).multiplyScalar(l.stiff).addScaledVector(l.v,-l.damp);l.v.addScaledVector(E,h);l.p.addScaledVector(l.v,h);
@@ -409,6 +444,19 @@ export function createWarden(){
    if(l.p.y<low&&S.y>low){D.y=low-S.y;const flat=Math.hypot(D.x,D.z)||1e-3,out=Math.sqrt(max(1e-4,l.len*l.len-D.y*D.y));D.x*=out/flat;D.z*=out/flat;l.p.copy(S).add(D)}
    D.normalize().applyQuaternion(q0.invert());turn(b,q1.setFromUnitVectors(l.dir,D),dt?dt*20:0);b.updateMatrixWorld(false);
   }
+  squall.k=squall.out=0;
+ }
+ // The crown is brass and does not burn. It falls out of the robe into the ash,
+ // rocks once and lies there, and it is the first thing to rise again.
+ const RESTING=vec(.17,.235,.17),LAID=new T.Quaternion().setFromEuler(new T.Euler(-1.02,.3,.5,'YXZ')),tip=new T.Quaternion(),AXIS=vec(1,0,.35).normalize();
+ function drop(kind,wind,ash){
+  head.position.copy(seat);const fall=kind==='down'?clamp((ash-.1)/.24):0,lie=kind==='down'?fall:kind==='rise'?1-ramp(.04,.62,wind):0;if(lie<=0)return;
+  const after=max(0,ash-.34),rock=kind==='down'&&fall>=1?Math.exp(-after*11):0;
+  m4.multiplyMatrices(toRoot,neck.matrixWorld);q0.setFromRotationMatrix(m4);S.copy(seat).applyMatrix4(m4);q1.copy(q0).multiply(head.quaternion);
+  // Falling it speeds up, rising it floats.
+  const k=kind==='down'?fall*fall:lie;D.set(mix(S.x,RESTING.x,lie),mix(S.y,RESTING.y,k)+.09*rock*abs(sin(after*30)),mix(S.z,RESTING.z,lie));
+  tip.setFromAxisAngle(AXIS,.34*rock*sin(after*34));q2.copy(LAID).premultiply(tip);q1.slerp(q2,kind==='down'?fall:lie*lie);
+  head.position.copy(D.applyMatrix4(m4.invert()));head.quaternion.copy(q0.invert().multiply(q1));
  }
  // Axes for a bone that points along d with its underside towards p.
  function frame(s,d,p,out){ex.copy(d).multiplyScalar(s);ey.copy(p).addScaledVector(d,-p.dot(d));if(ey.lengthSq()<1e-6)ey.set(0,-1,.01);ey.normalize().negate();ez.crossVectors(ex,ey);return out.setFromRotationMatrix(m4.makeBasis(ex,ey,ez))}
@@ -439,25 +487,27 @@ export function createWarden(){
  }
  // Where the present blow stands: winding up, falling, or already spent. A
  // strike that only fades still belongs to the beat before this one.
- const act={kind:'',beat:0,last:0,wind:0,t:0,hit:false,spent:false,from:null};
+ const act={kind:'',beat:0,last:0,wind:0,t:0,hit:false,spent:false,landed:false,from:null},weight={claw:1.5,double:1.05,delay:2.9,chorus:.8};
  const sides=[POSES.double,{...POSES.double,wind:mirror(POSES.double.wind),strike:mirror(POSES.double.strike),after:mirror(POSES.double.after),arc:[0,0,0,-.4,.02,.35],hand:1}];
  const blow=(kind,beat)=>kind==='double'?sides[beat%2]:POSES[kind];
- let struck=0,blows=0,spin=0,wheel=0,lid=.6,blaze=1,crown=0,shine=0,flash=0,hot=[0,0],puff=9,anger=0,holding=1;
+ let dying=false,gone=0,struck=0,blows=0,spin=0,wheel=0,lid=.6,blaze=1,crown=0,shine=0,flash=0,hot=[0,0],puff=9,anger=0,holding=1;
  function update(dt,o={}){
   const {kind='',wind=0,strike=0,beat=0,time=0,look=0,hurt=0,rage=0,ash=0}=o;dt=clamp(dt,0,.1);feel(dt);
   if(kind!==act.kind||beat!==act.beat){
    const was=act.kind===kind&&beat>act.beat?blow(kind,act.beat):null;
-   Object.assign(act,{from:was?was.after||was.wind:null,last:act.kind===kind?strike:0,kind,beat,hit:false,spent:false});
+   Object.assign(act,{from:was?was.after||was.wind:null,last:act.kind===kind?strike:0,kind,beat,hit:false,spent:false,landed:false});
   }
-  if(strike>act.last+.002&&strike>.02){if(!act.hit||act.spent)act.t=0;act.hit=true;act.spent=false}else if(act.hit&&strike<act.last-.002)act.spent=true;else if(act.spent&&strike<.02&&wind>act.wind+.002)Object.assign(act,{hit:false,spent:false,from:null});act.last=strike;act.wind=wind;
+  if(strike>act.last+.002&&strike>.02){if(!act.hit||act.spent)act.t=0;act.hit=true;act.spent=false}else if(act.hit&&strike<act.last-.002)act.spent=true;else if(act.spent&&strike<.02&&wind>act.wind+.002)Object.assign(act,{hit:false,spent:false,landed:false,from:null});act.last=strike;act.wind=wind;
+  // The whole weight arrives with the hand: he sinks into the blow and swings back up.
+  if(dt&&act.hit&&!act.landed&&strike>.82&&weight[kind]){act.landed=true;thud.v-=weight[kind];squall.out=weight[kind]*(kind==='chorus'?1.5:.7)}
   const p=blow(kind,beat),set=(a,b,k)=>{for(let i=0;i<M;i++)goal[i]=mix(a[i],b[i],k)},add=(b,k)=>{for(let i=0;i<M;i++)goal[i]=mix(goal[i],b[i],k)};
   let rate=6,charge=0,tremble=0,stage=0;
   if(p){
    const base=act.from||IDLE,after=p.after||p.strike,ready=p.hold&&beat?1:ramp(0,p.ready,wind);stage=ready;
-   if(act.spent){set(IDLE,after,p.hold?beat<3?1:ramp(0,.9,wind):max(strike,ramp(0,.8,wind)));add(p.strike,strike*(p.hold?.8:.25));rate=p.hold?16:strike>.3?16:7}
+   if(act.spent){set(IDLE,after,p.hold?beat<3?1:ramp(0,.9,wind):max(strike,ramp(0,.8,wind)));add(p.strike,strike*(p.hold?.8:.25));rate=p.hold?16:strike>.3?16:5.5}
    else{
     // The last fifth draws the weapon back a little further: now it comes.
-    set(base,p.wind,ready);const coil=ramp(.8,1,wind)*(1-strike);goal[2]-=.07*coil;goal[3]-=.05*coil;goal[0]+=.05*coil*(kind==='delay'?1.6:1);
+    set(base,p.wind,ready);const coil=ramp(.78,1,wind)*(1-strike);goal[2]-=.09*coil;goal[3]-=.07*coil;goal[0]+=.06*coil*(kind==='delay'?1.6:1);
     for(const k of [9,23]){goal[k+1]+=.05*coil;goal[k+2]-=.05*coil}
     rate=act.from?13:11;
     if(act.hit){act.t+=dt;add(p.strike,strike);
@@ -466,32 +516,34 @@ export function createWarden(){
     charge=wind;tremble=kind==='delay'?.05*ramp(.2,.4,wind)*(1-strike):0;
    }
   }else if(kind==='stagger'){set(IDLE,STAGGER,ramp(0,.9,wind));goal[5]+=.05*sin(time*1.9)*wind;goal[8]+=.09*sin(time*1.4+1)*wind;goal[1]+=.04*sin(time*1.3)*wind;rate=9}
-  else if(kind==='down'){set(IDLE,STAGGER,ramp(0,.45,wind));add(DOWN,ramp(.25,1,wind));goal[0]-=.12*ash;rate=8}
+  else if(kind==='down'){set(IDLE,ARCH,ramp(0,.14,wind));add(STAGGER,ramp(.18,.5,wind));add(DOWN,ramp(.42,1,wind));goal[0]-=.12*ash;rate=wind<.2?15:8}
   else if(kind==='rise'){set(DOWN,RISEN,ramp(.1,.74,wind));add(IDLE,ramp(.78,1,wind));rate=wind<.02?1e3:12}
   else for(let i=0;i<M;i++)goal[i]=IDLE[i];
   const calm=p?.35:kind==='down'||kind==='stagger'?.2:kind==='rise'?.4:1;holding=mix(holding,calm,dt?1-Math.exp(-dt*5):1);
   // Idle hands wander, each in its own time.
   if(!p&&!kind)for(const [k,s] of [[9,0],[23,2.1]]){goal[k]+=.03*sin(time*.9+s);goal[k+1]+=.045*sin(time*1.15+s*1.6);goal[k+2]+=.04*sin(time*.8+s)}
+  // Now and then he listens, head aslant.
+  if(!p&&!kind){goal[8]+=.2*max(0,sin(time*.53))**6-.16*max(0,sin(time*.41+2))**8;goal[4]+=.05*sin(time*.62);goal[1]+=.03*sin(time*.77)}
   if(rage&&!kind){goal[3]+=.08;goal[6]+=.08}
   const k=dt?1-Math.exp(-dt*rate):1;for(let i=0;i<M;i++)cur[i]+=(goal[i]-cur[i])*k;
 
   // A hit runs through him like a gust of wind.
-  if(dt&&hurt>struck+.08){blows++;jolt.v+=8+15*hurt;puff=0}struck=hurt;puff+=dt;flash=hurt>flash?hurt:max(0,flash-dt*6);
-  const J=spring(jolt,0,150,11,dt)*(kind==='down'?.3:1),side=blows%2?1:-1;
+  if(dt&&hurt>struck+.08){blows++;jolt.v+=9+18*hurt;puff=0;const a=group.rotation.y,q=blows%2?.8:-.8;squall.k=1.1+2.2*hurt;squall.to.set(-sin(a)+q*cos(a),.35,-cos(a)-q*sin(a))}struck=hurt;puff+=dt;flash=hurt>flash?hurt:max(0,flash-dt*6);
+  const J=spring(jolt,0,150,11,dt)*(kind==='down'?.3:1),W=spring(thud,0,130,9.5,dt),side=blows%2?1:-1;
   const bob=(.045*sin(time*1.55)+.014*sin(time*3.7+1))*holding,lean=clamp(way.ahead*.075,-.24,.26)*holding,bank=clamp(way.side*.06+way.turn*.03,-.2,.2)*holding,shiver=tremble*.35*sin(time*53);
   const [y,x,z,pitch,yaw,roll,bend,face,tilt]=cur;
-  hips.position.set(x-.05*J*side+shiver*.12,1.02+y+bob+.02,z-.2*J);
-  hips.rotation.set(pitch*.3+lean*.8-.1*J,yaw*.3,roll*.5-bank*.5,'YXZ');
-  spine.rotation.set(pitch*.35+lean*.3-.14*J,yaw*.35+.12*J*side,roll*.3-bank*.2,'YXZ');
-  chest.rotation.set(pitch*.35+bend-.22*J+.018*sin(time*1.55-.8)*holding,yaw*.35+.12*J*side,roll*.2-bank*.2,'YXZ');
+  hips.position.set(x-.08*J*side+shiver*.12,1.02+y+bob+.02+W,z-.22*J);
+  hips.rotation.set(pitch*.3+lean*.8-.1*J-W*.5,yaw*.3,roll*.5-bank*.5,'YXZ');
+  spine.rotation.set(pitch*.35+lean*.3-.15*J-W*.5,yaw*.35+.17*J*side,roll*.3-bank*.2,'YXZ');
+  chest.rotation.set(pitch*.35+bend-.24*J-W*.7+.018*sin(time*1.55-.8)*holding,yaw*.35+.2*J*side,roll*.2-bank*.2,'YXZ');
   // The eye stays on the player whatever the shoulders do.
-  const up=face-(pitch+bend+lean*1.1)+.7*J,limp=kind==='stagger'||kind==='down'?1-wind*.8:1,turn=clamp((look*.95-yaw)*limp,-1.15,1.15),nod=spring(sag,.35*J,95,8,dt);
-  neck.rotation.set(up*.45,turn*.45,tilt*.4+.1*J*side,'YXZ');head.rotation.set(up*.55-nod*.6,turn*.55,tilt*.6-roll*.5+.02*sin(time*.9)+.16*J*side+shiver,'YXZ');
+  const up=face-(pitch+bend+lean*1.1)+.7*J,limp=kind==='stagger'||kind==='down'?1-wind*.8:1,turn=clamp((look*.95-yaw)*limp,-1.15,1.15),nod=spring(sag,.42*J+W*1.6,95,7,dt);
+  neck.rotation.set(up*.45,turn*.45,tilt*.4+.14*J*side,'YXZ');head.rotation.set(up*.55-nod*.6,turn*.55,tilt*.6-roll*.5+.02*sin(time*.9)+.24*J*side+shiver,'YXZ');
   // The rays turn while he sings and find their way home afterwards.
   const singing=kind==='chorus'?act.spent&&beat>2||!beat&&!act.hit?wind:1:0;
   spin=mix(spin,singing*3.4+(kind==='delay'&&!act.hit?-.5*stage:0),dt?1-Math.exp(-dt*5):1);
   if(abs(spin)>.12)wheel+=spin*dt;else{const home=Math.round(wheel/tau)*tau;wheel+=(home-wheel)*(1-Math.exp(-dt*4))}
-  ring.rotation.set(kind==='stagger'?.1*wind*sin(time*2.3):0,0,wheel+.05*J*side);
+  ring.rotation.set(kind==='stagger'?.1*wind*sin(time*2.3):0,0,wheel+.22*J*side);
 
   // Eye: how wide, how bright.
   let wide=.62+.04*sin(time*.7)-.6*max(0,sin(time*.83+2*sin(time*.29)))**60,bright=.95+.1*sin(time*2.1)+.25*rage,quick=12;
@@ -505,24 +557,25 @@ export function createWarden(){
   }else if(kind==='chorus'){wide=mix(.62,1.42,singing);bright+=.6*singing+strike}
   else if(p){wide=.5;bright=.75}
   else if(kind==='stagger'){const f=sin(time*13)+sin(time*21.7+1)+sin(time*5.3);wide=mix(wide,.36+.1*sin(time*3),wind);bright=mix(bright,f>.2?.75:.16,wind);quick=30}
-  else if(kind==='down'){wide=mix(.6,.4,wind)*(1-ramp(.35,.7,ash));bright=mix(1,.6,wind)*(.75+.25*sin(time*17))*(1-ramp(.3,.72,ash));quick=20}
-  else if(kind==='rise'){wide=mix(0,1.15,ramp(.6,.82,wind))-.5*ramp(.88,1,wind);bright=2.6*ramp(.58,.8,wind)-1.5*ramp(.86,1,wind)}
+  else if(kind==='down'){if(ash>.05&&ash<.97){dying=true;gone=0}else if(dying)gone+=dt;const last=dying?ramp(.2,.42,gone)*(1-ramp(.95,1.5,gone)):0;wide=mix(.95,.34,ramp(.1,.6,wind))*(1-ramp(.1,.3,ash))+.55*last;bright=mix(1.7,.6,ramp(.1,.6,wind))*(.72+.28*sin(time*17))*(1-ramp(.12,.34,ash))+last*(.75+.2*sin(time*11));quick=20}
+  else if(kind==='rise'){const doze=ramp(0,.2,wind);wide=mix(.13*doze,1.15,ramp(.6,.82,wind))-.5*ramp(.88,1,wind);bright=doze*(.42+.12*sin(time*1.3))+2.2*ramp(.58,.8,wind)-1.5*ramp(.86,1,wind)}
   if(hurt>.3)wide*=1-.5*hurt;
   const e=dt?1-Math.exp(-dt*quick):1;lid=mix(lid,max(0,wide),e);blaze=mix(blaze,max(0,bright),e);
   crown=mix(crown,singing*(.25+.75*ramp(.1,1,stage)),dt?1-Math.exp(-dt*9):1);shine=kind==='chorus'?strike:max(0,shine-dt*5);anger=mix(anger,rage*(kind==='down'?1-ramp(0,.6,wind):kind==='rise'?ramp(.66,1,wind):1),dt?1-Math.exp(-dt*2.5):1);
   [0,1].forEach(i=>{const h=p?.hand===2||kind==='chorus'||p&&(p.hand===i),v=h&&!act.spent?charge*(kind==='delay'?.25+1.4*ramp(.8,.92,wind):.8)+strike:0;hot[i]=mix(hot[i],v+.25*rage,dt?1-Math.exp(-dt*14):1)});
-  u.drift.value=time%600;u.rage.value=anger;u.sing.value=crown*(1+shine);u.flash.value=flash*.26;u.open.value=lid;u.power.value=blaze;u.halo.value=crown;u.beat.value=shine;u.heat.value.set(hot[1],hot[0]);
+  u.drift.value=time%600;u.rage.value=anger;u.sing.value=crown*(1+shine);u.flash.value=flash*.26;u.open.value=lid;u.power.value=blaze;u.lamp.value=blaze*min(1,lid*1.8);u.halo.value=crown;u.beat.value=shine;u.heat.value.set(hot[1],hot[0]);
   u.gaze.value.set(clamp((look-turn-yaw)*1.2+.12*sin(time*.61),-.8,.8),-.25+.2*(kind==='chorus'?1:0));
   // Solid between the two fronts of ash.
   if(kind==='rise')u.gone.value.set(-9,mix(-.35,2.75,ramp(.06,.74,wind)));else if(ash>0)u.gone.value.set(mix(-.45,1.85,ash),mix(2.85,.85,ash));else u.gone.value.set(-9,9);
-  const pile=kind==='rise'?.9*(1-ramp(.1,.7,wind))*ramp(0,.04,wind+.03):ramp(.12,.7,ash)*(1+.7*ramp(.3,.6,ash)*(1-ramp(.65,1,ash)));heap.scale.set(max(.001,.45+.55*pile)*(pile>.001?1:.001),max(.001,pile),max(.001,.45+.55*pile)*(pile>.001?1:.001));
-  const from=ash>=.999?whole:0;mesh.geometry.setDrawRange(from,(pile>.001?solid:whole)-from);
+  const pile=kind==='rise'?.9*(1-ramp(.1,.7,wind))*ramp(0,.04,wind+.03):ramp(.12,.7,ash)*(1+.2*ramp(.3,.6,ash)*(1-ramp(.65,1,ash)));heap.scale.set(max(.001,.45+.55*pile)*(pile>.001?1:.001),max(.001,pile),max(.001,.45+.55*pile)*(pile>.001?1:.001));
+  const from=ash>=.999?bare:0;mesh.geometry.setDrawRange(from,(pile>.001?solid:whole)-from);
   light.visible=blaze>.02||crown>.01;mesh.castShadow=ash<.6&&(kind!=='rise'||wind>.45);
 
   group.updateWorldMatrix(true,false);mesh.updateWorldMatrix(false,false);toRoot.copy(mesh.matrixWorld).invert();
-  for(const b of [mesh.skeleton.bones[0],hips,spine,chest,neck,head])b.updateWorldMatrix(false,false);
+  for(const b of [mesh.skeleton.bones[0],hips,spine,chest,neck])b.updateWorldMatrix(false,false);
+  drop(kind,wind,ash);head.updateWorldMatrix(false,false);
   // A blow throws the hands up and apart.
-  const hold=cur.slice();for(const [k,s] of [[9,1],[23,-1]]){hold[k]+=s*.13*J;hold[k+1]+=.16*J;hold[k+2]-=.12*J}
+  const hold=cur.slice();for(const [k,s] of [[9,1],[23,-1]]){hold[k]+=s*.17*J;hold[k+1]+=.2*J+W*.7;hold[k+2]-=.14*J}
   const step=act.hit&&!act.spent?0:dt*13;
   reach(arms[0],hold,9,time,tremble,step);reach(arms[1],hold,23,time,tremble,step);
   spirit.visible=anger>.02;
@@ -542,7 +595,7 @@ export function createWarden(){
  function flurry(kind,wind,ash,time){
   const rise=kind==='rise'&&wind<1,fall=ash>.01&&ash<1,hit=puff<.55;flakes.points.visible=rise||fall||hit;if(!flakes.points.visible)return;
   bits.forEach((b,n)=>{
-   let alpha=0,size=.02+.028*b.k,kindOf=b.h>.8?1:0;mesh.getVertexPosition(b.i,S);S.applyMatrix4(mesh.matrix);
+   let alpha=0,size=.02+.028*b.k,kindOf=b.h>.74?anger>.5?1:2:0;mesh.getVertexPosition(b.i,S);S.applyMatrix4(mesh.matrix);
    if(rise){
     const arrive=.1+.62*clamp(b.y/2.2),t=clamp((wind-arrive+.42)/.42),turn=b.a+time*(3.5+2*b.k)+wind*5,r=(.95-.45*wind)*(.45+.6*b.r),h=(.05+wind*2.1*b.k)*ramp(0,.2,wind);
     D.set(r*sin(turn),h+.1*sin(time*5+b.a),r*cos(turn));S.lerpVectors(D,S,ramp(.25,1,t));alpha=ramp(0,.08,wind)*(1-ramp(.9,1,t))*(kindOf?1:.95);size*=1.25;
