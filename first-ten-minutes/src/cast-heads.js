@@ -90,14 +90,16 @@ function head(c,p,b,f,g){
    const inside=1-ramp(.013,.0265,abs(x)),frontal=ramp(-.02,.05,q[2]);
    const pull=(1-ramp(1.6,1.638,y))*frontal;
    const w=lower?(y>=MOUTH?mix(.42*frontal,.96,inside*(q[2]>0?1:0)):mix(pull,.96*frontal,ramp(MOUTH,1.607,y))):y<=MOUTH?mix(.42*frontal,0,inside):pull*(1-inside*.8);
-   pts.push([...q]);return [...q,1,b.jaw.index,clamp(w)];
+   pts.push([...q]);
+   const corner=q[2]>0?.85*G((abs(x)-.021)/.0095,(y-MOUTH)/.012):0,pullJaw=clamp(w);
+   return [...q,1,b.jaw.index,pullJaw,b.smile.index,min(corner,1-pullJaw)];
   },(j,i)=>tone(...pts[pts.length-1]));
  };
  part(0,mouthRow,true);part(mouthRow,top,false);
  c.weld=false;
  // Dark of the mouth and a hint of teeth, seen only while it speaks.
- c.grid(2,8,(j,i,u)=>{const x=(u-.5)*.044;return [x,MOUTH+g.shift(MOUTH)+.001+f.corner*(x/.02)**2-j*.0055,g.front(x,MOUTH)-.0045-.002*j,1,b.jaw.index,j/2]},j=>j?shade(0x2a1214):shade(0x6b5a50,.8),false);
- c.grid(1,8,(j,i,u)=>{const x=(u-.5)*.043*(1-.12*j);return [x,MOUTH+g.shift(MOUTH)-.0008+f.corner*(x/.02)**2+j*.0016,g.front(x,MOUTH)+.0007]},shade(0x4a2320),false,false);
+ c.grid(2,8,(j,i,u)=>{const x=(u-.5)*.044;return [x,MOUTH+g.shift(MOUTH)+.001+f.corner*(x/.02)**2-j*.0055,g.front(x,MOUTH)-.0045-.002*j,1,b.jaw.index,j/2]},j=>j?shade(0x2a1214):shade(0x6b5a50,.8),false,true);
+ c.grid(1,8,(j,i,u)=>{const x=(u-.5)*.043*(1-.12*j);return [x,MOUTH+g.shift(MOUTH)-.0008+f.corner*(x/.02)**2+j*.0016,g.front(x,MOUTH)+.0007,1,b.smile.index,.85*G((abs(x)-.021)/.0095)]},shade(0x4a2320),false,false);
  // Ears: a shell with a raised rim and a lobe.
  for(const s of [-1,1]){
   const X=g.wide(1.665)*s,k=f.ear;
@@ -126,10 +128,12 @@ function eyes(c,p,b,f,g){
   c.bind(b.eyes);
   c.grid(4,10,(j,i,u)=>{const t=(2*u-1);return [...on(t*hw,mix(down(t*s),up(t*s),j/4)),j===4?.3:j===3?.72:abs(t)>.9?.75:1]},white,false);
   const r=.0061*(.6+.4*f.eye),rings=[0,.4,.42,.8,1.04],ox=-.0006*s;
+  c.bind(b.gaze);
   c.grid(4,16,(j,i,u)=>{
    const dx=ox+r*rings[j]*sin(tau*u),t=dx/hw*s;
    const dy=clamp(.0006+r*rings[j]*cos(tau*u),down(t)+.0002,up(t)-.0002);return [...on(dx,dy,R+.0006),cos(tau*u)<0?1.4:.5];
   },j=>j<2?dark:j===4?shade(f.iris,.16,.3):iris,true,false);
+  c.bind(b.eyes);
   c.ball(X-.0021,Y+.0026,cz+R+.0002,.0014,.0014,.0008,bulb(0xfff2dc,.75),6,4);
   c.pipe(Array.from({length:10},(_,i)=>{const t=(i/9*2-1)*1.04;return [...on(t*hw,up(clamp(t*s,-1,1)),R+.0007),.0009+.0009*(1-t*t)+(p.lady?.0005:0)]}),.001,lash,5,false);
   if(p.lady)c.pipe([[...on(s*hw*.97,up(.97),R+.0007),.0011],[...on(s*hw*1.13,up(.9)+.0011,R-.0006),.0002]],.001,lash,4);
@@ -140,7 +144,8 @@ function eyes(c,p,b,f,g){
   // Brow: short strokes that follow the bone.
   const hair=shade(p.hair,p.warden||p.id==='marlowe'?.42:p.old?.5:.45,.8,0,5),path=[[.0105,-.0012],[.02,.0012],[.032,.0036],[.043,.0034],[.0525,-.0006]].map(([x,y],i)=>{
    const yy=1.6985+y+f.slope*(i-1.6)*.8+(s>0?.0006:0),xx=x*f.w*s;return vec(xx,yy,g.front(xx,yy)+.0011)});
-  strand(c,path,.0036*f.thick,.0016*(.6+.4*f.thick),hair,7,(q)=>vec(q.x*.6,.0,1),t=>.55+.6*sin(PI*(t*.75+.15))-.35*t);
+  c.bind(b.brows[s<0?0:1]);
+  strand(c,path,.0036*f.thick,.0016*(.6+.4*f.thick),hair,7,(q)=>vec(q.x*.6,.0,1),t=>.55+.6*sin(PI*(t*.75+.15))-.35*t);c.bind(b.head);
   if(f.lines>.5)for(const k of [0,1])c.pipe([[s*.0475*f.w,1.6805-k*.004,g.front(s*.0475*f.w,1.6805)],[s*.056*f.w,1.6812-k*.0075,g.front(s*.056*f.w,1.68)]],.0007,shade(lid,.62),4,false);
  }
 }
@@ -254,7 +259,7 @@ function flatcap(c,p){
  const crown=(j,a,o=0)=>{const [y,r,l]=rows[j],q=abs(sin(a*4+PI/8*0)),sag=ramp(1,3,j)*(1-ramp(5,8,j));
   const R=(r*size+o)*(1+.022*q*sag)*(1+.03*sin(a*3+1.2)*sag);
   return [...tip(R*sin(a),y+o*.8-.008*sag*(1-cos(a))*.5+.004*sin(a*2+.6)*sag+.004*q*ramp(4,6,j),R*1.1*cos(a)-.008),l*(.88+.14*q)]};
- c.grid(rows.length-1,32,(j,i,u)=>crown(j,tau*u),(j,i)=>kid&&((i>=4&&i<8)||(i>=20&&i<24))&&j>2&&j<6?patch:hat);
+ c.grid(rows.length-1,kid?32:28,(j,i,u)=>crown(j,tau*u),(j,i)=>kid&&((i>=4&&i<8)||(i>=20&&i<24))&&j>2&&j<6?patch:hat);
  for(let k=0;k<8;k++)c.pipe(rows.slice(1,8).map((_,j)=>{const q=crown(j+1,k*PI/4,.0004);return q.slice(0,3)}),.0016,shade(hat,.6),3,false);
  const button=tip(0,1.813,-.008);c.ball(...button,.0095,.0045,.0095,dark,9,5);
 }

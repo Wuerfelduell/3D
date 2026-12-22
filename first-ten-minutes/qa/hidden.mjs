@@ -1,0 +1,101 @@
+// Finds the triangles of every figure that can never be seen and writes
+// src/cast-hidden.js. Run it again after changing a figure's mesh:
+// node qa/hidden.mjs           looks at all figures and writes the list
+// node qa/hidden.mjs player    looks at one figure again
+// node qa/hidden.mjs --check   compares trimmed and whole figures from new angles
+import fs from 'node:fs';
+import {build} from 'esbuild';
+import {launch} from './browser.mjs';
+const check=process.argv.includes('--check');
+const {outputFiles:[{text}]}=await build({stdin:{contents:`
+import * as T from 'three';
+import {createActor} from './src/cast.js';
+import {sets} from './src/cast-outfit.js';
+import {encode} from './src/cast-trim.js';
+const S=1000,r=new T.WebGLRenderer(),rt=new T.WebGLRenderTarget(S,S),buf=new Uint8Array(S*S*4),base=new Uint8Array(S*S*4),gl=r.getContext();
+r.setSize(S,S);
+const mat=new T.MeshBasicMaterial({toneMapped:false});
+mat.onBeforeCompile=s=>{
+ s.vertexShader='attribute vec3 idc;varying vec3 vId;\\n'+s.vertexShader.replace('void main() {','void main() {vId=idc;\\n');
+ s.fragmentShader='varying vec3 vId;\\n'+s.fragmentShader.replace(/}\\s*$/,'gl_FragColor=vec4(vId,1.);}');
+};
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.05,20);
+// Every triangle gets its own flat colour.
+function painted(actor,number){
+ const mesh=actor.root.children[0],g=mesh.geometry,n=g.index.count/3,G=g.toNonIndexed(),ids=new Float32Array(n*9);
+ for(let i=0;i<n;i++)for(let k=0;k<3;k++){const q=number?i+1:0;ids[i*9+k*3]=(q&255)/255;ids[i*9+k*3+1]=(q>>8&255)/255;ids[i*9+k*3+2]=1}
+ if(!number)for(let i=0;i<ids.length/3;i++){const a=G.attributes.color;ids[i*3]=a.getX(i);ids[i*3+1]=a.getY(i);ids[i*3+2]=a.getZ(i)*.5+.5}
+ G.setAttribute('idc',new T.BufferAttribute(ids,3));
+ const M=new T.SkinnedMesh(G,mat);M.frustumCulled=false;M.bind(mesh.skeleton,mesh.bindMatrix);mesh.visible=false;actor.root.add(M);return n;
+}
+// Height above the aim, distance and height of the aim, for a grown figure.
+const far=[[.25,4,.9],[1.7,3.7,.9],[-.6,3.6,.9]],near=[[-.3,1.05,1.6],[.1,.9,1.62],[.62,1,1.58],[.2,1.7,1.25]];
+function views(id){
+ const fights=id==='player'||id==='holt',list=[];
+ const add=(action,progress,time,extra,cams)=>list.push([{action,progress,time,...extra},cams]);
+ for(const t of [.4,1.3,2.2,3.6])add('talk',0,t,{talk:true,look:t%1-.5},near);
+ // Gestures only come with time, so talks are played up to each of them.
+ for(const t of [1.55,4.85,8.15])add('talk',0,t,{talk:true,play:t},[near[1],near[2],near[3],far[0],far[1]]);
+ add('idle',0,1,{},[...far,...near]);
+ for(const s of [.4,1.6,2.7,3.8,5,6])add('walk',0,s,{speed:.4,stride:s},far);
+ if(id==='player')for(const s of [.4,1.6,2.7,3.8,5,6])add('run',0,s,{speed:1,stride:s},far);
+ if(fights){for(const a of ['attack','heavy','lunge'])for(const p of [.2,.35,.58,.75])add(a,p,1,{},far);
+  for(const [a,p] of [['parry',.5],['dodge',.45],['hurt',.18],['heal',.5],['inspect',.5],['victory',.5],['down',.5],['down',1],['roll',.15],['roll',.35],['roll',.5],['roll',.7]])add(a,p,1,{},far)}
+ return list;
+}
+function pose(actor,state){
+ if(!state.play)return actor.update(0,state);
+ actor.update(0,{action:'idle',time:0});for(let t=0;t<state.play;t+=.05)actor.update(.05,{...state,time:t});
+}
+function shoot(actor,[h,d,at],angle,into){
+ at*=actor.root.children[0].scale.y;
+cam.position.set(Math.sin(angle)*d,at+h,Math.cos(angle)*d);cam.lookAt(0,at,0);
+ r.setRenderTarget(rt);r.setClearColor(0,1);r.clear();r.render(scene,cam);r.readRenderTargetPixels(rt,0,0,S,S,into);
+}
+window.people=Object.keys(sets);
+window.look=id=>{
+ const a=createActor(id,true),n=painted(a,true),seen=new Uint32Array(n);scene.add(a.root);let turn=0;
+ // An open mouth and closed eyes have to be on show as well.
+ for(const [state,cams] of views(id)){pose(a,state);for(const c of cams)for(let v=0;v<14;v++){
+  shoot(a,c,v*Math.PI/7+(turn+=.17),buf);
+  for(let i=0;i<buf.length;i+=4)if(buf[i+2]){const q=buf[i]|buf[i+1]<<8;if(q)seen[q-1]++}
+ }}
+ for(const jaw of [.05,.13])for(const lid of [1,.03])for(let v=-4;v<=4;v++)for(const h of [-.2,0,.25]){
+  const set=()=>{a.root.traverse(o=>{if(o.name==='jaw')o.rotation.x=jaw});};
+  a.update(0,{time:1});set();a.root.updateMatrixWorld(true);cam.position.set(Math.sin(v*.2)*.45,1.64*a.root.children[0].scale.y+h,Math.cos(v*.2)*.45+.05);cam.lookAt(0,1.64*a.root.children[0].scale.y,.05);
+  r.setRenderTarget(rt);r.clear();r.render(scene,cam);r.readRenderTargetPixels(rt,0,0,S,S,buf);
+  for(let i=0;i<buf.length;i+=4)if(buf[i+2]){const q=buf[i]|buf[i+1]<<8;if(q)seen[q-1]++}
+ }
+ scene.remove(a.root);
+ // A few pixels in more than five hundred close pictures count as never.
+ const shown=seen.map(x=>x>12?1:0);return [n,shown.reduce((s,x)=>s+x,0),encode(shown)];
+};
+window.compare=id=>{
+ const a=createActor(id,true),b=createActor(id);painted(a,false);painted(b,false);let bad=0,all=0,worst=0,k=0;
+ for(const [state,cams] of views(id)){
+ const s={...state,time:state.time+.31,play:state.play&&state.play+.2,stride:(state.stride||0)+.55,progress:Math.min(1,state.progress+.06)};pose(a,s);pose(b,s);
+ for(const c of cams)for(let v=0;v<3;v++){
+  const angle=(k++)*2.399,m=[c[0]+.13,c[1]*1.04,c[2]];
+  scene.add(a.root);shoot(a,m,angle,base);scene.remove(a.root);scene.add(b.root);shoot(b,m,angle,buf);scene.remove(b.root);let here=0;
+  for(let i=0;i<buf.length;i+=4)if(base[i+2]){all++;if(Math.abs(buf[i]-base[i])+Math.abs(buf[i+1]-base[i+1])+Math.abs(buf[i+2]-base[i+2])>12)here++}
+  bad+=here;worst=Math.max(worst,here);
+ }}
+ return id+': '+bad+' of '+all+' pixels differ, at most '+worst+' in one picture of '+S+' x '+S;
+};`,resolveDir:process.cwd()},bundle:true,write:false});
+const b=await launch();
+try{
+ const open=async()=>{
+  const page=await b.newPage();page.on('pageerror',e=>console.error(e));
+  page.on('console',e=>{if(e.type()==='error')console.log(e.text().slice(0,400))});
+  await page.addScriptTag({content:text});return page;
+ };
+ const pages=await Promise.all([open(),open(),open()]),page=pages[0];
+ const people=process.argv.slice(2).filter(a=>a[0]!=='-'),ids=people.length?people:await page.evaluate(()=>window.people),list=people.length?{...(await import('../src/cast-hidden.js')).hidden}:{};
+ const queue=[...ids],found={};
+ await Promise.all(pages.map(async page=>{for(let id;id=queue.shift();){
+  if(check){console.log(await page.evaluate(i=>window.compare(i),id));continue}
+  const [n,seen,runs]=await page.evaluate(i=>window.look(i),id);found[id]=[n,runs];console.log(id,n,'triangles,',seen,'ever seen');
+ }}));
+ for(const id of ids)if(found[id])list[id]=found[id];
+ if(!check)fs.writeFileSync('src/cast-hidden.js','// Written by qa/hidden.mjs: triangle count and runs of seen and unseen triangles.\nexport const hidden='+JSON.stringify(list,null,0).replaceAll('],','],\n')+';\n');
+}finally{await b.close()}
