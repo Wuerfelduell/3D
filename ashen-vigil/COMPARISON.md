@@ -86,3 +86,5 @@ The second pair was taken a few minutes later under more load, so compare only w
 | Schwellenring | 17.5 to 17.7 ms |
 
 As delivered, the new arenas were about 2 ms slower than the old one. Drawing the fighters first, then the arena, the inlays, the floor and the background, and leaving the flat inlays out of the mirror saved that again. Six simulated fights with fixed random numbers ended the same in both arenas, and one full fight in each was played by the bot with every picture drawn, without graphics errors.
+
+Keeping thin rails and inlays at least two pixels wide (commit 26e16ef), about 01:40, three runs each in turn at 1152x648: Schwellenring 26.0 to 26.6 ms before and 26.6 to 27.1 ms after, ruins 22.3 to 23.4 ms before and 22.7 to 23.3 ms after. At 640x360 the Schwellenring went from 17.4 to 17.8 ms to 17.8 to 18.1 ms. The laptop was busier than in the table above.
