@@ -3,6 +3,10 @@ import {Carve,PI,TAU,rnd,canvas,clamp} from './carve.js';
 import {createActor} from './cast.js';
 import {buildStation} from './station.js';
 import {buildYard} from './yard.js';
+import {buildEbba} from './ebba.js';
+import {buildCrypt} from './crypt.js';
+import {plans} from './plans.js';
+import {buildTraces,views} from './evidence2.js';
 import {places,solids,Walk,delta,reach,nearby} from './nav.js';
 import {has,meets} from './case.js';
 import {buildEvidence} from './evidence.js';
@@ -15,9 +19,12 @@ const closeups={
  lamp_bridge:[[42.1,2.75,12.35],[43.63,3.32,14.43],33],seal:[[39.02,1.18,11.02],[39.64,.33,12.36],44],
  pole:[[49.32,1.26,27.49],[50.85,0.03,25.99],31],scratches:[[33.37,1.4,25.91],[33.97,0.03,24.47],31],
  bottle:[[47.72,1.12,10.58],[47.71,0.05,9.13],23],prints:[[43.9,1.95,26.9],[45.75,.3,31.6],50],
- coat:[[51.5,1.5,30.35],[50.72,1.13,32.42],44],coins:[[27.2,1.11,13.41],[28.32,-0.02,12.10],31]
+ coat:[[51.5,1.5,30.35],[50.72,1.13,32.42],44],coins:[[27.2,1.11,13.41],[28.32,-0.02,12.10],31],
+ ...views
 };
 const endings={c1_good:[[47.3,1.55,28.9],[48.2,1.18,32],44],c1_half:[[46.1,1.62,27.6],[48.6,1.45,33],48],c1_drowned:[[38.2,1.7,10.6],[43.4,2.5,16.8],47]};
+// Until a figure is modelled, someone else stands in.
+const person=id=>{try{return createActor(id)}catch{return createActor('marlowe')}};
 const facings={down:0,up:PI,left:-PI/2,right:PI/2};
 function contact(){
  const map=canvas(128,128,c=>{
@@ -94,13 +101,15 @@ export class Stage{
    w=view.street();this.glyph=sigil(w,view.material);this.traces=null;
   }else if(id==='revier'){
    w=buildStation();w.id=id;w.room=true;w.shades=w.blocks.slice();view.add(w);
+  }else if(plans[id]){
+   w=(id==='ebba'?buildEbba:buildCrypt)(view.material);w.id=id;w.shades??=w.blocks.slice();view.add(w);
   }else{
    w=view.add(buildYard(view.material));w.ready=true;return w;
   }
-  w.blocks=solids(id,w.blocks);w.walk=new Walk(w.blocks,!!w.room);
+  w.blocks=solids(id,w.blocks);w.walk=new Walk(w.blocks,!!w.room,plans[id]?.bounds);
   w.places=places(id);w.npcs=[];
   for(const a of w.places)if(a.npc){
-   const actor=this.actors[a.id]=createActor(a.id);a.actor=actor;
+   const actor=this.actors[a.id]=person(a.figure||a.id);a.actor=actor;
    actor.root.position.set(a.x,0,a.z);
    actor.root.rotation.y=facings[a.facing]||0;a.home=actor.root.rotation.y;
    actor.root.add(contact());w.root.add(actor.root);w.npcs.push(a);
@@ -110,6 +119,7 @@ export class Stage{
    this.traces=buildEvidence(w,view.material);
    this.elias=createActor('elias');this.elias.root.add(contact());this.elias.root.visible=false;w.root.add(this.elias.root);
   }
+  if(plans[id])w.traces=buildTraces(w,view.material);
   w.ready=true;return w;
  }
  // Who is in the street right now. Nobody vanishes in the middle of a talk.
@@ -268,7 +278,8 @@ export class Stage{
    actor.update(this.snap?0:dt,{time:t+a.x*.73,speed:0,stride:0,vision:0,look:speaking?.02* Math.sin(t):0,talk:speaking,action:speaking?'talk':'idle',progress:.5,variant:0});
   }
   const saved=ending&&focusId==='c1_good';
-  if(!w.room){
+  w.traces?.(s,this.vision,t,this.snap?0:dt);
+  if(w.id==='ashgrove'){
    this.traces(s,this.vision,t);this.elias.root.visible=saved;
    if(saved){this.elias.root.position.set(49.2,0,31.4);this.elias.root.rotation.y=-2.7;this.elias.update(this.snap?0:dt,{time:t,speed:0,stride:0,vision:0,look:.1*sin(t*.4),talk:false,action:'idle',progress:.5,variant:0})}
   }
@@ -284,7 +295,7 @@ export class Stage{
   cam.fov=snap?fov:smooth(cam.fov,fov,11.56,dt);cam.updateProjectionMatrix();
   if(change||this.snap)this.view.force();
   this.snap=false;
-  if(!w.room)this.glyph(t,this.vision,has(s,'wax_seal'),cam);
+  if(w.id==='ashgrove')this.glyph(t,this.vision,has(s,'wax_seal'),cam);
   this.view.draw(dt,t,ending?v.set(this.aim.x,0,this.aim.z):talking||inspect?v.set(this.point(focusId).x,0,this.point(focusId).z):p,this.vision,this.hero,!!talking||ending||inspect&&!['lamp_bridge','seal'].includes(focusId),walk);
  }
 }

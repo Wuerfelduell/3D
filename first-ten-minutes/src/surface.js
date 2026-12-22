@@ -66,7 +66,7 @@ export function surfaces(renderer,noise){
  function add(world){
   const group=new T.Group();world.root.add(group);world.surfaces=group;
   const [ink,box]=aoMap(world);
-  const gutters=world.room||world.yard?'0.':'max(1.-abs(p.y-13.7)*1.7,max(1.-abs(p.y-7.65)*1.9,1.-abs(p.y-26.45)*1.9))';
+  const gutters=world.room||world.yard||world.grounds?'0.':'max(1.-abs(p.y-13.7)*1.7,max(1.-abs(p.y-7.65)*1.9,1.-abs(p.y-26.45)*1.9))';
   function patch(kind,regions){
    const m=new T.MeshPhongMaterial({color:0xffffff,specular:0x5b5757,shininess:59});
    m.customProgramCacheKey=()=>kind+gutters.length;
@@ -161,7 +161,9 @@ export function surfaces(renderer,noise){
     floor.position.set((a+c)*.5,y,(b+d)*.5);floor.rotation.x=-Math.PI*.5;floor.receiveShadow=true;floor.renderOrder=1;group.add(floor);
    }
   }
-  if(world.room)patch('wood',[[-3,-4,43,26]]);
+  // A place can bring its own floors: [kind, [[x0, z0, x1, z1, y]]].
+  if(world.grounds)for(const [kind,regions] of world.grounds)patch(kind,regions);
+  else if(world.room)patch('wood',[[-3,-4,43,26]]);
   else if(world.yard)patch('stone',[[-22,-20,22,20]]);
   else {
    patch('stone',[[-27,-2,120,16.58],[-27,23.42,120,40],[35.32,16.56,42.68,23.44],[84.3,16.56,91.7,23.44]]);

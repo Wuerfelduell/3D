@@ -36,31 +36,34 @@ function atmosphere(w,noise){
  const positions=[],params=[],colors=[];
  const count=w.room?550:1050;
  for(let i=0;i<count;i++){
-  const x=w.yard?(r()-.5)*24:w.room?r()*40:r()*64,y=r()*(w.room?6:9),z=w.yard?(r()-.5)*20:w.room?r()*20:r()*28+5;
+  let x=w.yard?(r()-.5)*24:w.room?r()*40:r()*64,y=r()*(w.room?6:9),z=w.yard?(r()-.5)*20:w.room?r()*20:r()*28+5;
+  if(w.span){const [x0,z0,x1,z1]=w.span;x=x0+x/(w.room?40:64)*(x1-x0);z=z0+(w.room?z/20:(z-5)/28)*(z1-z0)}
   positions.push(x,y,z);params.push(r(),r(),r());
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('param',new T.Float32BufferAttribute(params,3));
- const u={time:{value:0},rain:{value:w.room?0:1}};
+ const u={time:{value:0},rain:{value:w.room||w.weather==='ash'?0:1},ash:{value:w.weather==='ash'?1:0}};
  const points=new T.Points(g,new T.ShaderMaterial({
   uniforms:u,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-  vertexShader:`attribute vec3 param;uniform float time,rain;varying float strength;void main(){
+  vertexShader:`attribute vec3 param;uniform float time,rain,ash;varying float strength;void main(){
     vec3 p=position;
     p.x+=sin(time*.61+param.y*41.)*.26;p.z+=cos(time*.65+param.x*23.)*.32;
-    p.y=mod(p.y+90.-time*(rain>.5?2.16+param.x:.124),rain>.5?9.:6.);
+    p.y=mod(p.y+90.-time*(rain>.5?2.16+param.x:ash>.5?.3+.22*param.x:.124),rain+ash>.5?9.:6.);
     vec4 mv=modelViewMatrix*vec4(p,1.);
     gl_Position=projectionMatrix*mv;
     gl_PointSize=clamp(23.*(.4+param.z)/max(1.,-mv.z),1.,6.);
     strength=(.25+param.x*.6)*(1.-smoothstep(1.,20.,-mv.z))*(.53+.37*sin(time*1.6+param.y*91.));
-  }`,fragmentShader:`uniform float rain; varying float strength;
+  }`,fragmentShader:`uniform float rain,ash; varying float strength;
    void main(){vec2 p=gl_PointCoord-.5;p.x*=1.+rain*2.7;
-    gl_FragColor=vec4(mix(vec3(1.,.75,.39),vec3(.42,.55,.75),rain),strength*(1.-smoothstep(.085,.51,length(p))));}`
+    gl_FragColor=vec4(mix(mix(vec3(1.,.75,.39),vec3(.42,.55,.75),rain),vec3(.5,.56,.6),ash),strength*(1.-smoothstep(.085,.51,length(p))));}`
  }));points.frustumCulled=false;w.root.add(points);
  let mist;
  if(!w.room){
   const count=w.yard?6:32,plane=new T.PlaneGeometry(1,1);
   const a=new T.InstancedBufferGeometry();a.index=plane.index;a.attributes=plane.attributes;a.instanceCount=count;
   const clouds=[];
-  for(let i=0;i<count;i++)clouds.push(w.yard?(r()-.5)*19:r()*96-8,(w.yard?.86:.66)+r()*.714,w.yard?(r()-.5)*18:(i%4?18.9+r()*2.9:8.6+r()*21),r()*23.94);
+  // Drifting ground fog: [x, y, z, phase]. A place can lay its own.
+  if(w.fumes)for(let i=0;i<count;i++)clouds.push(...w.fumes(i,r),r()*23.94);
+  else for(let i=0;i<count;i++)clouds.push(w.yard?(r()-.5)*19:r()*96-8,(w.yard?.86:.66)+r()*.714,w.yard?(r()-.5)*18:(i%4?18.9+r()*2.9:8.6+r()*21),r()*23.94);
   a.setAttribute('fumes',new T.InstancedBufferAttribute(new Float32Array(clouds),4));
   mist=new T.Mesh(a,new T.ShaderMaterial({
    transparent:true,depthWrite:false,uniforms:{time:u.time,grain:{value:noise}},
@@ -113,6 +116,8 @@ export function createView(canvasNode){
  }
  function tone(m){
   base=m;scene.fog.color.set(m.fog);scene.fog.density=m.density;scene.environmentIntensity=m.env;
+  const axis=m.axis||[1,0,0],u=sky.material.uniforms;field.u.airAxis.value.set(...axis);u.emberAt.value.set(...axis);
+  u.moonAt.value.set(...(m.moon||[.862,.49,.148]));u.ember.value.set(...(m.ember||[.62,.23,.085]));
   field.u.airLow.value.set(m.low);field.u.airEast.value.set(m.east);field.u.airShape.value.set(...m.air);field.u.fieldTone.value.set(m.lamps,m.up,m.fill??1,m.rim??.8);
   sun.color.set(m.sun);sun.intensity=m.sunlight;hemi.color.set(m.hemi[0]);hemi.groundColor.set(m.hemi[1]);hemi.intensity=m.hemi[2];
   renderer.toneMappingExposure=m.exposure;
@@ -122,14 +127,14 @@ export function createView(canvasNode){
   if(world===w)return;
   if(world)scene.remove(world.root);
   world=w;scene.add(w.root);
-  sky.visible=!w.room;field.adopt(scene);field.use(w);tone(moods[w.id]||moods.ashgrove);
-  sunlight.set(...(w.room?[16,26,-26]:[35,21,6]));
+  sky.visible=!w.room;field.adopt(scene);field.use(w);tone(w.mood||moods[w.id]||moods.ashgrove);
+  sunlight.set(...(w.mood?.from||(w.room?[16,26,-26]:[35,21,6])));
   force=true;
  }
  // Thick cold fog for the hound. Zero restores the morning.
  function mood(k){
   if(!world||world.room)return;field.adopt(scene);
-  sky.material.uniforms.gloom.value=k*.9;tone(k?moods.hound:moods[world.id]);force=true;
+  sky.material.uniforms.gloom.value=k*.9;tone(k?moods.hound:world.mood||moods[world.id]);force=true;
  }
  function resize(mode=viewport,isTitle=panel){
   viewport=mode;panel=isTitle;

@@ -35,7 +35,8 @@ function clouds(){
 }
 export function makeSky(scene,renderer,noise,baking=false){
   const sky=new T.Mesh(new T.SphereGeometry(154,48,32),new T.ShaderMaterial({
-    uniforms:{skyMap:{value:clouds()},noiseTex:{value:noise},dawn:{value:0},gloom:{value:0},haze:{value:new T.Color(0x1b3138)}},
+    uniforms:{skyMap:{value:clouds()},noiseTex:{value:noise},dawn:{value:0},gloom:{value:0},haze:{value:new T.Color(0x1b3138)},
+     moonAt:{value:new T.Vector3(.862,.49,.148)},ember:{value:new T.Vector3(.62,.23,.085)},emberAt:{value:new T.Vector3(1,0,0)}},
     side:T.BackSide,depthWrite:false,
     vertexShader:`varying vec3 dir;
       void main(){
@@ -44,17 +45,17 @@ export function makeSky(scene,renderer,noise,baking=false){
         gl_Position.z=gl_Position.w;
       }`,
     fragmentShader:`varying vec3 dir;
-      uniform sampler2D skyMap,noiseTex;uniform float dawn,gloom;uniform vec3 haze;
+      uniform sampler2D skyMap,noiseTex;uniform float dawn,gloom;uniform vec3 haze,moonAt,ember,emberAt;
      float noise(vec2 p){return texture2D(noiseTex,p/256.).r;}
      float smoke(vec2 p){return texture2D(skyMap,p*.125+vec2(.00033*dawn,0.)).r;}
      void main(){
       vec3 ray=normalize(dir);float el=asin(ray.y);
-      vec3 moon=normalize(vec3(.862,.49,.148)),d=ray-moon;
-      float r=length(d),east=max(0.,ray.x);
+      vec3 moon=normalize(moonAt),d=ray-moon;
+      float r=length(d),east=max(0.,dot(ray,emberAt));
       float low=exp(-max(0.,el)*4.2),band=exp(-abs(el-.03)*15.);
       // Night above, a cold blue belt, and the first ember of morning in the east.
       vec3 sky=mix(vec3(.007,.013,.034),vec3(.05,.105,.18),low);
-      sky+=vec3(.62,.23,.085)*band*pow(east,5.)+vec3(.2,.09,.07)*low*low*pow(east,3.);
+      sky+=ember*band*pow(east,5.)+ember*vec3(.3226,.3913,.8235)*low*low*pow(east,3.);
       float y=max(.025,ray.y+.105);
       vec2 p=ray.xz*1.65/(y+.18);
       p+=.26*vec2(smoke(p*2.),smoke(p*2.+70.));
@@ -62,13 +63,13 @@ export function makeSky(scene,renderer,noise,baking=false){
       float edge=smoke(p*1.03+vec2(4.,8.)),cloud=n*.78+n2*.22;
       float w=smoothstep(.36,.66,cloud),glow=exp(-r*4.6);
       vec3 dark=mix(vec3(.012,.017,.036),vec3(.035,.06,.095),low);
-      vec3 light=mix(vec3(.13,.17,.25),vec3(.55,.24,.12),pow(east,4.)*low);
+      vec3 light=mix(vec3(.13,.17,.25),ember*vec3(.8871,1.0435,1.4118),pow(east,4.)*low);
       vec3 billow=dark+(light*(.16+.3*low)+vec3(.42,.54,.72)*glow)*max(0.,(n-edge)*3.4+.5-w*.5);
       sky=mix(sky,billow,w*.95);
-      float disc=smoothstep(.034,.0315,r),mark=smoke(vec2(d.z,d.y)*9.+3.);
+      float disc=smoothstep(.034,.0315,r),mark=smoke(vec2(d.z*moon.x-d.x*moon.z,d.y)*vec2(1.14,1.)*9.+3.);
       sky+=vec3(.17,.23,.34)*glow*(1.1-w*.5)+vec3(.35,.45,.6)*exp(-r*26.)*(1.-w*.6);
       sky=mix(sky,vec3(1.05,1.18,1.3)*(.62+.55*mark),disc*(1.-w*.72));
-      sky=mix(sky,vec3(.105,.175,.225)+vec3(.42,.17,.07)*pow(east,5.),clamp(exp(-abs(el)*13.)*.55+max(-el*5.,0.),0.,1.));
+      sky=mix(sky,vec3(.105,.175,.225)+ember*vec3(.6774,.7391,.8235)*pow(east,5.),clamp(exp(-abs(el)*13.)*.55+max(-el*5.,0.),0.,1.));
       sky=mix(sky,haze,gloom);
       gl_FragColor=vec4(max(sky,vec3(.001)),1.);
         #include <tonemapping_fragment>

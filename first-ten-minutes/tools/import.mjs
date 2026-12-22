@@ -17,20 +17,35 @@ const opening=read('case_01');
 // The whole first case, without the station's side stories (file 47, the cell).
 delete opening.clues.file_47;delete opening.clues.cell_sigil;
 delete opening.facts.akte_47;delete opening.facts.cell_eye;
-const story={clues:opening.clues,facts:opening.facts,deductions:opening.deductions,endings:opening.endings};
+// Case 2 follows complete. Agnes' lines about later cases stay out.
+const second=read('case_02');
+const story={clues:{...opening.clues,...second.clues},facts:{...opening.facts,...second.facts},deductions:[...opening.deductions,...second.deductions],endings:{...opening.endings,...second.endings}};
 const include={
- marlowe:'brief_01 about_honor hub standing advice report_good report_bad brief_02',
+ marlowe:'brief_01 about_honor hub standing advice report_good report_bad brief_02 secret accuse unsure end_runaway end_anselm end_good end_perfect brief_03a brief_03b',
  pimm:'start rules',
  holt:'start honor tip training_pfade training_go_fall training_ausgang training_ausgang_nein training_nach_fall training_nach_fall2',
- rook:'start',barnaby:'start',
+ rook:'start case2 anselm',barnaby:'start proud moll moll_refuse',
  greta:'start night lullaby frost grey key sober symbol theft thanks after hound hound_done erzaehlt',
  pip:'start',
  kit:'start heard saw bluff caught arrest mercy hound',
  halloway:'start elias ledger_rank prints lie confess',
- price:'start facts korrektur logbook accuse unsure end_drowned end_half end_good after'
+ price:'start facts korrektur logbook accuse unsure end_drowned end_half end_good after',
+ elias:'start memory memory_early',
+ ivy:'start night diary med returned after_good after_bad',
+ anselm:'start grave box song who crypt accused salt',
+ moll:'start blame confess',
+ agnes:'start choir',
+ hester:'start nowake again',
+ kit_ebba:'start done',
+ musicbox:'start smash smash_unsure broken'
 };
+// Kit waits at St. Ebba too, and the music box answers like a person.
+npcs.kit_ebba=npcs.kit;npcs.musicbox={name:'Spieldose',role:'Krypta unter St. Ebba'};
 const np=pick(npcs,Object.keys(include).join(' '));
-const raw={...read('dialogues/revier'),...read('dialogues/ashgrove')};
+const raw={...read('dialogues/revier'),...read('dialogues/ashgrove'),...read('dialogues/ebba')};
+// The next case opens with her words. In 3D they close the second one.
+for(const k of ['brief_03a','brief_03b']){const n=raw.marlowe.nodes[k];n.choices=n.choices.map(c=>({...c,next:null}));n.start_quests=[];n.sets_flags=['closed_02_talk'];n.finale=true}
+for(const n of raw.marlowe.start)if(/^brief_03/.test(n.node))n.hide_if_flags=['closed_02_talk'];
 const dialogues={};
 for(const [id,names] of Object.entries(include)){
  const d=raw[id],nodes=pick(d.nodes,names);
@@ -44,18 +59,22 @@ for(const [id,names] of Object.entries(include)){
  }
  dialogues[id]={start:filter(d.start),nodes};
 }
-const quests=pick(read('quests'),'arrival case_01 fog_hound pickpocket report_01 case_02');
+const quests=pick(read('quests'),'arrival case_01 fog_hound pickpocket report_01 case_02 medallion case_03');
 // Evidence from later cases stays out of these dialogues.
 for(const d of Object.values(dialogues))for(const n of Object.values(d.nodes))
  if(n.gives_clues&&!(n.gives_clues=n.gives_clues.filter(k=>story.clues[k])).length)delete n.gives_clues;
-const encounters=pick(read('encounters'),'holt_training fog_hound');
+const encounters=pick(read('encounters'),'holt_training fog_hound ash_warden');
 const items=pick(read('items'),'spazierstock verband tonikum bannsalz');
 const maps={};
-const spots={revier:'exit rules medkit cot',ashgrove:'exit lamp_bridge seal pole scratches bottle prints coat coins hound'};
+const spots={revier:'exit rules medkit cot archive_a archive_b',ashgrove:'exit lamp_bridge seal pole scratches bottle prints coat coins hound',
+ ebba:'exit grave shovel jacket hymn draft book medallion crypt_door',crypt:'stairs box warden'};
 for(const [id,keys] of Object.entries(spots)){
  const m=read('maps/'+id);
+ for(const n of m.npcs)if(n.dialogue==='kit_ebba'){n.id='kit_ebba';n.figure='kit';delete n.dialogue}
+ for(const o of m.interactables)if(o.dialogue==='musicbox')o.talk=true;
  m.npcs=m.npcs.filter(n=>np[n.id]&&!n.dialogue);
  m.interactables=m.interactables.filter(o=>keys.split(' ').includes(o.id));
+ for(const o of m.interactables)if(o.talk)o.id=o.dialogue;
  maps[id]=m;
 }
 const core=p=>import(pathToFileURL(path.join(root,'src/core/'+p+'.js')));

@@ -5,7 +5,7 @@ import * as T from 'three';
 // read colours the fog around the lamps.
 const W=512,H=192;
 const u={field:{value:null},fieldBox:{value:new T.Vector4()},fieldTone:{value:new T.Vector4()},
- airLow:{value:new T.Color()},airEast:{value:new T.Color()},airShape:{value:new T.Vector4()}};
+ airLow:{value:new T.Color()},airEast:{value:new T.Color()},airShape:{value:new T.Vector4()},airAxis:{value:new T.Vector3(1,0,0)}};
 const half=T.DataUtils.toHalfFloat;
 function bake(w){
  const room=w.room,yard=w.yard,[x0,z0,x1,z1]=room?[-3,-3,43,23]:yard?[-24,-22,24,22]:[-30,-4,124,44];
@@ -31,7 +31,7 @@ export function lightfield(){
    before?.call(m,s,r);if(s.fragmentShader.includes('sampler2D field'))return;
    Object.assign(s.uniforms,u);
    s.vertexShader='varying vec3 vRay;\n'+s.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\n vRay=mvPosition.xyz*mat3(viewMatrix);');
-   s.fragmentShader='varying vec3 vRay;uniform sampler2D field;uniform vec4 fieldBox,fieldTone,airShape;uniform vec3 airLow,airEast;vec4 lfAt;vec3 lfHue;\n'+(m.isMeshStandardMaterial?'#define FIGURE\n':'')+s.fragmentShader
+   s.fragmentShader='varying vec3 vRay;uniform sampler2D field;uniform vec4 fieldBox,fieldTone,airShape;uniform vec3 airLow,airEast,airAxis;vec4 lfAt;vec3 lfHue;\n'+(m.isMeshStandardMaterial?'#define FIGURE\n':'')+s.fragmentShader
     .replace('#include <lights_fragment_begin>',`
      vec3 lfSpot=cameraPosition+vRay;
      lfAt=texture2D(field,(lfSpot.xz-fieldBox.xy)*fieldBox.zw);
@@ -54,7 +54,7 @@ export function lightfield(){
       float reachFog=length(vRay),mid=cameraPosition.y+vRay.y*.55;
       float thick=fogDensity*(airShape.x+(1.-airShape.x)*exp(-max(0.,mid)*airShape.y));
       float air=1.-exp(-thick*thick*reachFog*reachFog);
-      float east=max(0.,vRay.x/max(.01,reachFog));
+      float east=max(0.,dot(vRay,airAxis)/max(.01,reachFog));
       vec3 mistHue=mix(fogColor,airLow,exp(-max(0.,lfSpot.y)*.42));
       mistHue=mix(mistHue,airEast,min(1.,pow(east,5.)*airShape.z*exp(-abs(vRay.y/reachFog-.02)*13.)));
       mistHue+=lfHue*lfAt.r*airShape.w*exp(-pow(max(0.,lfSpot.y-2.6)*.3,2.));

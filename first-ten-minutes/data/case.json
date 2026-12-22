@@ -163,6 +163,168 @@
       "source": "Greta",
       "name": "Greta: Der Junge im großen Mantel",
       "text": "„Ein Bengel in einem viel zu großen Mantel. Kit heißt der, treibt sich immer am Ostende rum.“"
+    },
+    "police_runaway": {
+      "fact": "runaway",
+      "source": "Inspektorin Marlowe",
+      "name": "Revier: Weggelaufen",
+      "text": "„Constable Rook meint, das Mädchen sei einfach weggelaufen. Kommt in dem Alter vor.“"
+    },
+    "rook_runaway": {
+      "fact": "runaway",
+      "source": "Constable Rook",
+      "name": "Rook: Ausgerissen",
+      "text": "„Ausgerissen, ganz sicher. Die Kleine wollte schon immer weg aus Kettlegate. Ich würde da keine Zeit verschwenden.“"
+    },
+    "open_grave": {
+      "fact": "grave_opened",
+      "source": "Eigene Beobachtung",
+      "name": "Offenes Grab",
+      "text": "Auf dem Stein: „Lilian Vey, 7 Jahre“. Das Grab ist frisch aufgegraben, gelber Lehm türmt sich daneben. Im Sarg nur der Abdruck einer kleinen Kiste. Die Spatenspuren haben eine auffällige Kerbe."
+    },
+    "anselm_grave": {
+      "fact": "grave_opened",
+      "source": "Küster Anselm",
+      "name": "Anselm: Das Grab der Kleinen",
+      "text": "„Jemand hat Lilians Grab geöffnet. Das Kind lag in der Erde mit seiner Spieldose. Die ist fort.“"
+    },
+    "moll_shovel": {
+      "fact": "dug_by_moll",
+      "source": "Eigene Beobachtung",
+      "name": "Molls Spaten",
+      "text": "Molls Spaten: Das Blatt hat eine Kerbe wie die Spuren am Grab, und es klebt gelber Lehm daran."
+    },
+    "ivy_saw_moll": {
+      "fact": "dug_by_moll",
+      "source": "Ivy Marsh",
+      "name": "Ivy: Die Laterne am Grab",
+      "text": "„In der Nacht, als Hester verschwand, sah ich den Totengräber mit seiner Laterne hinten bei den Kindergräbern.“"
+    },
+    "kit_moll_night": {
+      "fact": "dug_by_moll",
+      "source": "Kit",
+      "name": "Kit: Moll beim Graben",
+      "text": "„Ich hab für dich die Augen offen gehalten. Moll hat nachts gebuddelt, hinten bei den kleinen Gräbern. Dann is' er mit 'ner Kiste in die Ruine.“"
+    },
+    "vey_payment": {
+      "fact": "paid_by_vey",
+      "source": "Eigene Beobachtung",
+      "name": "Silber in Molls Jacke",
+      "text": "In Molls Jackentasche: neue Silbermünzen, eingewickelt in ein Stück Papier mit dem Augen-Siegel."
+    },
+    "anselm_silver": {
+      "fact": "paid_by_vey",
+      "source": "Küster Anselm",
+      "name": "Anselm: Moll prahlt mit Silber",
+      "text": "„Moll? Der zahlt seit einer Woche im Wirtshaus mit Silber. Ein Totengräber! Woher hat er das?“"
+    },
+    "barnaby_silver": {
+      "fact": "paid_by_vey",
+      "source": "Barnaby",
+      "name": "Barnaby: Molls neues Silber",
+      "text": "„Moll? Hat mir beim Würfeln letzte Woche in Silber bezahlt. Silber mit so 'nem komischen Auge drauf.“"
+    },
+    "choir_members": {
+      "fact": "paid_by_vey",
+      "source": "Versiegelte Akte",
+      "name": "Akte: Moll im Chor",
+      "text": "Moll war vor dem Brand Bälgetreter der Orgel im Chor von Miriam Vey. Er schuldet ihr noch etwas."
+    },
+    "hester_diary": {
+      "fact": "song_calls",
+      "source": "Hesters Tagebuch",
+      "name": "Hesters Tagebuch",
+      "text": "„Jede Nacht singt jemand in der Ruine. Sie ruft mich bei meinem Namen. Heute gehe ich hin.“"
+    },
+    "medallion": {
+      "fact": "song_calls",
+      "source": "Eigene Beobachtung",
+      "name": "Hesters Medaillon",
+      "text": "Hesters Medaillon liegt im Staub der Kapellenruine. Sie war in der Nacht hier, nicht auf dem Weg aus der Stadt."
+    },
+    "anselm_song": {
+      "fact": "song_calls",
+      "source": "Küster Anselm",
+      "name": "Anselm: Gesang in der Nacht",
+      "text": "„Nachts singt es in der Ruine. Ein Wiegenlied. Und neulich lief ein Mädchen im Nachthemd an mir vorbei, als hätte es mich nicht gesehen.“"
+    },
+    "song_memory": {
+      "fact": "song_calls",
+      "source": "Elias Thorne",
+      "name": "Elias: Das Lied ruft",
+      "text": "„Das Lied hat mich bei meinem Namen gerufen, verstehst du? Ich bin einfach losgelaufen. Ins Wasser.“"
+    },
+    "hymn_sheet": {
+      "fact": "lullaby_for_lilian",
+      "source": "Notenblatt",
+      "name": "Notenblatt am Altar",
+      "text": "Ein Notenblatt mit dem Augen-Siegel: „Schlaf, Kind, das Wasser wacht“. Darunter, mit Tinte: „für L., bis du wieder singst“."
+    },
+    "music_box": {
+      "fact": "lullaby_for_lilian",
+      "source": "Spieldose",
+      "name": "Die Melodie der Spieldose",
+      "text": "Die Spieldose spielt von selbst. Es ist dieselbe Melodie wie auf dem Notenblatt: das Wiegenlied."
+    },
+    "box_engraving": {
+      "fact": "lilian_return",
+      "source": "Spieldose",
+      "name": "Gravur: „Komm zurück“",
+      "text": "Im Deckel der Spieldose eingraviert: „Komm zurück zu mir, Lilian.“"
+    },
+    "fire_report": {
+      "fact": "lilian_return",
+      "source": "Archivakte",
+      "name": "Akte: Der Brand von St. Ebba",
+      "text": "Lilian Vey starb vor zwölf Jahren im Brand von St. Ebba. Ihre Mutter schwor am Grab, sie zurückzuholen, „koste es, was es wolle“."
+    },
+    "marlowe_secret": {
+      "fact": "lilian_return",
+      "source": "Inspektorin Marlowe",
+      "name": "Marlowe: Veys Schwur",
+      "text": "„Ich war damals dabei, als junge Constable. Miriam Vey hat nicht geweint. Sie hat gesungen. Und gesagt: Jedes Licht, das ich nehme, bringt dich ein Stück zurück.“"
+    },
+    "cold_draft": {
+      "fact": "crypt",
+      "source": "Geistsicht",
+      "name": "Kalter Luftzug am Altar",
+      "text": "In der Geistsicht kriecht kalter, türkiser Dunst aus den Fugen vor dem Altar. Darunter ist ein Hohlraum."
+    },
+    "moll_confession": {
+      "fact": "crypt",
+      "source": "Moll",
+      "name": "Moll: Unter dem Altar",
+      "text": "„Sie hat bezahlt. Ich sollte die Spieldose der Kleinen holen. Sie ist unten. Unter dem Altar. Das Mädchen auch.“"
+    },
+    "church_plan": {
+      "fact": "crypt",
+      "source": "Archivakte",
+      "name": "Alter Bauplan",
+      "text": "Ein Bauplan von St. Ebba aus dem Archiv. Unter dem Altarraum ist eine Krypta eingezeichnet."
+    },
+    "anselm_crypt": {
+      "fact": "crypt",
+      "source": "Küster Anselm",
+      "name": "Anselm: Die alte Krypta",
+      "text": "„Dir kann ich es sagen. Unter dem Altar gibt es eine Krypta. Der Eingang wurde nach dem Brand zugemauert. Dachte ich jedenfalls.“"
+    },
+    "moll_blames": {
+      "fact": "anselm_thief",
+      "source": "Moll",
+      "name": "Moll: Der Küster plündert",
+      "text": "„Frag doch den Küster! Der verkauft heimlich Sachen aus den Gräbern. Ich grab nur.“"
+    },
+    "rook_anselm": {
+      "fact": "anselm_thief",
+      "source": "Constable Rook",
+      "name": "Rook: Verdächtiger Küster",
+      "text": "„Der Küster von St. Ebba? Würde mich nicht wundern, wenn der Gräber plündert. Merkwürdiger Kauz.“"
+    },
+    "anselm_book": {
+      "fact": "anselm_honest",
+      "source": "Eigene Beobachtung",
+      "name": "Anselms Kassenbuch",
+      "text": "Anselms Kassenbuch: Jede Münze stammt aus Kerzenverkäufen und fließt in den Wiederaufbau der Kapelle. Kein einziger Grabgegenstand."
     }
   },
   "facts": {
@@ -220,6 +382,52 @@
     "kit_thief": {
       "case": "side",
       "text": "Der Straßenjunge Kit hat Gretas Kasse gestohlen."
+    },
+    "grave_opened": {
+      "case": "case_02",
+      "text": "Lilian Veys Grab wurde geöffnet. Darin fehlt eine kleine Kiste."
+    },
+    "dug_by_moll": {
+      "case": "case_02",
+      "text": "Totengräber Moll hat Lilian Veys Grab geöffnet."
+    },
+    "paid_by_vey": {
+      "case": "case_02",
+      "text": "Moll wurde mit Silber des Chors bezahlt."
+    },
+    "song_calls": {
+      "case": "case_02",
+      "text": "Ein Lied aus der Ruine hat Hester nachts gelockt."
+    },
+    "runaway": {
+      "case": "case_02",
+      "text": "Hester ist von zu Hause weggelaufen.",
+      "refuted_if_likely": [
+        "song_calls"
+      ]
+    },
+    "lullaby_for_lilian": {
+      "case": "case_02",
+      "text": "Das Lied ist Miriam Veys Wiegenlied für ihre Tochter Lilian."
+    },
+    "crypt": {
+      "case": "case_02",
+      "text": "Unter dem Altar der Ruine liegt eine Krypta."
+    },
+    "lilian_return": {
+      "case": "case_02",
+      "text": "Miriam Vey will ihre tote Tochter Lilian zurückholen."
+    },
+    "anselm_thief": {
+      "case": "case_02",
+      "text": "Küster Anselm plündert die Gräber.",
+      "refuted_by": [
+        "anselm_book"
+      ]
+    },
+    "anselm_honest": {
+      "case": "case_02",
+      "text": "Anselm finanziert mit Kerzenverkäufen den Wiederaufbau der Kapelle."
     }
   },
   "deductions": [
@@ -258,6 +466,55 @@
       ],
       "name": "Elias ist nicht ertrunken",
       "text": "Elias hat sich aus dem Wasser gezogen und ist zum Pfandhaus gelaufen."
+    },
+    {
+      "id": "grave_for_vey",
+      "case": "case_02",
+      "pairs": [
+        [
+          "dug_by_moll",
+          "paid_by_vey"
+        ]
+      ],
+      "name": "Moll grub für Vey",
+      "text": "Moll hat Lilians Grab geöffnet, und Vey hat ihn dafür bezahlt. Er holte die Spieldose für sie."
+    },
+    {
+      "id": "lured_by_vey",
+      "case": "case_02",
+      "pairs": [
+        [
+          "song_calls",
+          "lullaby_for_lilian"
+        ]
+      ],
+      "name": "Veys Lied lockte Hester",
+      "text": "Hester ist nicht weggelaufen. Veys Wiegenlied für Lilian hat sie nachts in die Ruine gelockt."
+    },
+    {
+      "id": "vey_motive",
+      "case": "case_02",
+      "pairs": [
+        [
+          "lilian_return",
+          "lullaby_for_lilian"
+        ]
+      ],
+      "name": "Vey will Lilian zurück",
+      "text": "Das Lied, die Spieldose, das gestohlene Licht: Vey versucht, ihre tote Tochter zurückzuholen. Hester sollte dafür bezahlen."
+    },
+    {
+      "id": "anselm_guilty",
+      "case": "case_02",
+      "pairs": [
+        [
+          "anselm_thief",
+          "grave_opened"
+        ]
+      ],
+      "name": "Der Küster plündert Gräber",
+      "honor": 0,
+      "text": "Wenn Anselm Gräber plündert, hat er vielleicht auch Lilians Grab geöffnet."
     }
   ],
   "endings": {
@@ -309,6 +566,60 @@
         "report_01"
       ],
       "text": "Die Akte Elias Thorne wird geschlossen: Unfall unter Alkoholeinfluss. Du hast der Polizei ihre eigene falsche Geschichte geglaubt.\n\nIn der nächsten Nacht erlischt in Ashgrove Lane die zweite Laterne."
+    },
+    "c2_perfect": {
+      "case": "case_02",
+      "title": "Das Lied verstummt",
+      "honor": 30,
+      "sets_flags": [
+        "case_02_closed",
+        "hester_saved",
+        "ritual_broken"
+      ],
+      "complete_quests": [
+        "case_02"
+      ],
+      "text": "Constables tragen Hester aus der Krypta. Sie wacht am Morgen auf und erinnert sich kaum an mehr als an ein Lied. Moll sitzt in der Zelle neben Barnaby.\n\nWeil du die Spieldose zerstört hast, ist das Ritual gebrochen. Irgendwo in der Stadt schreit in dieser Nacht eine Frau im grauen Mantel auf. In der Spieldose steckte ein Stück von ihr. Und Hesters Stimme sollte der Ton werden, der dem Chor noch fehlte: Lilians.\n\nMarlowe legt dir eine neue Akte hin. Darauf: das Auge im Kreis."
+    },
+    "c2_good": {
+      "case": "case_02",
+      "title": "Hester gerettet",
+      "honor": 20,
+      "sets_flags": [
+        "case_02_closed",
+        "hester_saved"
+      ],
+      "complete_quests": [
+        "case_02"
+      ],
+      "text": "Constables tragen Hester aus der Krypta, Moll wird verhaftet. Doch die Spieldose ist verschwunden, als die Constables zurückkehren.\n\nMiriam Vey hat, was sie wollte. Sie wird es wieder versuchen."
+    },
+    "c2_runaway": {
+      "case": "case_02",
+      "title": "Akte: Ausreißerin",
+      "honor": -8,
+      "sets_flags": [
+        "case_02_closed",
+        "hester_lost"
+      ],
+      "complete_quests": [
+        "case_02"
+      ],
+      "text": "Du hast dem Revier geglaubt: Hester sei weggelaufen. Niemand sucht weiter.\n\nEine Woche später findet Ivy ihre Schwester an den Stufen der Ruine. Hester atmet, aber sie spricht nie wieder. Sie summt nur."
+    },
+    "c2_anselm": {
+      "case": "case_02",
+      "title": "Der falsche Mann",
+      "honor": -10,
+      "sets_flags": [
+        "case_02_closed",
+        "hester_lost",
+        "c2_wrong"
+      ],
+      "complete_quests": [
+        "case_02"
+      ],
+      "text": "Küster Anselm wird verhaftet. Er beteuert seine Unschuld, bis man sein Kassenbuch findet. Es spricht ihn frei. Da ist es zu spät.\n\nHester wird nie gefunden. In der Ruine singt es weiter."
     }
   },
   "quests": {
@@ -531,6 +842,120 @@
           }
         }
       ]
+    },
+    "medallion": {
+      "title": "Hesters Medaillon",
+      "kind": "side",
+      "case": "side",
+      "summary": "Ivy glaubt, dass Hester ihr Medaillon in der Nacht trug, als sie verschwand.",
+      "steps": [
+        {
+          "text": "Suche das Medaillon auf dem Friedhof und in der Ruine",
+          "done": {
+            "requires_clues": [
+              "medallion"
+            ]
+          }
+        },
+        {
+          "text": "Bring es Ivy zurück",
+          "done": {
+            "requires_flags": [
+              "medallion_returned"
+            ]
+          }
+        }
+      ],
+      "reward": {
+        "honor": 4,
+        "honor_reason": "Ivy geholfen"
+      }
+    },
+    "case_03": {
+      "title": "Fall 3: Der Chor singt woanders",
+      "kind": "main",
+      "case": "case_03",
+      "summary": "Die Spuren aus der Krypta führen ins Revier. Jemand dort arbeitet für Miriam Vey.",
+      "steps": [
+        {
+          "text": "Sprich mit Dr. Fenwick im Krankenzimmer des Reviers",
+          "done": {
+            "requires_any_clues": [
+              "fenwick_fibres",
+              "hester_coat"
+            ]
+          }
+        },
+        {
+          "text": "Finde heraus, wer im Revier für Vey arbeitet",
+          "done": {
+            "requires_conclusions": [
+              "rook_mole"
+            ]
+          }
+        },
+        {
+          "text": "Finde heraus, wo sich der Chor versammelt",
+          "done": {
+            "requires_conclusions": [
+              "choir_docks"
+            ]
+          }
+        },
+        {
+          "text": "Sichere beides mit je zwei Quellen ab",
+          "done": {
+            "requires_certain": [
+              "rook_mole",
+              "choir_docks"
+            ]
+          }
+        },
+        {
+          "text": "Optional: Was will Vey als Nächstes? (St. Ebba, Agnes Crane)",
+          "done": {
+            "requires_certain": [
+              "vey_bell"
+            ]
+          }
+        },
+        {
+          "text": "Nenne Inspektorin Marlowe den Maulwurf",
+          "done": {
+            "requires_flags": [
+              "case_03_raid"
+            ]
+          }
+        },
+        {
+          "text": "Stürme das Lagerhaus 7 am Kanalhafen",
+          "text_vorher": "Stürme das Versteck des Chors",
+          "konkret_ab": {
+            "requires_conclusions": [
+              "choir_docks"
+            ]
+          },
+          "done": {
+            "requires_flags": [
+              "case_03_closed"
+            ]
+          }
+        }
+      ],
+      "lead": {
+        "requires_flags": [
+          "case_02_closed"
+        ],
+        "hide_if_quests": [
+          "case_03"
+        ],
+        "text": "Inspektorin Marlowe hat einen neuen Fall für dich. Sprich sie im Revier an.",
+        "target": {
+          "map": "revier",
+          "id": "marlowe",
+          "label": "Inspektorin Marlowe"
+        }
+      }
     }
   },
   "encounters": {
@@ -622,6 +1047,67 @@
       "on_lose": {},
       "lose_text": "Du wachst auf dem Pflaster auf. Der Hund ist fort, deine Rippen schmerzen. Greta hat dir einen Schal unter den Kopf geschoben.",
       "win_text": "Der Hund zerfällt zu Nebel, der über das Geländer in den Kanal rinnt. Zurück bleibt ein Halsband mit einem eingebrannten Auge im Kreis."
+    },
+    "ash_warden": {
+      "name": "Aschewächter",
+      "sprite": "warden",
+      "occult": true,
+      "fleeable": false,
+      "hp": 46,
+      "intro": "Asche wirbelt vom Boden auf und formt eine Gestalt in einer Chorrobe. Wo das Gesicht sein sollte, glüht ein Auge im Kreis.",
+      "attacks": [
+        {
+          "name": "Aschenhieb",
+          "damage": 7,
+          "hits": [
+            1000
+          ]
+        },
+        {
+          "name": "Chorus",
+          "damage": 4,
+          "hits": [
+            700,
+            1000,
+            1300,
+            1600
+          ]
+        },
+        {
+          "name": "Zögern ... Schlag",
+          "damage": 10,
+          "hits": [
+            2000
+          ]
+        },
+        {
+          "name": "Zwei Stimmen",
+          "damage": 6,
+          "hits": [
+            900,
+            1600
+          ]
+        }
+      ],
+      "weak_if": {
+        "requires_flags": [
+          "box_destroyed"
+        ]
+      },
+      "weak_text": "Die Spieldose ist zerschlagen. Ohne ihre Melodie zerfällt der Wächter schneller.",
+      "on_win": {
+        "sets_flags": [
+          "warden_defeated"
+        ],
+        "honor": 4,
+        "honor_reason": "Aschewächter besiegt"
+      },
+      "lose_to": {
+        "map": "ebba",
+        "spawn": "altar"
+      },
+      "lose_text": "Kälte, dann nichts. Du kommst an der Treppe zur Krypta wieder zu dir. Irgendwer oder irgendetwas hat dich hinaufgeschleift.",
+      "win_text": "Der Wächter fällt in sich zusammen. Nur ein Häufchen Asche und ein verkohltes Notenblatt bleiben. Der Weg zu Hester ist frei."
     }
   },
   "items": {
@@ -779,6 +1265,53 @@
           "marker": false,
           "title": "Dienstvorschriften des Reviers Kettlegate",
           "text": "§ 3: Ansehen erwirbt sich, wer Fälle sauber löst, Gauner stellt und dem Revier keine Schande macht. Wer Unschuldige beschuldigt, verliert es.\n\n§ 7: Zeugen lügen. Constables irren. Eine Aussage ist eine Vermutung, bis eine zweite, unabhängige Quelle sie stützt.\n\n§ 12: Das Archiv öffnet sich nach Rang. Ermittler (35) erhalten Einsicht in Unglücksakten, Vertraute des Reviers (50) auch in die versiegelten Schränke."
+        },
+        {
+          "id": "archive_a",
+          "kind": "read",
+          "tile": [
+            2,
+            2
+          ],
+          "prompt": "Aktenschrank öffnen",
+          "marker": false,
+          "title": "Akte: Der Brand von St. Ebba",
+          "lock": {
+            "requires_honor": 35,
+            "text": "Miss Pimm räuspert sich: „Dieser Schrank ist Ermittlern vorbehalten.“",
+            "footer": "Benötigt Rang Ermittler (Ansehen 35)."
+          },
+          "text": "Vor zwölf Jahren brannte die Kapelle St. Ebba während einer Chorprobe nieder. Unter den Toten: Lilian Vey, sieben Jahre, Tochter der Chorleiterin. Ihre Leiche wurde nie ganz geborgen.\n\nNotiz eines Constables: Die Mutter schrie am Grab, sie werde ihr Kind zurückholen, „koste es, was es wolle“.\n\nBeigelegt: ein alter Bauplan. Unter dem Altarraum ist eine Krypta eingezeichnet.",
+          "done_flag": "read_archive_a",
+          "effects": {
+            "gives_clues": [
+              "fire_report",
+              "church_plan"
+            ]
+          }
+        },
+        {
+          "id": "archive_b",
+          "kind": "read",
+          "tile": [
+            4,
+            2
+          ],
+          "prompt": "Versiegelten Schrank öffnen",
+          "marker": false,
+          "title": "Versiegelte Akte: Der Chor von St. Ebba",
+          "lock": {
+            "requires_honor": 50,
+            "text": "Ein schweres Schloss. Miss Pimm schüttelt den Kopf: „Nur für Vertraute des Reviers.“",
+            "footer": "Benötigt Rang Vertrauter des Reviers (Ansehen 50)."
+          },
+          "text": "Mitgliederliste des Kapellenchors, vom Revier beschlagnahmt nach dem Brand. Leitung: Miriam Vey. Unter den Helfern: „J. Moll, Bälgetreter der Orgel“.\n\nRandnotiz in Inspektorin Marlowes Handschrift: „Der Chor hat sich nie aufgelöst. Er singt nur woanders.“",
+          "done_flag": "read_archive_b",
+          "effects": {
+            "gives_clues": [
+              "choir_members"
+            ]
+          }
         },
         {
           "id": "medkit",
@@ -1353,6 +1886,19 @@
               "barnaby_free"
             ]
           }
+        },
+        {
+          "id": "elias",
+          "tile": [
+            14,
+            8
+          ],
+          "facing": "down",
+          "visible_if": {
+            "requires_flags": [
+              "elias_rescued"
+            ]
+          }
         }
       ]
     },
@@ -1847,6 +2393,693 @@
           "facing": "down"
         }
       ]
+    },
+    "ebba": {
+      "id": "ebba",
+      "name": "Ruine von St. Ebba",
+      "ambient": {
+        "night": 0.9,
+        "fog": 0.5
+      },
+      "rows": [
+        "gggggggggggggggggggggggggggggggggggggggg",
+        "gYggggggggggrrrccrrrrrrrcrrrgggggggggggg",
+        "ggggggggggggrccccccccccccccrggggggggggYg",
+        "ggggggggggggrccccccAAccccccrgggggggggggg",
+        "gggggggggggYrccccccccccccccggggggggggggg",
+        "ggggggggggggrccrrccccccccccrgggggggggggg",
+        "gggggggggggggccccccccccrrccrgggggggggggg",
+        "ggggggggggggrccccccccccrrccrgggggggggggg",
+        "ggggggggggggrccccccccccccccrgggggggggggg",
+        "ggYgggggggggrcrrrrrcccrrrccrgggggggggYgg",
+        "ggggggggggggggggggLgpgLggggggggggggggggg",
+        "ggGgGgGgGgGgggggggggpggggggggggRRRRRRggg",
+        "ggggggggggggggggggggpgggggggggg#W##W#ggg",
+        "ggGgGgUgGgGgggggggggpgggggggggg##D###ggg",
+        "ggggggggggggggggggggpggggggggggggggggggg",
+        "ggGgGgGgGgGgggggggggpggggggggggggggggggg",
+        "gggppppppppLppppppppppppppppppLpppppppgg",
+        "ggggggggggggggggggggpggggggggggggggggggg",
+        "ggGgGgGgGgGgggggggggpgggGgGgGgGggggggggg",
+        "ggggggggggggggggggLgpgggggggYggggggggggg",
+        "ggggggggggggggggggggpggggggggggggggggggg",
+        "fffffffffffffffffffpppffffffffffffffffff"
+      ],
+      "spawns": {
+        "default": [
+          20,
+          20
+        ],
+        "altar": [
+          20,
+          5
+        ]
+      },
+      "interactables": [
+        {
+          "id": "exit",
+          "kind": "travel",
+          "tile": [
+            20,
+            21
+          ],
+          "prompt": "Friedhof verlassen (Stadtkarte)",
+          "marker": false
+        },
+        {
+          "id": "grave",
+          "clue": "open_grave",
+          "tile": [
+            6,
+            13
+          ],
+          "prompt": "Offenes Grab untersuchen",
+          "marker": true
+        },
+        {
+          "id": "shovel",
+          "clue": "moll_shovel",
+          "tile": [
+            36,
+            15
+          ],
+          "prompt": "Spaten untersuchen",
+          "sprite": "shovel",
+          "lock": {
+            "requires_clues": [
+              "open_grave"
+            ],
+            "text": "Ein Spaten, an den Schuppen gelehnt. Dir fällt nichts Besonderes auf. Vielleicht später, wenn du weißt, wonach du suchst."
+          }
+        },
+        {
+          "id": "jacket",
+          "clue": "vey_payment",
+          "tile": [
+            31,
+            15
+          ],
+          "prompt": "Jacke untersuchen",
+          "sprite": "jacket"
+        },
+        {
+          "id": "hymn",
+          "clue": "hymn_sheet",
+          "tile": [
+            18,
+            4
+          ],
+          "prompt": "Notenblatt untersuchen",
+          "sprite": "paper"
+        },
+        {
+          "id": "draft",
+          "clue": "cold_draft",
+          "tile": [
+            21,
+            4
+          ],
+          "prompt": "Luftzug untersuchen",
+          "sprite": "seal",
+          "hidden": true
+        },
+        {
+          "id": "book",
+          "clue": "anselm_book",
+          "tile": [
+            25,
+            3
+          ],
+          "prompt": "Buch untersuchen",
+          "sprite": "file"
+        },
+        {
+          "id": "medallion",
+          "clue": "medallion",
+          "tile": [
+            20,
+            8
+          ],
+          "prompt": "Etwas glänzt im Staub",
+          "sprite": "medallion",
+          "visible_if": {
+            "requires_quests_active": [
+              "medallion"
+            ]
+          }
+        },
+        {
+          "id": "crypt_door",
+          "kind": "door",
+          "to": "crypt",
+          "spawn": "default",
+          "tile": [
+            19,
+            4
+          ],
+          "prompt": "In die Krypta hinabsteigen",
+          "sprite": "stairs",
+          "marker": false,
+          "visible_if": {
+            "requires_facts": [
+              "crypt"
+            ]
+          }
+        }
+      ],
+      "decor": [
+        {
+          "sprite": "b_grab_huette",
+          "tile": [
+            2,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_grab_gruft",
+          "tile": [
+            36,
+            5
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_grab_baum_a",
+          "tile": [
+            33,
+            6
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_grab_baum_b",
+          "tile": [
+            27,
+            12
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_grab_obelisk",
+          "tile": [
+            30,
+            7
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            16,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_grab_engel",
+          "tile": [
+            5,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            16,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_grab_stele",
+          "tile": [
+            5,
+            5
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            16,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_grab_grabmal_b",
+          "tile": [
+            8,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            16,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_grab_kreuz",
+          "tile": [
+            13,
+            13
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "b_grab_grabstein",
+          "tile": [
+            8,
+            5
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "b_grab_truemmer",
+          "tile": [
+            30,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_grab_laterne",
+          "tile": [
+            16,
+            13
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            16,
+            8,
+            0,
+            -4
+          ]
+        }
+      ],
+      "npcs": [
+        {
+          "id": "ivy",
+          "tile": [
+            22,
+            19
+          ],
+          "facing": "left"
+        },
+        {
+          "id": "anselm",
+          "tile": [
+            16,
+            8
+          ],
+          "facing": "down"
+        },
+        {
+          "id": "moll",
+          "tile": [
+            34,
+            15
+          ],
+          "facing": "down",
+          "visible_if": {
+            "hide_if_flags": [
+              "hester_saved"
+            ]
+          }
+        },
+        {
+          "id": "kit_ebba",
+          "tile": [
+            4,
+            17
+          ],
+          "facing": "right",
+          "visible_if": {
+            "requires_flags": [
+              "kit_informant"
+            ],
+            "requires_quests_active": [
+              "case_02"
+            ]
+          },
+          "figure": "kit"
+        },
+        {
+          "id": "agnes",
+          "tile": [
+            8,
+            17
+          ],
+          "facing": "right"
+        }
+      ]
+    },
+    "crypt": {
+      "id": "crypt",
+      "name": "Krypta unter St. Ebba",
+      "ambient": {
+        "night": 0.93,
+        "fog": 0.15
+      },
+      "rows": [
+        "||||||||||||||||||||",
+        "||||||||||||||||||||",
+        "|ssKssssssssssssKss|",
+        "|ssssssssAAssssssss|",
+        "|ssssssssssssssssss|",
+        "|ssssssssssssssssss|",
+        "|sKssssssssssssssKs|",
+        "|ssssssssssssssssss|",
+        "|ssssssssssssssssss|",
+        "|sssssKssssssKsssss|",
+        "|ssssssssssssssssss|",
+        "||||||||||||||||||||"
+      ],
+      "spawns": {
+        "default": [
+          10,
+          9
+        ]
+      },
+      "interactables": [
+        {
+          "id": "stairs",
+          "kind": "door",
+          "to": "ebba",
+          "spawn": "altar",
+          "tile": [
+            9,
+            10
+          ],
+          "prompt": "Hinaufsteigen",
+          "sprite": "stairs",
+          "marker": false
+        },
+        {
+          "id": "musicbox",
+          "kind": "dialogue",
+          "dialogue": "musicbox",
+          "title": "Spieldose",
+          "tile": [
+            9,
+            3
+          ],
+          "prompt": "Spieldose untersuchen",
+          "sprite": "musicbox",
+          "reach": 26,
+          "marker": true,
+          "done_flag": "box_seen",
+          "talk": true
+        },
+        {
+          "id": "warden",
+          "kind": "combat",
+          "encounter": "ash_warden",
+          "tile": [
+            9,
+            7
+          ],
+          "sprite": "warden",
+          "sprite_scale": 0.5,
+          "marker": false,
+          "auto": 34,
+          "reach": 30,
+          "prompt": "Dem Aschewächter entgegentreten",
+          "visible_if": {
+            "hide_if_flags": [
+              "warden_defeated"
+            ]
+          }
+        }
+      ],
+      "decor": [
+        {
+          "sprite": "circle",
+          "tile": [
+            9,
+            6
+          ],
+          "depth": 40,
+          "alpha": 0.7
+        },
+        {
+          "sprite": "b_sigil_auge",
+          "tile": [
+            5,
+            3
+          ],
+          "alpha": 0.9,
+          "depth": 2
+        },
+        {
+          "sprite": "b_sigil_zeichen",
+          "tile": [
+            11,
+            6
+          ],
+          "alpha": 0.9,
+          "depth": 2
+        },
+        {
+          "sprite": "b_archiv_saeulen",
+          "tile": [
+            4,
+            5
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_archiv_gitter",
+          "tile": [
+            2,
+            8
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_grab_urne",
+          "tile": [
+            16,
+            9
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "b_archiv_spinnweben",
+          "tile": [
+            7,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        }
+      ],
+      "npcs": [
+        {
+          "id": "hester",
+          "tile": [
+            9,
+            6
+          ],
+          "facing": "down",
+          "static": true,
+          "lock": {
+            "requires_flags": [
+              "warden_defeated"
+            ],
+            "text": "Ein Wirbel aus Asche steht zwischen dir und dem Mädchen.",
+            "footer": ""
+          },
+          "visible_if": {
+            "hide_if_flags": [
+              "case_02_closed"
+            ]
+          }
+        }
+      ]
     }
   },
   "np": {
@@ -1969,6 +3202,94 @@
         "hair": "#4a3426",
         "legs": "#1f2538"
       }
+    },
+    "elias": {
+      "name": "Elias Thorne",
+      "role": "Lampenanzünder",
+      "dialogue": "elias",
+      "palette": {
+        "coat": "#4a4a3a",
+        "hat": "#2a2a22",
+        "skin": "#d0b090",
+        "hair": "#9a9a90",
+        "legs": "#2a2a22"
+      }
+    },
+    "ivy": {
+      "name": "Ivy Marsh",
+      "role": "Hesters Schwester",
+      "dialogue": "ivy",
+      "palette": {
+        "coat": "#4a5a6a",
+        "hat": "#2e3640",
+        "skin": "#f0d0b4",
+        "hair": "#c87a4a",
+        "legs": "#2e3640"
+      }
+    },
+    "anselm": {
+      "name": "Küster Anselm",
+      "role": "Hüter der Ruine",
+      "dialogue": "anselm",
+      "palette": {
+        "coat": "#2a2a2e",
+        "hat": "#1e1e22",
+        "skin": "#d8b898",
+        "hair": "#e0e0e0",
+        "legs": "#1e1e22"
+      }
+    },
+    "moll": {
+      "name": "Moll",
+      "role": "Totengräber",
+      "dialogue": "moll",
+      "palette": {
+        "coat": "#4a4030",
+        "hat": "#2e2a20",
+        "skin": "#b88a64",
+        "hair": "#3a3a30",
+        "legs": "#2e2a20"
+      }
+    },
+    "agnes": {
+      "name": "Agnes Crane",
+      "role": "Witwe, einst im Chor",
+      "dialogue": "agnes",
+      "palette": {
+        "coat": "#2a2a30",
+        "hat": "#1a1a20",
+        "skin": "#e0c8b0",
+        "hair": "#888",
+        "legs": "#1a1a20"
+      }
+    },
+    "hester": {
+      "name": "Hester Marsh",
+      "role": "verschwundenes Mädchen",
+      "dialogue": "hester",
+      "palette": {
+        "coat": "#d8d0c4",
+        "hat": "#c87a4a",
+        "skin": "#f0d8c0",
+        "hair": "#c87a4a",
+        "legs": "#bfb6a8"
+      }
+    },
+    "kit_ebba": {
+      "name": "Kit",
+      "role": "Straßenjunge",
+      "dialogue": "kit",
+      "palette": {
+        "coat": "#6a5038",
+        "hat": "#3a2e22",
+        "skin": "#e0b894",
+        "hair": "#5a3a22",
+        "legs": "#3a3228"
+      }
+    },
+    "musicbox": {
+      "name": "Spieldose",
+      "role": "Krypta unter St. Ebba"
     }
   },
   "dialogues": {
@@ -1997,6 +3318,25 @@
           ],
           "hide_if_flags": [
             "reported_01"
+          ]
+        },
+        {
+          "node": "brief_03a",
+          "requires_flags": [
+            "case_02_closed",
+            "hester_saved"
+          ],
+          "hide_if_flags": [
+            "closed_02_talk"
+          ]
+        },
+        {
+          "node": "brief_03b",
+          "requires_flags": [
+            "case_02_closed"
+          ],
+          "hide_if_flags": [
+            "closed_02_talk"
           ]
         },
         {
@@ -2045,6 +3385,24 @@
             {
               "text": "Hast du einen Rat für mich?",
               "next": "advice"
+            },
+            {
+              "text": "Was weißt du über Miriam Vey?",
+              "next": "secret",
+              "requires_quests_active": [
+                "case_02"
+              ],
+              "requires_honor": 50,
+              "hide_if_clues": [
+                "marlowe_secret"
+              ]
+            },
+            {
+              "text": "Ich weiß, was mit Hester geschehen ist.",
+              "next": "accuse",
+              "requires_quests_active": [
+                "case_02"
+              ]
             },
             {
               "text": "Nichts weiter."
@@ -2103,6 +3461,9 @@
         },
         "brief_02": {
           "text": "Später. Es gibt Neues: Hester Marsh, vierzehn, ist verschwunden. Am selben Morgen fand der Küster von St. Ebba ein geöffnetes Kindergrab.\n\nConstable Rook meint, das Mädchen sei einfach weggelaufen. Prüf das.",
+          "gives_clues": [
+            "police_runaway"
+          ],
           "sets_flags": [
             "travel_ebba",
             "briefed_02"
@@ -2115,6 +3476,135 @@
               "text": "Ich sehe mir die Ruine an."
             }
           ]
+        },
+        "secret": {
+          "text": "Ich war damals dabei, als junge Constable. Als St. Ebba brannte, hat Miriam Vey nicht geweint. Sie hat gesungen. Und gesagt: Jedes Licht, das ich nehme, bringt dich ein Stück zurück.\n\nSie meinte ihre Tochter Lilian.",
+          "gives_clues": [
+            "marlowe_secret"
+          ],
+          "choices": [
+            {
+              "text": "Danke für dein Vertrauen.",
+              "next": "hub"
+            }
+          ]
+        },
+        "accuse": {
+          "text": "Ich höre. Was du jetzt sagst, kommt so in die Akte.",
+          "choices": [
+            {
+              "text": "Hester ist weggelaufen, wie Constable Rook sagt.",
+              "next": "end_runaway"
+            },
+            {
+              "text": "Küster Anselm steckt dahinter.",
+              "next": "end_anselm"
+            },
+            {
+              "text": "Moll hat für Vey das Grab geöffnet, und Veys Lied hat Hester in die Krypta gelockt. Sie liegt dort unten.",
+              "requires_conclusions": [
+                "grave_for_vey",
+                "lured_by_vey"
+              ],
+              "requires_flags": [
+                "hester_found"
+              ],
+              "next": [
+                {
+                  "node": "end_good",
+                  "requires_certain": [
+                    "grave_for_vey",
+                    "lured_by_vey"
+                  ]
+                },
+                {
+                  "node": "unsure"
+                }
+              ]
+            },
+            {
+              "text": "Mehr noch: Vey wollte mit Hesters Leben ihre Tochter Lilian zurückholen. Ich habe die Spieldose zerstört.",
+              "requires_conclusions": [
+                "grave_for_vey",
+                "lured_by_vey",
+                "vey_motive"
+              ],
+              "requires_flags": [
+                "hester_found",
+                "box_destroyed"
+              ],
+              "next": [
+                {
+                  "node": "end_perfect",
+                  "requires_certain": [
+                    "grave_for_vey",
+                    "lured_by_vey",
+                    "vey_motive"
+                  ]
+                },
+                {
+                  "node": "unsure"
+                }
+              ]
+            },
+            {
+              "text": "Noch nicht.",
+              "next": "hub"
+            }
+          ]
+        },
+        "unsure": {
+          "text": "Vermutungen. Ich brauche Informationen, die mindestens zwei Quellen bestätigen. Komm wieder, wenn du sicher bist.",
+          "choices": [
+            {
+              "text": "Verstanden.",
+              "next": "hub"
+            }
+          ]
+        },
+        "end_runaway": {
+          "text": "Marlowe seufzt und schließt die Akte.",
+          "ending": "c2_runaway"
+        },
+        "end_anselm": {
+          "text": "Marlowe schickt zwei Constables los.",
+          "ending": "c2_anselm"
+        },
+        "end_good": {
+          "text": "Marlowe ist schon aufgestanden, bevor du fertig bist. „Holt, vier Mann, Laternen. Sofort.“",
+          "ending": "c2_good"
+        },
+        "end_perfect": {
+          "text": "Marlowe sieht dich lange an. Dann greift sie selbst nach ihrem Mantel.",
+          "ending": "c2_perfect"
+        },
+        "brief_03a": {
+          "text": "Hester Marsh ist heute Morgen aufgewacht. Dr. Fenwick ist bei ihr, drüben im Krankenzimmer.\n\nSie sagt, ein Mann im Polizeimantel habe sie in die Krypta getragen. Ein Polizist. Einer von uns.\n\nIch kann niemandem hier trauen. Außer dir, vielleicht. Finde heraus, wer es war, und wohin dieser Chor verschwunden ist. Leise.",
+          "choices": [
+            {
+              "text": "Ich fange beim Arzt an.",
+              "next": null
+            }
+          ],
+          "sets_flags": [
+            "closed_02_talk"
+          ],
+          "start_quests": [],
+          "finale": true
+        },
+        "brief_03b": {
+          "text": "Hester Marsh kann uns nichts sagen. Aber Dr. Fenwick hat sich die Krypta angesehen und Fasern gefunden, die da nicht hingehören. Polizeistoff.\n\nEiner von uns hat Vey geholfen. Ich kann niemandem hier trauen. Außer dir, vielleicht. Finde heraus, wer es war, und wohin dieser Chor verschwunden ist. Leise.",
+          "choices": [
+            {
+              "text": "Ich fange beim Arzt an.",
+              "next": null
+            }
+          ],
+          "sets_flags": [
+            "closed_02_talk"
+          ],
+          "start_quests": [],
+          "finale": true
         }
       }
     },
@@ -2278,6 +3768,12 @@
     "rook": {
       "start": [
         {
+          "node": "case2",
+          "requires_quests_active": [
+            "case_02"
+          ]
+        },
+        {
           "node": "start"
         }
       ],
@@ -2290,11 +3786,41 @@
             }
           ],
           "text_wieder": "Rook nickt dir zu. „Immer noch dran? Viel Glück.“"
+        },
+        "case2": {
+          "text": "Wegen der kleinen Marsh? Ausgerissen, ganz sicher. Die wollte schon immer weg aus Kettlegate. Ich würde da keine Zeit verschwenden.",
+          "gives_clues": [
+            "rook_runaway"
+          ],
+          "choices": [
+            {
+              "text": "Und der Küster von St. Ebba?",
+              "next": "anselm"
+            },
+            {
+              "text": "Danke."
+            }
+          ]
+        },
+        "anselm": {
+          "text": "Der? Würde mich nicht wundern, wenn der Gräber plündert. Merkwürdiger Kauz. Lebt ganz allein in der Ruine.",
+          "gives_clues": [
+            "rook_anselm"
+          ],
+          "choices": [
+            {
+              "text": "Ich behalte es im Kopf."
+            }
+          ]
         }
       }
     },
     "barnaby": {
       "start": [
+        {
+          "node": "proud",
+          "requires_honor": 35
+        },
         {
           "node": "start"
         }
@@ -2304,10 +3830,58 @@
           "text": "Psst. Du. Du bist kein richtiger Bulle, oder? Mit dir kann man reden.",
           "choices": [
             {
+              "text": "Kennst du den Totengräber Moll?",
+              "next": "moll",
+              "requires_quests_active": [
+                "case_02"
+              ],
+              "hide_if_clues": [
+                "barnaby_silver"
+              ]
+            },
+            {
               "text": "Bis dann."
             }
           ],
           "text_wieder": "Psst. Du schon wieder. Gut. Mit dir kann man reden."
+        },
+        "proud": {
+          "text": "Ah, der feine Herr Ermittler. Jetzt, wo die Bullen dich mögen, red ich nicht mehr mit dir.",
+          "choices": [
+            {
+              "text": "Kennst du Moll?",
+              "next": "moll_refuse",
+              "requires_quests_active": [
+                "case_02"
+              ],
+              "hide_if_clues": [
+                "barnaby_silver"
+              ]
+            },
+            {
+              "text": "Wie du meinst."
+            }
+          ]
+        },
+        "moll": {
+          "text": "Moll? Hat mir beim Würfeln letzte Woche in Silber bezahlt. Silber mit so 'nem komischen Auge drauf. Ein Totengräber mit Silber, ich bitte dich.",
+          "gives_clues": [
+            "barnaby_silver"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Barnaby.",
+              "next": "start"
+            }
+          ]
+        },
+        "moll_refuse": {
+          "text": "Frag doch deine neuen Freunde mit den Helmen.",
+          "choices": [
+            {
+              "text": "(Hohes Ansehen öffnet nicht jede Tür.)"
+            }
+          ]
         }
       }
     },
@@ -3141,6 +4715,586 @@
           "choices": [
             {
               "text": "Bis dann."
+            }
+          ]
+        }
+      }
+    },
+    "elias": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Du hast mich gefunden. Ich ... danke dir. Marlowe lässt mich hier schlafen, bis ich wieder bei Kräften bin.",
+          "choices": [
+            {
+              "text": "Woran erinnerst du dich?",
+              "next": "memory",
+              "requires_quests_active": [
+                "case_02"
+              ],
+              "hide_if_clues": [
+                "song_memory"
+              ]
+            },
+            {
+              "text": "Woran erinnerst du dich?",
+              "next": "memory_early",
+              "hide_if_quests": [
+                "case_02"
+              ]
+            },
+            {
+              "text": "Ruh dich aus."
+            }
+          ],
+          "text_wieder": "Elias richtet sich auf der Pritsche auf. „Ermittler. Schön, dich zu sehen. Mir geht's jeden Tag ein bisschen besser.“"
+        },
+        "memory": {
+          "text": "Das Lied hat mich bei meinem Namen gerufen, verstehst du? Ich bin einfach losgelaufen. Ins Wasser. Wenn das Lied jetzt jemand anderen ruft ...",
+          "gives_clues": [
+            "song_memory"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Elias.",
+              "next": "start"
+            }
+          ]
+        },
+        "memory_early": {
+          "text": "An ein Lied. Mehr nicht. Frag mich ein andermal, wenn mein Kopf klarer ist.",
+          "choices": [
+            {
+              "text": "Natürlich.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "ivy": {
+      "start": [
+        {
+          "node": "after_good",
+          "requires_flags": [
+            "hester_saved"
+          ]
+        },
+        {
+          "node": "after_bad",
+          "requires_flags": [
+            "hester_lost"
+          ]
+        },
+        {
+          "node": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Bist du von der Polizei? Bitte, du musst Hester finden. Alle sagen, sie sei weggelaufen. Das stimmt nicht!",
+          "choices": [
+            {
+              "text": "Erzähl mir von der Nacht.",
+              "next": "night",
+              "hide_if_clues": [
+                "ivy_saw_moll"
+              ]
+            },
+            {
+              "text": "Hat Hester etwas hinterlassen?",
+              "next": "diary",
+              "hide_if_clues": [
+                "hester_diary"
+              ]
+            },
+            {
+              "text": "Hast du etwas verloren?",
+              "next": "med",
+              "hide_if_quests": [
+                "medallion"
+              ]
+            },
+            {
+              "text": "Ich habe Hesters Medaillon gefunden. Es lag in der Ruine.",
+              "next": "returned",
+              "requires_clues": [
+                "medallion"
+              ],
+              "hide_if_flags": [
+                "medallion_returned"
+              ]
+            },
+            {
+              "text": "Ich tue, was ich kann."
+            }
+          ],
+          "text_wieder": "Ivy springt auf, als sie dich sieht. „Gibt es was Neues von Hester?“"
+        },
+        "night": {
+          "text": "Ich konnte nicht schlafen. Hester war schon fort. Vom Fenster aus sah ich den Totengräber mit seiner Laterne, hinten bei den Kindergräbern. Mitten in der Nacht.",
+          "gives_clues": [
+            "ivy_saw_moll"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Ivy.",
+              "next": "start"
+            }
+          ]
+        },
+        "diary": {
+          "text": "Ihr Tagebuch. Ich habe es gelesen, obwohl ich das nicht darf. Hier. Lies die letzte Seite.",
+          "gives_clues": [
+            "hester_diary"
+          ],
+          "choices": [
+            {
+              "text": "Ich passe darauf auf.",
+              "next": "start"
+            }
+          ]
+        },
+        "med": {
+          "text": "Hester trug Großmutters Medaillon. Sie hat es nie abgelegt. Es ist auch fort. Wenn du es findest, weißt du, wo sie war.",
+          "start_quests": [
+            "medallion"
+          ],
+          "choices": [
+            {
+              "text": "Ich suche danach.",
+              "next": "start"
+            }
+          ]
+        },
+        "returned": {
+          "text": "In der Ruine? Dann war sie wirklich dort, und nicht auf dem Weg aus der Stadt! Danke. Bitte, finde auch sie.",
+          "sets_flags": [
+            "medallion_returned"
+          ],
+          "complete_quests": [
+            "medallion"
+          ],
+          "choices": [
+            {
+              "text": "Versprochen.",
+              "next": "start"
+            }
+          ]
+        },
+        "after_good": {
+          "text": "Hester liegt drüben im Krankenzimmer des Reviers. Sie erinnert sich nur langsam. Ich werde nie vergessen, was du getan hast.",
+          "choices": [
+            {
+              "text": "Pass auf sie auf."
+            }
+          ]
+        },
+        "after_bad": {
+          "text": "Geh. Bitte. Geh einfach.",
+          "choices": [
+            {
+              "text": "..."
+            }
+          ]
+        }
+      }
+    },
+    "anselm": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Gott zum Gruße. Du kommst wegen des Grabes? Oder wegen des Mädchens?",
+          "texte": [
+            {
+              "requires_flags": [
+                "c2_wrong"
+              ],
+              "text": "Küster Anselm steht wieder am Tor, grauer als vorher. Nach drei Nächten in der Zelle hat man ihn gehen lassen: Das Kassenbuch hat ihn freigesprochen, nur kam es zu spät. „Du schon wieder. Du kommst wegen des Grabes? Oder wegen des Mädchens, das niemand mehr sucht?“"
+            }
+          ],
+          "choices": [
+            {
+              "text": "Erzähl mir vom Grab.",
+              "next": "grave",
+              "hide_if_clues": [
+                "anselm_grave"
+              ]
+            },
+            {
+              "text": "Hast du nachts etwas gehört?",
+              "next": "song",
+              "hide_if_clues": [
+                "anselm_song"
+              ]
+            },
+            {
+              "text": "Wer könnte das Grab geöffnet haben?",
+              "next": "who",
+              "hide_if_clues": [
+                "anselm_silver"
+              ]
+            },
+            {
+              "text": "Gibt es hier Räume unter der Kapelle?",
+              "next": "crypt",
+              "requires_honor": 35,
+              "hide_if_clues": [
+                "anselm_crypt"
+              ]
+            },
+            {
+              "text": "Man sagt, du verkaufst Grabbeigaben.",
+              "next": "accused",
+              "requires_any_clues": [
+                "moll_blames",
+                "rook_anselm"
+              ],
+              "hide_if_clues": [
+                "anselm_book"
+              ]
+            },
+            {
+              "text": "Hast du etwas gegen ... Unheiliges?",
+              "next": "salt",
+              "requires_facts": [
+                "crypt"
+              ],
+              "hide_if_flags": [
+                "got_salt"
+              ]
+            },
+            {
+              "text": "Gott zum Gruße."
+            }
+          ]
+        },
+        "grave": {
+          "text": "Jemand hat Lilians Grab geöffnet. Lilian Vey, die Tochter der Chorleiterin. Das Kind lag in der Erde mit seiner Spieldose. Die ist fort.",
+          "gives_clues": [
+            "anselm_grave"
+          ],
+          "choices": [
+            {
+              "text": "Eine Spieldose?",
+              "next": "box"
+            }
+          ]
+        },
+        "box": {
+          "text": "Sie spielte immer dasselbe Wiegenlied. Die Mutter hat es ihr jeden Abend vorgesungen. Damals, als hier noch gesungen wurde.",
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "song": {
+          "text": "Nachts singt es in der Ruine. Ein Wiegenlied. Und neulich lief ein Mädchen im Nachthemd an mir vorbei, als hätte es mich nicht gesehen. Ich dachte, ich träume.",
+          "gives_clues": [
+            "anselm_song"
+          ],
+          "choices": [
+            {
+              "text": "Ein Mädchen im Nachthemd ...",
+              "next": "start"
+            }
+          ]
+        },
+        "who": {
+          "text": "Ich will niemanden beschuldigen. Aber Moll, der Totengräber, zahlt seit einer Woche im Wirtshaus mit Silber. Ein Totengräber! Woher hat er das?",
+          "gives_clues": [
+            "anselm_silver"
+          ],
+          "choices": [
+            {
+              "text": "Gute Frage.",
+              "next": "start"
+            }
+          ]
+        },
+        "crypt": {
+          "text": "Dir, einem Ermittler des Reviers, kann ich es sagen. Unter dem Altar gibt es eine Krypta. Der Eingang wurde nach dem Brand zugemauert. Dachte ich jedenfalls.",
+          "gives_clues": [
+            "anselm_crypt"
+          ],
+          "choices": [
+            {
+              "text": "Danke für dein Vertrauen.",
+              "next": "start"
+            }
+          ]
+        },
+        "accused": {
+          "text": "Wer sagt das? Moll? Oder dieser junge Constable? Schau in mein Kassenbuch, es liegt hinten auf dem Stein. Jede Münze ist verzeichnet.",
+          "choices": [
+            {
+              "text": "Das werde ich.",
+              "next": "start"
+            }
+          ]
+        },
+        "salt": {
+          "text": "Du willst hinunter. Ich sehe es dir an.\n\nNimm das. Geweihtes Salz, noch vom alten Pfarrer. Wirf es, wenn etwas aus Asche nach dir greift. Und komm lebend wieder herauf.",
+          "gives_items": {
+            "bannsalz": 2
+          },
+          "sets_flags": [
+            "got_salt"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Küster.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "moll": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Ich grab nur. Ich red nicht.",
+          "choices": [
+            {
+              "text": "Lilian Veys Grab wurde geöffnet.",
+              "next": "blame",
+              "requires_clues": [
+                "open_grave"
+              ],
+              "hide_if_clues": [
+                "moll_blames"
+              ]
+            },
+            {
+              "text": "Du hast das Grab geöffnet, und Vey hat dich dafür in Silber bezahlt.",
+              "next": "confess",
+              "requires_conclusions": [
+                "grave_for_vey"
+              ],
+              "hide_if_clues": [
+                "moll_confession"
+              ]
+            },
+            {
+              "text": "Revier Kettlegate. Rede jetzt, oder du redest in der Zelle.",
+              "next": "confess",
+              "requires_honor": 50,
+              "hide_if_clues": [
+                "moll_confession"
+              ]
+            },
+            {
+              "text": "Schon gut."
+            }
+          ]
+        },
+        "blame": {
+          "text": "Und? Ich hab's nicht gewesen. Frag doch den Küster! Der verkauft heimlich Sachen aus den Gräbern. Ich grab nur.",
+          "gives_clues": [
+            "moll_blames"
+          ],
+          "choices": [
+            {
+              "text": "Wir sprechen uns noch.",
+              "next": "start"
+            }
+          ]
+        },
+        "confess": {
+          "text": "*Er lässt den Spaten sinken.* Sie hat bezahlt. Miriam. Ich schulde ihr was, von früher. Ich sollte die Spieldose der Kleinen holen.\n\nSie ist unten. Unter dem Altar. Das Mädchen auch. Ich wollte das nicht.",
+          "gives_clues": [
+            "moll_confession"
+          ],
+          "sets_flags": [
+            "moll_confessed"
+          ],
+          "choices": [
+            {
+              "text": "Rühr dich nicht von der Stelle."
+            }
+          ]
+        }
+      }
+    },
+    "agnes": {
+      "start": [
+        {
+          "node": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Eine alte Frau in Schwarz legt Blumen auf ein Grab. „Hier liegt mein Mann. Er hat die Orgel gespielt, früher, für den Chor.“",
+          "choices": [
+            {
+              "text": "Du warst im Chor?",
+              "next": "choir"
+            },
+            {
+              "text": "Mein Beileid."
+            }
+          ],
+          "text_wieder": "Agnes Crane steht wieder am Grab ihres Mannes. „Du schon wieder. Setz dich ruhig, er hat nichts dagegen.“"
+        },
+        "choir": {
+          "text": "Zwanzig Jahre. Bis zum Brand. Ich rede nicht gern darüber. Miriam war ... sie war nicht immer so. Sie hat nur ihr Kind zu sehr geliebt.",
+          "choices": [
+            {
+              "text": "Verstehe.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "hester": {
+      "start": [
+        {
+          "node": "again",
+          "requires_flags": [
+            "hester_found"
+          ]
+        },
+        {
+          "node": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "*Hester steht im Kreis. Ihre Augen sind offen, aber leer. Sie summt.*\n\n„... schlaf, Kind, das Wasser wacht ...“",
+          "sets_flags": [
+            "hester_found"
+          ],
+          "choices": [
+            {
+              "text": "Hester! Wach auf!",
+              "next": "nowake"
+            }
+          ],
+          "mood": "trance"
+        },
+        "nowake": {
+          "text": "Sie reagiert nicht. Ihre Hände sind eiskalt. Allein bekommst du sie hier nicht heraus. Das Revier muss Hilfe schicken. Sag Inspektorin Marlowe, was du herausgefunden hast.",
+          "choices": [
+            {
+              "text": "Halte durch, Hester."
+            }
+          ],
+          "mood": "trance"
+        },
+        "again": {
+          "text": "*Sie summt weiter, kaum hörbar.*",
+          "choices": [
+            {
+              "text": "Ich hole Hilfe."
+            }
+          ],
+          "mood": "trance"
+        }
+      }
+    },
+    "kit_ebba": {
+      "start": [
+        {
+          "node": "done",
+          "requires_clues": [
+            "kit_moll_night"
+          ]
+        },
+        {
+          "node": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Mister! Hab auf dich gewartet. Wie abgemacht, Augen offen gehalten. Moll hat nachts gebuddelt, hinten bei den kleinen Gräbern. Dann is' er mit 'ner Kiste in die Ruine.",
+          "gives_clues": [
+            "kit_moll_night"
+          ],
+          "choices": [
+            {
+              "text": "Gute Arbeit, Kit."
+            }
+          ]
+        },
+        "done": {
+          "text": "Ich bleib in der Nähe, Mister.",
+          "choices": [
+            {
+              "text": "Danke."
+            }
+          ]
+        }
+      }
+    },
+    "musicbox": {
+      "start": [
+        {
+          "node": "broken",
+          "requires_flags": [
+            "box_destroyed"
+          ]
+        },
+        {
+          "node": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Eine kleine Spieldose aus rotem Holz, kalt wie Eis. Sie spielt von selbst. Mit jedem Ton wird Hester ein wenig blasser.",
+          "gives_clues": [
+            "music_box",
+            "box_engraving"
+          ],
+          "choices": [
+            {
+              "text": "Die Spieldose zerschlagen.",
+              "next": "smash",
+              "requires_conclusions": [
+                "vey_motive"
+              ]
+            },
+            {
+              "text": "Die Spieldose zerschlagen.",
+              "next": "smash_unsure",
+              "hide_if_conclusions": [
+                "vey_motive"
+              ]
+            },
+            {
+              "text": "Lieber nichts anfassen."
+            }
+          ]
+        },
+        "smash": {
+          "text": "Das Holz splittert. Die Melodie bricht mitten im Ton ab. Hester holt tief Luft, als wäre sie aus tiefem Wasser aufgetaucht, und schläft dann ruhig weiter.",
+          "sets_flags": [
+            "box_destroyed"
+          ],
+          "honor": 5,
+          "honor_reason": "Ritual unterbrochen",
+          "choices": [
+            {
+              "text": "Weiter."
+            }
+          ]
+        },
+        "smash_unsure": {
+          "text": "Deine Hand zögert. Du weißt nicht, was diese Spieldose ist und was geschieht, wenn du sie zerstörst. Verstehe zuerst, was Vey wirklich will.",
+          "choices": [
+            {
+              "text": "(Notizbuch: Was will Vey?)"
+            }
+          ]
+        },
+        "broken": {
+          "text": "Nur noch Splitter und ein verstummter Kamm aus Messing.",
+          "choices": [
+            {
+              "text": "Weiter."
             }
           ]
         }

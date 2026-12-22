@@ -1,4 +1,5 @@
 import {db,has,meets} from './case.js';
+import {plans} from './plans.js';
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 export const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const sq=(a,b,c,d)=>(a-c)**2+(b-d)**2;
@@ -9,7 +10,8 @@ const reachById={hound:2.4,coat:2.1,scratches:2.1,pole:2,prints:2.3,marlowe:3.26
 const moved={kit:[52.6,11.2],hound:[56.7,11],coins:[27.3,11.9],bottle:[47.4,9.2],pole:[49.4,26.2],scratches:[33.4,25],prints:[40.6,26.6],coat:[51.1,31.45],halloway:[47.7,31.2],price:[27.4,28.4]};
 const facing={halloway:'up'};
 export function places(map){
- const d=db.maps[map],scale=map==='revier'?1.3:2;
+ const d=db.maps[map],scale=map==='revier'?1.3:2,plan=plans[map];
+ if(plan)return [...d.npcs,...d.interactables].map(a=>({...a,facing:plan.face[a.id],npc:!!db.np[a.id]&&!a.talk,x:plan.at[a.id][0],z:plan.at[a.id][1],h:plan.high[a.id]??1.965,r:plan.reach[a.id]||2.26}));
  return [...d.npcs,...d.interactables].map(a=>{
   const [x,z]=moved[a.id]||a.tile.map(n=>n*scale);
   return {...a,facing:facing[a.id]||a.facing,npc:!!db.np[a.id],x,z,h:heights[a.id]??1.965,r:reachById[a.id]||2.26};
@@ -34,7 +36,7 @@ export function nearby(state,world,p,vision,yaw,priority=null){
   if(!meets(state,a.visible_if))continue;
   if(a.hidden&&!vision&&!has(state,a.clue))continue;
   const d=reach(p,a);if(d>a.r)continue;
-  if(a.id==='exit'&&!world.room&&p.x>1.61&&Math.sin(yaw)>.2)continue;
+  if(a.id==='exit'&&world.id==='ashgrove'&&p.x>1.61&&Math.sin(yaw)>.2)continue;
   const look=d>.07?(Math.sin(yaw)*(a.x-p.x)+Math.cos(yaw)*(a.z-p.z))/d:1;
   let rank=d*.60+(1-look)*.33;
   if(a.id===priority)rank-=2.2;
@@ -46,8 +48,8 @@ export function nearby(state,world,p,vision,yaw,priority=null){
  return best;
 }
 export class Walk{
- constructor(solids,room){
-  this.room=room;this.solids=solids;this.away=new Set();this.bounds=room?[1.02,2.35,36.57,18.271]:[.022,6.39,57.22,31.61];
+ constructor(solids,room,bounds=null){
+  this.lane=!room&&!bounds;this.solids=solids;this.away=new Set();this.bounds=bounds||(room?[1.02,2.35,36.57,18.271]:[.022,6.39,57.22,31.61]);
   this.bins=new Map();
   for(let q of solids){
    const [x,z,r,b]=q;
@@ -59,8 +61,8 @@ export class Walk{
  valid(x,z,rad=.295){
   const [a,b,c,d]=this.bounds;
   if(x<a||z<b||x>c||z>d)return false;
-  if(!this.room&&z>15.91&&z<24.277&&(x<36.26||x>41.731))return false;
-  if(!this.room&&z>23.65&&x<24.07)return false;
+  if(this.lane&&z>15.91&&z<24.277&&(x<36.26||x>41.731))return false;
+  if(this.lane&&z>23.65&&x<24.07)return false;
   const bin=this.bins.get(Math.floor(x*.5)+128*Math.floor(z*.5));
   if(bin)for(let [l,t,r,b,,id] of bin){
    if(id&&this.away.has(id))continue;
