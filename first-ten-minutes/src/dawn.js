@@ -35,10 +35,10 @@ function rookery(root){
   pos.needsUpdate=true;
  };
 }
-// A shallow scattering layer outside the glass. Kept off the near walls so
-// the scattering follows the skyline while walking under awnings.
+// Smoke over the roofs, all chimneys in one draw call.
 function chimneySteam(root,noise){
- const chimneys=[[16.8,14.4,1.3],[27,16,1.4],[32.9,14.2,2.13],[63,16,2],[60,14.62,35.81],[43.9,13.8,36.98],[31,14,35],[96,20,19],[77,15,37]];
+ // Every other house has a fire going, and so have the works beyond the roofs.
+ const chimneys=(root.userData.pots||[]).filter((p,i)=>i%2===0).map(p=>[p.x,p.y,p.z]).concat([[118,24.2,3],[121,28.2,7],[126,25.2,41]]);
  const plane=new T.PlaneGeometry(1,1),geo=new T.InstancedBufferGeometry();
  geo.index=plane.index;geo.attributes=plane.attributes;
  const seeds=[];
@@ -46,21 +46,23 @@ function chimneySteam(root,noise){
  geo.instanceCount=seeds.length/4;geo.setAttribute('stack',new T.InstancedBufferAttribute(new Float32Array(seeds),4));
  const u={clock:{value:0},cloud:{value:noise}};
  const material=new T.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,vertexShader:`
-  uniform float clock;attribute vec4 stack;varying vec3 hatch;varying float strength;
+  uniform float clock;attribute vec4 stack;varying vec4 hatch;varying float strength,rise;
   void main(){
-   float life=fract(clock*.135+stack.w+stack.x*1.72);
-   vec3 p=stack.xyz+vec3(life*life*6.,life*6.8,sin(life*3.+clock*.56)*life*1.5);
-   vec4 m=modelViewMatrix*vec4(p,1.);float r=1.48+life*3.63;
-   m.xy+=position.xy*vec2(r,r*1.4);
-   gl_Position=projectionMatrix*m;
-   strength=(1.-life)*smoothstep(0.,.16,life);
-   hatch=vec3(uv,life+stack.x);
-  }`,fragmentShader:`varying vec3 hatch;varying float strength;uniform sampler2D cloud;
+   // Every puff leaves the pot small and dense. The wind bends it over, and it
+   // turns, spreads and thins out as it goes.
+   float life=fract(clock*.052+stack.w+stack.x*1.72),puff=stack.x*3.1+stack.w*40.,big=stack.y>22.?2.3:1.;
+   vec3 p=stack.xyz+big*vec3(life*life*7.5+life*1.2,life*(6.4-1.9*life),life*life*2.2+sin(puff+life*4.)*life*.7);
+   vec4 m=modelViewMatrix*vec4(p,1.);float r=big*(.42+life*4.4),a=puff+life*(mod(stack.w*6.,2.)<1.?1.3:-1.3);
+   vec2 q=mat2(cos(a),sin(a),-sin(a),cos(a))*position.xy;m.xy+=q*vec2(r,r*.94);
+   gl_Position=projectionMatrix*m;rise=life;
+   strength=(1.-life)*(1.-life*.55)*smoothstep(0.,.07,life);
+   hatch=vec4(uv-.5,puff*.137,q.y);
+  }`,fragmentShader:`varying vec4 hatch;varying float strength,rise;uniform sampler2D cloud;
   void main(){
-   float d=distance(hatch.xy,vec2(.5));float a=(1.-smoothstep(.0,.48,d))*strength;
-   float n=texture2D(cloud,hatch.xy*.024+hatch.z*.0086).x;
-   n+=.32*texture2D(cloud,hatch.xy*.042-hatch.zz*.0093).x;
-   gl_FragColor=vec4(.06,.08,.11,.4*a*smoothstep(.35,1.1,n));}`});
+   vec2 p=hatch.xy;float n=texture2D(cloud,p*.032+hatch.z).x,k=texture2D(cloud,p*.068+hatch.z*1.7+n*.02).y,f=n*.62+k*.38;
+   float a=smoothstep(.5,.1,length(p)+(.5-f)*.55)*strength*smoothstep(.12,.7,f+.32-.3*rise);
+   // Dark at the pot, silver on the upper side where the moon gets at it.
+   gl_FragColor=vec4(mix(vec3(.034,.046,.064),vec3(.088,.116,.155),clamp(.25+rise*.7+hatch.w*.9+(f-.5)*.9,0.,1.)),a*.78);}`});
  const mesh=new T.Mesh(geo,material);mesh.frustumCulled=false;root.add(mesh);
  return time=>u.clock.value=time;
 }

@@ -10,7 +10,7 @@ import {grain} from './sky.js';
 export function buildStation(noise=grain()){
   const root=new T.Group();root.name='Kettlegate • police station';
   const blocks=[],lamps=[],s=1.30,rnd=seed(372811),PI=Math.PI;
-  const {region,cast,push,pop,panel,box,face,flat,disc,arch,cyl,frustum,oval,pipe,beam,finalize}=makeShop(root);
+  const {rain,region,cast,push,pop,panel,box,face,flat,disc,arch,cyl,frustum,oval,pipe,beam,finalize}=makeShop(root);
   const {windows,contact,pool,windowLight,finish}=lightShop(root);
   const oak=[0x72442c,'timber',.2],oakDark=[0x3d241b,'timber',.14],oakLight=[0xb07845,'timber',.27];
   const wine=[0x6a2c20,'timber',.23],green=[0x204846,'timber',.2],greenD=[0x122d30,'timber',.15],greenL=[0x39645d,'timber',.22];
@@ -878,7 +878,7 @@ export function buildStation(noise=grain()){
   root.userData.stationTriangles=finalize(lamps,windows);
   const drift=finish(),alive=quietLife(root,life,noise);
   function update(dt,time=0){
-    drift(time);alive(time);
+    drift(time);alive(time);rain.value=time;
     const seconds=6*3600+12*60+44+time;
     for(const {hand,i} of hands){
       hand.rotation.z=-2*PI*(i===2?Math.floor(seconds):seconds)/[43200,3600,60][i]
