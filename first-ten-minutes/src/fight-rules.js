@@ -2,7 +2,8 @@
 // enemy commits before it lands, and dodging, blocking and parrying are honest.
 // No rendering in here, so the tests can play whole fights.
 import {cryptRing,hallRing,choirStands} from './plans.js';
-import {arenas4,foes4} from './rules4.js';
+import {foes4,arenas4} from './plans4.js';
+import {foes5,arenas5} from './plans5.js';
 export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const turn=(from,to,max)=>from+clamp(wrap(to-from),-max,max);
@@ -21,7 +22,7 @@ export const arenas={
  warden:{arena:{...cryptRing},start:[13,16.6,13,11.4]},
  zealots:{arena:{...hallRing},start:[15,16.6,...choirStands.flat()]},
  rook:{arena:{...hallRing},start:[14.2,13.4,13.2,9]},
- ...arenas4
+ ...arenas4,...arenas5
 };
 export const foes={
  // Sergeant Holt teaches. He holds back and never knocks anyone out.
@@ -59,7 +60,7 @@ export const foes={
   feint:{damage:27,hits:[[1.9,2.02]],end:2.8,reach:2.4,arc:.75,lunge:2.6,range:[0,5],weight:2,pose:'feint',lead:.36,heavy:true},
   double:{damage:15,hits:[[.8,.94],[1.5,1.64]],end:2.2,reach:2.35,arc:1,lunge:1.5,range:[0,3.8],weight:2,pose:'attack'}
  }},
- ...foes4
+ ...foes4,...foes5
 };
 export class Bout{
  // arena: {x,z,r} for a ring or {x0,z0,x1,z1} for a stretch of quay.
