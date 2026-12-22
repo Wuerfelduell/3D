@@ -34,7 +34,10 @@ export function makeResolve(renderer){
       q*=3.6;
       wide+=min(textureLod(world,v+q*vec2(.7,.7),5.6).rgb,6.)+min(textureLod(world,v+q*vec2(-.7,.7),5.6).rgb,6.)+min(textureLod(world,v+q*vec2(-.7,-.7),5.6).rgb,6.)+min(textureLod(world,v+q*vec2(.7,-.7),5.6).rgb,6.);
       }
-      vec3 bloom=max(soft*.25-.42,0.)*.2+max(wide*.25-.2,0.)*.16;
+      // The threshold works on brightness. Cut per colour, only red would be left at the rim.
+      soft*=.25;wide*=.25;
+      float s0=max(soft.r,max(soft.g,soft.b)),w0=max(wide.r,max(wide.g,wide.b));
+      vec3 bloom=mix(vec3(s0),soft,.8)*max(0.,1.-.42/max(.01,s0))*.15+mix(vec3(w0),wide,.8)*max(0.,1.-.2/max(.01,w0))*.13;
       col+=bloom*vec3(1.05,.93,.82);
       // Blue in the shadows, amber in the light.
       float tone=intensity(col);
