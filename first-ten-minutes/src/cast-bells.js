@@ -233,7 +233,7 @@ export const bellWigs={
  // What is left of dark hair round a shaved crown, and a beard cut square.
  chorwaechter(o){
   const {c,g,base,rnd,tint,lock}=o;
-  for(let r=0;r<3;r++)for(let i=0;i<15;i++){const a=mix(.75,tau-.75,(i+.5*(r%2))/14.5),k=a>PI?a-tau:a,y=1.772-.034*r-.02*(1-ramp(.7,1.5,abs(k))),e=y-.062-.014*rnd(),d=.2*(rnd()-.5);if(abs(k)<1.1&&r>0)continue;const low=max(e,abs(k)<1.75?1.69:1.6);lock([[k,y,.004],[k+d*.3,mix(y,low,.3),.014],[k+d,mix(y,low,.75),.013],[k+d*1.2,low,.006]],.0215,tint(),.007,5)}
+  for(let r=0;r<3;r++)for(let i=0;i<14;i++){const a=mix(.75,tau-.75,(i+.5*(r%2))/13.5),k=a>PI?a-tau:a,y=1.772-.034*r-.02*(1-ramp(.7,1.5,abs(k))),e=y-.062-.014*rnd(),d=.2*(rnd()-.5);if(abs(k)<1.1&&r>0)continue;const low=max(e,abs(k)<1.75?1.69:1.6);lock([[k,y,.004],[k+d*.3,mix(y,low,.3),.014],[k+d,mix(y,low,.75),.013],[k+d*1.2,low,.006]],.0215,tint(),.007,5)}
   beard(o,p_beard(o.p),.045,.0115,3);moustache(o,p_beard(o.p),.03,.008);
  }
 };
