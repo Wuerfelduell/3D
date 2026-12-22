@@ -662,7 +662,7 @@ function rig(c,p,b,mesh,id){
  return {root:xform,update,get step(){return (way.falls+footing.landed+.5)*PI},lantern,weapon,weaponTip,...(b.cap?{cap(k){capped=clamp(k)}}:{}),...(p.duet?{glow(k){kindle=clamp(k);mesh.material.userData.glow.value=kindle}}:{}),...(p.ghost?{fade(k){mesh.material.userData.fade.value=clamp(k);mesh.visible=k>.004}}:{}),dispose(){mesh.skeleton.dispose();mesh.geometry.dispose()}};
 }
 export function createActor(id='player',whole=false){
- if(!Object.hasOwn(sets,id)&&/^(souffleur|diva|maskenmacher|uhrmacherin|turmwaechter|gaswerker|astronom|crabb|lehrling)$/.test(id))id='tobias';// stand-in
+ if(!Object.hasOwn(sets,id)&&/^(crabb|lehrling)$/.test(id))id='tobias';// stand-in
  if(!Object.hasOwn(sets,id))throw new Error('Unsupported actor: '+id);
  const p={...sets[id],id:sets[id].as||id,hero:id==='player'};
  const c=new Cutter(),b=makeBones(c,p);
