@@ -96,6 +96,7 @@ const temper={player:{slant:-.2},holt:{slant:-.5,smile:.25},marlowe:{slant:-.45,
  souffleur:{slant:.8,up:.35,smile:-.2,nerves:.8,stoop:1.6},diva:{slant:-.1,up:.3,smile:-.15},maskenmacher:{slant:.1,smile:-.1,stoop:.4},uhrmacherin:{slant:-.2,up:.2,smile:.6,stoop:2.4},crabb:{slant:.25,up:.6,smile:.2,nerves:.4},lehrling:{slant:.3,up:.6,smile:.4},turmwaechter:{slant:.7,smile:-.4,stoop:3.4},gaswerker:{slant:.3,up:.2,smile:.1,stoop:1.2},astronom:{slant:-.2,up:.4,smile:-.25,stoop:2,nerves:.3},
  brannock:{slant:-.35,smile:-.2,stoop:1.4},oda_vey:{slant:1.1,up:.3,smile:-.35,stoop:1.6},lilian_echo:{slant:.45,up:.45,smile:.15},nachtwaechter:{slant:.4,up:.2,smile:.1,stoop:2.4},waescherin:{slant:.4,up:.2,smile:.1},kaminkehrer:{slant:.1,up:.6,smile:.7},kind_streuner:{slant:-.3,up:.2,smile:-.1,nerves:.4},kuenstler:{slant:.8,up:.2,smile:-.3,stoop:1.2},
  halloway:{slant:.75,up:.2,smile:-.5,nerves:1,stoop:1.6},elias:{slant:.8,smile:-.4,stoop:1.6},rook:{up:.2,smile:.2},pimm:{up:.4,smile:.4},barnaby:{slant:.4,stoop:1},pip:{up:.4,smile:.6}};
+Object.assign(temper,{finch:{slant:.95,up:.4,smile:-.35,nerves:.7,stoop:2},erbe:{slant:.15,up:-.1,smile:-.3},matrose:{slant:-.35,up:.1,smile:-.1,stoop:1.6},sufragette:{slant:-.45,up:.35,smile:.15},rattenfaenger:{slant:.55,up:.3,smile:.3,stoop:2}});
 for(const m of Object.values(temper))m.stoop??=0;
 // Gestures while talking. A hand: side (0 both), place, finger direction, turn.
 const open=[.3,1.13,.33],talks={
@@ -139,6 +140,12 @@ const open=[.3,1.13,.33],talks={
  lehrling:[{hands:[[-1,[.34,1.2,.3],[.3,.35,.9],1.2]],up:.8,s:-1},{hands:[[-1,[.12,1.45,.24],[-.35,.9,.1],.4]],up:.4,tilt:.07,s:-1},{hands:[[-1,[.4,1.38,.28],[.4,.75,.5],.4]],up:.9,smile:.5,s:-1}],
  gaswerker:[{hands:[[1,[.3,1.14,.34],[.25,.1,1],1.2]],up:.6,s:1},{hands:[[-1,[.2,1.02,.36],[-.1,-.7,.7],0]],slant:-.6,s:-1},{hands:[[-1,[.1,1.4,.27],[-.65,.65,-.05],.9]],slant:.4,tilt:.05,s:-1}],
  astronom:[{hands:[[-1,[.24,1.62,.34],[.0,.95,.3],0]],up:1,s:-1},{hands:[[0,[.3,1.2,.32],[.35,.4,.9],1.2]],up:.6,slant:.3},{hands:[[1,[.09,1.5,.24],[-.5,.8,-.1],0]],slant:-.5,tilt:-.06,s:1}],
+ // Case 7. Edmund does not get up for anyone, Jasper shows what he plays.
+ finch:[{hands:[[-1,[.03,1.5,.225],[-.45,.85,-.15],.2]],slant:.4,tilt:.06,s:-1},{hands:[[-1,[.31,1.13,.33],[.3,.15,1],1.2]],up:.9,s:-1},{hands:[[-1,[.17,1.33,.36],[-.1,.75,.6],.2]],up:.6,slant:.5,tilt:-.05,s:-1}],
+ erbe:[{hands:[[-1,[.44,.98,.34],[.45,.2,.9],1.2]],up:.5,s:-1},{hands:[[-1,[.2,1.02,.42],[.0,.35,.95],.3]],slant:-.6,s:-1},{hands:[[-1,[.4,.9,.36],[.4,-.3,.85],.6]],up:.3,tilt:-.08,smile:.4,s:-1}],
+ matrose:[{hands:[[-1,[.24,1.24,.38],[-.05,.35,.95],.2]],slant:-.3,s:-1},{hands:[[1,[.32,1.13,.33],[.3,.1,1],1.2]],up:.6,s:1},{hands:[[1,[.14,1.46,.27],[-.55,.75,-.05],.3]],slant:.3,tilt:-.06,s:1}],
+ sufragette:[{hands:[[-1,[.2,1.3,.42],[.02,.6,.8],.9]],up:.4,slant:-.3,s:-1},{hands:[[-1,[.3,1.54,.3],[.1,.98,.12],.5]],slant:-.7,s:-1},{hands:[[-1,[.38,1.18,.36],[.45,.2,.85],1.1]],up:.8,s:-1}],
+ rattenfaenger:[{hands:[[-1,[.015,1.475,.23],[.0,-.6,.8],0],[1,[.05,1.405,.3],[-.75,.5,.2],.6]],up:.6,slant:.3,s:1},{hands:[[1,[.34,1.16,.33],[.35,.2,.95],1.2]],up:.7,smile:.3,s:1},{hands:[[-1,[.3,1.2,.4],[.2,.55,.8],0]],slant:.5,tilt:.07,s:-1}],
  holt:[{hands:[[1,[.3,1.16,.33],[.25,.12,1],1.3]],up:.6,smile:.4,s:1},{hands:[[1,[.19,1.32,.36],[-.1,.5,1],0]],slant:-.4,s:1},{hands:[[1,[.17,1.05,.24],[-.85,-.1,.3],0]],smile:.3,s:1}]
 };
 // Where free hands rest while standing: place, finger direction, turn, by side.
@@ -162,7 +169,12 @@ const rests={
  uhrmacherin:{1:[[.02,1.1,.265],[-.9,-.1,.1],1.3],[-1]:[[.0,1.07,.275],[-.9,-.1,.1],1.3]},
  turmwaechter:{1:[[.3,.8,.12],[-.02,-1,.2],.1],[-1]:[[.3,.8,.1],[-.02,-1,.2],.1]},
  gaswerker:{1:[[.215,1.0,.175],[-.6,-.75,.15],.7],[-1]:[[.215,1.0,.175],[-.6,-.75,.15],.7]},
- astronom:{1:[[.15,1.21,.24],[-.8,.4,.0],1.3]}
+ astronom:{1:[[.15,1.21,.24],[-.8,.4,.0],1.3]},
+ finch:{1:[[.075,1.15,.245],[-.96,.14,-.06],1.45],[-1]:[[.03,1.21,.27],[-.75,.55,.05],.9]},
+ erbe:{[-1]:[[.35,.725,.23],[-.05,-.3,.95],.35]},
+ matrose:{1:[[.2,1.0,.2],[-.6,-.75,.15],.7],[-1]:[[.14,1.1,.29],[-.6,.25,.7],.3]},
+ sufragette:{1:[[.075,1.17,.235],[-.96,.14,-.06],1.45],[-1]:[[.25,1.12,.34],[.1,.4,.9],1.1]},
+ rattenfaenger:{[-1]:[[.12,1.16,.27],[-.62,.75,.12],.2],1:[[.24,1.02,.17],[-.45,-.85,.2],.5]}
 };
 // The choir carries its candles upright. Other weapons hang.
 const carries={chorwaechter:[-.33,1.06,.28,-.3,1,.12],crabb:[-.3,.93,.2,-.22,-.62,.75],zealot_a:[-.235,1.1,.31,.02,1,.13],zealot_b:[-.215,1.12,.3,.02,1,.12]};
@@ -464,7 +476,7 @@ function rig(c,p,b,mesh,id){
      x=mix(x,mix(s*(.134+.07*stance+.049*knock),s*.13,tuck),loose);yaw=mix(yaw,toe[i],loose);
      z=mix(z,mix(-s*.152+s*.05+knock*(.57+.041*s)-way.ahead*.035*hop,.26,tuck),loose);
      lift=mix(lift,.13*kick,loose);pitch=mix(pitch,.35*kick-.62*knock,loose);
-     if(sat){x=mix(x,s*(p.lady?.085:.15),sat);z=mix(z,.37+.03*s,sat);yaw=mix(yaw,s*(p.lady?.04:.2),sat)}
+     if(sat){x=mix(x,s*(p.lady?.085:.15),sat);z=mix(z,p.slouch?.6+.09*s:.37+.03*s,sat);yaw=mix(yaw,s*(p.lady?.04:p.slouch?.38:.2),sat);if(p.slouch)pitch=mix(pitch,-.16,sat)}
      const down=s>0&&single?0:knees;
      if(down){x=mix(x,s*.125,down);z=mix(z,narrow<1?-.27:-.42,down);yaw=mix(yaw,-s*.06,down);pitch=mix(pitch,1.42,down)}else if(knees){x=mix(x,s*.17,knees);z=mix(z,.27,knees);pitch=mix(pitch,0,knees)}
     }
@@ -478,14 +490,17 @@ function rig(c,p,b,mesh,id){
    if(!knock&&!tuck&&!p.bell)height=min(height,reachable);
    b.waist.position.set((p.armed?.007:.019)*sway*(1-walkMix)+.017*lift*(1-.5*run)+.117*dodge*side+.018*load+.03*leg+midX,height+.05*hop,.011+.022*walkMix+.014*pulse+midZ+.09*lunge-.222*knock-.05*load+.07*drive-.045*jolt+mass*(.055*drive-.04*load)+(p.hero?.03*parry-.05*hurtW:0));
    if(sat||knees){b.waist.position.z+=-.02*sat-.03*knees}
+   const slack=p.slouch?sat:0;b.waist.position.z+=.16*slack;
    const song=sung*sin(time*1.05),gasps=gasp*sin(time*7.5);
    b.waist.rotation.set(.12*gasp-.1*sat+.05*knees+.008+.07*run-.15*hurtW-.165*knock+.45*leanZ-.05*jolt,.113*step+.19*stance+.33*twist+.16*drive-.1*load+mass*.12*twist,.035*lift*(1-.4*run)-.45*leanX+.068*side*dodge+(p.armed?0:.012*sway*(1-walkMix))-.055*leg+.028*song,'YXZ');
    b.waist.position.z+=bodily[4];b.waist.position.x+=.12*aside;b.waist.rotation.y+=.35*bodily[2];b.waist.rotation.x+=.2*bodily[1];b.waist.rotation.z-=.2*aside;
+   if(slack){b.waist.rotation.x-=.36*slack;b.waist.rotation.z-=.1*slack}
    settle(0,b.waist);wq.copy(b.waist.quaternion);
    b.chest.rotation.set(.013+.012*breath+.121*run+.21*examining+.19*attackLean-.08*load+.33*dodge-.272*hurtW-.219*knock+1.02*tuck+low*1.6+.035*stress+.75*leanZ-.26*jolt+.035*(mind.stoop||0)+.5*gasp+.05*gasps+(p.dock==='patrol'?.42:.1)*sat+(single?.3:.2)*knees-.05*sung+mass*(.17*attackLean-.1*load)+(p.hero?.085*run+.1*parry-.1*hurtW+.16*healing+.46*knock:0),
      -.235*late+.021*sway+.17*look+.2*wander-.386*stance+.87*twist+.34*parry-.37*dodge*side+.141*knock+.3*jolt*hitSide+.05*show*(act?.s||1)+(p.hero?.34*hurtW*hitSide-.5*tuck+.16*healing+.2*knock:0),
      -.013*sway-.045*lift-.32*dodge*side+.091*hurtW+.044*attackLean+.02*speech*sin(t*1.3)+.045*song-.75*leanX+.1*jolt*hitSide+.05*leg+(p.hero?.16*knock:0),'YXZ');
    b.chest.rotation.x+=.8*bodily[1]-.13*singing;if(p.duet&&hum){b.chest.rotation.z+=.085*hum*sin(time*1.7);b.chest.rotation.y+=.1*hum*sin(time*1.7+.4)}b.chest.rotation.y+=.65*bodily[2];b.chest.rotation.z-=.8*aside;
+   if(slack){b.chest.rotation.x+=.06*slack;b.chest.rotation.z-=.15*slack}
    settle(1,b.chest);cq.copy(wq).multiply(b.chest.quaternion);
    // The head stays level and arrives a little after the shoulders.
    const nod=voice*(.045*sin(t*5.1)+.03*sin(t*2.3))+speech*(1-voice)*.05*max(0,sin(t*1.9))**6;
@@ -493,6 +508,7 @@ function rig(c,p,b,mesh,id){
    b.head.rotation.set(.018*cos(t*2.152)+nod-.15*run+.19*examining-.146*hurtW-.126*dodge+.42*knock+.62*tuck+.052*stance+.032*(p.warden?1:0)-.55*leanZ+.2*jolt-.42*whip-bounce*.9-.1*attackLean+.1*gasp+(p.dock==='patrol'?.3:.12)*sat+(single?.18:.42)*knees-.1*sung-.12*(p.dock==='habit'?load:0)-mass*(.13*attackLean-.08*load)+(p.hero?.06*healing-.085*run-.08*parry-.12*hurtW+.12*knock:0),
      look*.798+wander*.75+.122*late-(.65+.22*mass)*twist+.127*stance+.05*sin(t*.718)*(1-.6*speech)+.05*speech*sin(t*1.45)*sin(t*.61)+turnHead-.3*whip*hitSide+(p.hero?.3*tuck+.1*healing-.2*hurtW*hitSide:0),.018*sway-.02*lift+.187*dodge*side+.045*speech*sin(1.31*t+line)+.5*leanX+(act?.tilt||0)*show-.03*song,'YXZ');
    b.head.rotation.x+=bodily[3]-.34*singing;if(p.duet&&hum)b.head.rotation.z+=.1*hum*sin(time*1.7);b.head.rotation.y-=(shaded?-.3:.7)*bodily[2];b.head.rotation.z+=.45*aside;
+   if(slack){b.head.rotation.x+=.25*slack;b.head.rotation.z-=.1*slack}
 
    // Faces: brows, eyes and the corners of the mouth.
    const bother=mind.nerves||0,think=sin(t*.83)*sin(t*.37+1);
@@ -623,6 +639,11 @@ function rig(c,p,b,mesh,id){
        f.set(s*to[0],to[1]+bounce+.006*breath+(p.lamp?.012*sin(t*.9):0),to[2]+.004*breath);dest.lerp(f,k);
        aq.setFromUnitVectors(down,f.set(s*fingers[0],fingers[1],fingers[2]).normalize()).multiply(bq.setFromAxisAngle(down,s*roll));armQ.slerp(aq,k);
      }
+     // In the armchair the head rests on the left hand and goes with it.
+     if(p.slouch&&s>0&&sat){
+       f.set(.128,1.59,.05).sub(g.set(0,1.537,0)).applyQuaternion(b.head.quaternion).add(b.head.position).applyQuaternion(cq).add(g.copy(b.chest.position).applyQuaternion(wq)).add(b.waist.position);dest.lerp(f,sat);
+       aq.setFromUnitVectors(down,f.set(-.4,.88,-.16).applyQuaternion(b.head.quaternion).applyQuaternion(cq).normalize()).multiply(bq.setFromAxisAngle(down,.5));armQ.slerp(aq,sat);
+     }
      if(singing&&!activeHand){dest.lerp(f.set(.6,1.3+.02*sin(time*1.4),.24),singing);armQ.slerp(aq.setFromUnitVectors(down,f.set(.8,.35,.45).normalize()).multiply(bq.setFromAxisAngle(down,1.5)),singing)}
      // Both hands of the prompter, the left one with the phial.
      if(part){
@@ -643,7 +664,7 @@ function rig(c,p,b,mesh,id){
      // The arm goes up before the eyes when the lantern flares.
      if(shaded&&!activeHand){dest.lerp(f.set(-.02,1.665,.27),shaded);armQ.slerp(aq.setFromUnitVectors(down,f.set(-.92,.36,.02).normalize()).multiply(bq.setFromAxisAngle(down,1.3)),shaded)}
      // On a seat or on the knees the hands go with the body.
-     if(laid&&!p.wrapped&&!p.scribe&&!p.duet){
+     if(laid&&!p.wrapped&&!p.scribe&&!p.duet&&!p.slouch){
        const S=sat>knelt,k=laid;
        if(S)f.set(s*.07,.965+.012*s,.3);else f.set(s*.095,1.665,-.1);
        if(S)f.y=height+.09;else f.sub(g.set(0,1.077,0)).applyQuaternion(cq).add(b.chest.position.clone().applyQuaternion(wq)).add(b.waist.position);
@@ -659,7 +680,7 @@ function rig(c,p,b,mesh,id){
        else if(p.id==='kit'&&s<0){dest.set(-.19,.93,.09);spin(armQ,-.45,.5,.1)}
      }
      // Hands follow the words, then return to where they rest.
-     const mine=!act||activeHand||laid>.3&&!p.wrapped&&!p.scribe||vMove||stance>.3?null:act.hands.find(h=>!h[0]||h[0]===s);
+     const mine=!act||activeHand||laid>.3&&!p.wrapped&&!p.scribe&&!p.slouch||vMove||stance>.3?null:act.hands.find(h=>!h[0]||h[0]===s);
      if(mine&&show){
        const [,to,fingers,roll=0]=mine,small=.018*voice,k=show;
        f.set(s*to[0]+s*small*sin(t*4.3),to[1]+small*1.3*cos(t*5.2),to[2]+small*sin(t*3.7));
@@ -688,7 +709,7 @@ function rig(c,p,b,mesh,id){
        f.subVectors(dest,o);const near=f.length(),room=.27*ramp(.58,.67,F)*(1-ramp(.88,1,F));
        if(near<room){f.z+=room-near;dest.copy(o).addScaledVector(f.normalize(),room)}
      }
-     f.set(s*mix(mix(.289,.95,bent),1.25,over),mix(-.73,-.3,over),mix(mix(-1,-.45,bent),.15,over)).lerp(p.duet?axis.set(s*1.15,-.65,-.3):elbowOut,p.duet?stance:s>0&&p.tool==='rapier'?stance:s>0&&twohanded?gripped:0);
+     f.set(s*mix(mix(.289,.95,bent),1.25,over),mix(-.73,-.3,over),mix(mix(-1,-.45,bent),.15,over)).lerp(p.duet?axis.set(s*1.15,-.65,-.3):elbowOut,p.duet?stance:s>0&&p.tool==='rapier'?stance:s>0&&twohanded?gripped:0);if(p.slouch&&s>0)f.lerp(axis.set(.42,-1,.12),sat);
      if(p.hero&&healing)f.lerp(g.set(s*.85,-.75,.3),healing);
      limbs(cq,l.arm,l.elbow,l.hand,dest,f,armQ,p.tool||p.duet||p.longarm||p.hero&&s<0?grips[s<0?1:2]:null,delta?1-Math.exp(-delta*7):1);
      if(p.hero&&s>0){fore[0].copy(h).multiplyScalar(-l.elbow.position.y).add(o);fore[1].copy(dest)}
