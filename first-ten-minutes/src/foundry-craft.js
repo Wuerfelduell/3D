@@ -7,7 +7,7 @@ import {iron,brass} from './iron.js';
 import {beam,bolt,pulley,chain,hookAt,timber,wet,rust} from './docks-craft.js';
 import {oak} from './warehouse-craft.js';
 const {sin,cos,sqrt,abs,max,min,floor,round,hypot}=Math;
-export const bronze=0x8a5a32,clay=0x6e5844,burnt=0x3c2f28,tin=0x8d979c,soot=0x4a4442;
+export const bronze=0x8a5a32,clay=0x6e5844,burnt=0x3c2f28,tin=0x5c666c,soot=0x4a4442;
 // The outline of a bell: height and radius, both as shares, from the lip upwards.
 export const outline=[[0,.985],[.015,1],[.06,.985],[.11,.93],[.18,.85],[.3,.745],[.45,.665],[.6,.615],[.75,.585],[.86,.56],[.93,.5],[.975,.37],[1,.2]];
 const at=v=>{let i=1;while(i<outline.length-1&&outline[i][0]<v)i++;const [a,b]=[outline[i-1],outline[i]],t=min(1,max(0,(v-a[0])/(b[0]-a[0])));return a[1]+(b[1]-a[1])*t};
@@ -38,7 +38,7 @@ export function mantle(g,r,h,{col=clay,jag=1,from=-PI*.5,to=PI*.5}={}){
 // A brick furnace against a wall that faces +z. Three mouths glow, a hood carries the smoke away.
 export function furnace(g,glow,flame,w,d,h){
  const brick=0x8a6450,mouths=[[-w*.32,.62],[0,.78],[w*.32,.62]],front=d;
- g.at(0,0,front,0,()=>{
+ g.at(0,0,front,0,()=>glow.at(0,0,front,0,()=>{
   let x=-w/2;for(const [m,r] of mouths){const next=m===mouths.at(-1)[0]?w/2:(m+mouths[mouths.findIndex(q=>q[0]===m)+1][0])/2;g.wall(x,next,()=>h,brick,{hole:{x:m,w:r,y:.95},seed:m+9});x=next}
   for(const [m,r] of mouths){
    g.recess(m,r,.95,1.1,tint(brick,.7),{base:.42,dark:.5});g.arch(m,.95,.03,r,r,.26,.2,11,0x7c6a60,{key:.06});g.block(m,.36,.1,r*2+.5,.16,.4,0x59605f);
@@ -46,14 +46,14 @@ export function furnace(g,glow,flame,w,d,h){
    glow.sheet(8,2,(u,v)=>[m-r*.96+2*r*.96*u,.46+.08*sin(u*11)*v,-.1-.95*v],(u,v)=>tint(0xff6a1c,.75+.5*sin(u*17+v*9)**2),2.6);
    glow.sheet(8,3,(u,v)=>{const X=m-r+2*r*u;return [X,.45+(.95+sqrt(max(0,r*r-(X-m)**2))-.45)*v,-1.08]},(u,v)=>tint(0xff7a28,1.05-.75*v),2.4,{});
    for(let i=0;i<13;i++){const X=m+(g.r()-.5)*r*1.7,q=.05+g.r()*.07;(i%3?glow:g).ball(X,.5+g.r()*.05,-.12-g.r()*.6,q,i%3?tint(0xff7422,.6+g.r()*.8):0x1c1716,i%3?2.5:0,6)}
-   for(let i=0;i<3;i++)flame.push([m+(i-1)*r*.5,.52,front-.45-.2*(i%2),(i===1?5.4:4.2)*r/.7]);
+   for(let i=0;i<3;i++)flame.push([...g.world(m+(i-1)*r*.5,.52,-.45-.2*(i%2)),(i===1?5.4:4.2)*r/.7]);
    for(let i=0;i<5;i++)g.rod([m-r*.8+i*r*.4,.44,.02],[m-r*.8+i*r*.4,.8,.05],.018,iron,.4,5);g.rod([m-r,.8,.05],[m+r,.8,.05],.018,iron,.4,5);
    // Raised iron door on its chain.
    g.box(m,2.18,.1,r*1.7,.5,.05,0x2c3032,.35);for(const s of [-1,1]){chain(g,m+s*r*.6,h+.6,2.42,.12,.05);bolt(g,m+s*r*.7,2.32,.13,.025,rust);bolt(g,m+s*r*.7,2.04,.13,.025,rust)}
   }
   for(const y of [.2,h-.35])g.box(0,y,.03,w+.06,.12,.05,0x33383a,.4);for(const s of [-1,1])for(const u of [.17,.48])g.box(s*w*u,h/2,.04,.1,h,.06,0x33383a,.4);
   for(let i=0;i<w/.62;i++)g.block(-w/2+.31+i*.62,h+.06,-.02,.6,.16,.3,tint(0x7c6a60,.75+g.r()*.4));
- });
+ }));
  for(const s of [-1,1])g.at(s*w/2,0,d/2,s*PI/2,()=>g.wall(-d/2,d/2,()=>h,brick,{seed:s+3}));
  // Hood and chimney.
  const H=3.1,q=(u,v)=>{const k=v**.8,W=w/2-.25-(w/2-1.15)*k,D=(d-.35)*(1-k)+1.1*k,s=u*4,i=min(3,floor(s)),t=s-i,c=[[-W,0],[-W,D],[W,D],[W,0],[-W,0]];return [c[i][0]+(c[i+1][0]-c[i][0])*t,h+.1+H*v,c[i][1]+(c[i+1][1]-c[i][1])*t]};
