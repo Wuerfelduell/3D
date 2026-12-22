@@ -55,18 +55,20 @@ jobs=[
  (loop,'tune_title',music('foggy_midnight'),73.12,58.76,27),(loop,'tune_ashgrove',music('ort_ashgrove'),54.04,60.84,27),
  (loop,'tune_revier',music('the_typewriters_rhythm'),78.48,57.88,27),(loop,'tune_ebba',music('ort_ebba'),48.56,50.0,27),
  (loop,'tune_docks',music('ort_kanalhafen'),125.40,61.36,27),
+ (loop,'tune_theater',music('ort_theater'),138.20,34.36,24),(loop,'tune_night',score('kettlegate_nacht'),8.0,20.0,18,1),
  # Score pieces of the original and the fight music of Ashen Vigil.
  (loop,'tune_crypt',score('geistsicht'),12.60,24.0,20,1),(loop,'tune_fight',vigil('music/boss_phase1'),16.08,41.72,30,2,True),
  (loop,'tune_rook',vigil('music/boss_phase2'),6.40,36.52,30),
  (once,'end_bright',score('fall_geloest'),18,None,.5),(once,'end_dark',score('ende_dunkel'),18,24,6),
 ]
-jobs+=[(bed,'bed_'+a,sfx(b)) for a,b in dict(night='kg_gassen_nacht',wind='atmo_wind_nebel',crypt='atmo_kirche',room='innen_ruhe',harbour='atmo_hafen',canal='atmo_kanal',spirit='geistsicht_schleife',hull='vm_amb_kielraum',stove='atmo_feuer').items()]
+jobs+=[(bed,'bed_'+a,sfx(b)) for a,b in dict(night='kg_gassen_nacht',wind='atmo_wind_nebel',crypt='atmo_kirche',room='innen_ruhe',harbour='atmo_hafen',canal='atmo_kanal',spirit='geistsicht_schleife',hull='vm_amb_kielraum',stove='atmo_feuer',rain='atmo_regen',hiss='atmo_rohrpost',record='ds_phonograph').items()]
 short='''glocke_fern turmuhr_schlag hund_fern_1 hund_fern_2 eule_1 eule_2 kraehe_1 kraehe_2 ratte tropfen_rinne_1 tropfen_rinne_2 tropfen_rinne_3
 fensterladen_1 fensterladen_2 dielen_knarren_1 dielen_knarren_2 hufe_vorbei vm_tau_spannt vm_wrack_knarren vm_faehre_horn wasser_platsch ds_kalk_rieseln_1 ds_kalk_rieseln_2
 truhe_auf tuer_auf tuer_zu tuer_metall polizei_pfeife schloss_brecheisen s4la_laterne_aus ui_klick ui_hover ui_seite_1 ui_seite_2 ui_seite_3 ui_hinweis_neu ui_schlussfolgerung ui_spur_klick
 ui_karte ui_tuer_gesperrt ui_schreiben ui_kapitel geistsicht_an geistsicht_aus verband nerven kf_stumpf_1 kf_stumpf_2 kf_stumpf_3 kf_spieler_schwer
 schritt_pflaster_1 schritt_pflaster_2 schritt_pflaster_3 schritt_nass_1 schritt_nass_2 schritt_nass_3 schritt_holz_1 schritt_holz_2 schritt_holz_3 schritt_gras_1 schritt_gras_2 schritt_gras_3
-schritt_kies_1 schritt_kies_2 schritt_kies_3 schritt_fliese_1 schritt_fliese_2 schritt_fliese_3 vm_schritt_steg_1 vm_schritt_steg_2 vm_schritt_steg_3 vm_schritt_steg_4'''.split()
+schritt_kies_1 schritt_kies_2 schritt_kies_3 schritt_fliese_1 schritt_fliese_2 schritt_fliese_3 vm_schritt_steg_1 vm_schritt_steg_2 vm_schritt_steg_3 vm_schritt_steg_4
+bh_ventil_drehen bh_dampf_austritt_1 bh_dampf_austritt_2'''.split()
 jobs+=[(once,n,sfx(n)) for n in short]
 jobs+=[(once,n,vigil('sfx/'+n)) for n in 'swing_1 swing_2 swing_3 swing_heavy_1 swing_heavy_2 hit_flesh_1 hit_flesh_2 hit_flesh_3 hit_heavy_1 hit_heavy_2 block_1 block_2 block_3 parry_1 parry_2 roll_1 roll_2 player_hurt_1 player_hurt_2 player_hurt_3 no_stamina backstep_1'.split()]
 jobs+=[(once,n,vigil('sfx/'+n),32) for n in 'stagger riposte guard_break'.split()]+[(once,'victory',vigil('sfx/victory'),28,9,3)]

@@ -2,8 +2,12 @@
 // of them is, and here every sound is asked for by the loudness it should have
 // in the game (LUFS). So a new recording never needs a new volume.
 import {sounds} from './sounds.js';
+<<<<<<< HEAD
 import {places4,cues4} from './sound4.js';
 import {places5,cues5} from './sound5.js';
+=======
+import {choir} from './voices.js';
+>>>>>>> 03fbc62
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),amp=db=>10**(db/20),pick=a=>a[Math.floor(Math.random()*a.length)];
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // Variants of one sound end in _1, _2, ...
@@ -26,7 +30,17 @@ const places={
  docks:{tune:'tune_docks',room:'yard',bed:{bed_harbour:-36,bed_wind:-41},near:[['bed_canal',-20,19,80,30,13,-31]],
   far:[['vm_tau_spannt',21,-39],['vm_wrack_knarren',27,-39],['vm_faehre_horn',95,-37],['wasser_platsch',33,-40],['glocke_fern',120,-41],['ratte',60,-43]]},
  warehouse:{tune:'tune_docks',quiet:-6,room:'hall',bed:{bed_hull:-37,bed_wind:-43},near:[['bed_canal',13.6,2.6,16.4,4,9,-34]],far:[['dielen_knarren',22,-39],['vm_tau_spannt',31,-41],['tropfen_rinne',16,-41]]},
+<<<<<<< HEAD
  ...places4,...places5
+=======
+ // Case 4. clock: [seconds between ticks, loudness, x, z, how far it carries]; names with @ are made below.
+ nordtor:{tune:'tune_night',quiet:-3,room:'street',bed:{bed_rain:-34,bed_wind:-41},near:[['bed_stove',26,17,26,17,6,-34],['bed_hiss',41,19.6,41,19.6,6,-37]],
+  far:[['hufe_vorbei',70,-38],['tropfen_rinne',7,-41],['fensterladen',40,-41],['hund_fern',70,-41],['glocke_fern',110,-39]]},
+ theater:{tune:'tune_theater',room:'hall',bed:{bed_room:-41,bed_wind:-46},near:[['bed_record',31,8,31,8,15,-34]],record:[31,8,15],far:[['dielen_knarren',14,-37],['vm_tau_spannt',24,-38],['vm_wrack_knarren',37,-41],['ratte',70,-43]]},
+ uhrturm:{tune:'tune_night',quiet:-6,room:'hall',bed:{bed_wind:-38},clock:[1.5,-26,15,3,40],far:[['@coo',17,-39],['@coo',29,-37],['vm_wrack_knarren',33,-41],['@ratchet',21,-39]]},
+ gaskanaele:{tune:'tune_crypt',quiet:-4,slow:.84,room:'crypt',bed:{bed_hull:-38},near:[['bed_canal',2,9.2,42,11.6,9,-33],['bed_hiss',22,3.2,22,3.2,13,-29]],clock:[1.5,-36,42,7,42],far:[['tropfen_rinne',5,-38],['ratte',40,-42],['bh_dampf_austritt',26,-41]]},
+ sternwarte:{tune:'tune_crypt',quiet:-4,room:'hall',bed:{bed_wind:-36,bed_room:-43},clock:[.75,-44,11,10.4,14],far:[['@ratchet',13,-38],['eule',50,-43],['dielen_knarren',35,-42]]}
+>>>>>>> 03fbc62
 };
 // Echo: length in seconds, how fast the high tones die, share of the sound.
 const rooms={street:[.9,.5,.16],yard:[1.3,.62,.12],hall:[1.5,.5,.2],crypt:[3.4,.42,.36]};
@@ -43,7 +57,7 @@ const cues={
 };
 const calm=['talk','read','journal','link','travel','intro','open','hound','lost','won'];
 export class Sound{
- constructor(enabled=true,level={}){this.enabled=enabled;this.level={music:1,world:1,...level};this.buffers=new Map();this.boxed=0;this.scene='title';this.at={x:0,z:0};this.yaw=0;this.reset()}
+ constructor(enabled=true,level={}){this.enabled=enabled;this.level={music:1,world:1,...level};this.buffers=new Map();this.boxed=0;this.muted=new Set();this.scene='title';this.at={x:0,z:0};this.yaw=0;this.reset()}
  // Forgets what is playing. The next activate() starts afresh.
  reset(){this.beds=new Map();this.playing=null;this.place='';this.due=[];this.tick=0;this.tune=null;this.hush=this.tuneFrom=0;this.last={};this.kept={}}
  activate(){
@@ -110,13 +124,13 @@ export class Sound{
  }
  // A recording that runs into itself. twin plays it a second time, slower and
  // on the other side, so it is wide and its repeats don't line up.
- loop(name,to,{twin=false,offset=0}={}){
+ loop(name,to,{twin=false,offset=0,rate=1}={}){
   const c=this.ctx,g=c.createGain(),src=[],[,,,[a,b]]=sounds[name];let gone=false,began=0;g.gain.value=0;g.connect(to);
   this.load(name).then(buf=>{
    if(!buf||gone||c!==this.ctx)return;began=c.currentTime;
    for(let i=0;i<(twin?2:1);i++){
     const s=c.createBufferSource();s.buffer=buf;s.loop=true;s.loopStart=a;s.loopEnd=b;let end=s;
-    if(twin){s.playbackRate.value=i?.93:1;const p=c.createStereoPanner();p.pan.value=i?.65:-.65;s.connect(p);end=p}
+    if(twin){s.playbackRate.value=rate*(i?.93:1);const p=c.createStereoPanner();p.pan.value=i?.65:-.65;s.connect(p);end=p}else s.playbackRate.value=rate;
     end.connect(g);s.start(c.currentTime,offset||(twin?a+(b-a)*Math.random():0));src.push(s);
    }
   });
@@ -141,6 +155,15 @@ export class Sound{
   a.gain.setValueAtTime(.00001,t);a.gain.linearRampToValueAtTime(vol,t+Math.min(.016,duration*.3));a.gain.exponentialRampToValueAtTime(.00001,t+duration);
   o.connect(b);b.connect(a);a.connect(this.master);const e=c.createGain();e.gain.value=.4;a.connect(e);e.connect(this.echoIn);o.start(t,Math.random());o.stop(t+duration);
  }
+ // Stops or gives back one of the lasting sounds, for example bed_hiss once the gas is shut off.
+ still(name,on=true){this.muted[on?'add':'delete'](name)}
+ get singer(){return this.singers??=choir(this)}
+ // A struck bell: the hum below, the note, and tones that don't quite fit it.
+ toll(n,vol=.1,length=4,delay=0,pan=0){const f=440*2**((n-69)/12);for(const [m,v,l] of [[.5,.5,1.2],[1,1,1],[1.19,.55,.8],[1.5,.3,.6],[2,.6,.55],[2.67,.2,.35],[4.1,.1,.18]])this.tone(f*m,vol*v,length*l,delay,'sine',.004,.998,pan)}
+ // The works of a clock: tick and tock, a drop of iron and what it shakes loose.
+ clockwork(l,delay,odd,pan=0){const v=amp(l+16),f=odd?.8:1;this.brush(1900*f,.05,v*1.5,delay,1);this.brush(520*f,.09,v*1.7,delay+.004,.8);this.tone(310*f,v*.5,.11,delay,'triangle',.002,.8,pan);this.tone(1480*f,v*.12,.18,delay,'sine',.001,1,pan)}
+ coo(l,pan){const v=amp(l+6);for(const [d,s,f] of [[0,.3,330],[.38,.62,372],[1.05,.36,335]])for(let i=0;i<s/.055;i++)this.tone(f*(1+.04*Math.sin(i/2)),v*.5,.075,d+i*.055,'sine',.02,.98,pan)}
+ ratchet(l,pan){const v=amp(l+12),n=5+Math.floor(Math.random()*6);for(let i=0;i<n;i++){const d=i*(.09+.004*i);this.brush(2600,.03,v*1.4,d,1.2);this.tone(930+40*i,v*.16,.06,d,'triangle',.001,.97,pan)}}
  // One step. ground: stone, wet, tile, wood, plank, grass or gravel. speed 0 to 1.
  foot(ground,speed=.6,{loudness=0,pan=0,rate=0}={}){
   if(!this.live)return;const [a,x,b,y]=steps[ground==='stone'&&this.place==='crypt'?'tile':ground]||steps.stone;
@@ -149,7 +172,11 @@ export class Sound{
  }
  // Steps of everyone in a fight, and your own heart when it gets close.
  tread(bout,dt){
+<<<<<<< HEAD
   if(!bout||!this.live)return;const p=bout.p,all=bout.foes||[bout.f],ground=bout.kind==='holt'||this.place==='warehouse'?'wood':places[this.place]?.floor||'stone';
+=======
+  if(!bout||!this.live)return;const p=bout.p,all=bout.foes||[bout.f],ground=bout.kind==='holt'?'wood':['warehouse','theater','uhrturm','sternwarte'].includes(this.place)?'wood':'stone';
+>>>>>>> 03fbc62
   this.at=p;this.yaw=Math.atan2(bout.f.x-p.x,bout.f.z-p.z);if(this.walked?.of!==bout)this.walked={of:bout,p:0,f:all.map(()=>0),heart:0};const w=this.walked;
   if(p.state==='move'||p.state==='block'){w.p+=p.speed*dt/(p.speed>4?1.15:.74);if(w.p>1){w.p%=1;this.foot(ground,p.speed/6,{loudness:2})}}
   all.forEach((f,i)=>{
@@ -175,6 +202,14 @@ export class Sound{
    case 'sootbell':for(const [m,v] of [[.5,.05],[1,.075],[1.19,.04],[1.5,.022],[2,.03],[2.74,.008]]){this.tone(392*m,v,6.5-m,0,'sine',.25,1);this.tone(392*m*1.0035,v*.7,6.2-m,.05,'sine',.4,1)}break;
    case 'knocks':for(let i=0;i<3;i++){this.sample('schritt_holz',-26,{delay:i*1.05,rate:.62,echo:1});this.tone(236,.07,.12,i*1.05,'triangle',.002,.75);this.brush(950,.07,.6,i*1.05)}break;
    case 'chain':for(let i=0;i<9;i++){const d=i*.085+Math.random()*.03;for(const f of [2130,3170,4480])this.tone(f*(.9+.2*Math.random()),.05,.09,d,'triangle',.002,.98)}this.brush(3800,.8,.11);break;
+   // Case 4: a lid in the boards, a wheel on the pipe, glass that held a voice.
+   case 'trapdoor':this.sample('vm_wrack_knarren',-28,{echo:1,rate:1.25});this.sample('tuer_auf',-26,{echo:1,delay:.35,rate:.75});this.sample('hit_heavy',-25,{echo:1,delay:1.15,rate:.7});this.brush(480,.3,.25,1.15,.7);break;
+   case 'valve':this.sample('bh_ventil_drehen',-25,{echo:1,rate:.9});this.brush(3400,2.6,.09,.2,1);this.sample('bh_dampf_austritt',-28,{echo:1,delay:1.9});this.sample('hit_heavy',-29,{echo:1,delay:2.2,rate:1.5});break;
+   case 'phial_open':{const n=pick([65,69,72,74]),s=this.singer;this.tone(2350,.05,.5,0,'sine',.002,.99);this.tone(3710,.03,.35,.01,'sine',.002,.99);s.sing(n,1.1,.085,{crowd:1,mouth:'oo',size:1.15,rise:.35,fall:.3,slide:2,breath:.12});s.sing(n+2,2.4,.08,{crowd:2,mouth:'ah',size:1.15,delay:.75,rise:.4,fall:.75,slide:5,breath:.1,pan:Math.random()-.5});break}
+   case 'phials_smashed':for(let i=0;i<16;i++){const d=i<5?i*.03:.15+Math.random()*1.1;this.brush(3000+3500*Math.random(),.12,.3*(1-d*.6),d,1.3);this.tone(1700+3300*Math.random(),.035*(1-d*.6),.4,d,'triangle',.001,.97,Math.random()*1.6-.8)}this.sample('hit_heavy',-25,{echo:.6,rate:1.2});for(const [i,n] of [74,69,65,62].entries())this.singer.sing(n,1.3-.1*i,.075,{crowd:1,mouth:'ah',size:1.15,delay:.15+i*.13,slide:-9,rise:.03,fall:.8,pan:(i-1.5)*.4});break;
+   // 3:33, the first notes of the lullaby, and one stroke of the same clock.
+   case 'three':for(const [i,n] of [69,65,67].entries())this.toll(n,.085,4.5,i*1.1);break;
+   case 'stroke':this.toll(45,.09,5);this.toll(57,.08,3.5);this.brush(240,.4,.35,0,.7);break;
    // The case is closed, well or badly: a piece of the original's score.
    case 'solved':this.interlude('end_bright',-22,27);break;
    case 'dark':this.interlude('end_dark',-23,22);break;
@@ -193,27 +228,39 @@ export class Sound{
   if(!this.live)return;const c=this.ctx,t=c.currentTime;if(t<this.tick)return;this.tick=t+.2;
   const home=this.scene==='title'||this.scene==='confirm',fight=this.scene==='fight',here=places[location]||places.ashgrove,soft=calm.includes(this.scene);
   if(location!==this.place){
-   this.place=location;this.echo(here.room);this.due=(here.far||[]).map(([,every])=>t+every*(.15+.7*Math.random()));
+   this.place=location;this.ticks=t+.4;this.song=0;this.echo(here.room);this.due=(here.far||[]).map(([,every])=>t+every*(.15+.7*Math.random()));
    if(!this.kept[here.tune])this.tuneFrom=t+1.2;
   }
   // Surroundings.
   const want=new Map(home?[]:Object.entries(here.bed));if(home){want.set('bed_night',-39);want.set('bed_wind',-42)}
   if(vision)want.set('bed_spirit',-30);
   const down=(paused?-9:0)+(fight?-5:0),near=new Map();
-  if(!home)for(const [k,x0,z0,x1,z1,far,l] of here.near||[]){const d=Math.hypot(this.at.x-clamp(this.at.x,x0,x1),this.at.z-clamp(this.at.z,z0,z1)),v=clamp(1-d/far);if(v>.01){want.set(k,l+20*Math.log10(v));near.set(k,1)}}
+  if(!home)for(const [k,x0,z0,x1,z1,far,l] of here.near||[]){const d=Math.hypot(this.at.x-clamp(this.at.x,x0,x1),this.at.z-clamp(this.at.z,z0,z1)),v=clamp(1-d/far);if(v>.01&&!this.muted.has(k)){want.set(k,l+20*Math.log10(v));near.set(k,1)}}
   for(const [k,l] of want){let b=this.beds.get(k);if(!b)this.beds.set(k,b=this.loop(k,k==='bed_spirit'?this.world:this.bedVeil,{twin:true}));b.gain.setTargetAtTime(amp(l+down-3-sounds[k][1]),t,near.has(k)?.25:.8)}
   for(const [k,b] of this.beds)if(!want.has(k)){b.stop(2.4);this.beds.delete(k)}
   this.bedVeil.frequency.setTargetAtTime(vision?520:paused?900:18000,t,.2);
   this.scoreVeil.frequency.setTargetAtTime(vision?620:paused?1100:18000,t,.2);
-  if(!home&&!paused&&!fight)for(const [i,[k,every,l]] of (here.far||[]).entries())if(t>this.due[i]){this.due[i]=t+every*(.55+.9*Math.random());this.sample(k,l,{pan:(Math.random()*2-1)*.8,echo:1.3,dull:2600+2500*Math.random(),to:this.bedVeil})}
+  if(!home&&!paused&&!fight)for(const [i,[k,every,l]] of (here.far||[]).entries())if(t>this.due[i]){this.due[i]=t+every*(.55+.9*Math.random());if(k[0]==='@')this[k.slice(1)](l,(Math.random()*2-1)*.8);else this.sample(k,l,{pan:(Math.random()*2-1)*.8,echo:1.3,dull:2600+2500*Math.random(),to:this.bedVeil})}
+  if(here.clock&&!home&&!paused){
+   const [every,l,x,z,far]=here.clock,v=clamp(1-Math.hypot(this.at.x-x,this.at.z-z)/far);if(this.ticks<t-.5)this.ticks=t;
+   while(this.ticks<t+.3){if(v>.02)this.clockwork(l+down+20*Math.log10(v),Math.max(0,this.ticks-t),this.odd=!this.odd,this.side(x,z));this.ticks+=every}
+  }
+  if(here.record&&!home&&!paused&&!fight&&!this.muted.has('bed_record'))this.aria(t,...here.record);
   // Music. A place plays its piece for about two minutes, then lets the night be heard.
   let name=this.tune||(home?'tune_title':here.tune),level=this.tune?(this.tune==='tune_rook'?-25:-22.5):home?-22:-27+(here.quiet||0);
   if(!this.tune&&(t<this.hush||!home&&t<this.tuneFrom))name=null;
   if(fight&&!this.tune)level-=location==='yard'?-1:9;
   if(paused)level-=5;else if(soft)level-=2.5;level-=11*clamp(this.boxed*2);
   if(this.playing&&this.playing.name!==name){if(!this.tune||!this.playing.name.startsWith('tune_fight'))this.kept[this.playing.name]=this.playing.spot();this.playing.stop(this.tune?1.2:2.6);this.playing=null}
-  if(name&&!this.playing){this.playing=this.loop(name,this.scoreVeil,{offset:this.tune||home?0:this.kept[name]||0});this.fresh=true}
+  if(name&&!this.playing){this.playing=this.loop(name,this.scoreVeil,{offset:this.tune||home?0:this.kept[name]||0,rate:!this.tune&&!home&&here.slow||1});this.fresh=true}
   if(this.playing){this.playing.gain.setTargetAtTime(amp(level-sounds[name][1]),t,this.fresh?this.tune?.12:1.1:.5);if(this.playing.since>2)this.fresh=false;
    if(!this.tune&&!home&&this.playing.since>125){this.tuneFrom=t+28+20*Math.random()}}
+ }
+ // The voice of the diva, still there on her old record.
+ aria(t,x,z,far){
+  const v=clamp(1-Math.hypot(this.at.x-x,this.at.z-z)/far);if(v<.03||t<this.song)return;
+  if(this.hornOf!==this.ctx){const c=this.hornOf=this.ctx,h=this.horn=c.createBiquadFilter();h.type='bandpass';h.frequency.value=1250;h.Q.value=.9;h.connect(this.world)}
+  const [n,l]=[[74,2],[77,1],[76,1],[72,2],[69,2],[70,1],[72,1],[74,3],[0,1],[69,1],[72,1],[77,2],[81,3],[79,1],[77,1],[76,2],[74,3],[0,3]][this.line=((this.line??-1)+1)%18];
+  this.song=t+l*.62;if(n)this.singer.sing(n,l*.62+.12,.055*v,{to:this.horn,crowd:1,mouth:'ah',size:1.15,rise:.12,fall:.25,wobble:1.7,pan:this.side(x,z)});
  }
 }

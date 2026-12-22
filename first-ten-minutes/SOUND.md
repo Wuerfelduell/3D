@@ -24,3 +24,11 @@ Walking about -27 LUFS, title -23, fights -20 to -22, nothing above -3 dB. Befor
 ## Needs ears
 
 Are the sung voices eerie or silly (Ash Warden, zealots, Rook's humming)? Do the music loops close without a stumble? Is the music too loud under the reading? Do the steps fit the ground?
+
+## Case 4
+
+- Places: `nordtor`, `theater`, `uhrturm`, `gaskanaele`, `sternwarte` in `places`. New there: `clock:[seconds between ticks, loudness, x, z, reach]` ticks from one spot, `record:[x,z,reach]` lets the diva sing from the gramophone, `slow` plays the piece slower, and names with `@` in `far` are made in code (`coo` pigeons, `ratchet` brass works).
+- `audio.still('bed_hiss')` stops a lasting sound for good, `audio.still('bed_hiss',false)` gives it back. Use it when the gas is shut off. `audio.still('bed_record')` also ends the diva's song.
+- Cues for `audio.play`: `trapdoor`, `valve`, `phial_open`, `phials_smashed`, `three` (the three notes of 3:33), `stroke` (one bell stroke in the tower).
+- Voices in `foes(audio)`: `felix()` with `aria choir high whisper open`; `gasghost()` with `breath flicker burst`; `clockguard()` with `tick quarter hour stuck`; `masked()` with `thrust feint finale`. All have `hurt(heavy) stagger phase beaten hush`. Attacks take the seconds until the blow, one number or a list.
+- Measured: `node qa/listen.mjs <folder> <page> nordtor,theater,uhrturm,gaskanaele,sternwarte` walks through the places even before they are built; `ONLY='felix|ghost'` limits `voices` to some of them.

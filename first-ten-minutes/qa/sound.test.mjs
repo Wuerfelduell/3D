@@ -10,5 +10,5 @@ test('every sound that is asked for exists',()=>{for(const n of asked)assert.ok(
 test('no recording lies about unused',()=>{for(const {name} of made)assert.ok(asked.has(name)||asked.has(name.replace(/_\d$/,''))||name.startsWith('hund_fern'),name);assert.equal(readdirSync(new URL('../sound',import.meta.url)).length,made.length)});
 test('loops lie inside their file and everything stays small',()=>{
  let sum=0;for(const {name,loud,sec,a,b} of made){const f=new URL('../sound/'+name+'.ogg',import.meta.url);assert.ok(existsSync(f));sum+=statSync(f).size;assert.ok(loud<0&&loud>-45,name);if(a)assert.ok(a>=.1&&b>a+3&&b<=sec+.01,name)}
- assert.ok(sum<2.6e6,String(sum));
+ assert.ok(sum<3.2e6,String(sum));
 });
