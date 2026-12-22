@@ -10,11 +10,12 @@ export const skills={
 };
 // What a careful investigator carries at that point of the story.
 export const kits={hound:{verband:3},warden:{verband:3,bannsalz:3},zealots:{verband:5,tonikum:1},rook:{verband:3,tonikum:1},gasgeist:{verband:3},clockguard:{verband:3},masked:{verband:3},felix:{verband:4,tonikum:1},
- guard:{verband:4},eater:{verband:4},angel:{verband:4},miriam:{verband:3,tonikum:1}};
+ guard:{verband:4},eater:{verband:4},angel:{verband:4},miriam:{verband:3,tonikum:1},
+ drowned:{verband:4},weave:{verband:4},wren:{verband:3,tonikum:1}};
 export function play(kind,skill,{seed=1,lore=true,items={verband:3},limit=400,obey=false}={}){
  const r=rnd(seed),how=skills[skill],log=[];
  const b=new Bout({kind,...arenas[kind],items:{...items},lore,random:r,event:(k,v)=>log.push([k,v,b?.time])});
- const items_=b.items,human=['zealots','rook','masked','felix','guard','eater','angel','miriam'].includes(kind);let plan=null,seen='',wait=0,block=0,fled='',away=false;
+ const items_=b.items,human=['zealots','rook','masked','felix','guard','eater','angel','miriam','drowned','weave','wren'].includes(kind);let plan=null,seen='',wait=0,block=0,fled='',away=false;
  while(!b.over&&b.time<limit){
   if(human){human_(b);continue}
   const {p,f}=b,d=flat(p,f),m=b.move,to=heading(p,f),dt=1/60;let x=0,z=0,run=false;wait-=dt;block-=dt;
