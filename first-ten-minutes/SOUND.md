@@ -40,6 +40,13 @@ Are the sung voices eerie or silly (Ash Warden, zealots, Rook's humming)? Do the
 - Voices in `foes(audio)`: `warder()` with `baton note forte`; `eater()` with `whisper swallow silence`; `angel()` with `bell echo fall skin`; `miriam()` with `baton voices lullaby toll mask`. All have `hurt(heavy) stagger phase beaten hush`.
 - `bank.music(true,'angel')` plays the original's score "Der Engelswächter" (choir, bell and anvil), used for the clockwork guard, the angel and Miriam. The names in `src/samples.js` say who gets which piece.
 
+## Case 6
+
+- Places and cues: `src/sound6.js`. The ballroom plays the original's own recording. While that rests, a slow waltz goes on by itself. In the cabinet the barrel organ is in the south, the ringing glass and the whispering in the north.
+- Cues: `flashpowder mirror_smash silver_pour shadow_free shutter`. `flashpowder` and `shutter` take the seconds until they happen.
+- Voices in `foes(audio)`: `abzug()` with `grip flicker floor`; `negativ()` with `flash turnabout over`; `slime()` with `splash acid wave`; `guest()` with `twelve cane powder borrow fall`. The voices play the flash powder themselves.
+- Music: `guest` has its own piece, a score of the original.
+
 ## Case 7
 
 - Places and cues: `src/sound7.js`. The office and St. Brigid play the original's own recordings; the cellar has no music, only the loom that beats like a heart and somebody humming. In the dormitory nine children breathe as one.

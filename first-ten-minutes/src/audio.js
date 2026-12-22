@@ -5,6 +5,7 @@ import {sounds} from './sounds.js';
 import {choir} from './voices.js';
 import {places4,cues4} from './sound4.js';
 import {places5,cues5} from './sound5.js';
+import {places6,cues6} from './sound6.js';
 import {places7,cues7} from './sound7.js';
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),amp=db=>10**(db/20),pick=a=>a[Math.floor(Math.random()*a.length)];
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -28,7 +29,7 @@ const places={
  docks:{tune:'tune_docks',room:'yard',bed:{bed_harbour:-36,bed_wind:-41},near:[['bed_canal',-20,19,80,30,13,-31]],
   far:[['vm_tau_spannt',21,-39],['vm_wrack_knarren',27,-39],['vm_faehre_horn',95,-37],['wasser_platsch',33,-40],['glocke_fern',120,-41],['ratte',60,-43]]},
  warehouse:{tune:'tune_docks',quiet:-6,room:'hall',bed:{bed_hull:-37,bed_wind:-43},near:[['bed_canal',13.6,2.6,16.4,4,9,-34]],far:[['dielen_knarren',22,-39],['vm_tau_spannt',31,-41],['tropfen_rinne',16,-41]]},
- ...places4,...places5,...places7
+ ...places4,...places5,...places6,...places7
 };
 // Echo: length in seconds, how fast the high tones die, share of the sound.
 const rooms={street:[.9,.5,.16],yard:[1.3,.62,.12],hall:[1.5,.5,.2],crypt:[3.4,.42,.36]};
@@ -41,11 +42,11 @@ const cues={
  spirit:[['geistsicht_an',-26,1]],off:[['geistsicht_aus',-28,1]],deny:[['ui_tuer_gesperrt',-29,.4]],
  bell:[['ui_kapitel',-27,1],['turmuhr_schlag',-29,1,.15]],bandage:[['verband',-27,.2]],heart:[['nerven',-31,0]],
  whistle:[['polizei_pfeife',-24,1],['polizei_pfeife',-26,1,1]],crate:[['truhe_auf',-27,1]],splash:[['wasser_platsch',-25,1]],
- ...cues4,...cues5,...cues7
+ ...cues4,...cues5,...cues6,...cues7
 };
 const calm=['talk','read','journal','link','travel','intro','open','hound','lost','won'];
 // Fight music that covers more than the rest.
-const loudness={tune_rook:-25,tune_angel:-28};
+const loudness={tune_rook:-25,tune_angel:-28,tune_guest:-28};
 export class Sound{
  constructor(enabled=true,level={}){this.enabled=enabled;this.level={music:1,world:1,...level};this.buffers=new Map();this.boxed=0;this.muted=new Set();this.mute=0;this.scene='title';this.at={x:0,z:0};this.yaw=0;this.reset()}
  // Forgets what is playing. The next activate() starts afresh.
