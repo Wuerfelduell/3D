@@ -12,10 +12,11 @@ import {buildVault} from './vault.js';
 import {buildHouse} from './house-vey.js';
 import {createAngel} from './angel.js';
 import {createEater} from './eater.js';
+import {shot} from './evidence3.js';
 import {views as clues,buildTraces} from './evidence5.js';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 export const builders={giesserei:buildFoundry,haus_vey:buildHouse,resonanzkammer:buildVault};
-export const views={lilian_echo:[[18.7,1.45,7.9],[20.5,.95,5.8],40],...clues};
+export const views={lilian_echo:shot([18.6,1.35,7.7],[20.5,.78,6.05],38),...clues};
 export const endings={
  c5_perfect:[[15.4,1.7,11],[12.7,1.7,5.6],50],c5_good:[[15.2,1.65,10.4],[12.9,1.3,5],50],
  c5_early:[[13.4,1.7,16.8],[13,2.3,5],50],c5_rust:[[9.3,1.6,13.2],[13.4,2.2,5],50]
@@ -51,7 +52,7 @@ export function setup(stage,id,world){
  stage.view.adopt(world.root);
 }
 // Returns (state, vision, time, dt, reading) => {} for a place, or nothing.
-export function traces(id,world,material){if(['giesserei','haus_vey','ashgrove'].includes(id))return buildTraces(world,material)}
+export function traces(id,world,material){if(['giesserei','haus_vey','ashgrove','docks'].includes(id))return buildTraces(world,material)}
 const point=(w,id)=>w.places.find(p=>p.id===id);
 const block=(w,id,on)=>w.walk.away[on?'delete':'add'](id);
 const put=({root},x,z,yaw)=>{root.position.set(x,root.position.y,z);root.rotation.y=yaw};
@@ -96,7 +97,7 @@ export function frame(stage,dt,t,s,mode,focus,vision){
   // Lilian is only there for those who can see her, and for as long as she wants.
   const a=stage.lilian,talking=mode==='talk'&&focus==='lilian_echo',gone=stage.leaving||done('lilian_promise')&&!talking;if(!talking&&stage.leaving)stage.leaving=false;
   const want=gone||!s.quests.case_05||gate||mode==='won'?0:talking?1:stage.vision;stage.shimmer=stage.snap?want:stage.shimmer+(want-stage.shimmer)*(1-Math.exp(-step*(gone?1.1:4)));
-  a.root.visible=stage.shimmer>.02;a.fade?.(stage.shimmer);if(a.root.visible)a.update(step,{...still,time:t,pose:'sit',look:.12*Math.sin(t*.5)});
+  a.root.visible=stage.shimmer>.02;a.fade?.(stage.shimmer);w.box?.(stage.shimmer);if(a.root.visible)a.update(step,{...still,time:t,pose:'sit',look:.12*Math.sin(t*.5)});
  }
  if(w.id==='resonanzkammer'){
   const g=stage.angel,o=stage.told;
