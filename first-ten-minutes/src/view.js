@@ -7,6 +7,8 @@ import {buildStreet} from './street.js';
 import {dawn} from './dawn.js';
 import {lightfield} from './lightfield.js';
 import {outline,nearest,see} from './thrift.js';
+import {preparation} from './prepare.js';
+import {steps,Pace} from './pace.js';
 
 // The colours of each place. Blue hour outside, lamplight and one cold window
 // wall inside. lamps and up shape the baked lamplight, air the fog.
@@ -99,8 +101,8 @@ export function createView(canvasNode){
  scene.add(sun,sun.target,hemi,...points,palm,lampglow);
  const sunlight=new T.Vector3(35,21,6);
  const worlds={},capacity={high:1080,medium:810,low:570};
- let world,hero,base=moods.ashgrove,force=true,viewport='auto',panel=true,frame=0,lastHeight=0,auto=720,lean=false,slow=0;
- let measured=0,span=0,damp=0;
+ let world,hero,base=moods.ashgrove,force=true,viewport='auto',panel=true,frame=0,lastHeight=0,lean=false;
+ const pace=new Pace(),ready=preparation(renderer,scene,camera,resolve,field.adopt);
  function add(w){
   if(!w.root)throw Error('World missing root');
   worlds[w.id]=w;
@@ -126,7 +128,7 @@ export function createView(canvasNode){
   if(typeof w==='string')w=worlds[w];
   if(world===w)return;
   if(world)scene.remove(world.root);
-  world=w;scene.add(w.root);
+  world=w;scene.add(w.root);pace.fresh();
   sky.visible=!w.room;field.adopt(scene);field.use(w);tone(w.mood||moods[w.id]||moods.ashgrove);
   sunlight.set(...(w.mood?.from||(w.room?[16,26,-26]:[35,21,6])));
   force=true;
@@ -138,14 +140,13 @@ export function createView(canvasNode){
  }
  function resize(mode=viewport,isTitle=panel){
   viewport=mode;panel=isTitle;
-  const ratio=innerWidth/innerHeight,max=capacity[mode]||(isTitle?902:auto);
+  const ratio=innerWidth/innerHeight,step=steps[pace.at],max=capacity[mode]||(isTitle?902:step[0]);
   camera.aspect=ratio;camera.updateProjectionMatrix();
   const h=Math.round(Math.min(innerHeight*devicePixelRatio,max,Math.sqrt(max*max*1.86/ratio))),w=Math.round(h*ratio);
-  const ms=mode==='high'||(isTitle&&mode!=='low');lean=mode==='low'||mode==='auto'&&slow>1;resolve.lean(lean&&!isTitle);
+  const ms=mode==='high'||(isTitle&&mode!=='low');lean=mode==='low'||mode==='auto'&&step[1]>0;resolve.lean(lean&&!isTitle);
   renderer.setSize(w,h,false);resolve.resize(w,h,ms);
   let mul=lean?.35:ms?.596:.456;
-  ground.resize(w*mul,h*mul);force=true;lastHeight=h;
-  measured=0;span=0;damp=24;
+  ground.resize(w*mul,h*mul);force=true;lastHeight=h;pace.settle();
  }
  function draw(dt,time,focus,vision=0,localHero=hero,portrait=false,adapt=true){
   const eye=camera.position;
@@ -199,24 +200,11 @@ export function createView(canvasNode){
   renderer.shadowMap.needsUpdate=force||frame%stride===0;
   resolve.draw(scene,camera,vision,time);
   frame++;force=false;
-  if(adapt&&!panel&&viewport==='auto'&&dt>0&&dt<.19){
-   if(damp)damp--;
-   else{
-    span+=dt;
-    if(++measured===54){
-     const ms=span*1000/measured;
-     let adj=clamp(auto+(ms>29?-78:ms<18.5?54:0),540,937);
-     // Still slow at the smallest size: drop the wide glow and refresh reflections less often.
-     const was=slow;if(ms>29&&auto===540)slow=2;
-     if(auto!==adj||was!==slow){auto=adj;resize()}
-     measured=0;span=0;
-    }
-   }
-  }
+  if(adapt&&!panel&&viewport==='auto'&&dt>0&&dt<.19&&pace.frame(dt,api.steady))resize();
  }
  resize();
  const api={renderer,camera,material,scene,draw,resize,add,show,worlds,ground,
-  force(){force=true},adopt:field.adopt,noise,blaze:0,dim:1,mood,get world(){return world},get height(){return lastHeight},
+  force(){force=true},adopt:field.adopt,noise,blaze:0,dim:1,mood,get world(){return world},get height(){return lastHeight},ready:ready.all,ahead:ready.ahead,steady:false,
   setHero(h){hero=h},street(){return worlds.ashgrove||add(buildStreet(material))}};
  return api;
 }

@@ -119,6 +119,8 @@ function fenwick(c,p,b,g){
 function patrol(c,p,b,g){
  for(const l of b.sides)sleeve(c,p,b,l);
  const wool=p.outer,edge=p.edge;c.bind(b.chest);
+ // Rain and harbour dirt up to the knees, worn pale over the shoulders.
+ soil(c,0,(x,y,z)=>{const g=grain(x*.4,y*.3,z*.4),m=ramp(.62,.12,y)*(.35+.65*g);return m>.05?[.75*m,cloth(0x3b3226)]:[.3*ramp(1.36,1.47,y)*ramp(.4,.8,g),cloth(0x5c5a55)]});
  strap(c,g,[[-.1,1.4,.006],[-.17,1.32,.006],[-.17,1.18,.006],[-.1,1.0,.006]],shade(wool,.6),.001,.0035,10);
  for(let j=0;j<4;j++)for(const s of [-1,1])button(c,g,s*.4+.02,1.105+j*.068,.0105,brass,.006);
  // Wide lapels that have come open, the tunic and a white collar beneath.
@@ -143,13 +145,17 @@ function patrol(c,p,b,g){
 
 // ---- The choir ------------------------------------------------------------------
 function habit(c,p,b,g){
- const wool=p.outer,dark=shade(wool,.42),broad=p.lady?1.12:1.08;
+ const wool=p.outer,dark=shade(wool,.42),broad=p.lady?1.12:1.08,from=count(c);
  c.bind(b.waist);
  const rows=[[1.095,.15,.118],[1.03,.176,.136],[.94,.196,.15],[.8,.216,.17],[.62,.244,.2],[.44,.272,.232],[.27,.3,.262],[.14,.322,.284],[.1,.326,.288]];
  const at=(j,a,o=0)=>{const [y,rx,rz]=rows[j],f=j/8,w=((1-2*abs(sin(a*5+.3*sin(j*.7)))**.7)*.9+.4*sin(a*13-j*.3))*f**.8,leg=b.sides[sin(a)<0?0:1],push=.92*ramp(0,.5,f)*ramp(-1.25,.1,cos(a))*abs(sin(a))**.22,shin=ramp(.62,.2,y);
-  return [(rx*broad*(1+.05*w)+o)*sin(a),y+.008*w*f,(rz*(1+.07*w)+o)*cos(a)-.014*f,.96+.2*w-(j===8?.25:0),...(shin?[leg.knee.index,push*shin,leg.thigh.index,push*(1-shin)]:[b.tails[0].index,min(.55*f,1-push),leg.thigh.index,push])]};
+  // The hem has dragged over quays and cellar floors for years.
+  const torn=j<8?0:.085*abs(sin(a*6.5+1.7*sin(a*2+p.stature*40)))**7+.022*sin(a*11+2)-.012;
+  return [(rx*broad*(1+.05*w)+o)*sin(a),y+.008*w*f+torn,(rz*(1+.07*w)+o)*cos(a)-.014*f,.96+.2*w-(j===8?.25:0),...(shin?[leg.knee.index,push*shin,leg.thigh.index,push*(1-shin)]:[b.tails[0].index,min(.55*f,1-push),leg.thigh.index,push])]};
  c.grid(8,46,(j,i,u)=>at(j,u*tau),wool,true,true);
  c.grid(2,46,(j,i,u)=>{const q=at(8-j,u*tau,-.026);q[3]=.4;return q},dark,true,false);
+ // Mended with whatever was at hand.
+ for(const [j,a0,wide,high,tone] of [[4,p.lady?-.75:.55,.42,.8,.72],[5,p.lady?1.15:-1.05,.3,.7,1.2]])c.grid(2,3,(m,i,u)=>{const a=a0+(u-.5)*wide+.03*(m-1),h=.1+high*m/2,q=at(j,a,.0045),n=at(j+1,a,.0045);return [...q.slice(0,4).map((v,k)=>mix(v,n[k],h)),...q.slice(4)]},tweed(p.lady?0x6d6252:0x3a332c,tone),false,true);
  // Knotted cord with two ends.
  const cord=tweed(0xb89f6c);c.bind(b.waist);
  for(const h of [1.052,1.074])rope(c,Array.from({length:33},(_,i)=>g.at(i/32*tau,h+.004*sin(i),.029)),.0088,cord,5,1);
@@ -172,6 +178,9 @@ function habit(c,p,b,g){
  c.pipe(Array.from({length:47},(_,i)=>{const q=cape(7.35,i/46*tau,.003);return [q[0],q[1],q[2],.0024,1,q[4],q[5]]}),.0024,cord,3,false);
  const Y=p.lady?1.262:1.248;badge(c,b,Y,over(p,4.1,0,.052)[2],[-1,1].map(s=>Array.from({length:9},(_,i)=>{const t=i/8,q=over(p,mix(.5,4.85,t**1.1),s*mix(1.0,.03,t),.03+.022*t);return q.slice(0,3)})));
  if(!p.hood)fallenhood(c,p,b);
+ // Mud creeps up from the hem, soot and old wax on the rest.
+ const mud=cloth(0x17130f),soot=cloth(0x2a2621);
+ soil(c,from,(x,y,z)=>{const g=grain(x*.31,y*.27,z*.31),m=ramp(.62,.1,y)*(.5+.5*g)+.25*ramp(.2,.1,y);return m>.12?[.92*m,mud]:[.42*ramp(.62,.9,grain(x*.21+3,y*.33,z*.24)),soot]});
 }
 // The badge of the choir on its chain: an open eye inside a ring.
 function badge(c,b,Y,Z,chains){
@@ -230,9 +239,9 @@ function nate(c,p,b,g){
  for(const [a,y,l] of [[-1.1,1.49,.2],[-.8,1.475,.13],[1.25,1.49,.26],[2.6,1.47,.2],[3.6,1.46,.28]])strap(c,g,[[a,y,.012],[a+.05,y-l*.5,.022],[a-.04,y-l,.024]],weed,.008,.003,8);
 }
 // Cold light runs through all of him and thins out towards the water.
-function drown(c){
+function drown(c,k){
  const n=count(c);
- for(let i=0;i<n;i++){const r=c.colors[i*3],g=c.colors[i*3+1],b=c.colors[i*3+2],l=.3*r+.59*g+.11*b;c.colors[i*3]=mix(r,l*.55,.75);c.colors[i*3+1]=mix(g,l*1.12,.75);c.colors[i*3+2]=mix(b,l*1.28,.75);c.trim[i*4]=min(c.trim[i*4],.38);c.trim[i*4+3]+=.34*(1-.7*clamp(l*1.6))}
+ for(let i=0;i<n;i++){const r=c.colors[i*3],g=c.colors[i*3+1],b=c.colors[i*3+2],l=max(k,.3*r+.59*g+.11*b);c.colors[i*3]=mix(r,l*.55,.75);c.colors[i*3+1]=mix(g,l*1.12,.75);c.colors[i*3+2]=mix(b,l*1.28,.75);c.trim[i*4]=min(c.trim[i*4],.38);c.trim[i*4+3]+=.34*(1-.7*clamp(l*1.6))}
 }
 
 // Sitting bends the cloth over both thighs and lets it fall from the knees.
@@ -248,7 +257,7 @@ export function seat(c,b){
 
 const wear={miriam,tobias,fenwick,patrol,habit,nate};
 export function harbour(c,p,b,g){(wear[p.dock]||north[p.dock]||bells[p.dock])(c,p,b,g);if(p.stole)stole(c,p,b,g);trail(c,p)}
-export function finishing(c,p,b){if(p.ghost)drown(c);if(p.seated)seat(c,b)}
+export function finishing(c,p,b){if(p.ghost)drown(c,p.young?.075:0);if(p.seated)seat(c,b)}
 
 // ---- Weapons ------------------------------------------------------------------------
 export const tools={

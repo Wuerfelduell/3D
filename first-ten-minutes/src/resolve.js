@@ -58,7 +58,7 @@ export function makeResolve(renderer){
     }`
   }));
   pass.frustumCulled=false;
-  const screen=new T.Camera();
+  const screen=new T.Camera();let built=false;
   return {
     lean(on){u.lean.value=on?1:0},
     resize(w,h,quality){
@@ -69,10 +69,12 @@ export function makeResolve(renderer){
       }
       sceneMap.setSize(w,h);u.px.value.set(1/w,1/h);
     },
-    prepare(scene,camera){
+    // Asks for every shader below a node at once, hidden things included.
+    prepare(scene,camera,onto=null){
       renderer.setRenderTarget(sceneMap);
-      renderer.compileAsync(scene,camera);
+      renderer.compile(scene,camera,onto);
       renderer.setRenderTarget(null);
+      if(!built){built=true;renderer.compile(pass,screen)}
     },
     draw(scene,camera,vision=0,time=0){u.vision.value=vision; u.time.value=time;
       renderer.setRenderTarget(sceneMap);renderer.render(scene,camera);

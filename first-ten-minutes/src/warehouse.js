@@ -134,7 +134,7 @@ export function buildWarehouse(material){
  put(cloth,false,'Cloth with the eye',true,material,veil);put(hoist,false,'Hoist',false,material,swing);
  put(glass,false,'Moonlit glass');
  // Wax glows only while it burns, so it has a material whose colour can go down.
- const burning=new T.MeshPhongMaterial({vertexColors:true,shininess:material.shininess,specular:material.specular});burning.onBeforeCompile=material.onBeforeCompile;burning.customProgramCacheKey=material.customProgramCacheKey;burning.userData.clock=material.userData.clock;
+ const burning=new T.MeshPhongMaterial({vertexColors:true,shininess:material.shininess,specular:material.specular});burning.onBeforeCompile=material.onBeforeCompile;burning.customProgramCacheKey=material.customProgramCacheKey;Object.assign(burning.userData,material.userData);
  put(wax,false,'Candles',true,burning);const flicker=flames(root,wax.flames),fire=root.children.at(-1);
  // Moonlight hangs in the dust below each window.
  const beams=new Stone(33);for(const [x,w,s] of bays)for(const [o,k] of [[-.45,.8],[.4,1]])beams.sheet(6,8,(u,v)=>[x+o+(u-.5)*w*1.15-1.15*v,(s+.9)*(1-v)+.02,Z0+.12+(s+.9)*1.18*v],(u,v)=>tint(0x7fc4c8,.085*k*sin(u*PI)**1.4*(1-v)**.7*min(1,v*6+.2)),0,{ao:()=>1});

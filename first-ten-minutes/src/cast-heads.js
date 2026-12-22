@@ -1,13 +1,14 @@
 import * as T from 'three';
 import {PI,sin,cos,tau,abs,max,min,sqrt,exp,clamp,mix,ramp,vec,shade,brass,gilt,bronze,pewter,cloth,leather,tweed,bulb} from './cast-mesh.js';
 import {harbourWigs,headwear} from './cast-harbour.js';
+import {heroCap,heroHair} from './cast-hero.js';
 
 // One sculpted skin per head. Brow, sockets, nose, lips and chin are pushed out
 // of the same surface, so light runs over them without seams. The numbers per
 // person follow the original portraits.
 const plain={w:1,jaw:1,long:0,nose:1,wing:1,hump:0,cheek:1,gaunt:.4,brow:1,lips:1,mouth:1,soft:1,chin:1,eye:1,open:1,slope:0,thick:1,stubble:0,lines:0,corner:0,iris:0x59707a,blush:.5,ear:1};
 const people={
- player:{w:.95,jaw:.92,cheek:1.2,gaunt:.8,brow:.9,slope:.0024,thick:1.05,lips:.75,open:.86,iris:0x5b7a70,corner:-.0006},
+ player:{long:-.005,w:.935,jaw:.9,nose:.9,wing:.84,cheek:1.1,gaunt:.55,brow:.75,slope:.0014,thick:1.35,lips:.78,mouth:.86,open:.96,iris:0x587a6e,eye:1.17,chin:.85,corner:-.0004,cols:30,bend:.0005,stubble:.1},
  holt:{w:1.08,jaw:1.17,nose:1.2,wing:1.25,hump:.4,brow:1.7,gaunt:.2,slope:.003,thick:1.6,lines:1,open:.74,iris:0x5b7688,blush:.9,lips:.8},
  marlowe:{w:.97,jaw:.9,cheek:1.3,gaunt:.7,brow:.6,slope:.0022,thick:.85,lines:.35,open:.86,iris:0x4d6470,lips:.9,eye:1.06,corner:-.0006,blush:.95},
  greta:{long:-.004,w:1,jaw:.88,nose:.86,wing:.9,brow:.35,slope:-.0026,thick:.75,open:1.03,iris:0x6d7a4c,lips:1.12,eye:1.1,blush:1,corner:.0012,gaunt:.1},
@@ -27,7 +28,7 @@ const people={
  hester:{long:-.019,w:.935,jaw:.93,nose:.5,wing:.72,soft:1.1,brow:.15,slope:-.0024,thick:.72,open:1.06,iris:0x2f8d88,lips:.95,eye:1.32,blush:.5,gaunt:0,cheek:.85,chin:.65,corner:.0002,cols:40,mouth:.76,ear:.92,bare:1.77},
  // Case 3, at the canal docks.
  fenwick:{w:.955,jaw:.95,long:.002,nose:1.22,wing:1.08,hump:.5,cheek:1.4,gaunt:1.1,brow:1.3,slope:-.001,thick:1.5,lines:.9,open:.82,iris:0x5f7480,lips:.7,corner:-.0006,blush:.95,chin:1,age:.75,stubble:1.7,cols:40,bend:.0008,bare:1.776,shaggy:.55},
- chorwaechter:{w:.98,jaw:.98,long:.002,nose:1.22,wing:1.15,hump:.6,cheek:1.35,gaunt:1.2,brow:1.4,slope:-.0004,thick:1.6,lines:1,open:.76,iris:0x6a7378,lips:.7,corner:-.0012,blush:.7,stubble:.5,age:.8,cols:32},
+ chorwaechter:{w:.98,jaw:.98,long:.002,nose:1.22,wing:1.15,hump:.6,cheek:1.35,gaunt:1.2,brow:1.4,slope:-.0004,thick:1.6,lines:1,open:.76,iris:0x6a7378,lips:.7,corner:-.0012,blush:.7,stubble:.5,age:.8,cols:30},
  miriam:{w:.94,jaw:.89,long:.001,nose:.9,wing:.84,hump:.15,cheek:1.3,gaunt:.65,brow:.45,slope:-.0006,thick:.72,lines:.4,open:.9,iris:0xa9c3cc,lips:.92,eye:1.1,corner:.0006,blush:.55,age:.42,cols:34,bare:1.772,chin:.9},
  tobias:{w:1.0,jaw:1.07,long:.005,nose:1.14,wing:1.2,hump:.35,cheek:1.1,gaunt:.35,brow:1.35,slope:-.0012,thick:1.4,open:.82,iris:0x5c4530,lips:.95,corner:-.0008,blush:.9,stubble:.62,cols:40,bend:.0014,chin:1.15,ear:1.08},
  nate:{w:.96,jaw:.98,long:-.003,nose:.98,wing:1,hump:.1,cheek:1.2,gaunt:1.1,brow:.8,slope:-.0036,thick:1.1,open:.96,iris:0x7fc4c2,lips:.85,eye:1.1,corner:-.001,blush:0,cols:40,bare:1.768},
@@ -502,7 +503,7 @@ function kerchief(c,p,g){
 
 export function visage(c,p,b){
  const f={...plain,...people[p.face||p.id]},g=sculpt(f),from=c.pos.length/3;
- head(c,p,b,f,g);eyes(c,p,b,f,g);hair(c,p,b,f,g);
+ head(c,p,b,f,g);eyes(c,p,b,f,g);if(p.hero){heroHair(c,p,b,g);heroCap(c,p);return}hair(c,p,b,f,g);
  if(['pimm','halloway','fenwick','souffleur'].includes(p.id))glasses(c,p,b,f,g);
  if(p.cap)flatcap(c,p);
  if(p.helmet)police(c,p);

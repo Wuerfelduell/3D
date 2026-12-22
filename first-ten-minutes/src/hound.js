@@ -1,211 +1,31 @@
 import * as T from 'three';
 import {createFooting} from './footing.js';
-import {Cutter,PI,tau,sin,cos,abs,max,min,clamp,mix,ramp,vec,shade,cloth,leather,bulb,brass,gilt,coal,iron} from './cast-mesh.js';
+import {buildHound,eyeLight} from './hound-body.js';
+import {PI,tau,sin,cos,abs,max,min,clamp,mix,ramp,vec} from './cast-mesh.js';
 
 // The fog hound from the original's bestiary: a starved hound the size of a
 // calf, too many teeth, eyes the green of the choir's seal, a coat that turns
 // to mist. Units are metres, the animal looks along +Z.
-const HIDE=shade(0x26353a,.95,.78,0,5),DARK=shade(0x12191d,1,.66,0,5),PALE=shade(0x3f5553,.95,.8,0,5),MOSS=shade(0x5d5231,.95,.85,0,5),TEAL=shade(0x27544f,.95,.7,0,5),WISP=shade(0x7fa3a5,.9,.95,0,5);
-// Negative light marks where the body comes apart into fog, 0 solid to -1 gone.
-const fade=(c,k)=>({...c,emit:-clamp(k)}),blendTone=(a,b,k)=>({...a,r:mix(a.r,b.r,k),g:mix(a.g,b.g,k),b:mix(a.b,b.b,k)});
-const TOOTH=shade(0xe9e0c4,1,.35,.02,1,.06),GUM=shade(0x4a1f27,.9,.42),EYE=bulb(0x1fe8b8,2.1),SEAL=bulb(0x73ffa0,1.5);
 const rest={h:0,pitch:0,yaw:0,roll:0,z:0,arch:0,neck:0,head:0,jaw:.08,tail:0,fz:0,fy:0,hz:0,hy:0,splay:0};
 // Each attack has one readable wind-up and one strike.
 const poses={
- pounce:[{h:-.27,pitch:.1,z:-.24,arch:.2,neck:.32,head:-.3,jaw:.3,tail:.55,splay:.05,hz:.13},{h:.08,pitch:-.15,z:.25,arch:-.12,neck:.1,head:-.18,jaw:.86,tail:-.2,fz:.58,fy:.44,hz:-.46,hy:.22}],
- snap:[{h:.02,pitch:-.12,z:-.2,neck:-.5,head:.32,jaw:.76,tail:.4,arch:.1},{h:-.1,pitch:.12,z:.31,neck:.42,head:-.24,jaw:.05,tail:.1,fz:.12}],
- lurk:[{h:-.32,pitch:.04,z:-.12,neck:.44,head:-.36,jaw:.42,tail:.1,splay:.08},{h:.02,pitch:-.05,z:.42,neck:.1,head:-.2,jaw:.95,tail:-.2,fz:.4,fy:.25,hz:-.24}],
- howl:[{h:.03,pitch:-.16,neck:-.62,head:-.72,jaw:.75,tail:-.3,arch:-.1},{h:.03,pitch:-.17,neck:-.66,head:-.78,jaw:.9,tail:-.3}],
- blind:[{h:-.15,pitch:.1,z:-.32,neck:.18,head:.62,jaw:.5,yaw:.42,roll:.09,tail:.7,splay:.09},{h:-.15,pitch:.1,z:-.32,neck:.18,head:.62,jaw:.5,yaw:-.3,tail:.7}],
- stagger:[{h:-.3,pitch:.2,roll:.16,neck:.6,head:.25,jaw:.5,tail:.6,splay:.13},{h:-.3,pitch:.2}],
- down:[{h:-.6,pitch:.05,roll:1.18,neck:.35,head:.2,jaw:.55,tail:.3,fz:.22,hz:.12},{}]
+ pounce:[{h:-.3,pitch:.12,z:-.27,arch:.24,neck:.34,head:-.33,jaw:.34,tail:.6,splay:.06,hz:.14},{h:.09,pitch:-.17,z:.25,arch:-.16,neck:.06,head:-.16,jaw:.9,tail:-.25,fz:.6,fy:.44,hz:-.5,hy:.24}],
+ snap:[{h:.02,pitch:-.13,z:-.22,neck:-.46,head:.5,jaw:.72,tail:.4,arch:.12},{h:-.11,pitch:.13,z:.33,neck:.44,head:-.26,jaw:.03,tail:.1,fz:.14}],
+ lurk:[{h:-.33,pitch:.04,z:-.12,neck:.46,head:-.38,jaw:.44,tail:.1,splay:.08},{h:.02,pitch:-.05,z:.42,neck:.1,head:-.2,jaw:.95,tail:-.2,fz:.4,fy:.25,hz:-.24}],
+ howl:[{h:.04,pitch:-.2,neck:-.64,head:-.74,jaw:.75,tail:-.3,arch:-.12,splay:.05},{h:.04,pitch:-.21,neck:-.68,head:-.8,jaw:.92,tail:-.3,splay:.05}],
+ blind:[{h:-.16,pitch:.1,z:-.32,neck:.24,head:.6,jaw:.5,yaw:.42,roll:.09,tail:.7,splay:.09},{h:-.16,pitch:.1,z:-.32,neck:.18,head:.62,jaw:.5,yaw:-.3,tail:.7}],
+ stagger:[{h:-.3,pitch:.2,roll:.12,neck:.66,head:.2,jaw:.55,tail:.6,splay:.15},{h:-.3,pitch:.2}],
+ down:[{h:-.67,pitch:.03,roll:1.32,neck:.3,head:.12,jaw:.5,tail:.3,fz:.2,hz:.1},{}]
 };
-let hide;
-function hideMaterial(base){
- if(hide)return hide;
- hide=base.clone();hide.name='Nebelhund';
- hide.userData.veil={value:0};hide.userData.flash={value:0};hide.userData.time={value:0};
- hide.onBeforeCompile=s=>{
-  base.onBeforeCompile(s);
-  s.uniforms.veil=hide.userData.veil;s.uniforms.flash=hide.userData.flash;s.uniforms.drift=hide.userData.time;
-  s.fragmentShader='uniform float veil,flash,drift;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
-   float smoke=texture2D(castFibre,vWeave*.21).r*.62+texture2D(castFibre,vWeave*.63).r*.38;
-   if(vTrim.w<0.){
-    float curl=texture2D(castFibre,vWeave*.13+vec2(.02,-.055)*drift).r*.6+texture2D(castFibre,vWeave*.31+vec2(-.03,-.09)*drift).r*.4;
-    float left=(curl-.42)*3.1+.98+vTrim.w*1.75;
-    if(left<0.)discard;
-    // The torn edge glows like fog in front of a lamp.
-    float edge=1.-smoothstep(0.,.42,left);
-    outgoingLight=mix(outgoingLight,vec3(.075,.17,.175),edge*.75)-vTrim.w*vec3(.012,.036,.037);
-   }
-   float gone=smoke*1.5-.32-veil*1.3+.16;
-   if(vTrim.w<.5&&veil>.01&&gone<0.)discard;
-   if(vTrim.w<.5&&veil>.01)outgoingLight+=vec3(.27,.46,.45)*(1.-smoothstep(0.,.14,gone));
-   outgoingLight+=vec3(1.2,.75,.4)*flash*.55;
-   #include <opaque_fragment>`);
- };
- hide.customProgramCacheKey=()=>'nebelhund';
- return hide;
-}
+// He falls in two stages: the forelegs give way, then he goes over on his side.
+const buckle={h:-.36,pitch:.36,roll:.2,neck:.42,head:.1,jaw:.7,tail:.5,splay:.12,z:.12};
+const bump=(x,m,w)=>Math.exp(-(((x-m)/w)**2));
 export function createHound(){
- const c=new Cutter(),j=(p,...a)=>c.joint(p,...a);
- const root=c.bones[0];
- const hips=j(root,0,.9,-.5,'hips'),spine=j(hips,0,.94,-.05,'spine'),chest=j(spine,0,.93,.34,'chest');
- const neck=j(chest,0,1.04,.58,'neck'),head=j(neck,0,1.25,.86,'head'),jaw=j(head,0,1.2,.9,'jaw');
- const ears=[-1,1].map(s=>j(head,s*.07,1.335,.9,'ear'));
- const tails=[];let last=hips;
- for(let i=0;i<4;i++){last=j(last,0,.93-.05*i,-.68-.18*i,'tail');tails.push(last)}
- const legs=[];
- for(const front of [true,false])for(const s of [-1,1]){
-  const x=s*(front?.18:.165);
-  const a=front?j(chest,x,.86,.37,'shoulder'):j(hips,x,.86,-.47,'thigh');
-  const b=front?j(a,x,.5,.29,'elbow'):j(a,x*1.05,.54,-.31,'knee');
-  const d=front?j(b,x,.17,.39,'wrist'):j(b,x*1.05,.29,-.66,'hock');
-  legs.push({s,front,a,b,d,x,paw:front?.43:-.55,ankle:front?[.17,-.04]:[.29,-.11],
-   rest:[front?[-.36,-.08]:[-.32,.16],front?[-.33,.1]:[-.25,-.35]]});
- }
- // Lofts run along +Z. Row: z, centre height, half width, half height, shade.
- const loft=(rows,t,n=16,warp=null)=>{
-  c.grid(rows.length-1,n,(jj,i,u)=>{
-   const [z,y,rx,ry,l=1]=rows[jj],s=sin(tau*u),k=cos(tau*u);
-   const p=[rx*s,y-ry*k,z,l];return warp?warp(p,s,-k,jj,i):p;
-  },t,true,false,(jj,i)=>[(i<=n/2?i:n-i)*3/n,rows[jj][0]*3.1]);
-  for(const e of [0,rows.length-1]){
-   const [z,y,rx,ry,l=1]=rows[e],col=typeof t==='function'?t(e,0):t,o=c.v([0,y,z,l],col);
-   const ring=Array.from({length:n},(_,i)=>{const p=[rx*sin(tau*i/n),y-ry*cos(tau*i/n),z,l];return c.v(warp?warp(p,sin(tau*i/n),-cos(tau*i/n),e,i):p,col)});
-   for(let i=0;i<n;i++)c.indices.push(o,e?ring[i]:ring[(i+1)%n],e?ring[(i+1)%n]:ring[i]);
-  }
- };
- const blend=(p,bone,w)=>{p[4]=bone.index;p[5]=clamp(w);return p};
- // Torso: high ragged withers, deep ribcage, starved waist.
- c.bind(spine);
- const frame=[[-.79,.9,.05,.07],[-.72,.945,.125,.125],[-.6,.975,.168,.165],[-.46,.985,.165,.172],[-.3,.985,.132,.15],[-.15,.99,.115,.132],[0,.985,.135,.155],[.14,.96,.172,.212],[.28,.935,.202,.258],[.42,.945,.2,.258],[.54,.985,.166,.212],[.66,1.02,.115,.15]];
- const spline=(z,k)=>{let i=0;while(i<frame.length-2&&frame[i+1][0]<z)i++;const [a,b]=[frame[i],frame[i+1]],u=clamp((z-a[0])/(b[0]-a[0])),m=i?(b[k]-frame[i-1][k])/(b[0]-frame[i-1][0]):0,q=i<frame.length-2?(frame[i+2][k]-a[k])/(frame[i+2][0]-a[0]):0,h=b[0]-a[0];
-  return a[k]+(b[k]-a[k])*u*u*(3-2*u)+m*h*u*(1-u)**2-q*h*u*u*(1-u)};
- const M=38,N=20,zs=Array.from({length:M+1},(_,j)=>mix(-.79,.66,j/M)),rib=z=>ramp(-.14,-.02,z)*(1-ramp(.42,.52,z))*sin(z*66);
- loft(zs.map(z=>[z,...[1,2,3].map(k=>spline(z,k))]),(k,i=0)=>{
-  // Black-green hide, moss and rust along the ribs, a cold sheen at the flanks.
-  const z=zs[k],up=-cos(tau*i/N),side=abs(sin(tau*i/N)),ridge=max(0,rib(z))*ramp(.3,.7,side);
-  let q=blendTone(HIDE,DARK,.75*ramp(.1,.8,up)+.35*ramp(-.3,-.9,up));
-  q=blendTone(q,MOSS,.75*ridge*ramp(-.7,.2,up));q=blendTone(q,TEAL,.45*ramp(.35,.75,up)*(1-ramp(.75,.95,up))*(1-ridge));
-  const smoke=ramp(-.22,-.8,z)*(.62+.2*up);return smoke>.01?fade(q,smoke):q;
- },N,(p,s,up,k,i)=>{
-  const z=p[2];
-  // Knuckles of the spine and ribs under starved skin.
-  if(up>.8)p[1]+=.017*(1+sin(z*58))*(up-.8)*5*ramp(-.7,-.5,z);
-  const press=rib(z)*ramp(.35,.75,abs(s))*(up<.75?1:0);p[0]*=1+.05*press;p[3]*=1+.3*press;
-  if(up<-.4)p[1]+=.012*sin(z*23);
-  if(z<-.1)return blend(p,hips,clamp((-.1-z)/.32));
-  if(z>.12)return blend(p,chest,clamp((z-.12)/.24));
-  return p;
- });
- // Neck and collar.
- c.bind(neck);
- loft([[.44,.985,.17,.215,.8],[.56,1.03,.15,.19],[.68,1.1,.122,.158],[.79,1.18,.105,.135],[.89,1.25,.09,.112]],HIDE,18,(p,s,up,k,i)=>{
-  if(up<0)p[1]-=.012*(1+sin(i*3.1+k));if(up>.6)p[1]+=.02;
-  return k<2?blend(p,chest,.9-.45*k):k>3?blend(p,head,.7):p;
- });
- for(let i=0;i<15;i++){
-  const a=tau*i/14,b=tau*(i+1)/14;
-  const p=q=>[.131*sin(q),1.095+.153*cos(q),.665-.07*cos(q)];
-  if(i<14)c.pipe([p(a),p(b)],.021,leather(0x4b3024),6,false);
- }
- c.ball(0,.927,.753,.047,.047,.015,iron,12,5);
- c.pipe(Array.from({length:13},(_,i)=>[.031*sin(tau*i/12),.927+.031*cos(tau*i/12),.77]),.0042,SEAL,5,false);
- c.ball(0,.927,.771,.012,.012,.006,SEAL,8,4);
- // Skull: heavy brow, long broken muzzle.
- c.bind(head);
- loft([[.77,1.25,.075,.085,.7],[.84,1.275,.106,.107],[.93,1.283,.112,.1],[1,1.272,.094,.082],[1.06,1.252,.066,.058,.85],[1.15,1.24,.057,.046],[1.26,1.226,.05,.04],[1.33,1.217,.041,.034],[1.36,1.214,.022,.02,.6]],(k)=>k>5?DARK:k>3?PALE:HIDE,18,(p,s,up,k)=>{
-  if(up<-.2&&k>3)p[1]+=.018;
-  if(k===3)p[1]+=.018*max(0,up)*abs(s)*2;return p;
- });
- c.ball(0,1.228,1.362,.027,.02,.019,coal,10,6);
- for(const s of [-1,1]){
-  // Brow ridge, sunken socket and the burning eye.
-  c.pipe([[s*.03,1.323,1.075,.012],[s*.069,1.338,1.028,.021],[s*.104,1.312,.965,.014]],.018,HIDE,7);
-  c.ball(s*.07,1.297,1.032,.03,.026,.025,coal,10,6);
-  c.ball(s*.073,1.3,1.047,.0185,.0135,.0145,EYE,10,6);
-  // Tall torn ears, hollow towards the front.
-  c.bind(ears[s<0?0:1]);
-  const ear=(u,v)=>{const w=.043*(1-u**1.5)*(1+.25*sin(u*9)),x=s*(.066+.062*u+v*w*.75),y=1.342+.205*u-.02*abs(v),z=.905-.075*u-.028*(1-v*v)*(1-u)+(1-abs(v))*-.004;return [x,y,z,.7+.4*abs(v)]};
-  c.grid(5,4,(j,i)=>ear(j/5,i/2-1),blendTone(DARK,GUM,.35),false,s<0);c.grid(5,4,(j,i)=>{const q=ear(j/5,i/2-1);q[2]-=.007;return q},HIDE,false,s>0);
-  c.bind(head);
-  // Scars of bare gum along the muzzle and two uneven rows of upper teeth.
-  c.pipe([[s*.066,1.203,1.02],[s*.058,1.194,1.15],[s*.048,1.187,1.27],[s*.026,1.185,1.342]],.012,GUM,6);
-  for(let i=0;i<12;i++){
-   const u=i/11,z=1.03+u*.305,x=s*mix(.066,.03,u*u),l=(i===9||i===2?.085:.036+.019*abs(sin(i*2.3)));
-   c.pipe([[x,1.195,z,.0098],[x*1.04,1.195-l*.6,z+.005,.007],[x*.96,1.195-l,z-.007,.0008]],.009,TOOTH,5);
-   if(i%2)c.pipe([[x*.76,1.196,z-.01,.007],[x*.74,1.17,z-.012,.0008]],.006,TOOTH,4);
-  }
- }
- c.bind(jaw);
- loft([[.86,1.185,.071,.036,.7],[.95,1.168,.075,.033],[1.06,1.155,.055,.027],[1.18,1.15,.045,.023],[1.28,1.152,.034,.019],[1.315,1.158,.015,.01,.7]],(k)=>k>2?DARK:HIDE,14);
- c.ball(0,1.173,1.12,.034,.011,.15,GUM,10,5);
- for(const s of [-1,1])for(let i=0;i<11;i++){
-  const u=i/10,z=1+u*.29,x=s*mix(.053,.023,u*u),l=i===9?.075:.03+.02*abs(sin(i*1.7+1));
-  c.pipe([[x,1.17,z,.009],[x*1.06,1.17+l*.6,z+.004,.0064],[x,1.17+l,z-.004,.0008]],.008,TOOTH,5);
- }
- // Legs.
- for(const l of legs){
-  const {x,s,front}=l;
-  c.bind(l.a);
-  // Lean limbs in one piece: shoulder or haunch, joint, shin.
-  const shin=(h)=>[l.b.index,h],tone=k=>front?(k<3?HIDE:k<7?blendTone(HIDE,DARK,.5):DARK):fade(k<4?HIDE:blendTone(HIDE,DARK,.5),k<6?.52-.03*k:.34-.05*(k-6));
-  if(front)c.pipe([[x*.72,1.02,.35,.045],[x*.88,.95,.36,.1],[x*.98,.86,.37,.108],[x*1.02,.75,.355,.082],[x*1.04,.64,.325,.058],[x*1.02,.56,.3,.046,1,...shin(.25)],[x,.5,.288,.044,1.05,...shin(.55)],[x,.44,.305,.044,1,...shin(.85)],[x,.34,.338,.036,1,...shin(1)],[x,.25,.366,.028,1,...shin(1)],[x,.16,.392,.032,1.1,...shin(1)]],.05,tone,12);
-  else c.pipe([[x*.5,1.03,-.5,.06],[x*.82,.96,-.5,.13],[x*.98,.86,-.48,.142],[x*1.05,.76,-.445,.118],[x*1.07,.66,-.385,.084],[x*1.06,.58,-.33,.06,1,...shin(.3)],[x*1.05,.53,-.325,.053,1.05,...shin(.65)],[x*1.05,.46,-.425,.05,1,...shin(1)],[x*1.05,.38,-.545,.034,1,...shin(1)],[x*1.05,.32,-.625,.027,1,...shin(1)],[x*1.05,.275,-.67,.033,1.1,...shin(1)]],.05,tone,12);
-  c.bind(l.b);
-  // Rags of coat behind the joints.
-  for(let i=0;i<5;i++){const y=front?.5-.055*i:.5-.045*i,z=front?.265+.016*i:-.4-.06*i,q=x*(front?1:1.05)+(i%2-.5)*.02;c.pipe([[q,y,z,.015],[q,y-.05,z-.05,.011],[q+s*.012,y-.115,z-.075,.001]],.013,j=>fade(i%2?DARK:HIDE,j*.3+(front?0:.25)),4)}
-  c.bind(l.d);
-  const px=front?x:x*1.05,z0=front?.39:-.66,y0=front?.17:.29,z1=l.paw;
-  c.pipe([[px,y0+.01,z0,.034],[px,mix(y0,.05,.55),mix(z0,z1,.6),.028],[px,.06,z1,.036]],.03,HIDE,8);
-  c.ball(px,.045,z1+.045,.058,.043,.085,DARK,11,6);
-  for(let i=0;i<4;i++){
-   const u=(i-1.5)*.029;
-   c.ball(px+u,.035,z1+.115-.009*abs(i-1.5),.018,.026,.034,DARK,7,5);
-   c.pipe([[px+u,.04,z1+.135,.0095],[px+u*1.1,.036,z1+.175,.007],[px+u*1.15,.004,z1+.198,.0009]],.008,TOOTH,5);
-  }
- }
- // The tail is a plume that never quite takes shape.
- for(let i=0;i<4;i++){
-  c.bind(tails[i]);const z=-.68-.18*i,y=.93-.05*i,q=[.06,.072,.07,.05][i],e=[.072,.07,.05,.012][i];
-  c.pipe([[0,y+.02,z+.05,q],[0,y-.02,z-.06,(q+e)/2+.006],[0,y-.05,z-.2,e]],q,j=>fade(HIDE,.42+.12*i+.05*j),9);
-  for(let k=0;k<6;k++){const a=k*1.05+i,w=.05+.035*sin(a*3);c.pipe([[.03*sin(a),y+.03*cos(a),z-.025*k,.02],[.075*sin(a),y-.01-w*.3+.04*cos(a),z-.1-.025*k,.017],[.1*sin(a),y-.02-w+.06*cos(a),z-.2-.03*k,.01],[.1*sin(a),y+.01-w*.6,z-.3-.03*k,.001]],.016,j=>fade(k%2?WISP:HIDE,.42+.1*i+.13*j),4)}
- }
- let n=4211;const random=()=>{n=(n*16807+11)%2147483647;return n/2147483647};
- // Mane: many thin strands, wet at the neck, dissolving over the back.
- for(let i=0;i<100;i++){
-  const u=i/99,z=mix(.84,-.72,u),bone=z>.52?neck:z>.1?chest:z>-.25?spine:hips,v=(random()-.5)*2;
-  const top=z>.5?mix(1.2,1.355,(z-.5)/.34):spline(max(-.7,z),1)+spline(max(-.7,z),3)*.97,x=v*(z>.5?.075:.095),y=top-.075*v*v;
-  const len=(z>.2?.17:z>-.2?.12:.1)+random()*.1,lift=(z>.1?.62:.45)*(1-.55*abs(v)),smoke=ramp(.35,-.7,z);
-  c.bind(bone);
-  c.pipe([[x,y-.025,z,.019],[x*1.35,y+len*lift*.75,z-len*.5,.014],[x*1.75+.02*sin(i),y+len*lift,z-len*1.05,.008],[x*1.9+.03*sin(i*2),y+len*lift*.85,z-len*1.55,.0006]],.014,j=>fade(i%7===0?TEAL:i%3?DARK:HIDE,smoke*.45+j*(.1+.12*smoke)),4);
- }
- // Throat and belly drip with canal water.
- for(let i=0;i<44;i++){
-  const throat=i<20,z=throat?.52+.3*random():-.55+random()*.98,side=(random()-.5)*2;
-  c.bind(throat?neck:z>.12?chest:z>-.2?spine:hips);
-  const w=throat?.075*side:side*(z>.05?.15:.1),y=throat?mix(.9,1.1,(z-.52)/.3):spline(z,1)-spline(z,3)*(.97-.25*side*side),len=.09+.11*random();
-  c.pipe([[w,y+.02,z,.017],[w*1.06,y-len*.5,z-.025,.011],[w*1.02,y-len,z-.05,.0006]],.013,j=>fade(i%4?DARK:PALE,ramp(0,-.5,z)*.5+j*.14),4);
- }
- // Ragged banners of fog stream from the haunches.
- for(let i=0;i<9;i++){
-  const s=i%2?1:-1,z=-.42-.035*i,y=.78+.05*(i%4),w=.075+.03*sin(i*4);c.bind(hips);
-  const at=(j,v)=>{const u=j/6;return [s*(.13+.06*u+.03*sin(u*5+i)),y+.05*u+.17*u*u+v*w*(1-.45*u)+.03*sin(u*6+i*2),z-.46*u+.05*v*u,1]};
-  for(const f of [false,true])c.grid(6,3,(j,k)=>at(j,k/1.5-1),j=>fade(blendTone(HIDE,WISP,.25+.11*j),.5+.065*j),false,f);
- }
-
- const mesh=c.finish();mesh.material=hideMaterial(mesh.material);
- mesh.boundingSphere=new T.Sphere(vec(0,.8,0),2.3);
+ const {mesh,hips,spine,chest,neck,head,jaw,ears,tails,legs}=buildHound(),coat=mesh.material.userData.u;
  const group=new T.Group();group.name='Nebelhund';group.add(mesh);
  const muzzle=new T.Object3D(),crown=new T.Object3D();
  muzzle.position.set(0,1.19-1.25,1.36-.86);head.add(muzzle);crown.position.set(0,.04,.1);head.add(crown);
- // Glow around the eyes: brighter while it winds up.
- const cv=document.createElement('canvas');cv.width=cv.height=64;
- const g=cv.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
- gr.addColorStop(0,'#fff');gr.addColorStop(.18,'#fffa');gr.addColorStop(.5,'#fff2');gr.addColorStop(1,'#fff0');g.fillStyle=gr;g.fillRect(0,0,64,64);
- const flare=new T.CanvasTexture(cv);
- const eyes=[-1,1].map(s=>{const m=new T.Sprite(new T.SpriteMaterial({map:flare,color:0x46ffd8,transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:.6}));m.position.set(s*.076,.05,.2);head.add(m);return m});
+ const glare=eyeLight(),spots=[vec(),vec()],front=vec();group.add(glare.mesh);
  const cur={...rest},goal={...rest};
  const inv=new T.Matrix4(),t=vec();
  function solve(l,target){
@@ -255,26 +75,41 @@ export function createHound(){
   }
   return paw;
  }
- let struck=0,blows=0,pace=0,walking=0,strode=false,loose=0,placed=false;
+ let struck=0,blows=0,pace=0,walking=0,strode=false,loose=0,placed=false,last='',age=0,bites=0,biting=false,spent=9,lit=.5;
+ const roots=legs.map(l=>l.a.position.clone()),blades=[0,0,0,0];
  const footing=createFooting(4,{near:.13,far:.42,lift:.06,quick:.12,slow:.24,together:1}),homes=legs.map(()=>({x:0,z:0,yaw:0})),paws=legs.map(()=>({x:0,z:0,lift:0,bend:0}));
  function update(dt,o={}){
   const {kind='',wind=0,strike=0,speed=0,stride=0,time=0,look=0,hidden=0,rage=0,hurt=0}=o;
   dt=clamp(dt,0,.1);feel(dt);
   Object.assign(goal,rest);
+  if(kind!==last){last=kind;age=0;bites=0;biting=false;spent=9}else age+=dt;
+  if(strike>.5&&!biting){biting=true;bites++}else if(strike<.3&&biting){biting=false;spent=0}spent+=dt;
   pace=mix(pace,speed,dt?1-Math.exp(-dt*12):1);
   const run=ramp(3,5.5,pace),walk=ramp(.1,1,pace),breath=sin(time*(3+2*rage));
-  goal.neck=.12+.1*sin(time*1.4)*.3+.1*run+.1*walk*(1-run);goal.h=-.035-.05*rage+.012*breath;goal.jaw=.14+.05*sin(time*5.2)+.16*rage;goal.head=-.12-.08*walk*(1-run);goal.tail=.12+.1*sin(time*1.7);
+  goal.neck=.2+.04*sin(time*1.1)+.04*run+.12*walk*(1-run);goal.h=-.035-.05*rage+.012*breath;goal.jaw=.14+.05*sin(time*5.2)+.16*rage;goal.head=-.17+.03*sin(time*1.1+.8)-.1*walk*(1-run);goal.tail=.12+.1*sin(time*1.7);
   const p=poses[kind];
   if(p){
    for(const k in p[0])goal[k]=mix(goal[k],p[0][k],wind);
    for(const k in p[1])goal[k]=mix(goal[k],p[1][k],strike);
+   const bent=(1-strike)*wind;
+   // Before the leap the haunches search for grip, then everything holds still.
+   if(kind==='pounce'||kind==='lurk'){const seek=bent*ramp(.35,.7,wind)*(1-ramp(.97,1,wind));goal.yaw+=.2*seek*sin(age*24);goal.h-=.02*seek*sin(age*48)**2;goal.tail+=.25*seek*sin(age*13)}
+   // Every bite comes from the other side, with the head turned to it.
+   if(kind==='snap'){const s=(bites+(biting?0:1))%2?1:-1;goal.yaw+=s*(.16*bent-.2*strike);goal.roll+=s*(.05*bent-.07*strike)}
+   if(kind==='howl'){const dip=ramp(0,.12,age)*(1-ramp(.12,.42,age));goal.neck+=.5*dip;goal.head+=.5*dip;goal.h-=.1*dip;goal.h+=.006*sin(time*41)*wind}
+   if(kind==='stagger'){goal.roll+=.1*sin(age*3.1)*wind;goal.z+=.06*sin(age*2.3)*wind;goal.yaw+=.18*sin(age*2.7+1)*wind;goal.head+=.12*sin(age*4.9)*wind;goal.h-=.07*wind*max(0,sin(age*3.1+.6))}
+   // After the leap he slides on a little, head low.
+   if((kind==='pounce'||kind==='lurk')&&bites){const slide=ramp(0,.08,spent)*(1-ramp(.16,.6,spent));goal.h-=.17*slide;goal.pitch+=.16*slide;goal.neck+=.24*slide;goal.splay+=.07*slide;goal.arch+=.12*slide;goal.jaw-=.2*slide}
+   if(kind==='down'){const over=ramp(.26,.66,age);for(const k in goal){const a=mix(rest[k],buckle[k]||0,ramp(0,.24,age));goal[k]=mix(a,p[0][k]||0,over)}
+    // Two last kicks, then the breath goes out of him.
+    const kick=ramp(.6,.75,age)*(1-ramp(1.0,1.5,age));goal.fz+=.12*kick*sin(age*17);goal.hz-=.14*kick*sin(age*17+.6);goal.neck-=.25*bump(age,.66,.1);goal.jaw+=.2*ramp(.9,1.3,age)}
   }
-  if(hurt>0){goal.neck-=.3*hurt;goal.head+=.35*hurt;goal.roll+=.16*hurt;goal.z-=.16*hurt;goal.h-=.11*hurt;goal.yaw+=.4*hurt*(blows%2?1:-1);goal.jaw+=.4*hurt}
-  const k=dt?1-Math.exp(-dt*(strike>.1?34:kind==='down'?5:17)):1;
+  if(hurt>0){const s=blows%2?1:-1;goal.neck-=.34*hurt;goal.head+=.38*hurt;goal.roll+=.2*hurt*s;goal.z-=.2*hurt;goal.h-=.14*hurt;goal.yaw+=.42*hurt*s;goal.jaw+=.45*hurt;goal.splay+=.05*hurt}
+  const k=dt?1-Math.exp(-dt*(strike>.1?34:kind==='down'?14:kind==='howl'?11:17)):1;
   for(const e in cur)cur[e]+=(goal[e]-cur[e])*k;
   // A blow runs through the whole animal, harder when it wasn't attacking.
-  if(dt&&hurt>struck+.08){blows++;(springs.jolt??={x:0,v:0}).v+=4+11*hurt}struck=hurt;
-  const down=kind==='down'?ramp(0,1,wind):0,jolt=spring('jolt',0,170,12,dt)*(1-down),away=blows%2?1:-1;
+  if(dt&&hurt>struck+.08){blows++;(springs.jolt??={x:0,v:0}).v+=5+13*hurt}struck=hurt;
+  const down=kind==='down'?ramp(.24,.62,age):0,jolt=spring('jolt',0,170,12,dt)*(1-down),away=blows%2?1:-1;
   const land=spring('land',0,190,17,dt),lean=spring('lean',clamp(-way.turn*way.ahead*.014-way.side*.012,-.17,.17)*(1-down),60,10,dt),brake=spring('brake',clamp(way.push*.008,-.13,.1)*(strike>.1||down?0:1),70,11,dt);
   const air=ramp(.03,.22,group.position.y),grounded=(1-air)*(1-down);
   const step=stride,trot=(1-run)*walk*grounded,dash=run*grounded;
@@ -320,21 +155,31 @@ export function createHound(){
    q.z=mix(mix(ex*sy+ez*cy,l.paw+(z1+z2)*toZ,flow),l.paw,loose);
    q.lift=mix(mix(e.lift*1.3,y1+y2,flow),0,loose);q.bend=mix(mix(e.pitch*1.5,b1+b2,flow),0,loose);
    const y=(l.front?cur.fy:cur.hy)+q.lift+fidget+cur.roll*l.s*.16,z=q.z+(l.front?cur.fz:cur.hz)+cur.z*(airborne||down?.7:.12);
+   // The blade over a standing leg is pushed up, the free one sinks.
+   blades[i]=mix(blades[i],l.front?(1-clamp(q.lift/.07))*walk*(1-run)*grounded*.034-.012:0,dt?1-Math.exp(-dt*12):1);l.a.position.y=roots[i].y+blades[i];
+   const paws_=kind==='blind'&&l.front&&(l.s>0)===(age%1.1<.55)?wind*(.55+.45*sin(age*15)):0;
    const foot=q.bend*(l.front?1:.8)+airborne*(l.front?-.7:.95);
    const [ay,az]=l.ankle,cs=cos(foot),sn=sin(foot);
-   target.set(l.x+l.s*cur.splay+down*l.s*.02,max(.02,y)+ay*cs-az*sn*.4+cur.roll*.32*down,z+az+ay*sn);
+   target.set(l.x+l.s*cur.splay+down*l.s*.02,max(.02,y)+ay*cs-az*sn*.4+cur.roll*.32*down+.42*paws_,z+az+ay*sn+.22*paws_);
    const angle=solve(l,target);
    l.a.rotation.z+=(q.x-hx-hips.position.x)/.75-hips.rotation.z*(1-down)*.6;
    l.d.rotation.x=foot-angle-hips.rotation.x-(l.front?spine.rotation.x+chest.rotation.x:0);
   });
+  // Hair, breath and the light in him.
+  const q=coat.blow.value;q.set(spring('hairX',clamp(-way.side*.045-way.turn*.05,-.2,.2),95,9,dt)+.5*jolt*away,spring('hairY',clamp(-way.fall*.05,-.2,.2)-.03,80,8,dt)-.5*land,spring('hairZ',clamp(-way.ahead*.035-way.push*.006,-.22,.2),95,9,dt)-.6*jolt);
+  coat.lung.value=(.5+.5*sin(time*(3.2+2.4*rage)))*(kind==='down'?1-ramp(.7,1.3,age):1)+(kind==='howl'?1.1*(1-ramp(.35,1.5,age)):0);
+  const threat=p&&!['blind','stagger','down','howl'].includes(kind);coat.charge.value=spring('charge',threat?wind*(1-.6*strike):kind==='howl'?.8*wind:0,120,20,dt);coat.rage.value=mix(coat.rage.value,rage*(kind==='down'?1-ramp(.5,1.4,age):1),dt?1-Math.exp(-dt*3):1);
   veil+=(hidden-veil)*(dt?1-Math.exp(-dt*9):1);flash=hurt>flash?hurt:max(0,flash-dt*6);
-  hide.userData.time.value=time%200;hide.userData.veil.value=veil;hide.userData.flash.value=flash*.32;
-  const blaze=(.5+.13*sin(time*7))*(kind==='down'?1-wind:1)+wind*(p&&strike<.4&&!['blind','stagger','down'].includes(kind)?1.1:0);
-  for(const e of eyes){e.material.opacity=min(1,blaze);e.scale.setScalar(.12+.15*blaze)}
+  coat.drift.value=time%200;coat.veil.value=veil;coat.flash.value=flash*.5;
+  // He blinks when he stalks. At the end the eyes go out last.
+  const shut=!kind?max(0,sin(time*.9+2*sin(time*.31)))**70:0,ember=kind==='down'?(1-ramp(1.1,2.1,age))*(.6+.4*sin(age*23)*sin(age*9)):1;
+  lit=mix(lit,((.55+.1*sin(time*7)+.2*rage)*(1-.85*shut)+(threat&&strike<.4?1.15*wind:0))*ember,dt?1-Math.exp(-dt*22):1);
+  group.updateMatrixWorld(true);front.setFromMatrixColumn(head.matrixWorld,2).normalize();
+  spots.forEach((o,i)=>head.localToWorld(o.set(i?.079:-.079,.046,.204)));glare.update(dt,spots,front,lit,way.ahead);
   mesh.castShadow=veil<.6;
  }
  update(0);
- return {root:group,update,weapon:crown,weaponTip:muzzle,muzzle,dispose(){mesh.skeleton.dispose();mesh.geometry.dispose();flare.dispose();for(const e of eyes)e.material.dispose()}};
+ return {root:group,update,weapon:crown,weaponTip:muzzle,muzzle,dispose(){mesh.skeleton.dispose();mesh.geometry.dispose();glare.dispose()}};
 }
 // Puffs of canal fog that follow the animal and hang where it was.
 export function createMist(parent,noise,count=72){
