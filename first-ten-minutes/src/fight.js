@@ -191,7 +191,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
    else if(lore)o={kind:'chorus',wind:ramp(0,.5,f.t)*(1-ramp(1.5,1.9,f.t))};
    else o=f.t<.7?{kind:'down',wind:ramp(0,.6,f.t),ash:.85*ramp(.05,.7,f.t)}:{kind:'rise',wind:ramp(.7,1.85,f.t)};
   }else if(f.state==='stagger')o={kind:'stagger',wind:ramp(0,.2,f.t)*(1-ramp(1.7,2.15,f.t))};
-  else if(f.state==='blind')o={kind:'stagger',wind:ramp(0,.15,f.t)*(1-ramp(f.blind-.4,f.blind,f.t)),hurt:.5+.5*Math.sin(f.t*19)};
+  else if(f.state==='blind')o={kind:'blind',wind:ramp(0,.15,f.t)*(1-ramp(f.blind-.4,f.blind,f.t))};
   else if(f.state==='down'){o={kind:'down',wind:ramp(0,1,f.t),ash:ramp(.8,3,f.t)};rate=f.t<3?22:0}
   warden.root.rotation.y=f.yaw;
   warden.update(dt,{hurt:f.flinch*(m?.3:.85),...o,speed:f.speed,stride:foeStride,time,look:clamp(wrap(heading(f,p)-f.yaw),-.8,.8),rage:f.phase===2?1:0});

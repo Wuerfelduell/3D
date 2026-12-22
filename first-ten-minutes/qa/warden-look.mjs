@@ -23,6 +23,7 @@ const scenes={
  drift:{end:3.2,away:4,at:[.4,.8,1.2,1.6,2,2.4,2.8,3.15],act:t=>({}),go:t=>[1.6*sin(t*2),.5*sin(t*1.3)]},
  rise:{end:2.6,away:3.6,rate:26,at:[.1,.5,.85,1.2,1.5,1.8,2.1,2.5],act:t=>({kind:t<2.2?'rise':'',wind:min(1,t/2.2)})},
  stagger:{end:2.4,at:[0,.1,.25,.5,.9,1.4,1.9,2.3],act:t=>({kind:t<2.15?'stagger':'',wind:ramp(0,.2,t)*(1-ramp(1.7,2.15,t)),hurt:max(0,1-t*6)})},
+ blind:{end:1.6,at:[.05,.12,.25,.45,.65,.9,1.2,1.5],act:t=>({kind:t<1.4?'blind':'',wind:ramp(0,.15,t)*(1-ramp(1,1.4,t))})},
  hurt:{end:1,at:[.02,.08,.14,.22,.3,.42,.6,.9],act:t=>({hurt:t>.03?max(0,1-(t-.03)*5):0})},
  down:{end:4.8,rate:20,at:[.2,.5,.9,1.5,1.9,2.3,3.6,4.7],act:t=>({kind:'down',wind:ramp(0,1,t),ash:ramp(.8,3,t)})},
  rage:{end:2,at:[.3,.6,.9,1.2,1.4,1.6,1.8,1.95],rage:1,act:t=>t<.9?{}:blows('claw',t-.9)},

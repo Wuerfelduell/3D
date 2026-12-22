@@ -401,6 +401,8 @@ const STAGGER=pose([-.36,.05,.1,.52,.1,.1,.34,1.02,.3],[.32,.36,.62, .8,.2,-.5, 
 // What held him together lets go: crown thrown back, arms wide, for a moment.
 const ARCH=pose([.16,0,-.12,-.3,0,-.05,-.36,-.62,.1],[.92,1.5,-.12, .5,-.7,-.4, .8,.45,-.1, -.2,.5,.85, .05,.46],flip([.86,1.72,-.06, .5,-.7,-.4, .7,.65,-.1, -.2,.5,.85, .05,.46]));
 const DOWN=pose([-.76,0,.02,.7,.12,.05,.66,1.25,.2],[.42,.08,.5, .7,-.25,-.6, -.1,-.4,.9, -.1,-.9,-.3, .6,.05],flip([.36,.08,.62, .7,-.25,-.6, .1,-.4,.9, -.1,-.9,-.3, .6,.05]));
+// Salt in the eye: he turns away and holds both hands before it.
+const SHIELD=pose([-.14,.05,-.16,.1,.55,.14,.14,.3,.24],[.1,1.74,.5, .9,-.2,-.1, -.5,.8,.15, -.1,.2,1, .3,.3],flip([.14,1.94,.42, .95,-.1,-.2, -.4,.88,.1, -.1,.2,1, .35,.34]));
 const RISEN=pose([.12,0,0,-.1,0,0,-.1,-.12,0],[.72,1.3,.2, .5,-.8,-.4, .8,-.1,.5, -.2,.8,.5, .2,.3],flip([.72,1.3,.2, .5,-.8,-.4, .8,-.1,.5, -.2,.8,.5, .2,.3]));
 const HAUNT=[.86,1.74,-.24, .1,.9,-.5, .5,-.5,.75, -.4,-.8,.1, .55,.26];
 
@@ -516,10 +518,11 @@ export function createWarden(){
     charge=wind;tremble=kind==='delay'?.05*ramp(.2,.4,wind)*(1-strike):0;
    }
   }else if(kind==='stagger'){set(IDLE,STAGGER,ramp(0,.9,wind));goal[5]+=.05*sin(time*1.9)*wind;goal[8]+=.09*sin(time*1.4+1)*wind;goal[1]+=.04*sin(time*1.3)*wind;rate=9}
+  else if(kind==='blind'){set(IDLE,SHIELD,ramp(0,.8,wind));const w=wind*sin(time*6.1),v=wind*sin(time*4.3+1);goal[4]+=.2*w;goal[5]+=.1*v;goal[1]+=.05*v;goal[6]+=.09*w;goal[8]+=.12*v;for(const k of [9,23]){goal[k]+=.04*w;goal[k+1]+=.06*v}tremble=.05*wind;rate=13;if(puff>.42)puff=0}
   else if(kind==='down'){set(IDLE,ARCH,ramp(0,.14,wind));add(STAGGER,ramp(.18,.5,wind));add(DOWN,ramp(.42,1,wind));goal[0]-=.12*ash;rate=wind<.2?15:8}
   else if(kind==='rise'){set(DOWN,RISEN,ramp(.1,.74,wind));add(IDLE,ramp(.78,1,wind));rate=wind<.02?1e3:12}
   else for(let i=0;i<M;i++)goal[i]=IDLE[i];
-  const calm=p?.35:kind==='down'||kind==='stagger'?.2:kind==='rise'?.4:1;holding=mix(holding,calm,dt?1-Math.exp(-dt*5):1);
+  const calm=p?.35:kind==='down'||kind==='stagger'||kind==='blind'?.2:kind==='rise'?.4:1;holding=mix(holding,calm,dt?1-Math.exp(-dt*5):1);
   // Idle hands wander, each in its own time.
   if(!p&&!kind)for(const [k,s] of [[9,0],[23,2.1]]){goal[k]+=.03*sin(time*.9+s);goal[k+1]+=.045*sin(time*1.15+s*1.6);goal[k+2]+=.04*sin(time*.8+s)}
   // Now and then he listens, head aslant.
@@ -557,6 +560,7 @@ export function createWarden(){
   }else if(kind==='chorus'){wide=mix(.62,1.42,singing);bright+=.6*singing+strike}
   else if(p){wide=.5;bright=.75}
   else if(kind==='stagger'){const f=sin(time*13)+sin(time*21.7+1)+sin(time*5.3);wide=mix(wide,.36+.1*sin(time*3),wind);bright=mix(bright,f>.2?.75:.16,wind);quick=30}
+  else if(kind==='blind'){wide=mix(wide,.13+.09*max(0,sin(time*9)),wind);bright=mix(bright,.5+.3*sin(time*23),wind);quick=26}
   else if(kind==='down'){if(ash>.05&&ash<.97){dying=true;gone=0}else if(dying)gone+=dt;const last=dying?ramp(.2,.42,gone)*(1-ramp(.95,1.5,gone)):0;wide=mix(.95,.34,ramp(.1,.6,wind))*(1-ramp(.1,.3,ash))+.55*last;bright=mix(1.7,.6,ramp(.1,.6,wind))*(.72+.28*sin(time*17))*(1-ramp(.12,.34,ash))+last*(.75+.2*sin(time*11));quick=20}
   else if(kind==='rise'){const doze=ramp(0,.2,wind);wide=mix(.13*doze,1.15,ramp(.6,.82,wind))-.5*ramp(.88,1,wind);bright=doze*(.42+.12*sin(time*1.3))+2.2*ramp(.58,.8,wind)-1.5*ramp(.86,1,wind)}
   if(hurt>.3)wide*=1-.5*hurt;
@@ -566,7 +570,7 @@ export function createWarden(){
   u.drift.value=time%600;u.rage.value=anger;u.sing.value=crown*(1+shine);u.flash.value=flash*.26;u.open.value=lid;u.power.value=blaze;u.lamp.value=blaze*min(1,lid*1.8);u.halo.value=crown;u.beat.value=shine;u.heat.value.set(hot[1],hot[0]);
   u.gaze.value.set(clamp((look-turn-yaw)*1.2+.12*sin(time*.61),-.8,.8),-.25+.2*(kind==='chorus'?1:0));
   // Solid between the two fronts of ash.
-  if(kind==='rise')u.gone.value.set(-9,mix(-.35,2.75,ramp(.06,.74,wind)));else if(ash>0)u.gone.value.set(mix(-.45,1.85,ash),mix(2.85,.85,ash));else u.gone.value.set(-9,9);
+  if(kind==='rise')u.gone.value.set(-9,mix(-.35,2.75,ramp(.06,.74,wind)));else if(ash>0)u.gone.value.set(mix(-.45,1.85,ash),mix(2.85,.85,ash));else u.gone.value.set(kind==='blind'?mix(-.5,.42+.09*sin(time*3.1),ramp(0,1,wind)):-9,9);
   const pile=kind==='rise'?.9*(1-ramp(.1,.7,wind))*ramp(0,.04,wind+.03):ramp(.12,.7,ash)*(1+.2*ramp(.3,.6,ash)*(1-ramp(.65,1,ash)));heap.scale.set(max(.001,.45+.55*pile)*(pile>.001?1:.001),max(.001,pile),max(.001,.45+.55*pile)*(pile>.001?1:.001));
   const from=ash>=.999?bare:0;mesh.geometry.setDrawRange(from,(pile>.001?solid:whole)-from);
   light.visible=blaze>.02||crown>.01;mesh.castShadow=ash<.6&&(kind!=='rise'||wind>.45);

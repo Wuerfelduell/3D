@@ -416,7 +416,7 @@ function rig(c,p,b,mesh,id){
    const stress=voice*sin(t*4.1)*(.6+.4*sin(t*1.7));
 
    let height=.942+bounce-.034*walkMix-.024*run-.069*stance-.205*dodge-.052*hurtW-.109*examining-.41*knock-.4*tuck-low-.035*load-.03*drive-.03*jolt-.013*pulse-.012*abs(leg)-.03*gasp-mass*(.045*drive+.022*load)-(p.hero?.04*parry+.05*dodge+.03*hurtW+.03*healing:0);
-   const paced=strokes&&ahead[id]?going(ahead[id][action][abs(variant)%art.length],F):null,whole=part?part[2]:foe&&!paced?weigh(id,{action,variant,F,time:t,blow,side:hitSide}):null,bodily=whole?whole.map(v=>v*stance):paced||[0,0,0,0,0,0,0],toes=bodily[5],aside=bodily[6]||0;height+=toes;
+   const own=strokes&&ahead[id]?going(ahead[id][action][abs(variant)%art.length],F):null,whole=part?part[2]:foe?weigh(id,{action,variant,F,time:t,blow,side:hitSide}):null,bodily=whole?whole.map((v,i)=>v*stance+(own?.[i]||0)):own||[0,0,0,0,0,0],toes=bodily[5],aside=bodily[6]||0;height+=toes;
    if(sat)height=mix(height,(p.lady?.5:.46)/p.stature+.105,sat);if(knees)height=mix(height,p.bell?.7:single?.56:.52,knees);height+=bodily[0];
    const lift=cos(stride)*walkMix;
 
