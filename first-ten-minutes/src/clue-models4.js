@@ -126,7 +126,7 @@ export function playbill(g,R=.55){
 export function signedBrick(g){
  const W=.25,H=.13,D=.08;g.wear('brick',3,()=>g.rotate(0,H/2+.002,0,-.1,.12,0,()=>g.beam(0,0,0,W,H,D,0x9a5440,.1,{b:.006,edge:1.3,rough:.002})));
  g.rotate(0,H/2+.002,0,-.1,.12,0,()=>g.grid(1,1,(u,v)=>[(u-.5)*(W-.014),(v-.5)*(H-.014),D/2+.0014],{cell:'chalk',hue:0xffffff,finish:.03}));
- g.rotate(.17,.009,.05,0,.5,PI/2,()=>g.turn(0,-.022,0,[[0,.0065],[.04,.0068],[.044,.004]],0xf6f2e6,.05,8));for(let i=0;i<14;i++){const a=i*2.4;g.ball(.15+.004*i*sin(a),.001,.055+.003*i*cos(a),.0025,0xf0ece0,0,5,.0008)}
+ g.rotate(.075,.009,.062,0,.12,PI/2,()=>g.turn(0,-.022,0,[[0,.0065],[.04,.0068],[.044,.004]],0xf6f2e6,.05,8));for(let i=0;i<14;i++){const a=i*2.4;g.ball(.03+.006*i*sin(a),.001,.06+.0012*i*cos(a),.0025,0xf0ece0,0,5,.0008)}
 }
 // --- Second wave ------------------------------------------------------------------------
 // Crabb's coat on its hanger, hook at y = 0. It hangs open: in the red lining on
