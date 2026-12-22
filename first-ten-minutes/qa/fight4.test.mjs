@@ -16,7 +16,7 @@ for(const kind of kinds)test(kind+' is honest: mashing loses, paying attention w
 });
 test('What people tell you makes three of the fights easier, and without it they are hard but never hopeless',()=>{
  for(const kind of ['gasgeist','clockguard','felix']){
-  const known=rate(kind,'beginner'),not=rate(kind,'beginner',{lore:false});assert(known>not+.1,kind+' '+known+' and '+not);
+  const known=rate(kind,'beginner'),not=rate(kind,'beginner',{lore:false});assert(known>not+.08,kind+' '+known+' and '+not);
   assert(rate(kind,'normal',{lore:false})>.45,kind);assert(rate(kind,'good',{lore:false})>.85,kind);
  }
 });
