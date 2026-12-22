@@ -83,6 +83,21 @@ function costume(){
  return material;
 }
 
+// The drowned: the same cloth, but only part of it is there, and less towards the feet.
+function spectre(){
+ const cloth=costume(),m=cloth.clone(),fade={value:1};m.name='Kettlegate · drowned';m.userData.fade=fade;m.customProgramCacheKey=()=>'spectre';
+ m.onBeforeCompile=shader=>{
+  cloth.onBeforeCompile(shader);shader.uniforms.spectreFade=fade;
+  shader.vertexShader='varying float vRise;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vRise=position.y;');
+  shader.fragmentShader='uniform float spectreFade; varying float vRise;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+   float there=spectreFade*mix(.0,.8,smoothstep(.02,.95,vRise));
+   if(there<fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))))discard;
+   #include <color_fragment>`)
+   .replace('#include <opaque_fragment>','outgoingLight+=vec3(.05,.42,.4)*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.2)*(.35+.65*spectreFade);\n #include <opaque_fragment>');
+ };
+ return m;
+}
+
 // Indexed strips form closed volumes, with hand-placed cuffs, seams and creases.
 // All parts bind into one draw call. Ordinarily a vertex follows one bone.
 export class Cutter{
@@ -217,19 +232,19 @@ export class Cutter{
    }
    for(const {list,n} of seen.values())if(list.length>1){const l=Math.hypot(...n)||1;for(const i of list)normal.setXYZ(i,n[0]/l,n[1]/l,n[2]/l)}
  }
- finish(){
+ finish(ghost=false){
    const geo=new T.BufferGeometry();
    for(const [k,a,n] of [['position',this.pos,3],['color',this.colors,3],['uv',this.uv,2],['tailoring',this.trim,4],['skinWeight',this.weights,4]]){
      geo.setAttribute(k,new T.Float32BufferAttribute(a,n));
    }
    geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(this.skin,4));
    geo.setIndex(this.indices);geo.computeVertexNormals();this.join(geo.attributes.normal);
-   const mesh=new T.SkinnedMesh(geo,costume());
+   const mesh=new T.SkinnedMesh(geo,ghost?spectre():costume());
    const skeleton=new T.Skeleton(this.bones);
    mesh.add(this.bones[0]);mesh.bind(skeleton);
    // Conservative volume for lunges, staff tips and coat tails.
    mesh.boundingSphere=new T.Sphere(vec(0,.98,0),2.16);
-   mesh.castShadow=mesh.receiveShadow=true;
+   mesh.castShadow=!ghost;mesh.receiveShadow=true;
    return mesh;
  }
 }

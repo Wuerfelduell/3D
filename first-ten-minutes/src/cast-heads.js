@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {PI,sin,cos,tau,abs,max,min,sqrt,exp,clamp,mix,ramp,vec,shade,brass,gilt,bronze,pewter,cloth,leather,tweed,bulb} from './cast-mesh.js';
+import {harbourWigs,headwear} from './cast-harbour.js';
 
 // One sculpted skin per head. Brow, sockets, nose, lips and chin are pushed out
 // of the same surface, so light runs over them without seams. The numbers per
@@ -23,7 +24,14 @@ const people={
  anselm:{long:.007,w:.95,jaw:.92,nose:1.32,wing:1.1,hump:.9,cheek:1.6,gaunt:1.7,brow:1.6,slope:-.0022,thick:2,lines:1.1,open:.76,iris:0x6d7f84,lips:.55,corner:-.0013,blush:.45,chin:1.2,ear:1.2,age:1,bare:1.783,cols:38,bend:.0016,shaggy:1},
  moll:{w:1.1,jaw:1.25,nose:1.3,wing:1.4,hump:.6,cheek:1.15,gaunt:.4,brow:1.8,slope:.0008,thick:1.7,stubble:1,lines:.9,open:.7,iris:0x5d4a36,lips:.75,corner:-.0011,blush:1.1,chin:1.15,ear:1.15,age:.7,cols:40,bend:-.0022,shaggy:.45},
  agnes:{w:.965,jaw:.92,long:.001,nose:1.02,wing:.98,hump:.3,cheek:1.35,gaunt:.85,brow:.5,slope:-.0034,thick:.75,lines:.9,open:.8,iris:0x62788a,lips:.72,corner:-.0008,blush:1,age:.85,cols:40,bend:-.0008,bare:1.772},
- hester:{long:-.019,w:.935,jaw:.93,nose:.5,wing:.72,soft:1.1,brow:.15,slope:-.0024,thick:.72,open:1.06,iris:0x2f8d88,lips:.95,eye:1.32,blush:.5,gaunt:0,cheek:.85,chin:.65,corner:.0002,cols:40,mouth:.76,ear:.92,bare:1.77}
+ hester:{long:-.019,w:.935,jaw:.93,nose:.5,wing:.72,soft:1.1,brow:.15,slope:-.0024,thick:.72,open:1.06,iris:0x2f8d88,lips:.95,eye:1.32,blush:.5,gaunt:0,cheek:.85,chin:.65,corner:.0002,cols:40,mouth:.76,ear:.92,bare:1.77},
+ // Case 3, at the canal docks.
+ fenwick:{w:.955,jaw:.95,long:.002,nose:1.22,wing:1.08,hump:.5,cheek:1.4,gaunt:1.1,brow:1.3,slope:-.001,thick:1.5,lines:.9,open:.82,iris:0x5f7480,lips:.7,corner:-.0006,blush:.95,chin:1,age:.75,stubble:1.7,cols:40,bend:.0008,bare:1.776,shaggy:.55},
+ miriam:{w:.94,jaw:.89,long:.001,nose:.9,wing:.84,hump:.15,cheek:1.3,gaunt:.65,brow:.45,slope:-.0006,thick:.72,lines:.4,open:.9,iris:0xa9c3cc,lips:.92,eye:1.1,corner:.0006,blush:.55,age:.42,cols:40,bare:1.772,chin:.9},
+ tobias:{w:1.0,jaw:1.07,long:.005,nose:1.14,wing:1.2,hump:.35,cheek:1.1,gaunt:.35,brow:1.35,slope:-.0012,thick:1.4,open:.82,iris:0x5c4530,lips:.95,corner:-.0008,blush:.9,stubble:.62,cols:40,bend:.0014,chin:1.15,ear:1.08},
+ nate:{w:.96,jaw:.98,long:-.003,nose:.98,wing:1,hump:.1,cheek:1.2,gaunt:1.1,brow:.8,slope:-.0036,thick:1.1,open:.96,iris:0x7fc4c2,lips:.85,eye:1.1,corner:-.001,blush:0,cols:40,bare:1.768},
+ zealot_a:{w:.92,jaw:.94,long:.006,nose:1.28,wing:.98,hump:.7,cheek:1.5,gaunt:1.7,brow:1.4,slope:.0006,thick:1.1,lines:.7,open:.68,iris:0x6d7f84,lips:.6,corner:-.001,blush:.3,stubble:.35,chin:1.2,cols:38,bend:-.001},
+ zealot_b:{w:.99,jaw:1.02,long:-.001,nose:1.04,wing:1.02,hump:.2,cheek:1.3,gaunt:.8,brow:.7,slope:-.0008,thick:.8,lines:.7,open:.86,iris:0x7f97a0,lips:.7,corner:-.0006,blush:.7,age:.55,cols:40,bare:1.774}
 };
 // Smooth through every row: a kink here would show as a crease in the cheek.
 const table=rows=>{
@@ -87,7 +95,7 @@ function head(c,p,b,f,g){
   const beard=f.stubble*(1-ramp(1.63,1.655,y+.25*max(0,.05-z)))*ramp(-.03,.03,z)*(1-lip);
   let l=1-.3*G((ax-.0318)/.016,(y-1.6875)/.0068)*front-.17*G((ax-.0318)/.015,(y-1.6715)/.004)*front*(.3+f.lines)
    -.3*G(x/.013,(y-1.6385)/.0034)*front-.13*G(x/.018,(y-1.602)/.004)*front-.2*f.lines*G((ax-.0275-.35*(1.644-y))/.003)*front*ramp(1.606,1.616,y)*(1-ramp(1.64,1.65,y));
-  l*=y<1.575?.8:1;if(p.cap||p.helmet)l*=1-.32*ramp(1.7,1.725,y);
+  l*=y<1.575?.8:1;if(p.cap||p.helmet||p.knit)l*=1-.32*ramp(1.7,1.725,y);if(p.hood)l*=(1-.45*ramp(1.672,1.735,y))*(1-.3*ramp(.045,.075,ax));
   l*=1-.1*f.gaunt*G((ax-.05)/.014,(y-1.627)/.016)*front;
   const o={...skin};
   o.r=mix(o.r,lipColor.r,lip);o.g=mix(o.g*(1-.24*blush),lipColor.g,lip);o.b=mix(o.b*(1-.25*blush),lipColor.b,lip);
@@ -101,7 +109,7 @@ function head(c,p,b,f,g){
   const h=shade(p.beard||p.hair,.5);o.r=mix(o.r,h.r,beard*.55);o.g=mix(o.g,h.g,beard*.5);o.b=mix(o.b,h.b,beard*.45);
   o.r*=l;o.g*=l;o.b*=l;return o;
  };
- const top=p.cap||p.helmet||p.id==='greta'?skinRows.indexOf(1.758):skinRows.length-1,mouthRow=skinRows.indexOf(MOUTH);
+ const top=p.cap||p.helmet||p.knit||p.id==='greta'?skinRows.indexOf(1.758):skinRows.length-1,mouthRow=skinRows.indexOf(MOUTH);
  c.bind(b.head).weld=true;
  const part=(from,to,lower)=>{
   const pts=[];
@@ -177,7 +185,7 @@ function eyes(c,p,b,f,g){
 
 // A flat tapered lock of hair. The texture runs along it like combed strands.
 const centre=vec(0,1.69,-.008),A=vec(),N=vec(),X=vec();
-function strand(c,path,w,thick,color,seg=6,normal=null,profile=t=>.62+.5*sin(PI*min(1,t*1.25))-.6*t**3){
+export function strand(c,path,w,thick,color,seg=6,normal=null,profile=t=>.62+.5*sin(PI*min(1,t*1.25))-.6*t**3){
  const curve=new T.CatmullRomCurve3(path),v=sin(path[0].x*911+path[0].y*377)*7;
  const rings=[];
  for(let j=0;j<=seg;j++){
@@ -216,9 +224,9 @@ function plait(c,path,r,tone,count=19){
  }
 }
 // Closes the whorl on top, where the locks of the two sides and the back begin.
-function whorl(c,g,hair,n=18){
+export function whorl(c,g,hair,n=18,lift=.014,ring=.019){
  const top=g.at(0,1.806).map((v,k)=>(v+g.at(PI,1.806)[k])/2);
- c.grid(3,n,(j,i,u)=>{const a=u*tau+j*.35,q=g.at(a,1.8,.019),t=[0,.4,.78,1][j];return [mix(q[0],top[0],t),mix(q[1]+.001,top[1]+.014,sin(t*PI/2)),mix(q[2],top[2],t),(.9+.22*sin(i*2.4))*(j===3?.8:1)]},hair);
+ c.grid(3,n,(j,i,u)=>{const a=u*tau+j*.35,q=g.at(a,1.8,ring),t=[0,.4,.78,1][j];return [mix(q[0],top[0],t),mix(q[1]+.001,top[1]+lift,sin(t*PI/2)),mix(q[2],top[2],t),(.9+.22*sin(i*2.4))*(j===3?.8:1)]},hair);
 }
 const wigs={
  // Copper hair from a high parting, a heavy fringe, and the plait over her right shoulder.
@@ -343,7 +351,7 @@ function hair(c,p,b,f,g){
  const base=shade(p.hair,.8,.74,0,5),deep=shade(base,.5);
  let seed=p.id.length*7919+p.id.charCodeAt(1)*131;const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
  c.bind(b.head);
- const under=p.cap||p.helmet||p.id==='greta',bald=p.id==='halloway';
+ const under=p.cap||p.helmet||p.knit||p.id==='greta',bald=p.id==='halloway';
  // Hairline: brow, temple, sideburn, behind the ear, nape.
  const line=a=>{const k=abs(a);
   if(f.bare)return k<.8?f.bare-.004*k:k<1.35?mix(f.bare-.003,1.71,ramp(.8,1.35,k)):k<1.7?mix(1.71,1.69,ramp(1.35,1.7,k)):mix(1.69,1.612,ramp(1.78,2.3,k));
@@ -356,7 +364,7 @@ function hair(c,p,b,f,g){
  const crop=(rows,len,w,o=.007,from=1.2)=>{for(let r=p.helmet?1:0;r<rows;r++){const n=11;for(let i=0;i<n;i++){
   const a=mix(from,tau-from,(i+.5*(r%2))/(n-.5)),k=a>PI?a-tau:a,y=1.735-r*.034+.006*rnd(),e=max(line(k)-.004,y-len*(.8+.5*rnd()));
   lock([[k,y,o],[k+.03,mix(y,e,.5),o+.004],[k+.1*(rnd()-.5),e,o-.003]],w*(.85+.4*rnd()),tint(),.005,4)}}};
- const wig=wigs[p.face||p.id];if(wig)return wig({c,p,b,f,g,base,rnd,tint,lock,crop});
+ const wig=harbourWigs[p.wig||p.id]||wigs[p.face||p.id];if(wig)return wig({c,p,b,f,g,base,rnd,tint,lock,crop});
  if(p.id==='player'||p.id==='elias'){
   crop(3,.052,.0125);
   // A restless fringe under the peak and longer locks before the ears.
@@ -474,9 +482,10 @@ function kerchief(c,p,g){
 export function visage(c,p,b){
  const f={...plain,...people[p.face||p.id]},g=sculpt(f),from=c.pos.length/3;
  head(c,p,b,f,g);eyes(c,p,b,f,g);hair(c,p,b,f,g);
- if(p.id==='pimm'||p.id==='halloway')glasses(c,p,b,f,g);
+ if(['pimm','halloway','fenwick'].includes(p.id))glasses(c,p,b,f,g);
  if(p.cap)flatcap(c,p);
  if(p.helmet)police(c,p);
+ if(p.dock)headwear(c,p,b,f,g);
  if(p.id==='greta')kerchief(c,p,g);
  if(f.age)creases(c,p,b,f,g);
  if(f.freckles)freckled(c,p,b,f,g);

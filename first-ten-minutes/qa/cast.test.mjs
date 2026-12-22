@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {createActor} from '../src/cast.js';
 
-const ids=['player','holt','marlowe','pimm','greta','pip','rook','barnaby','ivy','anselm','moll','agnes','hester','hester_awake'];
+const ids=['player','holt','marlowe','pimm','greta','pip','rook','barnaby','ivy','anselm','moll','agnes','hester','hester_awake',
+ 'fenwick','hester_bed','miriam','tobias','nate','zealot_a','zealot_b','rook_bare','price_lamp'];
+const choir=['zealot_a','zealot_b'],armed=[...choir,'rook_bare'];
+const strikes={zealot_a:['attack','chorus','delay'],zealot_b:['attack','chorus','delay'],rook_bare:['attack','feint']};
 const full=['idle','talk','walk','run','ready','heavy','parry','attack','lunge','hurt','heal','down','dodge','inspect','victory'];
 const vec=()=>new T.Vector3();
 for(const id of ids)test('Articulated actor · '+id,()=>{
@@ -20,7 +23,7 @@ for(const id of ids)test('Articulated actor · '+id,()=>{
  assert.ok(geo.attributes.skinIndex.array.every(v=>v<mesh.skeleton.bones.length));
  for(let k=0;k<geo.attributes.skinWeight.count;k++){
    const w=geo.attributes.skinWeight;
-   assert.ok(Math.abs(w.getX(k)+w.getY(k)+w.getZ(k)-1)<1e-5);
+   assert.ok(Math.abs(w.getX(k)+w.getY(k)+w.getZ(k)+w.getW(k)-1)<1e-5);
  }
  const pose=(action,progress,variant=0)=>{
    actor.update(0,{time:3.71+progress,action,progress,stride:progress*6.28,variant,look:.27});
@@ -31,7 +34,7 @@ for(const id of ids)test('Articulated actor · '+id,()=>{
  pose('idle',0);
  const box=new T.Box3().setFromObject(actor.root,true);
  assert.ok(box.min.y>-.025&&box.min.y<.03,id+' feet at '+box.min.y);
- assert.ok(box.max.y>1.3&&box.max.y<2.1);
+ assert.ok(box.max.y>(id==='hester_bed'?1.15:1.3)&&box.max.y<(choir.includes(id)?2.35:2.1),id+' is '+box.max.y+' tall');
  if(id==='player'){
    assert.ok(actor.lantern);
    const p=actor.lantern.getWorldPosition(vec());
@@ -50,6 +53,17 @@ for(const id of ids)test('Articulated actor · '+id,()=>{
     }
    }
  }
+ if(strikes[id])for(const action of strikes[id])for(const variant of action==='delay'||action==='feint'?[0]:[0,1,2]){
+  let reach=0;
+  for(let progress=.52;progress<=.68;progress+=.01){pose(action,progress,variant);reach=Math.max(reach,actor.weaponTip.getWorldPosition(vec()).z)}
+  assert.ok(reach>1.05&&reach<1.79,id+' '+action+variant+' reach '+reach);
+ }
+ if(armed.includes(id))for(const action of ['chorus','delay','feint','guard','open'])for(let k=0;k<=6;k++)pose(action,k/6,k%3);
+ for(const lasting of ['sit','kneel','sing']){
+  actor.update(0,{time:2,pose:lasting});actor.root.updateMatrixWorld(true);mesh.skeleton.update();
+  assert.ok(mesh.skeleton.boneMatrices.every(Number.isFinite),lasting+' produced a non-finite joint');
+ }
+ actor.cap?.(1);actor.fade?.(.5);pose('idle',0);
  for(const action of full)for(let k=0;k<=6;k++)pose(action,k/6,k%2);
  actor.dispose();
 });

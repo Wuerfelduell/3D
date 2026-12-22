@@ -1,5 +1,6 @@
 import {Quaternion} from 'three';
 import {PI,sin,cos,tau,abs,max,min,sqrt,exp,clamp,shade,brass,gilt,bronze,iron,pewter,coal,cloth,leather,tweed,bulb,mix,ramp,vec} from './cast-mesh.js';
+import {harbour,finishing,tools} from './cast-harbour.js';
 
 const boot=leather(0x2a2022),bootLight=leather(0x493533),lining=cloth(0x1f1a1c);
 const ochre=leather(0x8c5636),nut=leather(0x5c361f),umber=leather(0x3a2519);
@@ -27,10 +28,20 @@ export const sets={
 };
 // Awake she is the same girl with her own eyes, and somebody's blanket.
 sets.hester_awake={...sets.hester,trance:false,wrapped:true,grip:2,face:'hester',nod:.02,lean:0};
-// Case 3. Stand-ins until the figures are made.
-for(const [id,from] of Object.entries({fenwick:'halloway',miriam:'marlowe',tobias:'moll',nate:'elias',zealot_a:'anselm',zealot_b:'anselm',hester_bed:'hester_awake',rook_bare:'rook',price_lamp:'price'}))sets[id]??={...sets[from],face:sets[from].face||from};
+// Case 3, at the canal docks. dock: which pattern in cast-harbour.js. as: built like that person.
+Object.assign(sets,{
+ fenwick:{dock:'fenwick',cut:'jacket',coat:0x402c2a,accent:0x523b36,pants:0x2b2829,vest:0x35332f,hair:0x91a1a7,beard:0x93a3a8,skin:0xdcb08c,scarf:0x1d1a20,stature:.972,bulk:.95,old:true,sides:28,crane:.014,sink:.012,nod:.04},
+ miriam:{dock:'miriam',cut:'jacket',coat:0x5b646b,accent:0x6d777d,pants:0x3a3d44,vest:0x463834,hair:0xbcc2c4,skin:0xe6c3a4,lips:0xa35a4d,scarf:0xded6bf,stature:.95,lady:true,sides:30,grip:-1,crane:.004,sink:.006,nod:.01,slim:.8},
+ tobias:{dock:'tobias',cut:'loose',coat:0x4a352b,accent:0x594236,pants:0x2d2c30,hair:0x4a3022,skin:0xc98f68,hat:0x4c5338,linen:0xb9ac8c,stature:1.01,bulk:1.15,knit:true,grip:-1,crane:.01,sink:.018,nod:.03},
+ nate:{dock:'nate',cut:'loose',coat:0x3f5661,accent:0x4b6470,pants:0x30434c,hair:0x33464e,skin:0x9dbabc,linen:0x7f8f88,stature:.965,bulk:.93,ghost:true,crane:.02,sink:.022,nod:.12},
+ zealot_a:{dock:'habit',cut:'habit',coat:0x33414f,accent:0x45576a,pants:0x22262e,hair:0x2c2320,skin:0xc9a184,hat:0x3f5062,stature:1.02,bulk:1,armed:true,hood:true,tool:'candlestick',candles:'three',yields:2,crane:.012,sink:.014,nod:.06},
+ zealot_b:{dock:'habit',cut:'habit',coat:0x76818a,accent:0x8d979c,pants:0x2b2d33,hair:0xd3cbb4,skin:0xdcb596,lips:0x9c5a4c,hat:0x808b93,stature:.945,bulk:1.04,lady:true,armed:true,tool:'candlestick',candles:'one',yields:2,crane:.006,sink:.01,nod:.02},
+ rook_bare:{...sets.rook,dock:'patrol',cut:'great',accent:0x303d50,helmet:false,armed:true,tool:'truncheon',yields:1,face:'rook',wig:'rook_bare',grip:1,crane:.004,sink:.004,nod:.02},
+ hester_bed:{...sets.hester_awake,seated:true},
+ price_lamp:{...sets.price,as:'price',lamp:true,grip:1}
+});
 
-const flesh=(p,k)=>{const q=shade(p.skin,k,.62,0,4);return {...q,g:q.g*.9,b:q.b*.78}};
+export const flesh=(p,k)=>{const q=shade(p.skin,k,.62,0,4);return {...q,g:q.g*.9,b:q.b*.78}};
 const curve=rows=>{
  // Smooth through every row, so no tailoring line turns into a ridge.
  const n=rows.length,slope=(k,i)=>i<1||i>n-2?0:(rows[i+1][k]-rows[i-1][k])/(rows[i+1][0]-rows[i-1][0]);
@@ -42,7 +53,7 @@ const man=curve([[.9,.176,.122,.128],[.97,.176,.124,.128],[1.05,.158,.117,.108],
 const lady=curve([[.9,.19,.13,.14],[.97,.182,.126,.132],[1.055,.131,.1,.094],[1.13,.139,.108,.097],[1.22,.16,.136,.11],[1.3,.174,.15,.12],[1.38,.185,.137,.124],[1.44,.18,.109,.114],[1.478,.147,.082,.096],[1.506,.092,.064,.078],[1.53,.061,.054,.062],[1.555,.05,.049,.052]]);
 
 // The torso as a surface: every lapel, strap, button and badge is laid on it.
-function form(p){
+export function form(p){
  const f=p.lady?lady:man,loose=p.cut==='great'?.012:p.cut==='loose'?.02:p.cut==='tunic'?.005:0;
  const at=(a,y,o=0)=>{
   const s=sin(a),k=cos(a),l=loose*(1-ramp(1.4,1.5,y));
@@ -54,7 +65,7 @@ function form(p){
 }
 const wrap=a=>a>PI?a-tau:a;
 // A strip of cloth or leather laid over the body. Path: angle, height, half width.
-function strap(c,g,path,color,o=.006,thick=.004,n=18){
+export function strap(c,g,path,color,o=.006,thick=.004,n=18){
  const f=t=>{const u=t*(path.length-1),i=min(path.length-2,Math.floor(u)),r=u-i,w=r*r*(3-2*r)*.35+r*.65;return path[i].map((v,k)=>mix(v,path[i+1][k],w))};
  const rings=Array.from({length:n+1},(_,j)=>{
   const t=j/n,[a,y,w]=f(t),A=vec(...g.at(...f(min(1,t+.03)).slice(0,2))).sub(vec(...g.at(...f(max(0,t-.03)).slice(0,2)))).normalize();
@@ -63,7 +74,7 @@ function strap(c,g,path,color,o=.006,thick=.004,n=18){
  });
  c.grid(n,5,(j,i)=>rings[j][i],color,false,false);
 }
-function button(c,g,a,y,r=.009,t=brass,o=.006){const q=g.at(a,y,o);c.ball(...q,r,r,r*.6,t,7,4)}
+export function button(c,g,a,y,r=.009,t=brass,o=.006){const q=g.at(a,y,o);c.ball(...q,r,r,r*.6,t,7,4)}
 
 // Neck: tendons, collar pit, and a dark shade under the jaw.
 function throat(c,p,b){
@@ -94,7 +105,7 @@ function torso(c,p,b,g){
  // Shirt and waistcoat are laid into the opening.
  if(open){
   const panel=(low,top,k,o,t)=>c.grid(9,10,(j,i,u)=>{const y=mix(low,1.5085,j/9),q=g.at((2*u-1)*k(y),y,o+.0012*sin(y*90+u*5));q.push(1-.22*(2*u-1)**4);return q},t,false,false);
-  const shirt=p.linen?cloth(p.linen):silk;panel(open-.015,1.5,y=>edge(y)+.03,.0026,p.vest?vest:shirt);
+  const shirt=p.linen?cloth(p.linen):silk;panel(open-.015,1.5,y=>edge(y)+.03,p.dock&&!p.vest?.0075:.0026,p.vest?vest:shirt);
   if(p.vest){const e=y=>.02+.5*ramp(1.27,1.49,y)**.8;panel(1.275,1.5,e,.0062,shirt);for(const s of [-1,1])c.pipe(Array.from({length:8},(_,i)=>{const y=mix(1.275,p.id==='ivy'?1.46:1.49,i/7);return g.at(s*e(y),y,.006)}),.0032,shade(vest,.8),5,false)}
  }
  c.weld=false;
@@ -112,12 +123,13 @@ function torso(c,p,b,g){
   if(front)for(let j=0;j<4;j++)button(c,g,.02,1.06+j*.052,.0065,brass,.004);
  }
  // Shirt collar with two points.
- if(['vest','jacket'].includes(p.cut)&&p.id!=='marlowe')for(const s of [-1,1])c.grid(3,12,(j,i,u)=>{
+ if(['vest','jacket'].includes(p.cut)&&p.id!=='marlowe'&&p.dock!=='miriam')for(const s of [-1,1])c.grid(3,12,(j,i,u)=>{
   const a=s*(.045+u*(PI-.045)),r=[.0,.004,.009,.0185][j],k=ramp(.75,0,abs(a)),h=[1.51,1.546,1.548,mix(1.52,1.487,k)][j],w=neck;
   return [(.058*w+r)*sin(a)+(j===3?s*.013*k:0),h-.012*max(0,cos(a)),(.057*w+r)*cos(a)-.004+(j===3?.004*k:0),[.6,.85,1.05,.95][j]]},silk,false,s>0);
 }
 
 function neckwear(c,p,b,g){
+ if(p.dock&&p.dock!=='fenwick')return;
  c.bind(b.chest);
  const tie=cloth(p.scarf);
  if(p.id==='halloway'){
@@ -141,7 +153,7 @@ function neckwear(c,p,b,g){
  }
 }
 // A free-hanging flat piece of cloth.
-function strip(c,path,w,color,profile=()=>1){
+export function strip(c,path,w,color,profile=()=>1){
  const n=6,rings=[];
  for(let j=0;j<=n;j++){const u=j/n*(path.length-1),i=min(path.length-2,Math.floor(u)),q=path[i].clone().lerp(path[i+1],u-i),A=path[i+1].clone().sub(path[i]).normalize(),X=vec().crossVectors(A,vec(0,.1,1)).normalize(),k=w*profile(j/n);
   rings.push([[-1,-.25],[-.4,.22],[.35,.05],[1,-.25]].map(([x,h])=>[...q.clone().addScaledVector(X,x*k).add(vec(0,0,h*k)).toArray(),abs(x)===1?.72:1.05]))}
@@ -166,8 +178,8 @@ function skirt(c,p,b,g){
   c.grid(m,n,(j,i,u)=>at(j,u),p.outer,false,s>0);
   c.grid(m,8,(j,i,u)=>{const q=at(j,u,-.007);q[3]*=.8;return q},lining,false,s<0);
   // Turned hem and front edge, so the cloth has thickness.
-  c.pipe(Array.from({length:n+1},(_,i)=>{const q=at(m,i/n);return q}).map(q=>[q[0],q[1],q[2],.0042,1,...q.slice(4)]),.0042,shade(p.outer,.8),p.hero?3:4,false);
-  c.pipe(Array.from({length:m+1},(_,j)=>{const q=at(j,0);return [q[0],q[1],q[2],.0042,1,...q.slice(4)]}),.0042,shade(p.outer,.85),p.hero?3:4,false);
+  c.pipe(Array.from({length:n+1},(_,i)=>{const q=at(m,i/n);return q}).map(q=>[q[0],q[1],q[2],.0042,1,...q.slice(4)]),.0042,shade(p.outer,.8),p.hero||p.dock?3:4,false);
+  c.pipe(Array.from({length:m+1},(_,j)=>{const q=at(j,0);return [q[0],q[1],q[2],.0042,1,...q.slice(4)]}),.0042,shade(p.outer,.85),p.hero||p.dock?3:4,false);
  }
 }
 function gown(c,p,b){
@@ -198,7 +210,7 @@ function trousers(c,p,b){
  }
 }
 
-function sleeve(c,p,b,l){
+export function sleeve(c,p,b,l){
  const s=l.s,x=s*.232,t=p.sleeve?cloth(p.sleeve):p.outer,roll=p.id==='holt';
  const w=p.cut==='great'?1.1:p.cut==='loose'?1.17:p.sleeve?(p.belly?1.12:1.08):p.lady?.8:p.belly?1.08:.98;
  const rows=[[1.49,.001,.001],[1.485,.032,.032],[1.471,.05,.05],[1.446,.06,.064],[1.41,.065,.0735],[1.365,.068,.0775],[1.31,.0655,.0725],[1.25,.064,.069],[1.2,.0615,.066],[1.165,.0605,.064],[1.13,.06,.063],[1.095,.059,.062],[1.05,.0575,.061],[1,.0555,.058],[.95,.053,.055],[.915,.0525,.054],[.89,.0535,.055],[.884,.045,.046],[.899,.001,.001]];
@@ -231,7 +243,7 @@ function sleeve(c,p,b,l){
  hand(c,p,l,s,x);
 }
 // Hands with four fingers and a thumb, either relaxed or closed round a grip.
-function hand(c,p,l,s,x){
+export function hand(c,p,l,s,x){
  c.bind(l.hand);
  const glove=p.hero?leather(0x3b2417):p.uniform&&!p.lady?leather(0x1d1b20):flesh(p,.88),z=.015,k=p.lady?.86:p.kid?.96:p.belly?1.1:1;
  const hold=p.armed&&(s<0||p.hero)||s>0&&['marlowe','pimm','pip','greta'].includes(p.id)||p.grip===s||p.grip===2;
@@ -251,14 +263,14 @@ function hand(c,p,l,s,x){
  if(p.hero)c.body([[.868,.027,.029,z-.008,x],[.872,.031,.033,z-.008,x],[.888,.032,.033,z-.01,x]],nut,10);
 }
 
-function belt(c,p,b,g){
+export function belt(c,p,b,g){
  c.bind(b.waist);
  const y=p.belly?1.03:1.048;
  c.grid(3,26,(j,i,u)=>{const q=g.at(u*tau,y+[-.019,-.018,.018,.019][j],[.006,.013,.013,.006][j]);q.push([.6,1,1,.7][j]);return q},nut);
  const z=g.at(0,y,.016)[2];
  c.pipe([[-.024,-.022],[.024,-.022],[.024,.022],[-.024,.022],[-.024,-.022]].map(([u,v])=>[u,y+v,z]),.0036,brass,6,false);c.pipe([[-.022,y,z+.002],[.014,y,z+.004]],.0026,gilt,5);
 }
-function epaulettes(c,p,b,plain){
+export function epaulettes(c,p,b,plain){
  c.bind(b.chest);
  for(const s of [-1,1]){
   const at=(u,v)=>{const x=mix(.088,.206,u),y=mix(1.522,1.483,u**1.5)+.004-.01*abs(v);return [s*x,y,v*.027+.004]};
@@ -361,9 +373,9 @@ export function outfit(c,p,b){
  // Those of case 2 rest their arms in their own way, see parish().
  const own='crane' in p;
  for(const l of b.sides){(p.cut==='night'?barefoot:boots)(c,p,l,l.s,l.s*.096);if(!own)sleeve(c,p,b,l)}
- if(p.cut==='night'||p.cut==='cassock');else if(p.lady)gown(c,p,b);else{trousers(c,p,b);skirt(c,p,b,g)}
+ if(['night','cassock','habit'].includes(p.cut));else if(p.lady)gown(c,p,b);else{trousers(c,p,b);skirt(c,p,b,g)}
  neckwear(c,p,b,g);
- if(p.cut==='great'){great(c,p,b,g);satchel(c,b)}
+ if(p.cut==='great'&&!p.dock){great(c,p,b,g);satchel(c,b)}
  if(p.cut==='tunic'){tunic(c,p,b,g);epaulettes(c,p,b,p.edge);belt(c,p,b,g)}
  if(p.id==='price'){
   c.bind(b.chest);
@@ -383,7 +395,7 @@ export function outfit(c,p,b){
  if(p.id==='greta')shawl(c,p,b,g);
  if(p.id==='pip'||p.id==='pimm'){c.bind(b.chest);strap(c,g,[[1.3,1.48,.014],[.5,1.38,.015],[-.4,1.18,.015],[-1.3,1.03,.015]],nut,.02,.003,16);c.block(-.19,.94,.06,.07,.15,.17,nut);c.block(-.224,.965,.06,.012,.1,.176,ochre)}
  if(!p.armed)accessories(c,p,b);
- if(own)parish(c,p,b,g);
+ if(own)(p.dock?harbour:parish)(c,p,b,g);
 }
 function blanket(c,p,b,g){
  // The blanket the constables threw over his shoulders.
@@ -413,7 +425,7 @@ function accessories(c,p,b){
 // An arm that holds something is cut straight like all others, bent once to
 // where it rests, and then belongs to the chest. `live` is the share of the
 // rig's hand that still moves it, so a gesture in `talks` stirs it a little.
-function settle(c,p,l,from,{to,fingers,roll=0,pole=[1,-.73,-.5]},live=.25,guide=l.hand){
+export function settle(c,p,l,from,{to,fingers,roll=0,pole=[1,-.73,-.5]},live=.25,guide=l.hand){
  const s=l.s,S=vec(s*(p.lady?.184:.212),1.441,0),A=.298,B=.304,d=vec(...to).sub(S),D=min(d.length(),A+B-.002),low=vec(0,-1,0);d.normalize();
  const u=vec(s*pole[0],pole[1],pole[2]);u.addScaledVector(d,-u.dot(d)).normalize();
  const t=(A*A+D*D-B*B)/(2*D),h=d.clone().multiplyScalar(t).addScaledVector(u,sqrt(max(0,A*A-t*t))).normalize(),k=d.clone().multiplyScalar(D).addScaledVector(h,-A).normalize();
@@ -432,18 +444,18 @@ function settle(c,p,l,from,{to,fingers,roll=0,pole=[1,-.73,-.5]},live=.25,guide=
  return H;
 }
 // Skin between cuff and fist, for wrists that bend.
-function wrist(c,p,l){const x=l.s*.232;c.bind(l.elbow);c.body([[.835,.017,.02,.015,x],[.86,.0215,.0245,.01,x],[.885,.025,.0265,.004,x],[.91,.027,.028,0,x]],flesh(p,.86),9,null,false)}
+export function wrist(c,p,l){const x=l.s*.232;c.bind(l.elbow);c.body([[.835,.017,.02,.015,x],[.86,.0215,.0245,.01,x],[.885,.025,.0265,.004,x],[.91,.027,.028,0,x]],flesh(p,.86),9,null,false)}
 // Moves everything sewn since `from` to its place: turned about the origin, then shifted.
-function place(c,from,[x,y,z],[rx,ry,rz]=[0,0,0]){
+export function place(c,from,[x,y,z],[rx,ry,rz]=[0,0,0]){
  const q=new Quaternion().setFromAxisAngle(vec(0,1,0),ry).multiply(new Quaternion().setFromAxisAngle(vec(1,0,0),rx)).multiply(new Quaternion().setFromAxisAngle(vec(0,0,1),rz)),v=vec();
  for(let i=from;i<c.pos.length/3;i++)v.fromArray(c.pos,i*3).applyQuaternion(q).add(vec(x,y,z)).toArray(c.pos,i*3);
 }
-const count=c=>c.pos.length/3;
+export const count=c=>c.pos.length/3;
 // Mud, damp and wear: how(x,y,z) gives [strength 0..1, colour].
-function soil(c,from,how){
+export function soil(c,from,how){
  for(let i=from;i<count(c);i++){const [k,t]=how(c.pos[i*3],c.pos[i*3+1],c.pos[i*3+2]);if(k>0){const a=[t.r,t.g,t.b];for(let n=0;n<3;n++)c.colors[i*3+n]=mix(c.colors[i*3+n],a[n],clamp(k))}}
 }
-const grain=(x,y,z)=>.5+.25*sin(x*61+sin(y*47)*2.1+z*23)+.25*sin(y*83+sin(z*59+x*31)*1.7);
+export const grain=(x,y,z)=>.5+.25*sin(x*61+sin(y*47)*2.1+z*23)+.25*sin(y*83+sin(z*59+x*31)*1.7);
 // Woven stripes need hard edges, so every cell of the cloth has its own colour.
 function checked(c,m,n,at,tone,flip=false){
  const P=Array.from({length:m+1},(_,j)=>Array.from({length:n+1},(_,i)=>at(j,i/n)));
@@ -455,7 +467,7 @@ const plaid=(j,i)=>{const a=[0,1,1,0,2,0,1,3,1,0,2,0][i%12],b=[0,1,0,2,0,1,3,1,0
 // How cloth lies over neck, shoulder and upper arm, row by row down to the hip:
 // height and reach at the side, height, depth in front and depth behind in the middle.
 const lie=[[1.52,.071,1.494,.066,.068],[1.516,.124,1.474,.083,.09],[1.508,.183,1.447,.104,.111],[1.484,.23,1.41,.133,.13],[1.436,.256,1.36,.158,.142],[1.362,.272,1.3,.171,.15],[1.27,.284,1.23,.17,.156],[1.15,.296,1.14,.164,.162],[1.0,.308,1.0,.168,.172],[.8,.322,.8,.19,.196],[.6,.334,.6,.208,.216],[.4,.344,.4,.222,.232]];
-function over(p,t,a,o=0){
+export function over(p,t,a,o=0){
  const i=min(lie.length-2,Math.floor(max(0,t))),r=t-i,A=lie[i],B=lie[i+1],q=A.map((v,k)=>mix(v,B[k],r)),s=sin(a),k=cos(a),wide=p.lady?0:.034*ramp(.8,3,t);
  return [s*(q[1]+wide+o),mix(q[2]+(k<0?.02*(1-ramp(1,4,t)):0),q[0],s*s),k*((k>0?q[3]:q[4])+o)];
 }
@@ -475,10 +487,13 @@ function travelcoat(c,p,b,g){
  c.grid(7,36,(j,i,u)=>cape(j,u),j=>j>6?p.edge:p.outer,false,true);
  c.grid(4,26,(j,i,u)=>{const q=cape(j*7/4,u,-.013);q[3]*=.6;return q},lining,false,false);
  for(const e of [0,-.017])c.pipe(Array.from({length:e?25:37},(_,i)=>{const q=cape(7,i/(e?24:36),.001);return [q[0],q[1]-e*.9,q[2],e?.0016:.0042,1,q[4],q[5]]}),.003,shade(p.edge,e?.62:.95),e?3:4,false);
- // Skirts of the coat, buttoned at the waist and open below.
+ longskirts(c,p,b,g);
+}
+// Coat skirts to the calf, buttoned at the waist and open below.
+export function longskirts(c,p,b,g,open=.3){
  c.bind(b.waist);
  for(const s of [-1,1]){
-  const at=(j,u,d=0)=>{const w=j/7,y=mix(1.085,.4,w),a=.05+.3*w+u*(PI-.05-.3*w+.02*(1-w)),f=w**.8,pleat=(sin(a*8+s*.9)+.6*sin(a*13+s))*w,k=1+.034*pleat;
+  const at=(j,u,d=0)=>{const w=j/7,y=mix(1.085,.4,w),a=.05+open*w+u*(PI-.05-open*w+.02*(1-w)),f=w**.8,pleat=(sin(a*8+s*.9)+.6*sin(a*13+s))*w,k=1+.034*pleat;
    return [s*mix(.142,.31,f**.9)*k*sin(a)+s*d*sin(a),y+.01*pleat*w*w,mix(cos(a)>0?.118:.112,.262,f**.95)*k*cos(a)-.008+d*cos(a),1+.13*pleat-.12*(1-w),b.tails[0].index,.85*w]};
   c.grid(7,17,(j,i,u)=>at(j,u),p.outer,false,s>0);
   c.grid(7,7,(j,i,u)=>{const q=at(j,u*.55,-.007);q[3]*=.75;return q},lining,false,s<0);
@@ -680,8 +695,8 @@ function neckcloth(c,p,b,g){
 const grounds={
  ivy:[0x2c241f,.34,.7],anselm:[0x6a635d,.36,.6],moll:[0x5a4730,.7,.95],agnes:[0x4a3d31,.36,.75],hester:[0x6d6256,.32,.75]
 };
-function trail(c,p){
- const [tint,top,k]=grounds[p.face||p.id],t=cloth(tint);
+export function trail(c,p){
+ const [tint,top,k]=grounds[p.dock||p.face||p.id]||[0x2d2a28,.36,.7],t=cloth(tint);
  soil(c,0,(x,y,z)=>[k*(1-ramp(0,top*(.55+.75*grain(x,y*.35,z)),y))*(.2+.9*ramp(.25,.8,grain(x*1.7,y*1.3,z*1.7))),t]);
 }
 
@@ -792,9 +807,10 @@ function satchel(c,b){
  c.pipe([[x-.154,.967,z-.022],[x-.155,.977,z-.022]],.024,cordDark,9);
 }
 
-// Missing-lantern motif carried on the detective's own traveling lamp.
 export function props(c,p,b){
- if(!p.armed)return;
+ if(p.lamp)carriagelamp(c,b);
+ if(p.tool)tools[p.tool](c,p,b);
+ if(!p.armed||p.tool)return;
  const x=-.232,z=.015;
  c.bind(b.cane);
  const wood=leather(p.hero?0x4d2b1d:0x42281b);
@@ -815,7 +831,11 @@ export function props(c,p,b){
    c.ball(x,.904,z,.028,.031,.03,brass,8,4);
    return;
  }
- c.bind(b.lamp);
+ carriagelamp(c,b);
+}
+// Missing-lantern motif carried on the detective's own traveling lamp.
+function carriagelamp(c,b){
+ const z=.015;c.bind(b.lamp);
  const X=.232;
  const cage=leather(0x3b2920);
  const arc=Array.from({length:10},(_,i)=>[X+.075*cos(PI*i/9),.752+.096*sin(PI*i/9),z]);
