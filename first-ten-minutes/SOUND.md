@@ -27,7 +27,7 @@ Are the sung voices eerie or silly (Ash Warden, zealots, Rook's humming)? Do the
 
 ## Case 4
 
-- Places: `nordtor`, `theater`, `uhrturm`, `gaskanaele`, `sternwarte` in `places`. New there: `clock:[seconds between ticks, loudness, x, z, reach]` ticks from one spot, `record:[x,z,reach]` lets the diva sing from the gramophone, `slow` plays the piece slower, and names with `@` in `far` are made in code (`coo` pigeons, `ratchet` brass works).
+- Places and cues are in `src/sound4.js`: `nordtor`, `theater`, `uhrturm`, `gaskanaele`, `sternwarte`. New in a place: `floor` is what fighters walk on, `clock:[seconds between ticks, loudness, x, z, reach]` ticks from one spot, `record:[x,z,reach]` lets the diva sing from the gramophone, `slow` plays the piece slower, and names with `@` in `far` are made in code (`coo` pigeons, `ratchet` brass works).
 - `audio.still('bed_hiss')` stops a lasting sound for good, `audio.still('bed_hiss',false)` gives it back. Use it when the gas is shut off. `audio.still('bed_record')` also ends the diva's song.
 - Cues for `audio.play`: `trapdoor`, `valve`, `phial_open`, `phials_smashed`, `three` (the three notes of 3:33), `stroke` (one bell stroke in the tower).
 - Voices in `foes(audio)`: `felix()` with `aria choir high whisper open`; `gasghost()` with `breath flicker burst`; `clockguard()` with `tick quarter hour stuck`; `masked()` with `thrust feint finale`. All have `hurt(heavy) stagger phase beaten hush`. Attacks take the seconds until the blow, one number or a list.
