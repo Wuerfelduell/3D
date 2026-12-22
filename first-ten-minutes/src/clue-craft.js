@@ -77,6 +77,9 @@ function sheet(){
   });
  });
 }
+// On a triangle seen exactly edge-on the relief has no direction. One such pixel is
+// not a number, and the glow would spread it over a quarter of the picture.
+export const steady='#include <normal_fragment_maps>\n if(!(dot(normal,normal)>.5&&dot(normal,normal)<2.))normal=normalize(vNormal)*faceDirection;';
 let made;
 export function clueMaterial(){
  if(made)return made;
@@ -87,7 +90,8 @@ export function clueMaterial(){
   s.vertexShader='attribute float finish;varying float vGloss;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGloss=finish;');
   s.fragmentShader='varying float vGloss;\n'+s.fragmentShader
    .replace('#include <roughnessmap_fragment>','float clueMetal=step(1.5,vGloss);float roughnessFactor=1.-.86*clamp(vGloss-2.*clueMetal,0.,1.);')
-   .replace('#include <metalnessmap_fragment>','float metalnessFactor=clueMetal*.62;');
+   .replace('#include <metalnessmap_fragment>','float metalnessFactor=clueMetal*.62;')
+   .replace('#include <normal_fragment_maps>',steady);
  };
  made.customProgramCacheKey=()=>'clue';
  return made;

@@ -723,7 +723,6 @@ function rig(c,p,b,mesh,id,name=id){
 }
 let borrowed;
 export function createActor(id='player',whole=false){
- if(!Object.hasOwn(sets,id)&&/^(crabb|lehrling)$/.test(id))id='tobias';// stand-in
  const row=Object.hasOwn(sets,id)?sets[id]:(borrowed??=people5(sets))[id];
  if(!row)throw new Error('Unsupported actor: '+id);
  const p={...row,id:row.as||id,hero:id==='player'},like=row===sets[id]?id:p.id;
@@ -731,6 +730,6 @@ export function createActor(id='player',whole=false){
  outfit(c,p,b);
  visage(c,p,b);
  props(c,p,b);finishing(c,p,b);
- const mesh=c.finish(p.ghost,p.duet===true||!!p.bell);if(!whole)trim(id,mesh.geometry);
- return rig(c,p,b,mesh,id);
+ const mesh=c.finish(p.ghost,p.duet===true||!!p.bell);if(!whole)trim(like,mesh.geometry);
+ return rig(c,p,b,mesh,like,id);
 }

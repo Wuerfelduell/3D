@@ -82,17 +82,17 @@ export const foes4={
  // The ghost of the leaking main. Mott's valve keeps it from filling up again.
  // Gas burns: a flash of the lantern while it gathers blows it apart, and
  // whoever stands too close with it.
- gasgeist:{hp:960,radius:.55,poise:150,speed:1.9,near:2.7,rest:[.5,1.15],howls:true,reform:.72,fuel:105,moves:{
-  breath:{damage:18,hits:[[.9,1.04],[1.3,1.44]],end:2.2,reach:3.1,arc:.62,lunge:1,range:[0,4.6],weight:3,fuel:true},
-  flicker:{damage:11,hits:[[.6,.7],[.9,1],[1.2,1.3],[1.5,1.6]],end:2.4,reach:2.5,arc:.95,lunge:.9,range:[0,3.2],weight:2.5},
-  burst:{damage:32,hits:[[2,2.16]],end:3.05,reach:3.45,arc:4,lunge:0,range:[0,4.6],weight:2,heavy:true,fuel:true}
+ gasgeist:{hp:830,radius:.55,poise:160,speed:1.9,near:2.7,rest:[.55,1.34],howls:true,reform:.72,fuel:105,moves:{
+  breath:{damage:20,hits:[[.9,1.04],[1.3,1.44]],end:2.2,reach:3.1,arc:.62,lunge:1,range:[0,4.6],weight:3,fuel:true},
+  flicker:{damage:8,hits:[[.62,.72],[1.02,1.12],[1.42,1.52],[1.82,1.92]],end:2.78,reach:2.25,arc:.95,lunge:.28,range:[0,3.2],weight:2.5},
+  burst:{damage:42,hits:[[2,2.16]],end:3.05,reach:3.45,arc:4,lunge:0,range:[0,4.6],weight:2,heavy:true,fuel:true}
  }},
  // The clockwork guard. It turns slowly and jams after every attack. Hettie
  // knows where the winding key sits: in its back.
- clockguard:{hp:1180,radius:.55,poise:190,speed:1.7,near:2.6,rest:[.6,1.2],howls:true,turn:1.9,jam:[1.75,.85],key:true,moves:{
-  tick:{damage:21,hits:[[1,1.15]],end:1.55,reach:2.75,arc:.95,lunge:2,range:[0,4.8],weight:3,opens:true},
-  quarter:{damage:13,hits:[[.6,.7],[.9,1],[1.2,1.3],[1.5,1.6]],end:2,reach:2.65,arc:1,lunge:1,range:[0,3.7],weight:2.6,opens:true},
-  hour:{damage:32,hits:[[2.1,2.26]],end:2.7,reach:3.35,arc:4,lunge:0,range:[0,4.4],weight:2,heavy:true,opens:true}
+ clockguard:{hp:1220,radius:.55,poise:220,speed:1.7,near:2.6,rest:[.74,1.27],howls:true,turn:1.9,jam:[1.64,1.22],key:true,moves:{
+  tick:{damage:22,hits:[[1,1.15]],end:1.55,reach:2.75,arc:.95,lunge:2,range:[0,4.8],weight:3,opens:true},
+  quarter:{damage:10,hits:[[.62,.72],[1.02,1.12],[1.42,1.52],[1.82,1.92]],end:2.38,reach:2.35,arc:1,lunge:.55,range:[0,3.7],weight:2.6,opens:true},
+  hour:{damage:44,hits:[[2.1,2.26]],end:2.7,reach:3.35,arc:4,lunge:0,range:[0,4.4],weight:2,heavy:true,opens:true}
  }},
  // The masked player fences like an actor: far lunges, big gestures.
  masked:{people:true,hp:900,radius:.4,poise:135,speed:2.6,near:2.8,rest:[.6,1.25],howls:true,dazzle:.7,moves:{
@@ -102,10 +102,10 @@ export const foes4={
  }},
  // Felix keeps his distance and sings. At every stroke of the clock the voices
  // tangle, if the hero knows how the phials work.
- felix:{people:true,trail:[.2,.85,.75],hp:1120,radius:.4,poise:140,speed:1.8,near:3.3,rest:[.5,1.1],howls:true,dazzle:.8,stroke:9,jam:[1.9,0],moves:{
-  aria:{damage:16,hits:[[.9,1.02],[1.5,1.62]],end:2.35,reach:4.5,arc:.5,lunge:0,range:[0,6],weight:3,pose:'aria'},
-  choir:{damage:11,hits:[[.6,.7],[.85,.95],[1.1,1.2],[1.35,1.46]],end:2.3,reach:3,arc:4,lunge:0,range:[0,3.3],weight:3,pose:'choir'},
-  high:{damage:32,hits:[[2.1,2.28]],end:3.15,reach:8,arc:.3,lunge:0,range:[2.2,10],weight:2,pose:'high',heavy:true},
-  whisper:{damage:18,hits:[[.7,.84]],end:1.55,reach:2.4,arc:.9,lunge:2.4,range:[0,4],weight:2.2,pose:'whisper'}
+ felix:{people:true,trail:[.2,.85,.75],hp:1170,radius:.4,poise:195,speed:1.8,near:3.3,rest:[.5,1.1],howls:true,dazzle:.8,stroke:9,jam:[2.15,0],moves:{
+  aria:{damage:20,hits:[[.9,1.02],[1.5,1.62]],end:2.35,reach:4.5,arc:.5,lunge:0,range:[0,6],weight:3,pose:'aria'},
+  choir:{damage:14,hits:[[.6,.7],[.85,.95],[1.1,1.2],[1.35,1.46]],end:2.3,reach:3,arc:4,lunge:0,range:[0,3.3],weight:3,pose:'choir'},
+  high:{damage:40,hits:[[2.1,2.28]],end:3.15,reach:8,arc:.3,lunge:0,range:[2.2,10],weight:2,pose:'high',heavy:true},
+  whisper:{damage:22,hits:[[.7,.84]],end:1.55,reach:2.4,arc:.9,lunge:2.4,range:[0,4],weight:2.2,pose:'whisper'}
  }}
 };

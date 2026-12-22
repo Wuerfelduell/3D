@@ -46,7 +46,8 @@ export function buildTheater(material){
  // --- The painted night behind the scene ---
  {const g=paint,z=Z0+.42,A=10.2,B=25.8,H=6.9,moon=[20.6,5.1];
   g.sheet(40,18,(u,v)=>[A+(B-A)*u,.1+H*v,z],(u,v)=>{const x=A+(B-A)*u,y=.1+H*v,d=hypot(x-moon[0],y-moon[1]),n=.5+.5*sin(x*.9+2.2*sin(y*1.7)+y*2.1),m=.5+.5*sin(x*2.3-y*3.1+sin(x));return tint(0x2a4650,.3+.25*v+.4*n*m).lerp(tint(0x7fa09a,1),.6*Math.exp(-d*d*.5)).lerp(tint(0x4f8a84,.8),max(0,.5-v)*.7)},1.12);
-  g.at(moon[0],moon[1],z+.012,0,()=>{g.rotate(0,0,0,PI/2,0,0,()=>g.post(0,-.004,0,.52,.008,0xe4e6c8,1.35,24));for(const [x,y,q] of [[-.15,.1,.13],[.16,-.12,.09],[.05,.24,.07]])g.ball(x,y,.004,q,0xb9c4ac,1.2,8,q*.8,.002)});
+  // The moon itself stays out of the polished boards, its glow is enough there.
+  fly.at(moon[0],moon[1],z+.012,0,()=>{fly.rotate(0,0,0,PI/2,0,0,()=>fly.post(0,-.004,0,.52,.008,0xe4e6c8,1.35,24));for(const [x,y,q] of [[-.15,.1,.13],[.16,-.12,.09],[.05,.24,.07]])fly.ball(x,y,.004,q,0xb9c4ac,1.2,8,q*.8,.002)});
   const flat=(x0,x1,y0,y1,k,c,m=1.12)=>g.face([x0,y0,z+k],[x1,y0,z+k],[x1,y1,z+k],[x0,y1,z+k],c,m,{to:[0,0,1]});
   const row=(k,c,h0,h1,lit)=>{for(let x=A;x<B;){const w=.5+r()*.8,h=h0+r()*(h1-h0),b=min(B,x+w);flat(x,b,.1,h,k,c);if(r()<.6)g.face([x-.04,h,z+k],[b+.02,h,z+k],[(x+b)/2,h+.35+r()*.3,z+k],[(x+b)/2,h+.35,z+k],c,1.12,{to:[0,0,1]});if(r()<.5)flat(x+w*.2,x+w*.2+.12,h,h+.55,k,c);for(let i=0;i<4;i++)if(r()<lit){const u=x+.1+r()*(w-.25),v=.9+r()*(h-1.2);flat(u,u+.09,v,v+.15,k+.004,0xffb04c,1.7)}x+=w}};
   row(.02,0x27424c,2.4,3.5,.2);

@@ -87,7 +87,7 @@ function tower(world){
  return (state,vision,time,dt=0,reading=null)=>{
   const flag=f=>state.flags.includes(f),closed=flag('case_04_closed'),back=flag('voices_returned'),smashed=world.smashed??(closed&&!back&&flag('felix_arrested')),freed=clamp(world.freed??(closed&&back?1:0));
   // Taking a thing comes before its text: it stays until the text is closed.
-  hold.visible=reading==='vial'||!has(state,'tower_vial');stir.u.time.value=time;stir.u.force.value=.75+.25*Math.max(vision,reading==='vial'?1:0);
+  hold.visible=reading==='vial'||reading==='phiole'||!has(state,'tower_vial');stir.u.time.value=time;stir.u.force.value=.75+.25*Math.max(vision,reading==='vial'?1:0);
   full.visible=caps.visible=!smashed;broken.visible=glint.p.visible=!!smashed;glint.u.time.value=time;glint.u.force.value=1;
   const want=(flag('case_04_showdown')?1:.3)+.35*vision;force=force===null?want:force+(want-force)*Math.min(1,dt*1.5);
   spots.time.value=time;spots.freed.value=freed;spots.force.value=smashed||freed>=1?0:force;shelf.getObjectByName('voices').visible=!smashed&&freed<1;open(freed);

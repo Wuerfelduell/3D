@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {PI,TAU,Carve,canvas,color,rnd,clamp} from './carve.js';
-import {Mold} from './clue-craft.js';
+import {Mold,steady} from './clue-craft.js';
 // Surfaces for the clues of the second case. One painted sheet holds all the
 // lettering, paper, cloth, wood and metal, and one material wears it.
 const SHEET=1024;
@@ -249,6 +249,7 @@ export function reliefSkin(map){
   s.fragmentShader='varying float vGloss;\n'+s.fragmentShader
    .replace('#include <roughnessmap_fragment>','float relicMetal=step(1.5,vGloss)*step(vGloss,3.5);float roughnessFactor=1.-.86*clamp(vGloss-2.*relicMetal,0.,1.);')
    .replace('#include <metalnessmap_fragment>','float metalnessFactor=relicMetal*.62;')
+   .replace('#include <normal_fragment_maps>',steady)
    .replace('#include <aomap_fragment>','float relicSheen=smoothstep(0.,.1,vGloss);reflectedLight.directSpecular*=relicSheen;reflectedLight.indirectSpecular*=relicSheen;\n#include <aomap_fragment>')
    .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*max(0.,vGloss-4.);');
  };
