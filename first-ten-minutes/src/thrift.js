@@ -18,7 +18,18 @@ swap('shadowmap_pars_fragment',`uv -= f * texelSize;`,`uv -= f * texelSize;
 // Walls hide each other two or three deep. The near ones first write only
 // their depth, so everything behind them is never coloured in.
 const LAYER=1,REACH=30,depth=new T.MeshBasicMaterial({colorWrite:false,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
-const at=new T.Vector3();
+const at=new T.Vector3(),p=new T.Vector3(),q=new T.Vector3(),r=new T.Vector3();
+// Only large faces hide anything, and nothing that sways in the wind may.
+function large(g){
+ const P=g.attributes.position,S=g.attributes.swing,I=g.index.array,keep=[];
+ for(let i=0;i<I.length;i+=3){
+  const [a,b,c]=[I[i],I[i+1],I[i+2]];if(S&&(S.getX(a)||S.getX(b)||S.getX(c)))continue;
+  p.fromBufferAttribute(P,a);q.fromBufferAttribute(P,b).sub(p);r.fromBufferAttribute(P,c).sub(p);
+  if(q.cross(r).lengthSq()>.0016)keep.push(a,b,c);
+ }
+ const out=new T.BufferGeometry();out.setAttribute('position',P);out.setIndex(keep);
+ g.computeBoundingSphere();out.boundingSphere=g.boundingSphere;return out;
+}
 export function outline(root){
  const list=[];
  root.traverse(o=>{
@@ -27,8 +38,8 @@ export function outline(root){
   list.push(o);
  });
  return list.map(o=>{
-  const d=new T.Mesh(o.geometry,depth);d.layers.set(LAYER);d.renderOrder=-10;d.name='depth';o.add(d);
-  o.geometry.computeBoundingSphere();return d;
+  const d=new T.Mesh(large(o.geometry),depth);d.layers.set(LAYER);d.renderOrder=-10;d.name='depth';o.add(d);
+  return d;
  });
 }
 export function nearest(list,eye){

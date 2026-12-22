@@ -250,7 +250,7 @@ export function buildStreet(mat){
   bucket(g,38.95,5.75);broom(g,38.5,5.72,5.4);bucket(g,55.1,32.5);broom(g,55.5,32.5,32.75);
   shrub(g,32.05,5.72,11);shrub(g,34.75,5.72,23);shrub(g,28.95,32.5,31);shrub(g,32.1,32.5,37);
   coil(g,9.6,15.45);coil(g,27.9,15.5);coil(g,49.6,24.7);
-  handLantern(g,lamps,4.72,1.32,13.22,0);
+  handLantern(g,lamps,4.72,1.32,13.22,.9);
   g.rod([4.72,1.6,13.4],[4.72,1.66,13.16],.014,iron,.6,4);
   cat(g,13.6,1.5,6.66,.5);
   // Bed linen forgotten on the balcony rails overnight.

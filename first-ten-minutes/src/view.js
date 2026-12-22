@@ -102,7 +102,7 @@ export function createView(canvasNode){
   if(!w.root)throw Error('World missing root');
   worlds[w.id]=w;
   w.flares=(w.lamps||[]).map(([x,y,z,lum,col])=>{
-   const spread=w.room?2.06:4.6;
+   const spread=(w.room?2.06:4.6)*clamp(Math.sqrt((lum??4)/4),.35,1);
    const glowball=glow(flare,col===0x76dcff?col:new T.Color(col||0xffb565).lerp(pale,.35),spread,w.room?.56:.71);
    w.root.add(glowball);
    return {x,y,z,lum:lum??4,col:col??0xffb565,glowball,d:0};
