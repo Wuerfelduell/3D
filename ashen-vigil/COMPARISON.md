@@ -73,4 +73,4 @@ The second pair was taken a few minutes later under more load, so compare only w
 
 ### The Ermittler as hero
 
-2026-12-22, about 01:25, three runs each in turn at 1152x648 with the same frozen pose: the knight took 22.1 to 22.2 ms, the Ermittler 21.6 to 21.8 ms. Twelve simulated fights with fixed random numbers ended the same for both heroes.
+2026-12-22, about 01:10, three runs each in turn at 1152x648 with the same frozen pose: the knight took 22.1 to 22.2 ms, the Ermittler 21.6 to 21.8 ms. Twelve simulated fights with fixed random numbers ended the same for both heroes.
