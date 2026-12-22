@@ -2,7 +2,7 @@
 // everything can be done earlier or skipped, except where the original asks
 // for proof.
 import {db,tr,choose,has,sources,certain,refuted,meets} from './case.js';
-import {partOf,partOfLink,destinations,doors} from './case2.js';
+import {partOf,partOfLink,destinations,doors,lastCase} from './case2.js';
 import {fourthCase} from './case4.js';
 // The evening after a well solved fourth case, for starting here directly.
 export function fifthCase(){
@@ -39,7 +39,7 @@ export function fifthStep(s,lang='de'){
   if(w.door){const [a,b]=through[w.door.id]||[tr(lang,w.door.prompt),t('Dort geht es weiter.','That is the way on.')];return go(w.door.id,a,b)}
   return go('exit',ways[w.to]||tr(lang,db.maps[w.to].name),exits[s.map]||t('Geh zum Ausgang. Dort öffnest du die Stadtkarte.','Go to the way out. Open the city map there.'),w.to);
  };
- if(done('case_05_closed'))return done('epilogue5_seen')?go('finish','',''):at('revier','marlowe',t('Berichte Marlowe','Report to Marlowe'),t('Sie wartet im Büro hinten rechts.','Her desk is at the back on the right.'));
+ if(done('case_05_closed'))return done('epilogue5_seen')?(lastCase===5?go('finish','',''):at('revier','marlowe',t('Sprich mit Marlowe','Talk to Marlowe'),t('Sie hat eine neue Akte vor sich.','She has a new file in front of her.'))):at('revier','marlowe',t('Berichte Marlowe','Report to Marlowe'),t('Sie wartet im Büro hinten rechts.','Her desk is at the back on the right.'));
  // The night of the new moon.
  if(done('case_05_showdown')){
   if(!done('bronzeengel_defeated'))return at('resonanzkammer','angel',t('Stell den bronzenen Engel','Face the bronze angel'),t('Er steht mitten in der Kammer. Verbände helfen, und schwere Schläge brechen die Bronze auf.','It stands in the middle of the chamber. Bandages help, and heavy blows crack the bronze.'));
@@ -108,7 +108,7 @@ export const talks5={
 };
 // The closing screen of the case: [what comes next, what could have gone better, headline if nothing follows].
 export const results5=(s,t,again)=>({5:()=>[
- {c5_perfect:t('Sieben Frauen singen wieder in Ashgrove, und unter der Stadt ist es still. Fünf Fälle sind abgeschlossen, und Kettlegate schläft ruhiger.','Seven women are singing again in Ashgrove, and beneath the city all is quiet. Five cases are closed, and Kettlegate sleeps easier.'),
+ lastCase>5?t('Auf einer Fotoplatte steht ein Gast, den niemand eingeladen hat. Die Spur führt in die Villa Ashcombe.','On a photographic plate stands a guest nobody invited. The trail leads to the Ashcombe villa.'):{c5_perfect:t('Sieben Frauen singen wieder in Ashgrove, und unter der Stadt ist es still. Fünf Fälle sind abgeschlossen, und Kettlegate schläft ruhiger.','Seven women are singing again in Ashgrove, and beneath the city all is quiet. Five cases are closed, and Kettlegate sleeps easier.'),
   c5_good:t('Die Glocke ist zerbrochen, aber Miriam Vey ist fort.','The bell is broken, but Miriam Vey is gone.'),
   c5_early:t('Die Glocke hat geschlagen, und niemand war dort.','The bell rang, and nobody was there.'),
   c5_rust:t('Die Glocke hat geschlagen, während Price die Falschen verhaftete.','The bell rang while Price arrested the wrong men.')}[s.ending5]||'',

@@ -5,6 +5,8 @@ import path from 'node:path';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import four from './import4.mjs';
 import five from './import5.mjs';
+import six from './import6.mjs';
+import seven from './import7.mjs';
 const root=path.resolve(process.argv[2]||'../../nebelakten');
 process.chdir(fileURLToPath(new URL('..',import.meta.url)));
 const load=p=>fs.readFileSync(path.join(root,p),'utf8').replace(/^\uFEFF/,'');
@@ -24,7 +26,7 @@ const second=read('case_02');
 // So does case 3, with the side stories of its places: Barnaby and Nate Lowe.
 const third=read('case_03');
 // Every later case has a file of its own: import4.mjs and so on. See import5.mjs for what it may hold.
-const later=[four,five];
+const later=[four,five,six,seven].filter(x=>x.file);
 const files=[opening,second,third,...later.map(x=>x.story(read(x.file)))];
 const all=k=>Object.assign({},...files.map(f=>f[k]));
 const story={clues:all('clues'),facts:all('facts'),deductions:files.flatMap(f=>f.deductions),endings:all('endings')};

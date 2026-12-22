@@ -2,8 +2,12 @@ import * as T from 'three';
 import {Bout,arenas,foes,swings,clamp,wrap,heading,flat} from './fight-rules.js';
 import {rooms4} from './plans4.js';
 import {rooms5} from './plans5.js';
+import {rooms6} from './plans6.js';
+import {rooms7} from './plans7.js';
 import {styles as styles4} from './fight4.js';
 import {styles as styles5} from './fight5.js';
+import {styles as styles6} from './fight6.js';
+import {styles as styles7} from './fight7.js';
 import {lights} from './fight-fx.js';
 import {createHound,createMist} from './hound.js';
 import {bank} from './samples.js';
@@ -12,7 +16,7 @@ import {fightHud} from './fight-hud.js';
 import {Walk} from './nav.js';
 const mix=(a,b,t)=>a+(b-a)*t,ramp=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 // Where the camera may stand: inside the walls, never behind the barrier.
-const room={holt:{x0:-8.8,x1:8.8,z0:-7.6,z1:8.8},hound:{x0:58.4,x1:84.4,z0:6.6,z1:19},warden:{x0:4.8,x1:21.2,z0:3.6,z1:18.7},zealots:{x0:4.5,x1:25.5,z0:4,z1:19},rook:{x0:4.5,x1:25.5,z0:4,z1:19},...rooms4,...rooms5};
+const room={holt:{x0:-8.8,x1:8.8,z0:-7.6,z1:8.8},hound:{x0:58.4,x1:84.4,z0:6.6,z1:19},warden:{x0:4.8,x1:21.2,z0:3.6,z1:18.7},zealots:{x0:4.5,x1:25.5,z0:4,z1:19},rook:{x0:4.5,x1:25.5,z0:4,z1:19},...rooms4,...rooms5,...rooms6,...rooms7};
 // Tall things in the yard that the camera must not look through: the two
 // leather bags, the training dummies and the lamp posts.
 const props=new Walk([[-8.2,.2,-6.6,1,3.1],[6.35,-2.95,7.95,-2.15,3.1],...[-1,1].flatMap(s=>[[s*5.75-1.65,-6.45,s*5.75+1.65,-5.35,2.3],[s*3.76-.15,-7.3,s*3.76+.15,-6.95,4],[s*8.22-.15,2.3,s*8.22+.15,2.65,4]])],true);
@@ -38,7 +42,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
  const say=(k,extra)=>hud.say(k,extra);
  const on=(m,o)=>m.hits.map(([a])=>a/bout.paceOf(o));
  // Later opponents bring their look and voice along, see fight5.js.
- const style=(styles4[kind]||styles5[kind])?.({kind,bodies,bout,audio,view,world,voices,bank:bank_,fx,say,lore,throats,burst:n=>{shake=Math.max(shake,n)},halt:n=>{stop=n}});
+ const style=(styles4[kind]||styles5[kind]||styles6[kind]||styles7[kind])?.({kind,bodies,bout,audio,view,world,voices,bank:bank_,fx,say,lore,throats,burst:n=>{shake=Math.max(shake,n)},halt:n=>{stop=n}});
  function onEvent(id,v,extra_=[bout.f]){
   if(style?.event?.(id,v,extra_))return;
   const s=bank_,who=v?.foe?bodies[v.foe.i]:foe,throat=v?.foe?throats[v.foe.i]:null;
