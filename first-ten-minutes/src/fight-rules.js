@@ -2,6 +2,7 @@
 // enemy commits before it lands, and dodging, blocking and parrying are honest.
 // No rendering in here, so the tests can play whole fights.
 import {cryptRing,hallRing,choirStands} from './plans.js';
+import {arenas4,foes4} from './rules4.js';
 export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const turn=(from,to,max)=>from+clamp(wrap(to-from),-max,max);
@@ -19,7 +20,8 @@ export const arenas={
  hound:{arena:{x0:61.7,z0:7.4,x1:82.2,z1:15.1},start:[63.2,11.2,71,10.8]},
  warden:{arena:{...cryptRing},start:[13,16.6,13,11.4]},
  zealots:{arena:{...hallRing},start:[15,16.6,...choirStands.flat()]},
- rook:{arena:{...hallRing},start:[14.2,13.4,13.2,9]}
+ rook:{arena:{...hallRing},start:[14.2,13.4,13.2,9]},
+ ...arenas4
 };
 export const foes={
  // Sergeant Holt teaches. He holds back and never knocks anyone out.
@@ -56,7 +58,8 @@ export const foes={
   triple:{damage:13,hits:[[.7,.82],[1.05,1.17],[1.4,1.54]],end:1.75,reach:2.35,arc:1,lunge:.9,range:[0,3.6],weight:3,pose:'attack',opens:true},
   feint:{damage:27,hits:[[1.9,2.02]],end:2.8,reach:2.4,arc:.75,lunge:2.6,range:[0,5],weight:2,pose:'feint',lead:.36,heavy:true},
   double:{damage:15,hits:[[.8,.94],[1.5,1.64]],end:2.2,reach:2.35,arc:1,lunge:1.5,range:[0,3.8],weight:2,pose:'attack'}
- }}
+ }},
+ ...foes4
 };
 export class Bout{
  // arena: {x,z,r} for a ring or {x0,z0,x1,z1} for a stretch of quay.
@@ -108,8 +111,15 @@ export class Bout{
   this.time+=dt;const p=this.p,f=this.f;p.age+=dt;
   p.wx=input.x;p.wz=input.z;p.wish=Math.hypot(p.wx,p.wz)>.1;
   if(this.def.count)this.face(dt);
+  if(this.def.stroke)this.chime(dt);
   this.player(dt,input);for(const f of this.foes)this.foe(dt,f);this.apart();
   p.speed=Math.hypot(p.vx,p.vz);for(const f of this.foes)f.speed=Math.hypot(f.vx,f.vz);
+ }
+ // The tower clock. Whoever knows the phials holds its beat against the song.
+ chime(dt){
+  const f=this.f;this.beat=(this.beat??this.def.stroke-2)-dt;if(this.beat>0||f.state==='howl'&&f.intro)return;
+  this.beat=this.def.stroke;this.event('stroke');
+  if(this.lore&&this.p.state!=='dead'&&!['howl','stagger','open','down'].includes(f.state)){this.go(f,'open');this.event('open',{foe:f})}
  }
  // Which of two opponents you turn to: the near one, but never in the middle
  // of a blow, and not back and forth. Tab changes it by hand.
@@ -166,6 +176,13 @@ export class Bout{
     const sees=o=>flat(p,o)<7&&Math.abs(wrap(heading(p,o)-p.yaw))<.8&&!o.hidden,inView=sees(f);
     if(this.def.salt){
      if(inView&&!['howl','down'].includes(f.state)){this.event('salt');this.harm(this.def.salt);if(!this.over&&f.state!=='howl'){this.go(f,'blind');f.blind=1.6}}else this.event('spilt');
+    }else if(this.def.fuel){
+     // Only gathered gas burns, and it burns whoever stands in it.
+     const m=this.move;
+     if(inView&&m?.fuel&&f.hit<m.hits.length){
+      const near=flat(p,f)<2.35;this.event('ignite');this.harm(this.def.fuel);if(!this.over&&f.state!=='howl'){this.go(f,'blind');f.blind=1.5}
+      if(near&&!this.over){p.hp=Math.max(1,p.hp-14);this.event('singed')}
+     }else this.event('nogas');
     }else if(this.kind==='hound'&&inView&&!['howl','stagger','down'].includes(f.state)){this.go(f,'blind');f.blind=this.lore?1.7:.75;this.event('blind')}
     else if(this.def.dazzle){
      const caught=this.foes.filter(o=>sees(o)&&!['howl','stagger','open','down'].includes(o.state));
@@ -192,8 +209,8 @@ export class Bout{
   }
   // Out of breath after the third blow, or spent after a wild one.
   const spent=this.lore&&(f.state==='open'||!!this.def.count&&!!m&&f.hit>=m.hits.length);
-  const crit=f.state==='stagger'||spent,damage=Math.round(s.damage*(spent&&this.def.count?1.35:crit?1.6:1)*(this.def.reform&&this.lore?1.12:1)*(.94+this.random()*.12));
-  this.event('hit',{damage,heavy,crit,open,foe:f});
+  const back=!!this.def.key&&Math.abs(wrap(heading(f,this.p)-f.yaw))>1.75,crit=f.state==='stagger'||spent||back&&this.lore,damage=Math.round(s.damage*(spent&&this.def.count?1.35:spent&&back?1.75:crit?this.def.key?1.4:1.6:back?1.2:1)*(this.def.reform&&this.lore?1.12:1)*(.94+this.random()*.12));
+  this.event('hit',{damage,heavy,crit,open,back,foe:f});
   if(!this.harm(damage,f))return;
   if(this.lesson===0&&++this.count>=3)this.advance();else if(this.lesson===3&&heavy)this.advance();
   this.stagger(s.poise,f);
@@ -264,7 +281,7 @@ export class Bout{
   let tx=0,tz=0,snap=false;const along=(a,v)=>{tx+=Math.sin(a)*v;tz+=Math.cos(a)*v};
   if(f.state==='down'){/* done */}
   else if(['howl','stagger','blind','open'].includes(f.state)){
-   const end=f.state==='howl'?(f.intro?2.1:def.count?1.4:1.9):f.state==='stagger'?2.2:f.state==='open'?(this.lore?2.3:1.1):f.blind;
+   const end=f.state==='howl'?(f.intro?2.1:def.count?1.4:1.9):f.state==='stagger'?2.2:f.state==='open'?this.jam:f.blind;
    if(f.state==='blind'&&f.t<.3)along(f.yaw,-3);
    if(f.t>=end){f.intro=false;f.wait=.35;this.go(f,'stalk')}
   }else if(m){
@@ -280,7 +297,7 @@ export class Bout{
     const hidden=f.t>g&&f.t<b;if(f.hidden&&!hidden)this.event('return');if(!f.hidden&&hidden)this.event('vanish');f.hidden=hidden;
    }
    // It tracks while winding up, then commits, so a late dodge works.
-   if(f.t<a-.2&&f.hit<m.hits.length)f.yaw=turn(f.yaw,to,(f.hit?1.7:m.vanish?4:2.7)*dt);
+   if(f.t<a-.2&&f.hit<m.hits.length)f.yaw=turn(f.yaw,to,(f.hit?1.7:m.vanish?4:def.turn||2.7)*dt);
    const lead=m.lead||.3,near=def.radius+.95;
    if(f.t>a-lead&&f.t<a&&d>near&&f.hit<m.hits.length){along(f.yaw,Math.min(m.lunge,d-near+.2)/lead*this.paceOf(f));snap=true}
    if(f.state==='pounce'&&f.t>a-lead&&f.t<z)f.air=Math.sin((f.t-a+lead)/(z-a+lead)*Math.PI)*.85;
@@ -293,7 +310,7 @@ export class Bout{
     const [r0,r1]=def.rest;this.calm=.2+this.calmness();f.wait=(r0+this.random()*(r1-r0))*(f.phase===2?.65:1);if(this.random()<.5)f.side*=-1;f.moved=false;this.go(f,'stalk');
    }
   }else{
-   f.wait-=dt;f.yaw=turn(f.yaw,to,3.3*dt);
+   f.wait-=dt;f.yaw=turn(f.yaw,to,(def.turn||3.3)*dt);
    const passive=this.lesson===0||this.lesson===3||this.lesson===4||p.state==='dead';
    if(!passive&&!busy&&f.wait<=0&&Math.abs(angle)<.9){
     const k=this.choose(d,angle,f);
@@ -313,6 +330,8 @@ export class Bout{
   }
   this.settle(dt,f,tx,tz,snap);
  }
+ // How long somebody stands open after his own mistake.
+ get jam(){const [known,not]=this.def.jam||[2.3,1.1];return this.lore?known:not}
  calmness(){return this.def.count?this.random()*.5:0}
  settle(dt,f,tx,tz,snap=false){
   const def=this.def;
