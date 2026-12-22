@@ -60,7 +60,7 @@ const put=({root},x,z,yaw)=>{root.position.set(x,root.position.y,z);root.rotatio
 export function cast(stage,s,keep){
  const w=stage.view.worlds,done=k=>s.flags.includes(k),stands=(world,id)=>meets(s,point(world,id).visible_if),active=s.quests.case_05==='active',closed=done('case_05_closed');
  if(w.ashgrove?.ready){const on=done('briefed_05')&&!closed;block(w.ashgrove,'washing',on);block(w.ashgrove,'easel',on)}
- if(w.docks?.ready){stage.seat.visible=active;block(w.docks,'nan_crate',active)}
+ if(w.docks?.ready){stage.seat.visible=active;for(const id of ['nan_crate','brushes'])block(w.docks,id,active)}
  if(w.giesserei?.ready){
   const a=stage.warder,here=stands(w.giesserei,'guard'),beaten=done('chorwaechter_defeated')&&active;a.root.visible=here||beaten;block(w.giesserei,'guard',here);
   const [x,z]=plans5.giesserei.at.guard;beaten?put(a,...kneels):put(a,x,z,.6);
