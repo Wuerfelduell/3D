@@ -14,7 +14,7 @@ export const plans5={
  // The Veys' house: the parlour under dust sheets in the west, the room of the dead child in the east.
  haus_vey:{
   bounds:[3.3,3.3,24.1,14.8],step:()=>'wood',
-  at:{vey_out:[7.2,14.7],oda_vey:[4.9,8.7],diary:[8.3,6.4],choir_list:[4.7,4.1],lilian_echo:[20.6,6],toys:[15.5,4.1],eater:[18.6,10.1]},
+  at:{vey_out:[7.2,14.7],oda_vey:[4.9,8.7],diary:[8.3,6.4],choir_list:[4.7,4.1],lilian_echo:[19.56,4.92],toys:[15.5,4.1],eater:[18.6,10.1]},
   reach:{vey_out:2.1,diary:2,choir_list:2,lilian_echo:2.7,toys:2.1,eater:2.7},
   high:{vey_out:1.8,diary:1.15,choir_list:1.35,lilian_echo:1.35,toys:1.5,eater:1.5},
   face:{oda_vey:'right'}

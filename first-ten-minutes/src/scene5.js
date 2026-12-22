@@ -16,7 +16,7 @@ import {shot} from './evidence3.js';
 import {views as clues,buildTraces} from './evidence5.js';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 export const builders={giesserei:buildFoundry,haus_vey:buildHouse,resonanzkammer:buildVault};
-export const views={lilian_echo:shot([18.6,1.35,7.7],[20.5,.78,6.05],38),...clues};
+export const views={lilian_echo:shot([17.8,1.34,7.3],[19.66,.72,4.95],38),...clues};
 export const endings={
  c5_perfect:[[15.4,1.7,11],[14.32,1.7,4.79],50],c5_good:[[15.2,1.65,10.4],[14.52,1.3,4.31],50],
  c5_early:[[13.4,1.7,16.8],[16.3,2.3,4.89],50],c5_rust:[[9.3,1.6,13.2],[15.45,2.2,6.03],50]
@@ -41,7 +41,7 @@ export function setup(stage,id,world){
   stage.warder=add(stage,world,'chorwaechter',at('guard'),.6);stage.rivals.guard=[stage.warder];
  }else if(id==='haus_vey'){
   stage.eater=creature(stage,world,createEater,at('eater'),-PI/2);stage.rivals.eater=[stage.eater];
-  const [x,z]=at('lilian_echo');stage.lilian=add(stage,world,'lilian_echo',[x,z],-.9,false);stage.lilian.fade?.(0);stage.shimmer=0;
+  const [x,z]=at('lilian_echo');stage.lilian=add(stage,world,'lilian_echo',[x,z],-1.05,false);stage.lilian.fade?.(0);stage.shimmer=0;
  }else if(id==='resonanzkammer'){
   stage.angel=creature(stage,world,createAngel,at('angel'),0);stage.rivals.angel=[stage.angel];
   stage.vey=add(stage,world,'miriam_bell',at('miriam'),0);stage.rivals.miriam=[stage.vey];stage.vault=kind=>finish(stage,kind);
