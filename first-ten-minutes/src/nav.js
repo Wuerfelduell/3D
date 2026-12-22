@@ -31,8 +31,8 @@ export function solids(map,extra=[]){
   // Third case: the constables' lockers and the boot rack along the south wall.
   blocks.push([24.1,17.72,26.1,18.4,1.95],[29.75,17.8,31.15,18.4,.7]);
  }
- // Behind the gate and up the stairs is where the camera must not go.
- if(map==='ebba')blocks.push([28.9,39.5,35.1,40.4,5]);
+ // Behind the gate and up the stairs is where the camera must not go. The burnt frame of the bell stands in the chapel.
+ if(map==='ebba')blocks.push([28.9,39.5,35.1,40.4,5],[36.84,15.64,37.56,17.56,2.05]);
  // The warden keeps you at a distance, but he is no wall for the camera.
  if(map==='crypt'){blocks.push([11.5,18.95,14.5,20.5,5]);const [x,z]=plans.crypt.at.warden;blocks.push([x-2.4,z-2.4,x+2.4,z+2.4,.05,'warden'])}
  if(map==='warehouse')for(const [list,id] of [[choirStands,'choir'],[choirKneels,'kneeling']])for(const [x,z] of list)blocks.push([x-.35,z-.35,x+.35,z+.35,id==='choir'?1.7:1.1,id]);

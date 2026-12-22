@@ -31,7 +31,7 @@ const scenes={
 // 'claw+' and so on: only the blow itself, in steps of 0.04 s.
 for(const k in moves)scenes[k+'+']={...scenes[k],at:Array.from({length:8},(_,i)=>moves[k].hits[k==='double'?1:0][0]-.13+i*.04)};
 let figure,choir,fx;
-function reset(){figure?.root.removeFromParent();figure?.dispose();choir?.dispose();fx?.dispose();figure=createWarden();view.scene.add(figure.root);choir=createChoir(view.scene);fx=lights(view.scene,hero,figure);view.adopt(view.scene);figure.root.position.set(home[0],.006,home[1]);figure.root.rotation.y=0}
+function reset(){figure?.root.removeFromParent();figure?.dispose();choir?.dispose();fx?.dispose();figure=createWarden();view.scene.add(figure.root);choir=createChoir(view.scene);fx=lights(view.scene,hero,[figure]);view.adopt(view.scene);figure.root.position.set(home[0],.006,home[1]);figure.root.rotation.y=0}
 // The same place behind the hero as in fight.js.
 function film(dist){const p=hero.root.position,f=figure.root.position,yaw=atan2(f.x-p.x,f.z-p.z),d=hypot(f.x-p.x,f.z-p.z),s=sin(yaw),c=cos(yaw),near=min(4.6,max(3.55,3.35+d*.13)),k=ramp(0,1,(d-2)/6),side=1.62+(1.05-1.62)*k,w=min(.5,max(.34,.5-d*.012)),cam=view.camera;
  cam.position.set(p.x-s*near-c*side,2.42,min(19.1,p.z-c*near+s*side));cam.lookAt(p.x+(f.x-p.x)*w-c*.3,1.06,p.z+(f.z-p.z)*w+s*.3);cam.fov=52;cam.updateProjectionMatrix()}
@@ -45,7 +45,7 @@ function run(name,each){
   figure.update(dt,{time:t+2,look:to-f.rotation.y,speed:0,stride:0,...o});
   if(o.kind==='chorus'&&o.strike>.4&&o.beat!==beat){beat=o.beat;choir.wave(f.position,S.reach)}
   if(o.kind==='chorus'&&o.strike<.1)beat=-1;if(o.hurt===1||name==='hurt'&&i===2)choir.burst({x:f.position.x,y:1.3,z:f.position.z},18,.8);
-  choir.update(dt,f.position,S.rate||(S.rage?22:9));fx.update(dt,false,!!o.active);
+  choir.update(dt,f.position,S.rate||(S.rage?22:9));fx.update(dt,false,[!!o.active]);
   if(t>=0&&shot<S.at.length&&t>=S.at[shot]-1e-6)each(shot++,t);
  }
 }
@@ -64,7 +64,7 @@ window.turn=()=>{view.resize('high',false);const [s,g]=sheet(6,1,360,620);pose()
 window.heap=()=>{view.resize('high',false);const [s,g]=sheet(2,1,640,480);pose({kind:'down',wind:1,ash:1});[[[.5,1,1.7],[0,.1,0],40],[[1.6,2.2,3],[0,.2,0],44]].forEach(([a,b,f],i)=>{look(a,b,f);draw(2);crop(g,i*640,0,640,480)});return s.toDataURL('image/jpeg',.92)};
 // What the figure and its effects cost, by drawing the same picture without them.
 window.load=()=>{
- pose({rage:1,kind:'rise',wind:.5});choir.wave(figure.root.position,3);choir.update(1/60,figure.root.position,9);fx.update(0,false,false);film();
+ pose({rage:1,kind:'rise',wind:.5});choir.wave(figure.root.position,3);choir.update(1/60,figure.root.position,9);fx.update(0,false,[]);film();
  // Everything on at once: robe, light, ghostly arms, flakes. 'pass' is one drawing without shadow and mirror.
  figure.update(1/60,{time:2,rage:1,kind:'chorus',wind:1,strike:1,hurt:1});for(let i=0;i<20;i++)figure.update(1/60,{time:2+i/60,rage:1,kind:'chorus',wind:1,strike:1,hurt:1});
  const count=()=>{const r=view.renderer,i=r.info;r.shadowMap.needsUpdate=false;i.reset();r.setRenderTarget(null);r.render(view.scene,view.camera);return [i.render.triangles,i.render.calls]},own=figure.root,rest=view.scene.children.filter(o=>o.isPoints||o.geometry?.isInstancedBufferGeometry);
