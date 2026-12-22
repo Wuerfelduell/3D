@@ -1,9 +1,10 @@
 import * as T from 'three';
 import {canvas,rnd,clamp} from './carve.js';
-// A wrap-safe, beveled cobble relief. Store tangent normal XY, stone brightness
-// and recess depth in one texture. The boards use the same shader with a
-// separate set of longitudinal grain, nail marks and staggered end joints.
-function relief(timber){
+import {courses} from './relief.js';
+// Floor boards: slope, brightness and recess depth in one texture, with
+// longitudinal grain, nail marks and staggered end joints.
+function boards(){
+ const timber=true;
  const W=768,rand=rnd(timber?3624:89824),sample=new Float32Array(W*W),data=new Uint8Array(W*W*4);
  const rows=timber?18:16,cols=timber?2:9;
  const frac=t=>t-Math.floor(t),sat=n=>Math.min(Math.max(n,0),1);
@@ -60,14 +61,15 @@ function aoMap(world){
 }
 export function surfaces(renderer,noise){
  const cam=new T.PerspectiveCamera(),ref=new T.WebGLRenderTarget(600,340,{type:T.HalfFloatType});
- const tex=relief(false),wood=relief(true),vp=new T.Matrix4(),clock={value:0},heel={value:new T.Vector2()},foot={value:new T.Vector3(-99,-99,-10)};
+ const tex=courses(1024,{rows:14,cols:8,seed:89824,wave:4,round:17,edge:13,joint:2.6,uneven:.3,rough:1,slope:92,lean:.3}),wood=boards(),vp=new T.Matrix4(),clock={value:0},heel={value:new T.Vector2()},foot={value:new T.Vector3(-99,-99,-10)};
  const forward=new T.Vector3(),look=new T.Vector3(),plane=new T.Plane(),clip=new T.Vector4(),q=new T.Vector4();
  function add(world){
   const group=new T.Group();world.root.add(group);world.surfaces=group;
   const [ink,box]=aoMap(world);
+  const gutters=world.room||world.yard?'0.':'max(1.-abs(p.y-13.7)*1.7,max(1.-abs(p.y-7.65)*1.9,1.-abs(p.y-26.45)*1.9))';
   function patch(kind,regions){
    const m=new T.MeshPhongMaterial({color:0xffffff,specular:0x5b5757,shininess:59});
-   m.customProgramCacheKey=()=>kind;
+   m.customProgramCacheKey=()=>kind+gutters.length;
    m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,{relief:{value:kind==='wood'?wood:tex},grain:{value:noise},mirrorTex:{value:ref.texture},refVP:{value:vp},mapAO:{value:ink},aoBox:{value:box},heel,foot,clock});
     s.vertexShader='varying vec3 floorP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n floorP=(modelMatrix*vec4(position,1.)).xyz;');
@@ -91,18 +93,27 @@ export function surfaces(renderer,noise){
       n.y+=.043*sin(p.x*3.54+p.y*7.+clock*2.);
       stone=vec3(.014,.054,.06);
      #else
-      float wax=texture2D(grain,p*.0029).r*.52+texture2D(grain,p*.0094).b*.31+texture2D(grain,p*.0266).g*.17;
-      vec4 flag=texture2D(relief,p/${kind==='wood'?'4.2':'3.94'});
-      high=flag.a;n=(flag.rg-.5);
+      float wax=texture2D(grain,p*.0029).r*.56+texture2D(grain,p*.0125).b*.44;
+      vec4 flag=texture2D(relief,p/${kind==='wood'?'4.2':'4.6'});
+      n=flag.rg-.5;
       #ifdef WOOD_PASS
+       high=flag.a;
        wet=.34+.29*wax;
        stone=vec3(.34,.15,.062)*flag.b*(.84+.25*wax);
        n*=.32;
       #else
-       wet=smoothstep(.316,.756,wax);
-       stone=mix(vec3(.114,.112,.116),vec3(.204,.191,.17),wax)*flag.b;
-       stone*=.74+.26*flag.a;
-       n*=.76-wet*.5;
+       high=smoothstep(.02,.42,flag.b);
+       // Water stands in hollows and in the gutters beside the kerbs.
+       float low=texture2D(grain,p*.0061+.37).g;
+       float gutter=${gutters};
+       float pool=smoothstep(.57,.66,low*.72+wax*.28+gutter*.24-flag.b*.07);
+       wet=max(.42+.4*smoothstep(.3,.72,wax),pool);
+       stone=mix(vec3(.052,.074,.112),vec3(.158,.122,.098),smoothstep(.3,.86,flag.a))*(.34+1.3*flag.b);
+       stone=mix(vec3(.017,.02,.024),stone,high);
+       stone=mix(stone,vec3(.031,.052,.027),(1.-high)*smoothstep(.45,.62,low)*.85);
+       stone*=1.-.45*pool;
+       high=max(high,pool);
+       n*=.62*(1.-pool*.9);
        float age=clock-foot.z;
        float wave=distance(p,foot.xy);
        n.y+=cos(wave*59.-age*44.)*.02*(1.-smoothstep(.028,.158,abs(wave-age*.9)))*(1.-smoothstep(.18,.62,age));
@@ -122,7 +133,7 @@ export function surfaces(renderer,noise){
       vec2 blur=vec2(.0009,.0026);
      #else
       at+=vec2(off.x*.123,(n.y*.52+n.x*.33+off.y)*.295);
-      float amt=(.061+.238*fres+.22*wet)*(.18+.82*high);
+      float amt=(.05+.3*fres+.34*wet*wet)*(.14+.86*high);
       #ifdef WOOD_PASS
        amt*=.72;
       #endif
