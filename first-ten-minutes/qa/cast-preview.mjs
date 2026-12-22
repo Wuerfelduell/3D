@@ -29,7 +29,7 @@ function draw(poses,mode='full'){
  stage.forEach(o=>scene.remove(o));stage=[];
  const focus=mode==='head'?1.57:mode==='torso'?1.31:.935;
  const dist=mode==='head'?1.22:mode==='torso'?2.43:4.08;
- const spacing=mode==='head'?.478:mode==='torso'?.915:1.174;
+ const spacing=mode==='head'?.4:mode==='torso'?.915:1.174;
  camera.position.set(0,focus+(mode==='full'?.28:.06),dist);camera.lookAt(0,focus,0);
  poses.forEach(([id,angle,action,progress,extra],i)=>{
     const actor=actors[id+i]??=createActor(id);
@@ -59,6 +59,11 @@ try{
    faces3:[[['barnaby',.54],['pip',-.23],['marlowe',-1.02]],'head'],
    case:[[['halloway',.2],['price',.1],['kit',-.2],['elias',-.3]]],
    casefaces:[[['halloway',.3],['price',.1],['kit',-.2],['elias',-.4]],'head'],
+   heads1:[[['player',.35],['greta',-.35],['kit',.3]],'head'],
+   heads2:[[['halloway',.35],['price',-.3],['holt',.3]],'head'],
+   heads3:[[['marlowe',-.35],['player',1.45],['marlowe',2.4]],'head'],
+   backs:[[['player',3.3],['greta',2.6],['price',3.5],['kit',2.8]]],
+   everyone:[[['greta',.25],['kit',.1],['halloway',0],['price',-.15]]],
    roll:[[['player',1.3,'roll',.1],['player',1.3,'roll',.3],['player',1.3,'roll',.5],['player',1.3,'roll',.7]]],
    hound:[[['hound',1.3],['hound',.5]]],
    houndmoves:[[['hound',1.4,'',0,{kind:'pounce',wind:1}],['hound',1.4,'',0,{kind:'pounce',wind:1,strike:1}]]],

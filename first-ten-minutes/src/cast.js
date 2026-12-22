@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {Cutter,PI,tau,sin,cos,abs,max,min,sqrt,clamp,mix,ramp,vec} from './cast-mesh.js';
 import {sets,outfit,props} from './cast-outfit.js';
-import {visage} from './cast-faces.js';
+import {visage} from './cast-heads.js';
 
 // The world owns heading and translation. Inside the mesh, distances and all
 // inverse-kinematic targets are in the same model space, independent of scale.
@@ -70,13 +70,15 @@ function rig(c,p,b,mesh){
  const shoulder=(p.bulk??1)*(p.lady?.815:p.kid?.797:.896);
  mesh.scale.set(shoulder*p.stature,p.stature,p.stature);
  const factor=p.warden?1.014:p.kid?1.148:p.lady?1.057:1.074;
- b.head.position.y+=p.warden?.014:.017;
+ b.head.position.y+=p.lady?-.006:p.kid?-.012:p.belly?-.008:.0;
  b.head.scale.set(factor/shoulder,factor,factor);
  const lantern=p.hero?new T.Object3D():null;
  if(lantern){lantern.position.set(0,-.243,0);b.lamp.add(lantern)}
  const weapon=p.armed?b.cane:null;
  const weaponTip=p.armed?new T.Object3D():null;
  if(weaponTip){weaponTip.position.y=p.hero?-.863:-.726;weapon.add(weaponTip)}
+ // Shoulders sit closer than the pattern pieces were cut.
+ for(const l of b.sides)l.arm.position.x-=l.s*(p.lady?.034:p.kid?.03:.02);
  const values=[...rest];
  let walk=0,speech=0,look=0,stance=0;
  function update(dt=1/60,state={}){
