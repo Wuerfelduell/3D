@@ -63,7 +63,7 @@ small,.caps,.label,.counter{font-size:.697rem;text-transform:uppercase;letter-sp
 .action{color:var(--gold);font-size:.81rem;letter-spacing:.05em;padding:.35rem 0}
 .action .icon{height:1em}
 .action:hover .icon{transform:translateX(.09em)}
-.action.pale{color:#d8cab4}.action.pale:hover{color:white}
+.actions .action{white-space:nowrap;text-align:left}.action.pale{color:#d8cab4}.action.pale:hover{color:white}
 .corner{position:absolute;bottom:4.7vh;right:3.19vw;font:500 .69rem var(--headline);letter-spacing:.144em;color:#e4ceaa;text-align:right}
 .edge{position:absolute;left:3.19vw;bottom:4.7vh;display:flex;align-items:center;gap:1.35rem}
 kbd{font-size:.72em;letter-spacing:.025em;min-width:1.8em;padding:.15em .48em;display:inline-flex;align-items:center;justify-content:center;color:#f4d39b;border:1px solid #e3c99199;border-radius:.19em;background:linear-gradient(#27241ffa,#0d1013eb);box-shadow:0 .13em 0 #0009;white-space:nowrap;line-height:1.35;font-variant-numeric:lining-nums}

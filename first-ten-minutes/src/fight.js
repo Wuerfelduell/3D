@@ -29,7 +29,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
  const hud=fightHud(root,bout,lang,cmd=>press(cmd));
  const p=bout.p,eye=new T.Vector3(),aim=new T.Vector3(),goal=new T.Vector3(),look=new T.Vector3(),at=new T.Vector3();
  // f is the opponent you face. It changes when there are two.
- let f=bout.f;let yaw=heading(p,f),beside=0,stop=0,shake=0,stride=0,foeStride=0,beat=-1,clock=0,ended=0,done=false,snap=true,near=5,flash=0,swing=0,wide=0,turn=1,lean=1;
+ let f=bout.f;let yaw=heading(p,f),beside=0,stop=0,shake=0,stride=0,foeStride=0,beat=-1,clock=0,ended=0,done=false,snap=true,near=5,flash=0,swing=0,wide=0,turn=1,lean=1,hid=0,ease=0;
  const seen={x:f.x,z:f.z};
  const say=(k,extra)=>hud.say(k,extra);
  const on=(m,o)=>m.hits.map(([a])=>a/bout.paceOf(o));
@@ -195,11 +195,15 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   const mate=pair&&bout.foes.find(o=>o!==f&&o.state!=='down');beside=mix(beside,mate?1:0,snap?1:1-Math.exp(-dt*3));
   if(mate){
    const h=heading(p,f),r=(mate.z-p.z)*Math.sin(h)-(mate.x-p.x)*Math.cos(h);
-   seen.x=mate.x;seen.z=mate.z;if(Math.abs(r)>.6)turn=Math.sign(r);
+   seen.x=mate.x;seen.z=mate.z;
+   // Only change shoulders when the other one is hidden by the hero or about to leave the picture.
+   const m=r*turn,ahead=(mate.x-p.x)*Math.sin(h)+(mate.z-p.z)*Math.cos(h);
+   hid=m<-.2&&(m>-1.75||1.9-m>.68*(4.6+ahead))?hid+dt:0;
+   if(snap){if(r)turn=Math.sign(r)}else if(hid>.25){turn=-turn;hid=0}
   }else turn=1;
-  lean=mix(lean,turn,snap?1:1-Math.exp(-dt*2.8));
+  lean=mix(lean,turn,snap?1:1-Math.exp(-dt*2.2));ease=mix(ease,0,1-Math.exp(-dt*1.6));
   const g=beside>.01?{x:mix(f.x,seen.x,.32*beside),z:mix(f.z,seen.z,.32*beside)}:f;
-  const d=flat(p,f),over=bout.over,rate=f.state==='lurk'?6.5:mix(2.6,5,clamp((d-1.4)/1.2,0,1));
+  const d=flat(p,f),over=bout.over,rate=(f.state==='lurk'?6.5:mix(2.6,5,clamp((d-1.4)/1.2,0,1)))*(1-.55*ease);
   // The view gathers speed and slows down again, so quick side steps never jerk it.
   if(snap){yaw=heading(p,f);swing=0}else{swing=mix(swing,wrap(heading(p,f)-yaw)*rate,1-Math.exp(-dt*16));yaw+=swing*dt}
   wide=mix(wide,!calm&&p.run?1.6:0,snap?1:1-Math.exp(-dt*6));
