@@ -12,7 +12,7 @@ const MOTE=0,SPARK=1,STAR=2,RING=3,PUFF=4,GRAIN=5,FLARE=6;
 
 // The path of a weapon as a crescent. The tip is sampled every frame and the
 // curve between the samples is rounded, so a fast blow is an arc and not a
-// board. The outer edge is exactly where the weapon went.
+// board. The outer edge is where the weapon went, eased over three samples.
 const LIFE=.19,SUB=4,ROWS=100;
 function makeTrail(group,actor,shade){
  const geo=new BufferGeometry(),pos=new BufferAttribute(new Float32Array(ROWS*6),3).setUsage(T.DynamicDrawUsage),edge=new BufferAttribute(new Float32Array(ROWS*4),2).setUsage(T.DynamicDrawUsage),index=[];
@@ -36,8 +36,9 @@ function makeTrail(group,actor,shade){
    if(!last||Math.hypot(u1.x-last.p[0],u1.y-last.p[1],u1.z-last.p[2])>.012){if(rows.length>=ROWS/SUB)rows.shift();rows.push({p:[u1.x,u1.y,u1.z,u2.x,u2.y,u2.z],t:0})}else last.t=0;
   }
   mesh.visible=rows.length>1;if(!mesh.visible)return;let n=0;
+  rows.forEach((r,i)=>{const a=rows[i-1],b=rows[i+1];r.q??=[];for(let k=0;k<6;k++)r.q[k]=a&&b?.27*a.p[k]+.46*r.p[k]+.27*b.p[k]:r.p[k]});
   for(let i=0;i<rows.length-1;i++){
-   const a=(rows[i-1]||rows[i]).p,b=rows[i].p,c=rows[i+1].p,d=(rows[i+2]||rows[i+1]).p,end=i===rows.length-2;
+   const a=(rows[i-1]||rows[i]).q,b=rows[i].q,c=rows[i+1].q,d=(rows[i+2]||rows[i+1]).q,end=i===rows.length-2;
    for(let j=0;j<SUB+(end?1:0)&&n<ROWS;j++,n++){
     const t=j/SUB,f=1-(rows[i].t+(rows[i+1].t-rows[i].t)*t)/LIFE,x=curve(a,b,c,d,t,0),y=curve(a,b,c,d,t,1),z=curve(a,b,c,d,t,2),k=.78*(1-f);
     pos.setXYZ(n*2,curve(a,b,c,d,t,3)*(1-k)+x*k,curve(a,b,c,d,t,4)*(1-k)+y*k,curve(a,b,c,d,t,5)*(1-k)+z*k);pos.setXYZ(n*2+1,x,y,z);
