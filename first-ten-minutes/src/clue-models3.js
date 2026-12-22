@@ -5,11 +5,11 @@ import {noise} from './clue-craft2.js';
 // Metres, y up, resting on y = 0, front towards +z. Gloss values are explained
 // in clue-craft2.js.
 const {sin,cos,abs,max,min,sqrt,hypot,round,sign}=Math;
-const ease=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k;
-const blend=(a,b,k)=>color(a).clone().lerp(color(b),clamp(k,0,1));
+export const ease=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},mix=(a,b,k)=>a+(b-a)*k;
+export const blend=(a,b,k)=>color(a).clone().lerp(color(b),clamp(k,0,1));
 const along=(rows,x)=>{let i=1;while(i<rows.length-1&&x>rows[i][0])i++;const [a,p]=rows[i-1],[b,q]=rows[i];return mix(p,q,ease(a,b,x))};
-const pick=(list,k)=>list[round(k*(list.length-1))];
-const cloud=noise(18),fine=noise(23),crumb=noise(31);
+export const pick=(list,k)=>list[round(k*(list.length-1))];
+export const cloud=noise(18),fine=noise(23),crumb=noise(31);
 const oak=0x8f5f30,oakDark=0x5c3c20,brass=0xc8923e,gold=0xe8b95c,iron=0x3c4046,clay=0xc48e22,clayDark=0x7a5418,ash=0xa9a8a4,soot=0x1d1b1a,pale=0xf0cf94;
 
 // --- Boots -----------------------------------------------------------------
