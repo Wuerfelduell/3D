@@ -89,7 +89,7 @@ export function openBook(g,W,H,cell,cover=0x2a3a44,thick=.026){
  }
  for(const s of [-1,1])for(const e of [-1,1])g.wear('brass',5,()=>g.beam(s*(W/2+.004),.0045,e*(H/2+.003),.024,.011,.024,brass,2.7,{b:.002}));
 }
-const penholder=(g,x,y,z,a)=>g.rotate(x,y,z,0,a,PI/2,()=>{g.turn(0,-.08,0,[[0,0],[.002,.0028],[.03,.0042],[.115,.005],[.128,.0044]],0x5e1f1a,.6,7);g.turn(0,-.08,0,[[.128,.0044],[.14,.0042],[.146,.0026]],brass,2.7,7);g.turn(0,-.08,0,[[.146,.0026],[.158,.002],[.17,0]],0x8b9094,2.8,5)});
+export const penholder=(g,x,y,z,a)=>g.rotate(x,y,z,0,a,PI/2,()=>{g.turn(0,-.08,0,[[0,0],[.002,.0028],[.03,.0042],[.115,.005],[.128,.0044]],0x5e1f1a,.6,7);g.turn(0,-.08,0,[[.128,.0044],[.14,.0042],[.146,.0026]],brass,2.7,7);g.turn(0,-.08,0,[[.146,.0026],[.158,.002],[.17,0]],0x8b9094,2.8,5)});
 export function roster(g){
  openBook(g,.52,.352,'roster');
  g.grid(1,10,(u,v)=>[.01+(u-.5)*.011+.006*sin(v*5),.03-.022*ease(.86,1,v)-.008*ease(.06,0,v),mix(-.17,.225,v)],{turned:true,cell:'robe',uv:(u,v)=>[u*.1,v],hue:0x2c4c70,finish:.3});
