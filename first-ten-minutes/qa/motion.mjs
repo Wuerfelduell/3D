@@ -49,7 +49,7 @@ const scenes={
  holt:{id:'holt',time:2.6,cam:[2.6,1.3,3],act(t){
   if(t<.2)return {action:'ready'};if(t<.6)return {action:'hurt',progress:1-Math.exp(-(t-.2)*5)};
   if(t<.8)return {action:'ready'};if(t<2)return {action:'lunge',progress:swing([.6,.74],1.2,t-.8)};return {action:'ready'}}},
- ...Object.fromEntries(['greta','kit','halloway','price','holt','marlowe','fenwick','miriam','tobias','nate','rook_bare','price_lamp','hester_bed','souffleur','diva','maskenmacher','uhrmacherin','turmwaechter','gaswerker','astronom','crabb','lehrling','brannock','oda_vey','lilian_echo','nachtwaechter','waescherin','kaminkehrer','kind_streuner','kuenstler'].map(id=>['talk-'+id,{id,time:9.6,step:1/30,cam:[.55,1.45,2.05],aim:1.36,act(t){return {action:t<.4||t>9.2?'idle':'talk',talk:t>=.4&&t<=9.2}}}])),
+ ...Object.fromEntries(['greta','kit','halloway','price','holt','marlowe','fenwick','miriam','tobias','nate','rook_bare','price_lamp','hester_bed','souffleur','diva','maskenmacher','uhrmacherin','turmwaechter','gaswerker','astronom','crabb','lehrling','brannock','oda_vey','lilian_echo','nachtwaechter','waescherin','kaminkehrer','kind_streuner','kuenstler','finch','erbe','matrose','sufragette','rattenfaenger'].map(id=>['talk-'+id,{id,time:9.6,step:1/30,cam:[.55,1.45,2.05],aim:1.36,act(t){return {action:t<.4||t>9.2?'idle':'talk',talk:t>=.4&&t<=9.2}}}])),
  ...Object.fromEntries(['zealot_a','zealot_b'].flatMap(id=>[
   ['wide-'+id,{id,time:2.1,cam:[2.6,1.4,3.4],aim:1,act:t=>chain('attack',[[.95,1.07]],1.6,t-.2)}],
   ['chorus-'+id,{id,time:2.6,cam:[2.6,1.4,3.4],aim:1,act:t=>chain('chorus',[[.7,.8],[1,1.1],[1.45,1.57]],2.1,t-.2)}],

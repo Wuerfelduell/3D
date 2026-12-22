@@ -5,6 +5,7 @@ import {strap,button,strip,over,wrist,place,count,soil,grain,sleeve,hand,flesh,l
 import {strand,whorl} from './cast-heads.js';
 import {rapier,north,northwear,northWigs} from './cast-north.js';
 import {bells,bellwear,bellWigs,bellstick,stole} from './cast-bells.js';
+import {kontor,kontorwear,kontorWigs} from './cast-kontor.js';
 
 const silk=cloth(0xd9ceb2),nut=leather(0x5c361f),umber=leather(0x3a2519),ink=cloth(0x17161b),lining=cloth(0x1f1a1c);
 
@@ -256,8 +257,13 @@ export function seat(c,b){
 }
 
 const wear={miriam,tobias,fenwick,patrol,habit,nate};
-export function harbour(c,p,b,g){(wear[p.dock]||north[p.dock]||bells[p.dock])(c,p,b,g);if(p.stole)stole(c,p,b,g);trail(c,p)}
-export function finishing(c,p,b){if(p.ghost)drown(c,p.young?.075:0);if(p.seated)seat(c,b)}
+export function harbour(c,p,b,g){(wear[p.dock]||north[p.dock]||bells[p.dock]||kontor[p.dock])(c,p,b,g);if(p.stole)stole(c,p,b,g);trail(c,p)}
+export function finishing(c,p,b){if(p.ghost)drown(c,p.young?.075:0);if(p.seated&&!p.slouch)seat(c,b);if(p.slouch)sitOn(c,b)}
+// Coat tails in an armchair: he sits on the back, the front falls to both sides of the thighs.
+function sitOn(c,b){
+ const tails=b.tails.map(t=>t.index);
+ for(let i=0;i<count(c);i++){if(!tails.includes(c.skin[i*4]))continue;const y=c.pos[i*3+1],k=1-ramp(-.03,.09,c.pos[i*3+2]);c.pos[i*3+1]=mix(y,.9-(.9-y)*.16,k*(1-ramp(.88,.92,y)))}
+}
 
 // ---- Weapons ------------------------------------------------------------------------
 export const tools={
@@ -308,6 +314,7 @@ export function headwear(c,p,b,f,g){
  if(p.hood)cowl(c,p,b);
  if(north[p.dock])northwear(c,p,b,f,g);
  if(bells[p.dock])bellwear(c,p,b,f,g);
+ if(kontor[p.dock])kontorwear(c,p,b,f,g);
 }
 
 // ---- Hair -----------------------------------------------------------------------------
@@ -399,4 +406,4 @@ const under={
   for(let i=0;i<10;i++){const a=rnd()*tau;lock([[a,1.795,.006],[a+.2,1.806,.022],[a+.5,1.797,.026]],.015,tint(),.007,5)}
  }
 };
-export const harbourWigs=id=>under[id]||northWigs[id]||bellWigs[id];
+export const harbourWigs=id=>under[id]||northWigs[id]||bellWigs[id]||kontorWigs[id];
