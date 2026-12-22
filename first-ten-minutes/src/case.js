@@ -4,6 +4,8 @@ import {chapter,partOf,lastCase,endingSlot,secondStep} from './case2.js';
 import {thirdStep} from './case3.js';
 import {fourthStep} from './case4.js';
 import {fifthStep} from './case5.js';
+import {sixthStep} from './case6.js';
+import {seventhStep} from './case7.js';
 export {db};
 export function tr(lang,value){return lang==='en'?(translations[value]||value):value}
 export const choose=(lang,de,en)=>lang==='en'?en:de;
@@ -109,7 +111,7 @@ export function nextStep(s,lang='de'){
  const t=(de,en)=>choose(lang,de,en),have=k=>has(s,k),done=k=>s.flags.includes(k),go=(target,text,hint)=>({target,text,hint});
  if(s.finish)return go(null,t('Erkunde Kettlegate','Explore Kettlegate'),t('Alle Fälle sind abgeschlossen.','All cases are closed.'));
  if(!done('briefed_01'))return go('marlowe',t('Sprich mit Marlowe','Talk to Marlowe'),t('Sie wartet im Büro hinten rechts.','Her desk is at the back on the right.'));
- for(const [n,step] of [[5,fifthStep],[4,fourthStep],[3,thirdStep]])if(done('briefed_0'+n))return done('chapter_0'+n)?step(s,lang):go('finish','','');
+ for(const [n,step] of [[7,seventhStep],[6,sixthStep],[5,fifthStep],[4,fourthStep],[3,thirdStep]])if(done('briefed_0'+n))return done('chapter_0'+n)?step(s,lang):go('finish','','');
  if(done('case_01_closed')){
   if(done('briefed_02'))return done('chapter_02')?secondStep(s,lang):go('finish','','');
   if(s.map==='ashgrove')return go('exit',t('Kehr ins Revier zurück','Return to the station'),t('Inspektorin Marlowe erwartet deinen Bericht. Die Stadtkarte öffnest du am Westende der Straße.','Inspector Marlowe expects your report. Open the city map at the west end of the street.'));
