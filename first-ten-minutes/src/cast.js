@@ -68,6 +68,7 @@ const hurt=[-.48,1.108,.158,-.74,.19,.61];
 const heal=[-.181,1.351,.25,-.46,-.19,.847];
 // How each face rests. slant: inner brows up (worry) or down (stern).
 const temper={player:{slant:-.2},holt:{slant:-.5,smile:.25},marlowe:{slant:-.45,smile:-.1},greta:{slant:1,up:.25,smile:-.45,stoop:.6},kit:{slant:.1,up:.5,smile:.7},price:{slant:-.8,smile:-.5},
+ ivy:{slant:.6,up:.15,smile:-.15},anselm:{slant:.65,smile:-.35,stoop:2.6},moll:{slant:-.3,smile:-.5,stoop:1.5,nerves:.5},agnes:{slant:.9,up:-.1,smile:-.1,stoop:6.4},hester:{slant:.3,up:.3},hester_awake:{slant:.95,up:.3,smile:-.2,stoop:1.2},
  halloway:{slant:.75,up:.2,smile:-.5,nerves:1,stoop:1.6},elias:{slant:.8,smile:-.4,stoop:1.6},rook:{up:.2,smile:.2},pimm:{up:.4,smile:.4},barnaby:{slant:.4,stoop:1},pip:{up:.4,smile:.6}};
 for(const m of Object.values(temper))m.stoop??=0;
 // Gestures while talking. A hand: side (0 both), place, finger direction, turn.
@@ -78,6 +79,13 @@ const open=[.3,1.13,.33],talks={
  kit:[{hands:[[1,[.3,1.2,.34],[.2,.2,1],1.3]],up:1,smile:.4,s:1},{hands:[[1,[.46,1.36,.26],[.85,.25,.45],0]],up:.6,s:1},{hands:[[1,[.285,1.63,.1],[-.8,.5,-.12],0]],tilt:-.12,smile:.3,s:1}],
  price:[{hands:[[-1,[.2,1.3,.38],[-.1,.35,1],0]],slant:-.6,s:-1},{hands:[[1,[.34,1.16,.31],[.35,.1,1],1.3]],up:.6,s:1},{hands:[[-1,[.1,1.5,.23],[-.6,.72,-.2],0]],slant:-.2,tilt:.05,s:-1}],
  halloway:[{hands:[[0,[.25,1.2,.3],[.35,.35,1],1.3]],up:1,slant:.5},{hands:[[-1,[.115,1.56,.2],[-.35,.85,-.25],0]],slant:.2,s:-1},{hands:[[-1,[.06,1.33,.225],[-.85,.35,.0],0]],slant:.8,tilt:.07,s:-1}],
+ // Case 2. Some hands hold something and only follow in part, see settle() in cast-outfit.js.
+ ivy:[{hands:[[-1,[-.012,1.285,.3],[-.75,.5,-.1],1.5]],slant:.5,tilt:.05,s:-1},{hands:[[-1,[.29,1.13,.34],[.2,.15,1],1.25]],up:.7,s:-1},{hands:[[-1,[.1,1.35,.25],[-.5,.7,.1],1.3]],slant:.3,tilt:-.07,s:-1}],
+ anselm:[{hands:[[-1,[-.06,1.31,.4],[-.3,.9,.05],0]],slant:.3,tilt:.05,s:-1},{hands:[[-1,[.27,1.12,.32],[.2,.1,1],1.25]],up:.4,s:-1},{hands:[[-1,[.03,1.33,.23],[-.7,.6,0],1.5]],slant:.5,tilt:-.06,s:-1}],
+ moll:[{hands:[[1,[.3,1.09,.33],[.3,.05,1],1.2],[-1,[.27,1.15,.3],[.1,-1,.25],0]],up:.5,s:1},{hands:[[-1,[.3,1.28,.34],[.1,-1,.4],0],[1,[.19,1.02,.22],[-.8,-.3,.2],0]],slant:-.4,s:-1},{hands:[[1,[.115,1.455,.2],[-.6,.72,-.12],0]],slant:.7,tilt:-.08,s:1}],
+ agnes:[{hands:[[-1,[.24,1.16,.3],[.1,-1,.1],0]],slant:.4,tilt:.07,s:-1},{hands:[[1,[.3,1.24,.4],[.1,-1,.2],0]],up:.5,s:1},{hands:[[0,[.24,1.2,.3],[.05,-1,.1],0]],slant:.5,tilt:-.08,s:-1}],
+ hester:[{hands:[[0,[.4,1.24,.36],[.25,-.8,.5],.4]],tilt:.12},{hands:[[0,[.33,.95,.3],[.1,-1,.35],0]],tilt:-.13,up:.4},{hands:[[1,[.42,1.3,.3],[.3,-.75,.5],.3]],tilt:.08,s:1}],
+ hester_awake:[{hands:[[0,[.24,1.16,.36],[0,-1,.1],0]],slant:.3,tilt:.08},{hands:[[-1,[.24,1.2,.36],[0,-1,.1],0]],up:.6,s:-1},{hands:[[0,[.3,1.02,.24],[0,-1,.1],0]],up:.3,tilt:-.07}],
  holt:[{hands:[[1,[.3,1.16,.33],[.25,.12,1],1.3]],up:.6,smile:.4,s:1},{hands:[[1,[.19,1.32,.36],[-.1,.5,1],0]],slant:-.4,s:1},{hands:[[1,[.17,1.05,.24],[-.85,-.1,.3],0]],smile:.3,s:1}]
 };
 const sample=(values,other,t)=>{for(let i=0;i<6;i++)values[i]=mix(values[i],other[i],t)};

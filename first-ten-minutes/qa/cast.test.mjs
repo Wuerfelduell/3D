@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {createActor} from '../src/cast.js';
 
-const ids=['player','holt','marlowe','pimm','greta','pip','rook','barnaby'];
+const ids=['player','holt','marlowe','pimm','greta','pip','rook','barnaby','ivy','anselm','moll','agnes','hester','hester_awake'];
 const full=['idle','talk','walk','run','ready','heavy','parry','attack','lunge','hurt','heal','down','dodge','inspect','victory'];
 const vec=()=>new T.Vector3();
 for(const id of ids)test('Articulated actor · '+id,()=>{
