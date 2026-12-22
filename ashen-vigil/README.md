@@ -11,7 +11,7 @@ You need Node.js. There is nothing to install, three.js is in `vendor/`.
 
 Controls: WASD move, mouse camera, wheel zoom, Shift run, Space roll, left click attack, right click heavy, F block (just before a hit: parry), Q lock on, R flask, Esc pause. German and English, settings are kept in the browser profile.
 
-Add `?hero=ermittler` to the address to play the detective from Nebelakten instead of the knight. The fight is the same, see `asset-sources/ermittler/README.md`.
+Double-click `Play as Ermittler.cmd`, or add `?hero=ermittler` to the address, to play the detective from Nebelakten instead of the knight. The fight is the same, see `asset-sources/ermittler/README.md`.
 
 ## Folders
 

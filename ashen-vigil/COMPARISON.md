@@ -70,3 +70,7 @@ This was one run per setting.
 | Sky drawn last from a cube map instead of first from a panorama | 23.6 and 24.1 ms | 22.2 and 21.8 ms |
 
 The second pair was taken a few minutes later under more load, so compare only within a row. Nebelakten 3D took 24 to 25 ms at 1280x720 (medium) between the two. Per pixel both games are now roughly level on this laptop.
+
+### The Ermittler as hero
+
+2026-12-22, about 01:25, three runs each in turn at 1152x648 with the same frozen pose: the knight took 22.1 to 22.2 ms, the Ermittler 21.6 to 21.8 ms. Twelve simulated fights with fixed random numbers ended the same for both heroes.
