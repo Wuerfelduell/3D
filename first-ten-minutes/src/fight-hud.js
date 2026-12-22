@@ -4,6 +4,8 @@ import {swings} from './fight-rules.js';
 import {rivals} from './rivals.js';
 import {words as words4} from './fight4.js';
 import {words as words5} from './fight5.js';
+import {words as words6} from './fight6.js';
+import {words as words7} from './fight7.js';
 export function fightHud(root,bout,lang,act){
  const t=(a,b)=>choose(lang,a,b),holt=bout.kind==='holt',warden=!!bout.def.salt,pair=!!bout.def.count,held=new Set();
  const lessons=[
@@ -24,7 +26,7 @@ export function fightHud(root,bout,lang,act){
   clang:t('Er pariert. Nur ein schwerer Schlag bricht die Deckung','He parries. Only a heavy blow breaks his guard'),cracked:t('Seine Deckung ist unten','His guard is down'),
   open:t('Er ringt nach Luft. Schlag zu','He is out of breath. Strike now'),openlore:t('Nach dem dritten Schlag, wie Holt sagte. Jetzt!','After the third blow, as Holt said. Now!'),rookphase:t('Rook schlägt schneller zu','Rook strikes faster'),
   chorus:t('Beide zugleich','Both at once'),fell:t('Eine Stimme verstummt. Die andere wird schneller','One voice falls silent. The other grows faster'),dazzle:t('Geblendet','Blinded'),
-  ...words4(t),...words5(t)
+  ...words4(t),...words5(t),...words6(t),...words7(t)
  };
  const name=tr(lang,db.encounters[rivals[bout.kind]?.encounter||'holt_training'].name);
  const names=pair?[t('Erste Stimme','First voice'),t('Zweite Stimme','Second voice')]:[name];

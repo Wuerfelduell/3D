@@ -3,14 +3,15 @@
 // where the original asks for proof.
 import {db,tr,choose,has,certain,meets} from './case.js';
 import {partOf,partOfLink} from './case2.js';
-import {fifthCase,way} from './case5.js';
+import {way} from './case5.js';
+import {sixthCase} from './case6.js';
 // The evening after a well solved sixth case, for starting here directly.
 export function seventhCase(){
- const s=fifthCase();
- return Object.assign(s,{honor:150,ending5:s.ending5||'c5_perfect',ending6:'c6_perfect',items:{...s.items,verband:5,tonikum:1,bannsalz:1},
-  flags:[...new Set([...s.flags.filter(f=>!/^from_0/.test(f)),'briefed_05','travel_giesserei','chapter_05','lilian_promise','chorwaechter_defeated','stimmenfresser_defeated','case_05_showdown','bronzeengel_defeated','vey_beaten','lilian_told','case_05_closed','vey_arrested','epilogue5_seen','briefed_06','travel_ballsaal','chapter_06','case_06_showdown','case_06_closed','mews_arrested','epilogue6_seen','from_07'])],
+ const s=sixthCase();
+ return Object.assign(s,{honor:150,ending6:'c6_perfect',items:{...s.items,verband:5,tonikum:1,bannsalz:1},
+  flags:[...new Set([...s.flags.filter(f=>!/^from_0/.test(f)),'briefed_06','travel_ballsaal','chapter_06','travel_atelier','atelier_known','plate_given','case_06_showdown','mews_beaten','case_06_closed','mews_arrested','epilogue6_seen','from_07'])],
   clues:Object.keys(db.clues).filter(k=>partOf(db.clues[k].fact)<7),links:db.deductions.filter(d=>partOfLink(d)<7&&(d.honor??2)>0).map(d=>d.id),
-  quests:{...s.quests,case_05:'done',case_06:'done'}});
+  quests:{...s.quests,case_06:'done'}});
 }
 // Both files are shut, and Marlowe has said what became of it.
 const over=s=>{const f=k=>s.flags.includes(k);return f('case_07_closed')&&f('case_08_closed')&&(f('wren_arrested')?f('epilogue78_seen'):f('epilogue7_seen')&&f('epilogue8_seen'))};

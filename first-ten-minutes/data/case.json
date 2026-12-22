@@ -681,6 +681,85 @@
       "name": "Das Mädchen im Zimmer",
       "text": "In Lilians Zimmer sitzt ein Mädchen, durchscheinend wie Atem an einer Scheibe. „Mama baut mir eine Stimme aus anderen Stimmen“, flüstert sie. „Ich will keine fremde. Ich will schlafen.“"
     },
+    "police_seer": {
+      "fact": "seer_curse",
+      "source": "Polizeibericht (Price)",
+      "name": "Die Wahrsagerin",
+      "text": "Price schreibt: „Madame Orsolya, Wahrsagerin, beim Ball angestellt. Hat Gästen den Tod vorhergesagt. Drei liegen jetzt im Bett. Fall klar.“"
+    },
+    "ashcombe_seer": {
+      "fact": "seer_curse",
+      "source": "Lady Cordelia Ashcombe",
+      "name": "Eine Prophezeiung",
+      "text": "„Sie hat jedem von uns in die Hand gesehen und gesagt: Morgen gehört dein Schatten einem anderen. Wir haben gelacht. Wer lacht jetzt?“"
+    },
+    "no_shadows": {
+      "fact": "shadows_lost",
+      "source": "Geistsicht",
+      "name": "Leere unter dem Kronleuchter",
+      "text": "Unter dem Kronleuchter werfen die Stühle Schatten, die Vasen, die Tische. An den Stellen, wo auf den Platten Gäste stehen, liegt kein Schatten, nur ein kalter, heller Fleck."
+    },
+    "ashcombe_shadow": {
+      "fact": "shadows_lost",
+      "source": "Lady Cordelia Ashcombe",
+      "name": "Die Kerze",
+      "text": "Lady Ashcombe hält eine Kerze neben sich. An der Wand hinter ihr ist nichts. „Seit dem Ball. Und ich bin so müde. Als würde jemand anderes für mich wach sein.“"
+    },
+    "owen_shadow": {
+      "fact": "shadows_lost",
+      "source": "Owen Pike",
+      "name": "Kein Schatten, kein Fieber",
+      "text": "„Ich hab drei Gäste untersucht. Puls schwach, kein Fieber, kein Gift. Und keiner von ihnen wirft einen Schatten, Sir. Ich hab die Lampe dreimal neu gestellt.“"
+    },
+    "silver_bath": {
+      "fact": "plates_tampered",
+      "source": "Eigene Beobachtung",
+      "name": "Das falsche Bad",
+      "text": "In den Wannen der Dunkelkammer steht ein Silberbad, das nicht nach Silber riecht, sondern nach kaltem Glas. Darin treiben dunkle Flocken, die sich von deiner Lampe wegdrehen."
+    },
+    "ada_bath": {
+      "fact": "plates_tampered",
+      "source": "Ada Whitlock",
+      "name": "Nicht mein Bad",
+      "text": "„Das ist nicht mein Bad. Meins mische ich selbst, ich kenne den Geruch. Am Abend des Balls hat Lucan die Platten entwickelt, weil ich die Gäste unterhalten musste.“ Sie sieht lange in die Wanne. „Was man in Silber legt, kommt nur mit Silber wieder heraus. Ich würde es dorthin zurückgießen, wo die Schatten gefangen wurden.“"
+    },
+    "mirrors_scraped": {
+      "fact": "mirror_source",
+      "source": "Eigene Beobachtung",
+      "name": "Blinde Spiegel",
+      "text": "Von den Spiegeln im Kabinett ist das Silber in langen Streifen abgekratzt, sauber, mit einer feinen Klinge. Wer in die blinden Stellen sieht, sieht nichts. Nicht einmal sich selbst."
+    },
+    "abel_drive": {
+      "fact": "mirror_source",
+      "source": "Abel Crouch",
+      "name": "Eine Fahrt zum Jahrmarkt",
+      "text": "„Den jungen Herrn mit dem Chemiekoffer? Zweimal gefahren, nachts, zum Jahrmarkt am Nordtor. Er wollte, dass ich warte. Als er zurückkam, hat meine Laterne an ihm keinen Schatten gemacht.“"
+    },
+    "list_seen": {
+      "fact": "mews_absent",
+      "source": "Gästeliste der Ashcombes",
+      "name": "Zwölf und eine",
+      "text": "Zwölf Gäste, dazu „Miss A. Whitlock, Fotografie“. Kein Assistent. Lady Ashcombe hat neben die Liste geschrieben: „Der junge Mann mit dem Stativ war charmant. Wer war er?“ Auf dem Tablett daneben stehen dreizehn benutzte Gläser."
+    },
+    "orsolya_mews": {
+      "fact": "mews_absent",
+      "source": "Madame Orsolya",
+      "name": "Der Junge ohne Schatten",
+      "text": "„Ich habe allen in die Hand gesehen. Allen bis auf einen. Der Junge mit dem Kasten hatte keine Linien in der Hand und keinen Schatten unter den Füßen. Ich habe gesagt, morgen gehört euer Schatten einem anderen. Ich habe gemeint: ihm.“"
+    },
+    "plate_vision": {
+      "fact": "guest_made",
+      "source": "Fotoplatte vom Ball",
+      "name": "Der Fremde auf der Platte",
+      "text": "Hältst du die Platte gegen das Licht, besteht der dreizehnte Gast aus Flecken, die nicht zusammenpassen: Lady Ashcombes Hand, die Schulter eines Offiziers, der Hut eines Kaufmanns. Nur der Mantelknopf ist sein eigener. Messing, wie an Lucans Jacke.",
+      "by": "vision"
+    },
+    "owen_mews": {
+      "fact": "guest_made",
+      "source": "Owen Pike",
+      "name": "Geborgte Schatten",
+      "text": "„Ein Mensch ohne eigenen Schatten stirbt nicht, er wird nur ... dünn. Es sei denn, er nimmt sich welche. Hab das in einem verbotenen Buch gelesen. Sag das bitte nicht meinem Professor.“"
+    },
     "police_thorne": {
       "fact": "drowned_dry",
       "source": "Polizeibericht (Price)",
@@ -1049,6 +1128,33 @@
       "refuted_by": [
         "ledger_mv"
       ]
+    },
+    "shadows_lost": {
+      "case": "case_06",
+      "text": "Wer auf den Fotoplatten vom Ball zu sehen ist, hat seinen Schatten verloren."
+    },
+    "seer_curse": {
+      "case": "case_06",
+      "text": "Die Wahrsagerin Orsolya hat die Ballgäste verflucht.",
+      "refuted_if_likely": [
+        "plates_tampered"
+      ]
+    },
+    "plates_tampered": {
+      "case": "case_06",
+      "text": "Die Platten wurden in einem fremden Silberbad entwickelt."
+    },
+    "mirror_source": {
+      "case": "case_06",
+      "text": "Das fremde Silberbad stammt von den Spiegeln des Kabinetts am Nordtor."
+    },
+    "mews_absent": {
+      "case": "case_06",
+      "text": "Lucan Mews war auf dem Ball, steht aber auf keiner Gästeliste."
+    },
+    "guest_made": {
+      "case": "case_06",
+      "text": "Der dreizehnte Gast ist ein Mensch, der sich aus fremden Schatten zusammensetzt."
     },
     "drowned_dry": {
       "case": "case_07",
@@ -1423,6 +1529,55 @@
       "honor": 0,
       "name": "Eine Glocke für den Rostvater",
       "text": "Wenn die Rostbrüder die Glocke gießen, dann für ein eigenes Ritual."
+    },
+    {
+      "id": "shadow_bath",
+      "case": "case_06",
+      "pairs": [
+        [
+          "plates_tampered",
+          "mirror_source"
+        ]
+      ],
+      "name": "Schatten im Silberbad",
+      "text": "Wer die Platten im Silber der Kabinettspiegel entwickelt, hält die Schatten der Abgelichteten darin fest."
+    },
+    {
+      "id": "thirteenth",
+      "case": "case_06",
+      "pairs": [
+        [
+          "mews_absent",
+          "shadows_lost"
+        ]
+      ],
+      "name": "Der dreizehnte Gast",
+      "text": "Der Fremde auf den Platten ist Lucan Mews. Er nimmt sich die Schatten der Gäste."
+    },
+    {
+      "id": "shadow_man",
+      "case": "case_06",
+      "pairs": [
+        [
+          "guest_made",
+          "plates_tampered"
+        ]
+      ],
+      "name": "Ein Mensch aus Schatten",
+      "text": "Lucan setzt sich aus gestohlenen Schatten zusammen. Wer das Silberbad umkehrt, gibt sie zurück."
+    },
+    {
+      "id": "seer_guilty",
+      "case": "case_06",
+      "pairs": [
+        [
+          "seer_curse",
+          "shadows_lost"
+        ]
+      ],
+      "honor": 0,
+      "name": "Der Fluch der Wahrsagerin",
+      "text": "Orsolya hat es vorhergesagt, also hat sie es getan."
     },
     {
       "id": "d7_child",
@@ -1808,6 +1963,67 @@
         "case_05"
       ],
       "text": "Price und zwanzig Mann stürmen die Seilerkapelle am Ankerhof. Sie finden Ketten, Rostwasser und wütende Männer, aber keine Glocke.\n\nIn derselben Nacht schlägt unter dem Kanal eine Glocke. Sieben Frauen werden nie gefunden. Die Rostbrüder vergessen nicht, wer sie verraten hat."
+    },
+    "c6_perfect": {
+      "case": "case_06",
+      "title": "Jeder bekommt seinen Schatten",
+      "honor": 35,
+      "gives_money": 50,
+      "gives_items": {
+        "kamera_alt": 1
+      },
+      "sets_flags": [
+        "case_06_closed",
+        "mews_arrested",
+        "shadows_returned"
+      ],
+      "complete_quests": [
+        "case_06"
+      ],
+      "text": "Du gießt das Silberbad über die Spiegel. Die Flocken lösen sich, steigen auf wie Ruß, und jeder Fetzen Dunkelheit zieht zur Tür hinaus, die Straße hinunter, ins Villenviertel.\n\nAm Morgen werfen zwölf Menschen wieder Schatten. Lucan Mews wirft keinen. Er sitzt in der Zelle und bittet um eine Lampe, damit er sehen kann, ob er überhaupt noch da ist.\n\nAda Whitlock schenkt dir ihre alte Reisekamera. „Damit du etwas hast, das nur zeigt, was da ist.“"
+    },
+    "c6_good": {
+      "case": "case_06",
+      "title": "Zerbrochene Spiegel",
+      "honor": 20,
+      "gives_money": 30,
+      "sets_flags": [
+        "case_06_closed",
+        "mews_arrested"
+      ],
+      "complete_quests": [
+        "case_06"
+      ],
+      "text": "Du zerschlägst die Spiegel, einen nach dem anderen. Mit jedem Klirren fällt ein Schatten zu Boden und kriecht davon.\n\nDie meisten finden ihren Weg zurück. Lady Ashcombe nicht. Sie lebt, aber sie meidet seitdem jedes Licht."
+    },
+    "c6_early": {
+      "case": "case_06",
+      "title": "Ein Assistent in Ketten",
+      "honor": 10,
+      "gives_money": 15,
+      "sets_flags": [
+        "case_06_closed",
+        "mews_arrested",
+        "shadows_lost_forever"
+      ],
+      "complete_quests": [
+        "case_06"
+      ],
+      "text": "Price verhaftet Lucan Mews im Atelier. Er lächelt die ganze Zeit. Die Schatten bleiben verschwunden, denn niemand weiß, wo er sie aufbewahrt hat. Im Spiegelkabinett am Nordtor gehen nachts Besucher verloren."
+    },
+    "c6_seer": {
+      "case": "case_06",
+      "title": "Der falsche Fluch",
+      "honor": -12,
+      "sets_flags": [
+        "case_06_closed",
+        "seer_arrested",
+        "c6_wrong"
+      ],
+      "complete_quests": [
+        "case_06"
+      ],
+      "text": "Madame Orsolya wird abgeführt und lacht. „Morgen gehört dein Schatten einem anderen“, sagt sie zu Price.\n\nEine Woche später hat auch Price keinen mehr."
     },
     "c7_heir": {
       "case": "case_07",
@@ -2598,6 +2814,95 @@
         ],
         "hide_if_quests": [
           "case_05"
+        ],
+        "text": "Inspektorin Marlowe hat einen neuen Fall für dich. Sprich sie im Revier an.",
+        "target": {
+          "map": "revier",
+          "id": "marlowe",
+          "label": "Inspektorin Marlowe"
+        }
+      }
+    },
+    "case_06": {
+      "title": "Fall 6: Der dreizehnte Gast",
+      "kind": "main",
+      "case": "case_06",
+      "summary": "Auf jeder Fotoplatte vom Ball der Ashcombes steht ein Fremder. Seitdem werfen die Abgelichteten keinen Schatten mehr.",
+      "steps": [
+        {
+          "text": "Sprich mit Lady Ashcombe in ihrer Villa",
+          "done": {
+            "requires_any_clues": [
+              "ashcombe_shadow",
+              "ashcombe_seer"
+            ]
+          }
+        },
+        {
+          "text": "Sieh dir das Atelier Whitlock am Altmarkt an",
+          "done": {
+            "requires_any_clues": [
+              "silver_bath",
+              "ada_bath"
+            ]
+          }
+        },
+        {
+          "text": "Finde heraus, wie die Schatten verschwinden",
+          "done": {
+            "requires_conclusions": [
+              "shadow_bath"
+            ]
+          }
+        },
+        {
+          "text": "Finde heraus, wer der dreizehnte Gast ist",
+          "done": {
+            "requires_conclusions": [
+              "thirteenth"
+            ]
+          }
+        },
+        {
+          "text": "Sichere beides mit je zwei Quellen ab",
+          "done": {
+            "requires_certain": [
+              "shadow_bath",
+              "thirteenth"
+            ]
+          }
+        },
+        {
+          "text": "Optional: Wie bekommen die Gäste ihre Schatten zurück?",
+          "done": {
+            "requires_certain": [
+              "shadow_man"
+            ]
+          }
+        },
+        {
+          "text": "Berichte Inspektorin Marlowe",
+          "done": {
+            "requires_flags": [
+              "case_06_showdown"
+            ]
+          }
+        },
+        {
+          "text": "Stell den dreizehnten Gast im Spiegelkabinett",
+          "done": {
+            "requires_flags": [
+              "case_06_closed"
+            ]
+          }
+        }
+      ],
+      "lead": {
+        "requires_flags": [
+          "case_05_closed"
+        ],
+        "hide_if_quests": [
+          "case_06"
         ],
         "text": "Inspektorin Marlowe hat einen neuen Fall für dich. Sprich sie im Revier an.",
         "target": {
@@ -3480,6 +3785,190 @@
       "ramp": 0.02,
       "deckel_leben": 1.6
     },
+    "schattenabzug": {
+      "name": "Schattenabzug",
+      "sprite": "apparition",
+      "occult": true,
+      "hp": 94,
+      "fleeable": true,
+      "intro": "Ein Schatten löst sich von der Wand, obwohl niemand vor ihr steht. Er hat die Umrisse eines Offiziers.",
+      "attacks": [
+        {
+          "name": "Kalter Griff",
+          "damage": 7,
+          "hits": [
+            900
+          ]
+        },
+        {
+          "name": "Flackern",
+          "damage": 4,
+          "hits": [
+            500,
+            800,
+            1100
+          ]
+        }
+      ],
+      "on_win": {
+        "sets_flags": [
+          "schattenabzug_defeated"
+        ],
+        "gives_items": {
+          "verband": 1
+        }
+      },
+      "win_text": "Der Schatten fällt zu Boden und kriecht unter einen Stuhl. Dort bleibt er liegen, als würde er auf jemanden warten."
+    },
+    "negativ_geist": {
+      "name": "Negativgeist",
+      "sprite": "apparition",
+      "occult": true,
+      "hp": 115,
+      "fleeable": true,
+      "intro": "Im roten Licht der Dunkelkammer steht eine Gestalt, weiß, wo sie schwarz sein sollte. Ein Mensch, umgekehrt.",
+      "attacks": [
+        {
+          "name": "Blitzlicht",
+          "damage": 9,
+          "hits": [
+            1000
+          ],
+          "nerves": 4
+        },
+        {
+          "name": "Umkehrung",
+          "damage": 6,
+          "hits": [
+            600,
+            900
+          ]
+        },
+        {
+          "name": "Überbelichtung",
+          "damage": 16,
+          "hits": [
+            1900
+          ]
+        }
+      ],
+      "on_win": {
+        "sets_flags": [
+          "negativ_geist_defeated"
+        ],
+        "gives_items": {
+          "belichtungsmesser": 1,
+          "verband": 1
+        }
+      },
+      "win_text": "Die Gestalt verblasst wie eine Platte im Tageslicht."
+    },
+    "silberbad_schleim": {
+      "name": "Silberbadschleim",
+      "sprite": "rats",
+      "occult": true,
+      "hp": 112,
+      "fleeable": true,
+      "intro": "Die Pfütze glänzt wie flüssiger Spiegel. Dann richtet sie sich auf und zeigt dir dein Gesicht, falsch herum.",
+      "attacks": [
+        {
+          "name": "Spritzer",
+          "damage": 4,
+          "hits": [
+            500,
+            750,
+            1000,
+            1250
+          ]
+        },
+        {
+          "name": "Ätzendes Silber",
+          "damage": 9,
+          "hits": [
+            1300
+          ],
+          "bleed": [
+            2,
+            2
+          ]
+        }
+      ],
+      "on_win": {
+        "sets_flags": [
+          "silberbad_schleim_defeated"
+        ],
+        "gives_items": {
+          "schattenrest": 1,
+          "verband": 1
+        }
+      },
+      "win_text": "Der Schleim zerfließt. Zurück bleibt ein Fetzen Dunkelheit, der sich in eine leere Flasche flüchtet."
+    },
+    "dreizehnter_gast": {
+      "name": "Der dreizehnte Gast",
+      "sprite": "npc:cultist",
+      "occult": true,
+      "boss": true,
+      "hp": 130,
+      "fleeable": false,
+      "intro": "Lucan Mews tritt aus den Spiegeln, und mit ihm zwölf Schatten, die nicht seine sind. „Sie waren so schön auf den Platten. Ich wollte nur auch einmal da sein.“",
+      "attacks": [
+        {
+          "name": "Zwölf Schatten",
+          "damage": 7,
+          "hits": [
+            500,
+            750,
+            1000,
+            1250
+          ]
+        },
+        {
+          "name": "Blitzpulver",
+          "damage": 11,
+          "hits": [
+            1100
+          ],
+          "nerves": 5
+        },
+        {
+          "name": "Geborgter Leib",
+          "action": "heal",
+          "value": 8,
+          "text": "Ein fremder Schatten legt sich über seine Wunde. +8 Leben."
+        },
+        {
+          "name": "Spiegelsturz",
+          "damage": 18,
+          "hits": [
+            2000
+          ]
+        }
+      ],
+      "weak_if": {
+        "requires_certain": [
+          "shadow_bath"
+        ]
+      },
+      "weak_text": "Du weißt, woher seine Schatten kommen. Du zerschlägst den nächsten Spiegel, und Lucan zuckt zusammen, als hätte man ihm eine Rippe gebrochen.",
+      "on_win": {
+        "sets_flags": [
+          "mews_beaten"
+        ],
+        "honor": 4,
+        "honor_reason": "Den dreizehnten Gast gestellt"
+      },
+      "lose_to": {
+        "map": "nordtor",
+        "spawn": "kabinett"
+      },
+      "lose_text": "Du stehst draußen vor dem Kabinett und weißt nicht, wie du dorthin gekommen bist. Dein Schatten ist noch da. Fast ganz.",
+      "win_text": "Lucan fällt, und die fremden Schatten fallen von ihm ab. Darunter ist ein dünner junger Mann, der zittert.",
+      "tint": "#b8c4d8",
+      "armor": 1,
+      "ramp": 0.02,
+      "deckel_leben": 1.4
+    },
     "ertrunkener": {
       "name": "Der Ertrunkene",
       "sprite": "apparition",
@@ -3732,6 +4221,37 @@
       "atk": 8,
       "occult": true,
       "desc": "Der Klöppel des bronzenen Engels. Schwer, aber jeder Schlag klingt nach."
+    },
+    "silbernitrat": {
+      "name": "Flasche Silberbad",
+      "kind": "key",
+      "desc": "Riecht nach Metall und kaltem Glas. Darin schwimmen Flocken, die sich vom Licht wegdrehen."
+    },
+    "schattenrest": {
+      "name": "Schattenrest",
+      "kind": "key",
+      "desc": "Ein Fetzen Dunkelheit in einem Glas. Er legt sich an die Wand, die am weitesten von der Lampe weg ist."
+    },
+    "fotoplatte": {
+      "name": "Fotoplatte vom Ball",
+      "kind": "key",
+      "inspect": "inspect_platte",
+      "desc": "Glas, schwer und kühl. Dreizehn Gesichter, wo zwölf sein sollten."
+    },
+    "gaesteliste": {
+      "name": "Gästeliste der Ashcombes",
+      "kind": "key",
+      "desc": "Zwölf Gäste, die Fotografin, die Gastgeberin. Niemand sonst."
+    },
+    "belichtungsmesser": {
+      "name": "Belichtungsmesser",
+      "kind": "key",
+      "desc": "Ein Messinggerät von Ada Whitlock. Die Nadel zittert, wo Schatten fehlen."
+    },
+    "kamera_alt": {
+      "name": "Alte Reisekamera",
+      "kind": "key",
+      "desc": "Ein Geschenk von Ada Whitlock. „Damit du etwas hast, das nur zeigt, was da ist.“"
     },
     "kinder_murmel": {
       "name": "Grüne Murmel",
@@ -6657,6 +7177,24 @@
           "title": "Turmuhr am Nordtor",
           "text": "Die Zeiger stehen auf 3:33. Das Zifferblatt ist von innen beleuchtet, obwohl seit Tagen keiner die Lampen angezündet hat. Ab und zu bewegt sich dahinter ein Schatten.",
           "scene": "turmuhr"
+        },
+        {
+          "id": "kabinett_door",
+          "kind": "door",
+          "to": "spiegelkabinett",
+          "spawn": "default",
+          "tile": [
+            36,
+            26
+          ],
+          "prompt": "Das Spiegelkabinett betreten",
+          "marker": true,
+          "visible_if": {
+            "requires_flags": [
+              "briefed_06"
+            ]
+          },
+          "title": "Spiegelkabinett"
         }
       ],
       "npcs": [
@@ -10122,6 +10660,1294 @@
       ],
       "npcs": []
     },
+    "ballsaal": {
+      "id": "ballsaal",
+      "name": "Ballsaal der Villa Ashcombe",
+      "tiles": "k_ballsaal",
+      "ambient": {
+        "night": 0.6,
+        "fog": 0.04
+      },
+      "spawns": {
+        "default": [
+          17,
+          17
+        ]
+      },
+      "rows": [
+        "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+        "IBBBwwwwwwwwwwwwwwwwwwwwwwwwwwwwBBBI",
+        "IwwwOwwwwwwwOwwCCCCCCwwOwwwwwwwOwwwI",
+        "IwwwwwwwwwwwwwwCCCCCCwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwTTwwwwwTTwwwwwwwwTTwwwwwTTwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwTTwwwwwwwwwwwwwwwwTTwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwOwwwwwwwOwwwwwwwwwwOwwwwwwwOwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IIIIIIIIIIIIIIIIIEEIIIIIIIIIIIIIIIII"
+      ],
+      "npcs": [
+        {
+          "id": "ashcombe",
+          "tile": [
+            18,
+            6
+          ],
+          "facing": "down",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_06"
+            ]
+          }
+        },
+        {
+          "id": "student",
+          "tile": [
+            9,
+            12
+          ],
+          "facing": "right",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_06"
+            ]
+          }
+        },
+        {
+          "id": "kutscher",
+          "tile": [
+            20,
+            16
+          ],
+          "facing": "up",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_06"
+            ]
+          }
+        }
+      ],
+      "interactables": [
+        {
+          "id": "exit",
+          "kind": "travel",
+          "tile": [
+            17,
+            18
+          ],
+          "prompt": "Villa verlassen (Stadtkarte)",
+          "marker": false,
+          "reach": 26
+        },
+        {
+          "id": "guests",
+          "clue": "list_seen",
+          "tile": [
+            33,
+            3
+          ],
+          "prompt": "Die Gästeliste auf dem Pult lesen",
+          "sprite": "paper",
+          "effects": {
+            "gives_items": {
+              "gaesteliste": 1
+            }
+          },
+          "visible_if": {
+            "requires_quests_active": [
+              "case_06"
+            ]
+          }
+        },
+        {
+          "id": "lamp",
+          "clue": "no_shadows",
+          "tile": [
+            12,
+            8
+          ],
+          "prompt": "Die Gäste unter dem Kronleuchter betrachten",
+          "hidden": true,
+          "visible_if": {
+            "requires_quests_active": [
+              "case_06"
+            ]
+          }
+        },
+        {
+          "id": "abzug",
+          "kind": "combat",
+          "encounter": "schattenabzug",
+          "tile": [
+            27,
+            13
+          ],
+          "sprite": "ow_schattenabzug",
+          "marker": false,
+          "prompt": "Dem Schatten ohne Besitzer folgen",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_06"
+            ],
+            "hide_if_flags": [
+              "schattenabzug_defeated"
+            ]
+          }
+        }
+      ],
+      "decor": [
+        {
+          "sprite": "k_ballsaal_props_chandelier",
+          "tile": [
+            15,
+            9
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "alpha": 1,
+          "depth": 900,
+          "light": {
+            "radius": 70,
+            "intensity": 0.6,
+            "color": "#ffd890",
+            "flicker": 0.08
+          }
+        },
+        {
+          "sprite": "k_ballsaal_props_chandelier",
+          "tile": [
+            20,
+            9
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "alpha": 1,
+          "depth": 900,
+          "light": {
+            "radius": 70,
+            "intensity": 0.6,
+            "color": "#ffd890",
+            "flicker": 0.08
+          }
+        },
+        {
+          "sprite": "k_ballsaal_props_quartet",
+          "tile": [
+            16,
+            4
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_ballsaal_props_piano",
+          "tile": [
+            19,
+            4
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_ballsaal_props_clock",
+          "tile": [
+            10,
+            1
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 40
+        },
+        {
+          "sprite": "k_ballsaal_props_party_photo",
+          "tile": [
+            25,
+            1
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 40
+        },
+        {
+          "sprite": "k_ballsaal_props_mirror",
+          "tile": [
+            28,
+            1
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 40
+        },
+        {
+          "sprite": "k_ballsaal_props_invitations",
+          "tile": [
+            32,
+            4
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_ballsaal_props_cloakroom",
+          "tile": [
+            31,
+            18
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            28,
+            10
+          ]
+        },
+        {
+          "sprite": "k_ballsaal_props_punch",
+          "tile": [
+            6,
+            7
+          ],
+          "offset": [
+            0,
+            -4
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_ballsaal_props_palm",
+          "tile": [
+            1,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            8,
+            6
+          ]
+        },
+        {
+          "sprite": "k_ballsaal_props_palm",
+          "tile": [
+            34,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            8,
+            6
+          ]
+        },
+        {
+          "sprite": "k_ballsaal_props_palm",
+          "tile": [
+            1,
+            17
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            8,
+            6
+          ]
+        },
+        {
+          "sprite": "k_ballsaal_props_palm",
+          "tile": [
+            34,
+            17
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            8,
+            6
+          ]
+        },
+        {
+          "sprite": "k_ballsaal_props_chair_1",
+          "tile": [
+            4,
+            7
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_ballsaal_props_chair_2",
+          "tile": [
+            7,
+            7
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_ballsaal_props_chair_3",
+          "tile": [
+            11,
+            7
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_ballsaal_props_chair_4",
+          "tile": [
+            14,
+            7
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_ballsaal_props_chair_5",
+          "tile": [
+            21,
+            7
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_ballsaal_props_chair_6",
+          "tile": [
+            24,
+            7
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_ballsaal_props_chair_7",
+          "tile": [
+            28,
+            7
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_ballsaal_props_chair_8",
+          "tile": [
+            31,
+            7
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_ballsaal_props_chair_9",
+          "tile": [
+            7,
+            11
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_ballsaal_props_chair_10",
+          "tile": [
+            10,
+            11
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_ballsaal_props_chair_11",
+          "tile": [
+            25,
+            11
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_ballsaal_props_chair_12",
+          "tile": [
+            28,
+            11
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_gast_1",
+          "tile": [
+            10,
+            9
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 0.75,
+          "hidden": true
+        },
+        {
+          "sprite": "k_gast_2",
+          "tile": [
+            24,
+            10
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 0.75,
+          "hidden": true
+        },
+        {
+          "sprite": "k_gast_3",
+          "tile": [
+            14,
+            15
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 0.75,
+          "hidden": true
+        },
+        {
+          "sprite": "k_gast_4",
+          "tile": [
+            27,
+            15
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 0.75,
+          "hidden": true
+        }
+      ]
+    },
+    "atelier": {
+      "id": "atelier",
+      "name": "Atelier Whitlock am Altmarkt",
+      "tiles": "k_atelier",
+      "ambient": {
+        "night": 0.66,
+        "fog": 0.05
+      },
+      "spawns": {
+        "default": [
+          6,
+          11
+        ]
+      },
+      "lights": [
+        {
+          "tile": [
+            19,
+            4
+          ],
+          "radius": 40,
+          "intensity": 0.45,
+          "color": "#c83a2a",
+          "glow": 0.25
+        }
+      ],
+      "rows": [
+        "IIIIIIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIIIIIIIIIIII",
+        "IwBBBwwwwwwwwwOIwwwwwwOI",
+        "IwwwwwwwwwwwwwwIwTTTTwwI",
+        "IwwwCCwwwwwwwwwIwwwwwwwI",
+        "IwwwCCwwwwwwwwwIwwwwwwwI",
+        "IwwwwwwwwwwwwwwIwwwwVVwI",
+        "IwwwwwwwwwwwwwwIwwwwwwwI",
+        "IwwwwwwwwwwwwwwIwwwwwwwI",
+        "IwwwwwwwwTTTwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwIwwwwwwwI",
+        "IwwwwwwwwwwwwwwIwwwwwwwI",
+        "IwwwwwwwwwwwwwwIwwwwwwwI",
+        "IIIIIIEEIIIIIIIIIIIIIIII"
+      ],
+      "npcs": [
+        {
+          "id": "fotografin",
+          "tile": [
+            7,
+            5
+          ],
+          "facing": "down",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_06"
+            ]
+          }
+        },
+        {
+          "id": "mews",
+          "tile": [
+            12,
+            10
+          ],
+          "facing": "left",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_06"
+            ],
+            "hide_if_flags": [
+              "case_06_showdown"
+            ]
+          }
+        }
+      ],
+      "interactables": [
+        {
+          "id": "exit",
+          "kind": "travel",
+          "tile": [
+            6,
+            12
+          ],
+          "prompt": "Atelier verlassen (Stadtkarte)",
+          "marker": false,
+          "reach": 22
+        },
+        {
+          "id": "bath",
+          "clue": "silver_bath",
+          "tile": [
+            18,
+            4
+          ],
+          "prompt": "Die Entwicklerwannen untersuchen",
+          "effects": {
+            "gives_items": {
+              "silbernitrat": 1
+            }
+          },
+          "visible_if": {
+            "requires_quests_active": [
+              "case_06"
+            ]
+          }
+        },
+        {
+          "id": "plates",
+          "kind": "read",
+          "tile": [
+            3,
+            3
+          ],
+          "prompt": "Die Plattenkisten durchsehen",
+          "title": "Plattenkisten",
+          "text": "Hochzeiten, Tote im Sonntagsstaat, ein Hund mit Schleife. Auf keiner älteren Platte steht ein Fremder. Erst die Platten vom Ball bei Lady Ashcombe sind anders."
+        },
+        {
+          "id": "negativ",
+          "kind": "combat",
+          "encounter": "negativ_geist",
+          "tile": [
+            20,
+            9
+          ],
+          "sprite": "ow_negativ_geist",
+          "marker": false,
+          "prompt": "Das helle Ding in der Dunkelkammer ansehen",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_06"
+            ],
+            "hide_if_flags": [
+              "negativ_geist_defeated"
+            ]
+          }
+        },
+        {
+          "id": "inspect_platte",
+          "dialogue": "inspect_platte",
+          "talk": true,
+          "kind": "dialogue",
+          "tile": [
+            0,
+            0
+          ],
+          "prompt": "Die Platte vom Ball gegen das Licht halten",
+          "visible_if": {
+            "requires_flags": [
+              "plate_given"
+            ],
+            "requires_quests_active": [
+              "case_06"
+            ],
+            "hide_if_clues": [
+              "plate_vision"
+            ]
+          }
+        }
+      ],
+      "decor": [
+        {
+          "sprite": "k_atelier_props_photo_wall",
+          "tile": [
+            11,
+            1
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 40
+        },
+        {
+          "sprite": "k_atelier_props_safelight",
+          "tile": [
+            18,
+            1
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 40,
+          "light": {
+            "radius": 40,
+            "intensity": 0.7,
+            "color": "#c83a2a",
+            "flicker": 0.05
+          }
+        },
+        {
+          "sprite": "k_atelier_props_backdrop_garden",
+          "tile": [
+            6,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_atelier_props_posing_chair",
+          "tile": [
+            5,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_atelier_props_camera_down",
+          "tile": [
+            8,
+            5
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            10,
+            6
+          ]
+        },
+        {
+          "sprite": "k_atelier_props_flash_idle",
+          "tile": [
+            10,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            6,
+            4
+          ]
+        },
+        {
+          "sprite": "k_atelier_props_plate_rack",
+          "tile": [
+            13,
+            5
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            24,
+            8
+          ]
+        },
+        {
+          "sprite": "k_atelier_props_reception",
+          "tile": [
+            11,
+            11
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            28,
+            10
+          ]
+        },
+        {
+          "sprite": "k_atelier_props_chemicals",
+          "tile": [
+            18,
+            3
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_atelier_props_drying_line",
+          "tile": [
+            19,
+            7
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_atelier_props_cabinet_closed",
+          "tile": [
+            22,
+            5
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            12,
+            6
+          ]
+        },
+        {
+          "sprite": "k_atelier_props_sink",
+          "tile": [
+            17,
+            11
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            28,
+            10
+          ]
+        }
+      ]
+    },
+    "spiegelkabinett": {
+      "id": "spiegelkabinett",
+      "name": "Spiegelkabinett am Nordtor",
+      "tiles": "k_spiegelkabinett",
+      "ambient": {
+        "night": 0.82,
+        "fog": 0.08
+      },
+      "spawns": {
+        "default": [
+          12,
+          13
+        ]
+      },
+      "lights": [
+        {
+          "tile": [
+            12,
+            3
+          ],
+          "radius": 60,
+          "intensity": 0.4,
+          "color": "#b8c8e8",
+          "glow": 0.3
+        }
+      ],
+      "rows": [
+        "IIIIIIIIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIIIIIIIIIIIIII",
+        "IOwwwwwwwwwwwwwwwwwwwwwwOI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwBBBBBBwwwBBBBwwwBBBBwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwBBBwwwBBBBBBBwwwBBBBwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwBBBBBwwwwBBBBBBwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IOwwwwwwwwwwwwwwwwwwwwwwOI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IIIIIIIIIIIIEEIIIIIIIIIIII"
+      ],
+      "npcs": [
+        {
+          "id": "wahrsagerin",
+          "tile": [
+            4,
+            13
+          ],
+          "facing": "right",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_06"
+            ],
+            "hide_if_flags": [
+              "seer_arrested"
+            ]
+          }
+        }
+      ],
+      "interactables": [
+        {
+          "id": "cabinet_out",
+          "kind": "door",
+          "to": "nordtor",
+          "spawn": "kabinett",
+          "tile": [
+            12,
+            14
+          ],
+          "prompt": "Hinaus zum Nordtor",
+          "marker": false,
+          "reach": 22
+        },
+        {
+          "id": "scraped",
+          "clue": "mirrors_scraped",
+          "tile": [
+            10,
+            9
+          ],
+          "prompt": "Die blinden Spiegel untersuchen",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_06"
+            ]
+          }
+        },
+        {
+          "id": "slime",
+          "kind": "combat",
+          "encounter": "silberbad_schleim",
+          "tile": [
+            21,
+            6
+          ],
+          "sprite": "ow_silberbad_schleim",
+          "marker": false,
+          "prompt": "Die glänzende Pfütze ansehen",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_06"
+            ],
+            "hide_if_flags": [
+              "silberbad_schleim_defeated"
+            ]
+          }
+        },
+        {
+          "id": "guest",
+          "kind": "combat",
+          "encounter": "dreizehnter_gast",
+          "tile": [
+            12,
+            3
+          ],
+          "sprite": "ow_dreizehnter_gast",
+          "marker": true,
+          "prompt": "Lucan Mews stellen",
+          "visible_if": {
+            "requires_flags": [
+              "case_06_showdown"
+            ],
+            "hide_if_flags": [
+              "mews_beaten"
+            ]
+          }
+        },
+        {
+          "id": "kabinett6",
+          "kind": "dialogue",
+          "dialogue": "kabinett6",
+          "title": "Die Spiegel",
+          "role": "",
+          "tile": [
+            12,
+            3
+          ],
+          "marker": true,
+          "prompt": "Vor die Spiegel treten",
+          "visible_if": {
+            "requires_flags": [
+              "mews_beaten"
+            ],
+            "hide_if_flags": [
+              "case_06_closed"
+            ]
+          },
+          "talk": true
+        }
+      ],
+      "decor": [
+        {
+          "sprite": "k_spiegelkabinett_props_ticket_booth",
+          "tile": [
+            9,
+            14
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            28,
+            10
+          ]
+        },
+        {
+          "sprite": "k_spiegelkabinett_props_rope",
+          "tile": [
+            15,
+            13
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_spiegelkabinett_props_lamp",
+          "tile": [
+            6,
+            6
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_spiegelkabinett_props_lamp",
+          "tile": [
+            18,
+            6
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_spiegelkabinett_props_lamp",
+          "tile": [
+            11,
+            12
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_spiegelkabinett_props_guest_mirror_0",
+          "tile": [
+            10,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_spiegelkabinett_props_broken_mirror",
+          "tile": [
+            8,
+            10
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_spiegelkabinett_props_camera",
+          "tile": [
+            15,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            20,
+            8
+          ]
+        },
+        {
+          "sprite": "k_spiegelkabinett_props_tank",
+          "tile": [
+            23,
+            9
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            28,
+            10
+          ]
+        },
+        {
+          "sprite": "k_spiegelkabinett_props_film",
+          "tile": [
+            16,
+            10
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "k_spiegelkabinett_props_shadows",
+          "tile": [
+            12,
+            5
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "visible_if": {
+            "requires_flags": [
+              "briefed_06"
+            ],
+            "hide_if_flags": [
+              "case_06_closed"
+            ]
+          }
+        }
+      ]
+    },
     "kontor_thorne": {
       "id": "kontor_thorne",
       "name": "Kontor Thorne am Altmarkt",
@@ -12228,6 +14054,86 @@
       "name": "Die Glocke",
       "role": "Resonanzkammer unter der Gießerei"
     },
+    "ashcombe": {
+      "name": "Lady Cordelia Ashcombe",
+      "role": "Gastgeberin",
+      "dialogue": "ashcombe",
+      "palette": {
+        "coat": "#5a2a3a",
+        "hat": "#3a1a2a",
+        "skin": "#ecd0c0",
+        "hair": "#d8c8a0",
+        "legs": "#3a1a2a"
+      }
+    },
+    "fotografin": {
+      "name": "Ada Whitlock",
+      "role": "Fotografin",
+      "dialogue": "fotografin",
+      "palette": {
+        "coat": "#4a4450",
+        "hat": "#2a2630",
+        "skin": "#d8b898",
+        "hair": "#4a3a2a",
+        "legs": "#2a2630"
+      }
+    },
+    "mews": {
+      "name": "Lucan Mews",
+      "role": "Assistent der Fotografin",
+      "dialogue": "mews",
+      "palette": {
+        "coat": "#2a2a2a",
+        "hat": "#1a1a1a",
+        "skin": "#d8d0c8",
+        "hair": "#1a1a1a",
+        "legs": "#1a1a1a"
+      }
+    },
+    "wahrsagerin": {
+      "name": "Madame Orsolya",
+      "role": "Wahrsagerin vom Kanal",
+      "dialogue": "wahrsagerin",
+      "palette": {
+        "coat": "#4a4450",
+        "hat": "#2a2630",
+        "skin": "#d8b898",
+        "hair": "#4a3a2a",
+        "legs": "#2a2630"
+      }
+    },
+    "student": {
+      "name": "Owen Pike",
+      "role": "Medizinstudent",
+      "dialogue": "student",
+      "palette": {
+        "coat": "#4a4450",
+        "hat": "#2a2630",
+        "skin": "#d8b898",
+        "hair": "#4a3a2a",
+        "legs": "#2a2630"
+      }
+    },
+    "kutscher": {
+      "name": "Abel Crouch",
+      "role": "Droschkenkutscher",
+      "dialogue": "kutscher",
+      "palette": {
+        "coat": "#4a4450",
+        "hat": "#2a2630",
+        "skin": "#d8b898",
+        "hair": "#4a3a2a",
+        "legs": "#2a2630"
+      }
+    },
+    "inspect_platte": {
+      "name": "Fotoplatte vom Ball",
+      "role": "Atelier Whitlock am Altmarkt"
+    },
+    "kabinett6": {
+      "name": "Die Spiegel",
+      "role": "Spiegelkabinett am Nordtor"
+    },
     "finch": {
       "name": "Mr. Ambrose Finch",
       "role": "Kontorist bei Thorne",
@@ -12429,6 +14335,26 @@
           ]
         },
         {
+          "node": "epilogue6",
+          "requires_flags": [
+            "case_06_closed",
+            "mews_arrested"
+          ],
+          "hide_if_flags": [
+            "epilogue6_seen"
+          ]
+        },
+        {
+          "node": "epilogue6_bad",
+          "requires_flags": [
+            "case_06_closed",
+            "c6_wrong"
+          ],
+          "hide_if_flags": [
+            "epilogue6_seen"
+          ]
+        },
+        {
           "node": "epilogue78",
           "requires_flags": [
             "case_08_closed",
@@ -12474,6 +14400,16 @@
           ],
           "hide_if_flags": [
             "briefed_07"
+          ]
+        },
+        {
+          "node": "brief_06",
+          "requires_flags": [
+            "case_05_closed",
+            "epilogue5_seen"
+          ],
+          "hide_if_flags": [
+            "briefed_06"
           ]
         },
         {
@@ -12651,6 +14587,16 @@
               ],
               "hide_if_flags": [
                 "case_05_showdown"
+              ]
+            },
+            {
+              "text": "Ich weiß, wer der dreizehnte Gast ist.",
+              "next": "accuse6",
+              "requires_quests_active": [
+                "case_06"
+              ],
+              "hide_if_flags": [
+                "case_06_showdown"
               ]
             },
             {
@@ -13345,6 +15291,149 @@
           "text": "Price hat acht Rostbrüder eingesperrt. Und in der Neumondnacht hat die Glocke unter der Stadt geschlagen. Jeder in Ashgrove hat sie gehört.\n\nSeitdem stehen in den Fenstern Kinder, die keiner kennt. Sie winken.",
           "sets_flags": [
             "epilogue5_seen"
+          ],
+          "choices": [
+            {
+              "text": "Wie stehe ich im Revier?",
+              "next": "standing"
+            },
+            {
+              "text": "Es tut mir leid.",
+              "next": "hub"
+            }
+          ]
+        },
+        "brief_06": {
+          "text": "Marlowe schiebt dir eine Fotoplatte über den Tisch. „Der Ball der Ashcombes, vor vier Tagen. Zwölf Gäste. Zähl sie.“\n\nDreizehn. „Und seitdem wirft keiner der Abgelichteten einen Schatten. Drei liegen im Bett und werden immer dünner. Price will die Wahrsagerin vom Ball einsperren, eine Madame Orsolya vom Jahrmarkt am Nordtor. Fall klar, sagt er. Ich sage: Fahr zur Villa.“",
+          "sets_flags": [
+            "briefed_06",
+            "travel_ballsaal"
+          ],
+          "start_quests": [
+            "case_06"
+          ],
+          "gives_clues": [
+            "police_seer"
+          ],
+          "choices": [
+            {
+              "text": "Ich fahre zur Villa Ashcombe.",
+              "next": "hub"
+            }
+          ]
+        },
+        "accuse6": {
+          "text": "„Wer ist der dreizehnte Gast? Was du jetzt sagst, kommt so in die Akte.“",
+          "choices": [
+            {
+              "text": "Madame Orsolya. Sie hat die Gäste verflucht.",
+              "next": "end_seer"
+            },
+            {
+              "text": "Lucan Mews, Whitlocks Assistent. Er stiehlt die Schatten mit Silber aus dem Spiegelkabinett am Nordtor.",
+              "next": [
+                {
+                  "node": "showdown6",
+                  "requires_certain": [
+                    "shadow_bath",
+                    "thirteenth"
+                  ]
+                },
+                {
+                  "node": "unsure6"
+                }
+              ],
+              "requires_conclusions": [
+                "shadow_bath",
+                "thirteenth"
+              ]
+            },
+            {
+              "text": "Lucan Mews. Wie er es macht, weiß ich nicht genau.",
+              "next": "early6",
+              "requires_conclusions": [
+                "thirteenth"
+              ]
+            },
+            {
+              "text": "Noch nicht.",
+              "next": "hub"
+            }
+          ]
+        },
+        "showdown6": {
+          "text": "Marlowe greift nach dem Mantel. „Price lässt die Wahrsagerin in Ruhe. Du gehst ins Kabinett. Er wird dort sein, wo die Spiegel sind.“",
+          "sets_flags": [
+            "case_06_showdown"
+          ],
+          "honor": 3,
+          "honor_reason": "Den dreizehnten Gast enttarnt",
+          "choices": [
+            {
+              "text": "Zum Nordtor."
+            }
+          ]
+        },
+        "unsure6": {
+          "text": "„Ein Assistent, der Schatten stiehlt.“ Marlowe reibt sich die Augen. „Gib mir für beides eine zweite Quelle. Dann glaube ich es auch.“",
+          "choices": [
+            {
+              "text": "Ich hole sie.",
+              "next": "hub"
+            }
+          ]
+        },
+        "early6": {
+          "text": "„Wir können ihn verhaften. Ob die Gäste ihre Schatten zurückbekommen, ist eine andere Frage.“",
+          "choices": [
+            {
+              "text": "Verhafte ihn.",
+              "next": "early6_go"
+            },
+            {
+              "text": "Ich suche weiter.",
+              "next": "hub"
+            }
+          ]
+        },
+        "early6_go": {
+          "text": "Marlowe klingelt.",
+          "ending": "c6_early",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ]
+        },
+        "end_seer": {
+          "text": "„Price wird zufrieden sein“, sagt Marlowe. Sie klingt nicht so.",
+          "ending": "c6_seer",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ]
+        },
+        "epilogue6": {
+          "text": "Lucan Mews hat in der Zelle keinen Schatten, nicht einmal seinen eigenen. Fenwick meint, er hatte nie einen. Er sei so geboren worden und habe sich nur genommen, was ihm fehlte.\n\nDas macht es nicht besser. Aber es erklärt etwas.",
+          "sets_flags": [
+            "epilogue6_seen"
+          ],
+          "choices": [
+            {
+              "text": "Wie stehe ich im Revier?",
+              "next": "standing"
+            },
+            {
+              "text": "Danke.",
+              "next": "hub"
+            }
+          ]
+        },
+        "epilogue6_bad": {
+          "text": "Madame Orsolya sitzt in der Zelle und legt sich selbst die Karten. Gestern hat sie zu Price gesagt: „Morgen gehört dein Schatten einem anderen.“ Price lacht nicht mehr.\n\nUnd auf jeder neuen Fotoplatte in der Stadt steht ein Gast zu viel.",
+          "sets_flags": [
+            "epilogue6_seen"
           ],
           "choices": [
             {
@@ -17666,6 +19755,466 @@
             }
           ],
           "scene": "glocke_sinkt"
+        }
+      }
+    },
+    "ashcombe": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Eine blasse Dame im Ballkleid sitzt zwischen leeren Gläsern, als wäre der Ball nie zu Ende gegangen. „Lady Cordelia Ashcombe. Du bist von der Polizei? Endlich.“",
+          "choices": [
+            {
+              "text": "Was ist auf dem Ball passiert?",
+              "next": "seer",
+              "hide_if_clues": [
+                "ashcombe_seer"
+              ],
+              "requires_quests_active": [
+                "case_06"
+              ]
+            },
+            {
+              "text": "Geht es dir gut?",
+              "next": "shadow",
+              "hide_if_clues": [
+                "ashcombe_shadow"
+              ],
+              "requires_quests_active": [
+                "case_06"
+              ]
+            },
+            {
+              "text": "Darf ich die Gästeliste sehen?",
+              "next": "list",
+              "requires_quests_active": [
+                "case_06"
+              ]
+            },
+            {
+              "text": "Ich sehe mich um."
+            }
+          ],
+          "scene": "maskenball",
+          "text_wieder": "Lady Ashcombe sitzt noch immer zwischen den leeren Gläsern. „Ah, du. Hast du etwas herausgefunden?“"
+        },
+        "seer": {
+          "text": "„Wir hatten eine Wahrsagerin engagiert, zur Belustigung.“ Sie lacht ohne Freude.",
+          "gives_clues": [
+            "ashcombe_seer"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "shadow": {
+          "text": "Sie greift nach der Kerze.",
+          "gives_clues": [
+            "ashcombe_shadow"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ],
+          "scene": "schattenlos"
+        },
+        "list": {
+          "text": "„Auf dem Sekretär. Und die Fotografin, Miss Whitlock, hat ihr Atelier am Altmarkt. Sie hat die Platten.“",
+          "sets_flags": [
+            "atelier_known",
+            "travel_atelier"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "fotografin": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Eine Frau mit hochgesteckten Haaren und Silberflecken an den Fingern dreht eine Kamera auf dem Stativ. „Ada Whitlock. Wenn es um die Ballplatten geht: Ich habe sie nicht verflucht.“",
+          "choices": [
+            {
+              "text": "Wer hat die Platten entwickelt?",
+              "next": "bath",
+              "hide_if_clues": [
+                "ada_bath"
+              ],
+              "requires_quests_active": [
+                "case_06"
+              ]
+            },
+            {
+              "text": "Kann ich eine Platte mitnehmen?",
+              "next": "plate",
+              "hide_if_items": [
+                "fotoplatte"
+              ],
+              "hide_if_flags": [
+                "plate_given"
+              ],
+              "requires_quests_active": [
+                "case_06"
+              ]
+            },
+            {
+              "text": "Wer ist Lucan?",
+              "next": "lucan",
+              "requires_clues": [
+                "ada_bath"
+              ],
+              "requires_quests_active": [
+                "case_06"
+              ]
+            },
+            {
+              "text": "Schöne Kamera.",
+              "next": "camera"
+            },
+            {
+              "text": "Danke."
+            }
+          ],
+          "text_wieder": "Ada Whitlock sieht vom Stativ auf. „Wieder du. Ich habe sie immer noch nicht verflucht.“"
+        },
+        "bath": {
+          "text": "Sie riecht an einer Wanne und verzieht das Gesicht.",
+          "gives_clues": [
+            "ada_bath"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ],
+          "scene": "dunkelkammer"
+        },
+        "plate": {
+          "text": "„Nimm die mit dem Kronleuchter. Ich will sie nicht mehr im Haus haben.“",
+          "gives_items": {
+            "fotoplatte": 1
+          },
+          "sets_flags": [
+            "plate_given"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ],
+          "scene": "abzuege"
+        },
+        "lucan": {
+          "text": "„Lucan Mews. Kam vor einem Monat und wollte lernen, umsonst. Er hat ein gutes Auge. Zu gut. Er sieht sich die Leute an, als würde er Maß nehmen.“",
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "camera": {
+          "text": "„Ein altes Gehäuse aus Messing. Man sagt, es fängt mehr ein als Licht. Unsinn, natürlich.“",
+          "choices": [
+            {
+              "text": "Natürlich.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "mews": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Ein junger Mann mit Messingknöpfen poliert Linsen. Er sieht nicht auf. „Lucan Mews. Assistent. Ich war nicht auf dem Ball, falls du das fragen willst.“",
+          "choices": [
+            {
+              "text": "Dein Name steht auf keiner Liste.",
+              "next": "list",
+              "requires_clues": [
+                "list_seen"
+              ],
+              "requires_quests_active": [
+                "case_06"
+              ]
+            },
+            {
+              "text": "Was machst du hier?",
+              "next": "work"
+            },
+            {
+              "text": "Schon gut."
+            }
+          ],
+          "text_wieder": "Lucan Mews poliert Linsen und sieht nicht auf. „Du schon wieder.“"
+        },
+        "list": {
+          "text": "„Dann war ich wohl nicht da.“ Er lächelt. Unter seinem Stuhl liegt der Schatten von jemand anderem, viel zu groß für ihn.",
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "work": {
+          "text": "„Ich lerne, wie man Menschen festhält. Auf Glas, meine ich.“",
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "wahrsagerin": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Hinter einem Perlenvorhang mischt eine alte Frau mit Kopftuch Karten. „Madame Orsolya. Price hat mich schon gefunden, Liebling. Willst du mich auch einsperren?“",
+          "choices": [
+            {
+              "text": "Was hast du den Gästen vorhergesagt?",
+              "next": "mews",
+              "hide_if_clues": [
+                "orsolya_mews"
+              ],
+              "requires_quests_active": [
+                "case_06"
+              ]
+            },
+            {
+              "text": "Lies mir die Hand.",
+              "next": "hand"
+            },
+            {
+              "text": "Nein."
+            }
+          ],
+          "text_wieder": "Madame Orsolya mischt die Karten, ohne aufzusehen. „Ich wusste, dass du wiederkommst, Liebling. Die Karten wussten es auch.“"
+        },
+        "mews": {
+          "text": "Sie legt eine Karte mit einem leeren Spiegel auf den Tisch.",
+          "gives_clues": [
+            "orsolya_mews"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "hand": {
+          "text": "Sie dreht deine Hand ins Licht. „Viele Linien. Zu viele für einen, der nur Polizist ist.“",
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "student": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Ein junger Mann mit Brille und Arzttasche gähnt. „Owen Pike, Medizinstudent. Ich helfe aus, wo der Doktor zu teuer ist.“",
+          "choices": [
+            {
+              "text": "Du hast die Ballgäste untersucht?",
+              "next": "shadow",
+              "hide_if_clues": [
+                "owen_shadow"
+              ],
+              "requires_quests_active": [
+                "case_06"
+              ]
+            },
+            {
+              "text": "Kann ein Mensch fremde Schatten tragen?",
+              "next": "mews",
+              "requires_any_clues": [
+                "orsolya_mews",
+                "list_seen"
+              ],
+              "hide_if_clues": [
+                "owen_mews"
+              ],
+              "requires_quests_active": [
+                "case_06"
+              ]
+            },
+            {
+              "text": "Bis dann."
+            }
+          ]
+        },
+        "shadow": {
+          "text": "Er schiebt die Brille hoch.",
+          "gives_clues": [
+            "owen_shadow"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "mews": {
+          "text": "Er sieht sich um, ob jemand zuhört.",
+          "gives_clues": [
+            "owen_mews"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "kutscher": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Ein Kutscher mit Zylinder und Pferdedecke über den Knien tippt an die Krempe. „Abel Crouch. Wohin soll's gehen?“",
+          "choices": [
+            {
+              "text": "Hast du jemanden vom Ball gefahren?",
+              "next": "drive",
+              "hide_if_clues": [
+                "abel_drive"
+              ],
+              "requires_quests_active": [
+                "case_06"
+              ]
+            },
+            {
+              "text": "Nirgendwohin, danke."
+            }
+          ]
+        },
+        "drive": {
+          "text": "Er krault das Pferd hinter den Ohren.",
+          "gives_clues": [
+            "abel_drive"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "inspect_platte": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Eine Glasplatte, schwarz-weiß verkehrt: der Ballsaal der Ashcombes, zwölf Gäste unter dem Kronleuchter. Und ein dreizehnter, ganz hinten, unscharf.",
+          "choices": [
+            {
+              "text": "Gegen das Licht halten.",
+              "next": "vision",
+              "hide_if_clues": [
+                "plate_vision"
+              ]
+            },
+            {
+              "text": "Wegpacken."
+            }
+          ]
+        },
+        "vision": {
+          "text": "Du hältst die Platte gegen die Lampe.",
+          "gives_clues": [
+            "plate_vision"
+          ],
+          "choices": [
+            {
+              "text": "Wegpacken."
+            }
+          ]
+        }
+      }
+    },
+    "kabinett6": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Lucan Mews kniet zwischen den blinden Spiegeln. Um ihn herum liegen Schatten auf dem Boden wie abgelegte Mäntel. Sie zucken. Ohne sie ist er kaum mehr als ein dünner Strich.",
+          "choices": [
+            {
+              "text": "Die Schatten in das Silberbad zurückgießen und die Spiegel neu belegen.",
+              "next": "perfect",
+              "requires_certain": [
+                "shadow_man"
+              ],
+              "requires_items": [
+                "silbernitrat"
+              ]
+            },
+            {
+              "text": "Die Schatten in das Silberbad zurückgießen und die Spiegel neu belegen.",
+              "next": "perfect",
+              "requires_certain": [
+                "shadow_man"
+              ],
+              "requires_items": [
+                "schattenrest"
+              ],
+              "hide_if_items": [
+                "silbernitrat"
+              ]
+            },
+            {
+              "text": "Die Spiegel zerschlagen, damit er nie wieder welche nimmt.",
+              "next": "smash"
+            },
+            {
+              "text": "Noch nicht."
+            }
+          ],
+          "scene": "spiegel"
+        },
+        "perfect": {
+          "text": "Du arbeitest langsam, Spiegel für Spiegel.",
+          "ending": "c6_perfect",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ],
+          "scene": "schatten_frei"
+        },
+        "smash": {
+          "text": "Glas regnet auf den Boden.",
+          "ending": "c6_good",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ]
         }
       }
     },
