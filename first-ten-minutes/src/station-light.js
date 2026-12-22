@@ -63,6 +63,8 @@ export function lightShop(group){
         'else if(type<3.5){float l=pow(1.-p.y,.95);float spokes=smoothstep(.08,.38,abs(sin(p.x*12.566)));',
         'a=(1.-v.x*v.x*v.x)*l*mix(.36,1.,spokes)*(.55+.35*sin(44.*p.x)+.1*sin(112.*p.x));}',
         'else{a=pow(clamp(1.-k*k,0.,1.),2.3);}',
+        // Light shafts thin out close to the eye, so they never veil a face.
+        'if(type>2.5)a*=.3+.7*smoothstep(2.,7.,1./gl_FragCoord.w);',
         'gl_FragColor=vec4(col.rgb,col.a*a);',
         '#include <tonemapping_fragment>',
         '#include <colorspace_fragment>',

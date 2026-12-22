@@ -162,7 +162,7 @@ export function buildStreet(mat){
    block((a+b)*.5,z,b-a,.61,1.19);
   }
   // The quay carries on beneath the bridge.
-  batch(g=>g.box(39,-1.42,z,7.6,2.6,.5,0x3c4046,-1),false);
+  batch(g=>{for(const x of [39,88])g.box(x,-1.42,z,7.7,2.6,.5,0x3c4046,-1)},false);
  }
  for(const x of [39,88]){
   batch(g=>bridge(g,x,x===39),x===39);
@@ -208,12 +208,12 @@ export function buildStreet(mat){
    block(x,z,w,.74,1.293);
   }
   // Mooring rings and coping stones at the water's edge.
-  for(let j=-1;j<64;j++){
-   if(j>34&&j<=42)continue;
+  for(let j=-1;j<102;j++){
+   if(j>34&&j<=42||j>83&&j<=91)continue;
    for(let z of [15.628,24.373])g.box(j+.344,.024,z,.979,.054,.542,j%2?0x5f636b:0x6a6d73);
   }
   for(let z of [7.221,13.245,26.865,30.756]){
-   for(let j=-3;j<49;j++)g.box(j*1.315,.012,z,1.306,.026,.356,j%2?0x565a62:0x4c5058);
+   for(let j=-3;j<78;j++)g.box(j*1.315,.012,z,1.306,.026,.356,j%2?0x565a62:0x4c5058);
   }
   // Drain covers & small leaves after the rain.
   const roll=rnd(754);
