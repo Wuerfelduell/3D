@@ -18,6 +18,9 @@ scene.add(key,rim,new T.HemisphereLight(0xd0e7ff,0xa89073,1.5),new T.GridHelper(
 const camera=new T.PerspectiveCamera(30,W/H,.05,60);
 const ramp=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 const swing=(hit,end,t)=>t<hit[0]?.52*t/hit[0]:t<hit[1]?.52+.16*(t-hit[0])/(hit[1]-hit[0]):.68+.32*Math.min(1,(t-hit[1])/(end-hit[1]));
+// A chain of blows, timed like poseFoe in fight.js: each one starts where the last hit ended.
+const chain=(action,hits,end,t,first=0)=>{if(t<0||t>end)return {action:'ready'};let i=hits.findIndex(h=>t<h[1]);if(i<0)i=hits.length-1;
+ const [a,z]=hits[i],from=i?hits[i-1][1]:0,next=hits[i+1]?.[0]??end;return {action,variant:first+i,progress:t<a?.52*(t-from)/(a-from):t<z?.52+.16*(t-a)/(z-a):.68+.32*Math.min(1,(t-z)/(next-z))}};
 // Each scene: who, seconds, a camera and a function that returns the state at t.
 const scenes={
  idle:{id:'player',time:12,step:1/30,cam:[2,1.3,3.4],act(){return {}}},
@@ -46,7 +49,18 @@ const scenes={
  holt:{id:'holt',time:2.6,cam:[2.6,1.3,3],act(t){
   if(t<.2)return {action:'ready'};if(t<.6)return {action:'hurt',progress:1-Math.exp(-(t-.2)*5)};
   if(t<.8)return {action:'ready'};if(t<2)return {action:'lunge',progress:swing([.6,.74],1.2,t-.8)};return {action:'ready'}}},
- ...Object.fromEntries(['greta','kit','halloway','price','holt','marlowe'].map(id=>['talk-'+id,{id,time:9.6,step:1/30,cam:[.55,1.45,2.05],aim:1.36,act(t){return {action:t<.4||t>9.2?'idle':'talk',talk:t>=.4&&t<=9.2}}}])),
+ ...Object.fromEntries(['greta','kit','halloway','price','holt','marlowe','fenwick','miriam','tobias','nate','rook_bare','price_lamp','hester_bed'].map(id=>['talk-'+id,{id,time:9.6,step:1/30,cam:[.55,1.45,2.05],aim:1.36,act(t){return {action:t<.4||t>9.2?'idle':'talk',talk:t>=.4&&t<=9.2}}}])),
+ ...Object.fromEntries(['zealot_a','zealot_b'].flatMap(id=>[
+  ['wide-'+id,{id,time:2.1,cam:[2.6,1.4,3.4],aim:1,act:t=>chain('attack',[[.95,1.07]],1.6,t-.2)}],
+  ['chorus-'+id,{id,time:2.6,cam:[2.6,1.4,3.4],aim:1,act:t=>chain('chorus',[[.7,.8],[1,1.1],[1.45,1.57]],2.1,t-.2)}],
+  ['delay-'+id,{id,time:2.8,cam:[2.6,1.4,3.4],aim:1,act:t=>chain('delay',[[1.7,1.84]],2.4,t-.2)}],
+  ['yield-'+id,{id,time:4,cam:[2.6,1.4,3.4],aim:.9,act:t=>t<.3?{pose:'sing'}:t<1.2?{action:'ready'}:t<2.4?{action:'down',progress:Math.min(1,t-1.2)}:{pose:'kneel'}}],
+  ['sing-'+id,{id,time:6,step:1/30,cam:[1.2,1.5,2.6],aim:1.25,act:()=>({pose:'sing'})}]])),
+ duty:{id:'rook_bare',time:2,cam:[2.6,1.4,3.4],aim:1,act:t=>chain('attack',[[.85,.97]],1.5,t-.2)},
+ triple:{id:'rook_bare',time:3.6,cam:[2.6,1.4,3.4],aim:1,act:t=>t<2?chain('attack',[[.7,.8],[1.05,1.15],[1.4,1.52]],1.8,t-.2):{action:'open',progress:Math.min(1,(t-2)/1.5)}},
+ feint:{id:'rook_bare',time:3,cam:[2.6,1.4,3.4],aim:1,act:t=>chain('feint',[[1.9,2.04]],2.6,t-.2)},
+ ward:{id:'rook_bare',time:2.4,cam:[1.6,1.4,3.9],aim:1,act(t,s){const k=ramp(.2,.5,t)*(1-ramp(1.9,2.2,t));s.go(1.2,t<1.2?0:1.4);return {action:'guard',progress:k,speed:s.v/4.2}}},
+ fallen:{id:'rook_bare',time:4,cam:[2.6,1.4,3.4],aim:.8,act:t=>t<.3?{action:'ready'}:t<.8?{action:'hurt',progress:(t-.3)/.5}:t<2.3?{action:'down',progress:Math.min(1,t-.8)}:{pose:'sit'}},
  trot:{id:'hound',time:2,cam:[4.6,1.1,.4],aim:.75,act(t,s){s.go(2.4);return {}}},
  gallop:{id:'hound',time:1.6,cam:[4.9,1.1,.4],aim:.75,act(t,s){s.go(6);return {}}},
  circle:{id:'hound',time:2.4,cam:[1.5,1.6,4.8],aim:.75,act(t,s){s.go(1.8,1.2);return {look:.3}}},
@@ -57,6 +71,7 @@ const scenes={
 };
 window.film=(name,clip)=>{
  const S=scenes[name],actor=S.id==='hound'?createHound():createActor(S.id),dt=S.step||1/60,n=Math.round(S.time/dt),cols=8,rows=S.id&&name.startsWith('talk')?3:2,shots=cols*rows;
+ if(!name.startsWith('talk'))actor.cap?.(1);
  const s={v:0,yaw:0,y:0,x:0,z:0,stride:0,dir:0,go(v,dir=0,k=9){this.dir=dir;this.v+=(v-this.v)*(1-Math.exp(-dt*k))}};
  scene.add(actor.root);
  const sheet=document.createElement('canvas');sheet.width=cols*W/1.6;sheet.height=rows*H/1.6;const g=sheet.getContext('2d'),frames=[];

@@ -28,11 +28,11 @@ let stage=[];
 function draw(poses,mode='full'){
  stage.forEach(o=>scene.remove(o));stage=[];
  const focus=mode==='head'?1.57:mode==='torso'?1.31:.935;
- const dist=mode==='head'?1.22:mode==='torso'?2.43:4.08;
+ const dist=(mode==='head'?1.22:mode==='torso'?2.43:4.08)*Math.max(1,poses.length/3.4);
  const spacing=mode==='head'?.4:mode==='torso'?.915:1.174;
  camera.position.set(0,focus+(mode==='full'?.28:.06),dist);camera.lookAt(0,focus,0);
  poses.forEach(([id,angle,action,progress,extra],i)=>{
-    const actor=actors[id+i]??=createActor(id);
+    const actor=actors[id+i]??=createActor(id);actor.cap?.(['idle',undefined].includes(action)?0:1);
     const {root}=actor;
     const s=root.children[0].scale.y;const gap=id==='hound'||poses.some(p=>p[0]==='hound')?2:1;
     if(actor.lantern&&!actor.lantern.children.length)actor.lantern.add(new T.PointLight(0xff8a30,.113,1.3));
@@ -76,6 +76,16 @@ try{
    running:[[['player',2.8,'run',0,{speed:1,stride:-.95}],['player',.55,'run',0,{speed:1,stride:.6}],['player',-1.21,'run',0,{speed:1,stride:2.9}]]],
    stance:[[['player',.66,'ready',0],['player',3.02,'ready',0],['holt',-.54,'ready',0]]],
    attack:[[['player',.57,'attack',.325],['player',.36,'attack',.6],['player',-.74,'attack',.781]]],
+   docks1:[[['miriam',.3],['tobias',.15],['nate',-.05],['fenwick',-.3],['hester_bed',.2]]],
+   docks2:[[['zealot_a',.3],['zealot_b',.1],['rook_bare',-.15],['price_lamp',-.3]]],
+   docks3:[[['miriam',2.8],['tobias',3.4],['zealot_b',2.7],['rook_bare',3.5]]],
+   docksheads1:[[['miriam',.4],['fenwick',-.35],['tobias',-.3]],'head'],
+   docksheads2:[[['zealot_a',.35],['zealot_b',-.35],['rook_bare',-.35]],'head'],
+   docksheads3:[[['miriam',2.3],['nate',-.3],['rook_bare',1.2]],'head'],
+   choir1:[[['zealot_a',.6,'attack',.33],['zealot_a',.6,'attack',.58],['zealot_b',.6,'chorus',.33],['zealot_b',.6,'chorus',.58],['zealot_b',.6,'chorus',.58,{variant:2}]]],
+   choir2:[[['zealot_a',.6,'delay',.3],['zealot_a',.6,'delay',.58],['zealot_b',.5,'ready',0],['zealot_b',.5,'down',1],['zealot_a',.5,'idle',0,{pose:'kneel'}]]],
+   watch1:[[['rook_bare',.6,'attack',.33],['rook_bare',.6,'attack',.58],['rook_bare',.6,'feint',.2],['rook_bare',.6,'feint',.41],['rook_bare',.6,'feint',.58]]],
+   watch2:[[['rook_bare',.6,'guard',1],['rook_bare',.6,'open',.4],['rook_bare',.6,'down',1],['rook_bare',.6,'idle',0,{pose:'sit'}],['zealot_b',.3,'idle',0,{pose:'sing'}]]],
    end:[[['player',.53,'dodge',.47],['player',.16,'down',1],['holt',-.54,'down',1]]]
  };
  for(const [name,params] of Object.entries(shots)){
