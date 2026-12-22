@@ -7,7 +7,7 @@ const views={
  start:[[.1,1.75,10.2],[17,1.5,10.6]],shop:[[8.4,1.7,9.4],[13.2,1.9,4.9]],market:[[14.6,1.75,11.6],[21.5,1.25,7.6]],
  facade:[[30,1.7,13.6],[34.5,4.6,4.9]],lamp:[[37.6,1.8,9.2],[46,2.4,15]],bridge:[[38.1,2.1,22],[42,1.6,12.3]],
  river:[[33.6,1.9,14.4],[24,-.2,20.5]],south:[[41,1.8,25.2],[50,1.9,32.6]],pawn:[[49.2,1.65,28],[52.2,2.2,33]],
- dark:[[59.5,1.75,11.4],[74,1.4,9.6]],ground:[[27,1.2,12.6],[29.2,0,10.4]],high:[[24,3.2,31],[36,4.5,5]]};
+ dark:[[59.5,1.75,11.4],[74,1.4,9.6]],ground:[[27,1.2,12.6],[29.2,0,10.4]],high:[[24,3.2,31],[36,4.5,5]],ivy:[[26.5,1.7,8.6],[23.4,4,4.9]],door:[[50.4,1.6,29.8],[55,1.3,33]]};
 const {outputFiles:[{text}]}=await build({stdin:{resolveDir:process.cwd(),contents:`
 import * as T from 'three';import {createView} from './src/view.js';
 const view=createView(document.querySelector('canvas')),w=view.street();view.show(w);view.renderer.info.autoReset=false;

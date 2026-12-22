@@ -61,7 +61,7 @@ function aoMap(world){
 }
 export function surfaces(renderer,noise){
  const cam=new T.PerspectiveCamera(),ref=new T.WebGLRenderTarget(600,340,{type:T.HalfFloatType});
- const tex=courses(1024,{rows:14,cols:8,seed:89824,wave:4,round:17,edge:13,joint:2.6,uneven:.3,rough:1,slope:92,lean:.3}),wood=boards(),vp=new T.Matrix4(),clock={value:0},heel={value:new T.Vector2()},foot={value:new T.Vector3(-99,-99,-10)};
+ const tex=courses(1024,{rows:14,cols:8,seed:89824,wave:4,round:13,edge:9,joint:1.5,uneven:.32,rough:1.25,slope:100,lean:.3}),wood=boards(),vp=new T.Matrix4(),clock={value:0},heel={value:new T.Vector2()},foot={value:new T.Vector3(-99,-99,-10)};
  const forward=new T.Vector3(),look=new T.Vector3(),plane=new T.Plane(),clip=new T.Vector4(),q=new T.Vector4();
  function add(world){
   const group=new T.Group();world.root.add(group);world.surfaces=group;
@@ -93,7 +93,7 @@ export function surfaces(renderer,noise){
       n.y+=.043*sin(p.x*3.54+p.y*7.+clock*2.);
       stone=vec3(.014,.054,.06);
      #else
-      float wax=texture2D(grain,p*.0029).r*.56+texture2D(grain,p*.0125).b*.44;
+      float wax=texture2D(grain,p*.0034).r,fleck=texture2D(grain,p*.27).b;
       vec4 flag=texture2D(relief,p/${kind==='wood'?'4.2':'4.6'});
       n=flag.rg-.5;
       #ifdef WOOD_PASS
@@ -106,9 +106,9 @@ export function surfaces(renderer,noise){
        // Water stands in hollows and in the gutters beside the kerbs.
        float low=texture2D(grain,p*.0061+.37).g;
        float gutter=${gutters};
-       float pool=smoothstep(.57,.66,low*.72+wax*.28+gutter*.24-flag.b*.07);
+       float pool=smoothstep(.57,.66,low*.7+wax*.24+.02+gutter*.24-flag.b*.07);
        wet=max(.42+.4*smoothstep(.3,.72,wax),pool);
-       stone=mix(vec3(.052,.074,.112),vec3(.158,.122,.098),smoothstep(.3,.86,flag.a))*(.34+1.3*flag.b);
+       stone=mix(vec3(.07,.086,.112),vec3(.134,.115,.104),smoothstep(.2,.95,flag.a))*(.34+1.3*flag.b)*(.72+.56*fleck);
        stone=mix(vec3(.017,.02,.024),stone,high);
        stone=mix(stone,vec3(.031,.052,.027),(1.-high)*smoothstep(.45,.62,low)*.85);
        stone*=1.-.45*pool;
@@ -139,8 +139,17 @@ export function surfaces(renderer,noise){
       #endif
       vec2 blur=vec2(.0013,.0036)*(1.79-wet);
      #endif
-     vec3 echo=texture2D(mirrorTex,at).rgb*.44;
-     echo+=(texture2D(mirrorTex,at+blur).rgb+texture2D(mirrorTex,at-blur).rgb)*.28;
+     vec3 echo;
+     #ifdef STONE_PASS
+      // Damp stone draws every light out into a long streak, standing water keeps it clear.
+      float reach=mix(.058,.009,smoothstep(.72,1.,wet))*(.7+.6*flag.a);
+      vec2 a=vec2(.0012,reach*.3),b=vec2(-.0016,reach);
+      echo=(texture2D(mirrorTex,at+a).rgb+texture2D(mirrorTex,at-a).rgb)*.33;
+      echo+=(texture2D(mirrorTex,at+b).rgb+texture2D(mirrorTex,at-b).rgb)*.17;
+     #else
+      echo=texture2D(mirrorTex,at).rgb*.44;
+      echo+=(texture2D(mirrorTex,at+blur).rgb+texture2D(mirrorTex,at-blur).rgb)*.28;
+     #endif
      outgoingLight=(outgoingLight*(1.-wet*.25)+min(echo,vec3(4.5))*amt)*max(.15,ao);
      #include <opaque_fragment>`);
    };

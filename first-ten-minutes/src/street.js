@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {Carve,PI,TAU,rnd,tint,canvas,quad} from './carve.js';
-import {lamp,rail,iron,dark,brass,gild,granite,sign,hangSigns,clock,crate,barrel} from './iron.js';
+import {lamp,wallLamp,rail,iron,dark,brass,gild,granite,sign,hangSigns,clock,crate,barrel} from './iron.js';
 import {frontage,bellTower,horizon} from './terrace.js';
 import {frostGlass} from './frost.js';
 const cream=0xc6af89;
@@ -161,6 +161,8 @@ export function buildStreet(mat){
    },full);
    block((a+b)*.5,z,b-a,.61,1.19);
   }
+  // The quay carries on beneath the bridge.
+  batch(g=>g.box(39,-1.42,z,7.6,2.6,.5,0x3c4046,-1),false);
  }
  for(const x of [39,88]){
   batch(g=>bridge(g,x,x===39),x===39);
@@ -224,6 +226,7 @@ export function buildStreet(mat){
    g.rotate(x,.016+roll()*.012,z,0,roll()*TAU,.046,()=>g.box(0,0,0,.056+roll()*.084,.008,.031+roll()*.038,[0x74422a,0x965129,0x9d703c,0x573b29,0x4b4230][i%5]));
   }
  },false);
+ batch(g=>{for(const x of [16,40,48])wallLamp(g,lamps,x,3.42,5.4,0);for(const x of [40,48])wallLamp(g,lamps,x,3.42,32.62,PI)});
  hangSigns(root);
  frostGlass(root,44,14);
  // Opposite quay and bridge are fully built so the player can cross and

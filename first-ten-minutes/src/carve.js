@@ -164,7 +164,7 @@ export function masonry(noise){
      float skin=pow(1.-abs(dot(normal,view)),3.);
      vec2 tile=floor(q*vec2(6.,4.));float tilt=fract(sin(dot(tile,vec2(12.9,78.2))+f)*437.5);
      // vColor above one lights the lamp in the room, below it the room is asleep.
-     outgoingLight=room*vColor*2.1+vec3(.021,.034,.054)*(.45+tilt*.7+q.y*.5)+vec3(.09,.13,.18)*skin*(.5+tilt);
+     outgoingLight=room*vec3(.95,1.16,1.12)*vColor*1.95+(vec3(.014,.023,.038)*(.45+tilt*.7+q.y*.5)+vec3(.07,.1,.14)*skin*(.5+tilt))*(1.-.8*min(1.,vColor.r));
     }else if(f>1.1){outgoingLight=diffuseColor.rgb*f+outgoingLight*.1;}
     else if(f>.45)outgoingLight+=diffuseColor.rgb*.45*pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
     #include <opaque_fragment>`);

@@ -3,8 +3,8 @@ import {SHOPS,ROOMS} from './relief.js';
 import {iron,brass,gild,granite,dark,sign,clock} from './iron.js';
 const stone=0x7f7f80,slate=0x2b333f;
 const asleep=0x0b1016;
-const shopColors=[0x243d38,0x4f2a28,0x1d3b40,0x4a3426,0x2b3346,0x3d4230,0x274343,0x33291f,0x4b2830];
-const bricks=[0x6d4f46,0x5b5258,0x7a5c4c,0x55565f,0x6a5048,0x505661,0x665a50];
+const shopColors=[0x243d38,0x472a28,0x1d3b40,0x4a3426,0x2b3346,0x3d4230,0x274343,0x33291f,0x44282b];
+const bricks=[0x8b6558,0x746970,0x99735f,0x6c6e7a,0x87665b,0x666e7c,0x827366];
 const shops=[
  ['MERRITT & CO.','FINE TEAS   ·   IMPORTERS'],
  ['THE BELL','WINE & SPIRITS'],
@@ -68,7 +68,7 @@ function door(g,x,y,paint,full,lit,room){
 export function frontage(g,group,x,z,ang,w,idx,full=true,custom=null){
  const random=rnd(868738+idx*177),choose=a=>a[Math.floor(random()*a.length)];
  const floors=2+Math.floor(random()*3),h=3.98+floors*3.22,col=choose(bricks),paint=choose(shopColors),s=choose([0x827367,0x938271,0x605855]);
- const awake=full?random()<.62:random()<.4,inside=custom?5:Math.floor(random()*5);
+ const awake=full?[1,3,4,6,8,10,23,25,28].includes(idx)||random()<.25:random()<.4,inside=custom?5:FLOOR[idx]??Math.floor(random()*5);
  const store=custom||(idx>=0&&idx<shops.length?shops[idx]:null);
  const rear=ang!==0;
  g.at(x,0,z,ang,()=>{
@@ -168,7 +168,9 @@ export function frontage(g,group,x,z,ang,w,idx,full=true,custom=null){
  });
 }
 // Shop emblems on iron brackets, ivy and pipework, as in the original street.
-const EMBLEMS={1:'bell',3:'hat',5:'cog',6:'watch',7:'book',9:'flask'},GREEN={2:-1,4:1,7:-1,10:1,27:1,25:-1};
+// Which painted shop floor belongs to which name.
+const FLOOR=[0,1,2,3,0,1,4,2,1,1,3,5];
+const EMBLEMS={1:'bell',3:'hat',5:'cog',6:'watch',7:'book',9:'flask'},GREEN={0:-1,2:-1,4:1,7:-1,10:1,23:-1,26:-1,28:-1};
 function hang(g,x,kind){
  const y=4.62,z=1.25;
  g.rod([x,y,.1],[x,y,1.75],.028,iron,.7,6);g.box(x,y-.1,.12,.09,.62,.06,iron,.7);
@@ -189,13 +191,13 @@ function hang(g,x,kind){
  });
 }
 function ivy(g,x,h,w,seed){
- const r=rnd(7731+seed*53),greens=[0x22382a,0x2c4630,0x1a2f27,0x38502f,0x43402a];
+ const r=rnd(7731+seed*53),greens=[0x35563f,0x426a48,0x2a4a3d,0x557645,0x675f3c];
  for(let j=0;j<4;j++){let p=[x+(r()-.5)*.3,0,.2];for(let k=1;k<6;k++){const q=[x+(r()-.5)*w*.62*(.3+k*.14),h*k/6,.18];g.rod(p,q,.022-.003*k,0x2b231c,0,4);p=q}}
  // Thick at the foot, then in clumps, thinning out towards the top.
- for(let i=0;i<330;i++){
-  const t=Math.pow(r(),1.35),y=.12+t*h,clump=Math.sin(y*1.9+seed)*.5+.5,wide=w*(.2+.4*clump)*(1.12-t*.72);
-  const u=x+Math.sin(y*.9+seed*2)*w*.17+(r()-.5+(r()-.5)*.6)*wide,s=.1+r()*.12;
-  g.rotate(u,y,.2+r()*.17,-.35-r()*.5,(r()-.5)*1.3,r()*TAU,()=>g.rect([-s*.62,-s*.35,0],[0,-s,.02],[s*.62,-s*.35,0],[0,s,.03],tint(greens[Math.floor(r()*5)],.7+r()*.75),.05));
+ for(let i=0;i<620;i++){
+  const t=Math.pow(r(),1.35),y=.12+t*h,clump=Math.sin(y*1.9+seed)*.5+.5,wide=w*(.17+.3*clump)*(1.15-t*.75);
+  const u=x+Math.sin(y*.9+seed*2)*w*.17+(r()-.5+(r()-.5)*.6)*wide,s=.1+r()*.1;
+  g.rotate(u,y,.2+r()*.17,-.35-r()*.5,(r()-.5)*1.3,r()*TAU,()=>g.rect([-s*.62,-s*.35,0],[0,-s,.02],[s*.62,-s*.35,0],[0,s,.03],tint(greens[Math.floor(r()*5)],.8+r()*1.1),.43));
  }
 }
 function pipes(g,x,h){
@@ -238,7 +240,7 @@ export function horizon(root,material,seed=421){
    g.rect(b,B,S,t,slate);g.rect(A,a,t,S,slate);
    const u=(r()<.5?-1:1)*w*.27,top=h+p*.9;
    g.box(u,top,0,w*.16,p*1.1,w*.16,c);for(const k of [-1,1])g.post(u+k*w*.04,top+p*.55,0,w*.028,.5+r()*.6,0x4a3631,0,5);
-   for(let k=0;k<4;k++)if(r()<.36)g.box((r()-.5)*w*.7,h*(.45+r()*.5),d/2+.02,.62,1.05,.04,0xe08a35,1.7);
+   for(let k=0;k<12;k++)if(r()<.3)g.box((k%4-1.5)*w*.22,h*(.95-Math.floor(k/4)*.17),d/2+.02,.5,.95,.04,0xc9772c,1.25+r()*.5);
   });
  }
  for(let side of [-1,1])for(let j=0;j<20;j++)house(-20+j*7+r()*4,20+side*(29+13*r()),6+5*r(),10+r()*9,7+r()*5,side>0?PI:0,0x343a42);
@@ -250,7 +252,7 @@ export function horizon(root,material,seed=421){
  for(const [x,z] of [[124,18],[-56,14]]){
   g.box(x,8,z,15,16,15,0x434b56);g.post(x,16,z,6.4,5,0x4d5661,0,18);
   for(let i=0;i<12;i++)g.post(x+6.3*Math.sin(i*TAU/12),16,z+6.3*Math.cos(i*TAU/12),.4,5,0x5a626b,0,5);
-  g.turn(x,21,z,[[0,6.9],[.5,6.7],[2.6,6],[4.6,4.4],[6,2.3],[6.5,1.2],[8.6,1.1],[9,1.5],[10.4,.15],[13,.05]],0x3a4a52,.2,18);
+  g.turn(x,21,z,[[0,6.9],[.5,6.7],[2.6,6],[4.6,4.4],[6,2.3],[6.5,1.2],[8.6,1.1],[9,1.5],[10.4,.15],[13,.05]],0x3a4a52,0,18);
  }
  g.make(material,root,false);
 }

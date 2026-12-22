@@ -56,6 +56,19 @@ export function lamp(g,lamps,x,z,ice=false,base=0,h=1){
  });
  lamps.push([x,y+3.03*h+.35,z,ice?4:8,ice?0x76dcff:0xffac50]);
 }
+// A lantern on a bracket, fixed to a house front that faces 'angle'.
+export function wallLamp(g,lamps,x,y,z,angle){
+ g.at(x,y,z,angle,()=>{
+  g.box(0,-.1,.03,.16,.7,.07,iron,.6);
+  g.rod([0,.12,.05],[0,.2,.56],.024,iron,.6,6);g.line([[0,-.36,.05],[0,-.2,.32],[0,.14,.5]],.017,iron,.6,5);
+  g.rod([0,.2,.52],[0,.06,.52],.02,brass,.8,5);
+  g.turn(0,-.46,.52,[[0,0],[.02,.075],[.04,.09],[.05,.08]],iron,.6,6);
+  g.turn(0,-.41,.52,[[0,.075],[.34,.145]],0xffbf6c,3.6,6);
+  g.turn(0,-.08,.52,[[0,.18],[.03,.17],[.13,.05],[.17,0]],iron,.6,6);
+  for(let i=0;i<6;i++){const a=i*TAU/6,s=Math.sin(a),c=Math.cos(a);g.rod([s*.08,-.41,.52+c*.08],[s*.152,-.07,.52+c*.152],.011,iron,.6,4)}
+ });
+ lamps.push([x+.52*Math.sin(angle),y-.24,z+.52*Math.cos(angle),5,0xffac50]);
+}
 export function rail(g,x,z,length,angle=0,ornate=true,y=0){
  g.at(x,y,z,angle,()=>{
   const n=Math.max(1,Math.round(length/2.1)),w=length/n;
