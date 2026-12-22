@@ -21,15 +21,14 @@ const watch={attack:[chop,flip(chop),grow(fell,.72)],
 // A heavy man who knows how much weight he has, and only uses half of it.
 const holt={attack:[grow(heave,.8),grow(heave,.9)],
  lunge:[row([.2,-.05,-.04,-.16,-.04,-.07,0,0],[.36,-.09,-.08,-.34,-.08,-.13,0,-.04],[.46,-.1,-.1,-.4,-.1,-.15,0,-.05],[.57,-.08,.34,.2,-.26,.22,0,.02],[.72,-.09,.3,.18,-.12,.22,0,.02],[.87,-.04,.12,.08,0,.08,0,0])]};
-// A fencer: hardly any weight, all of it behind the point.
-const fence={attack:[grow(chop,.7),flip(grow(chop,.7)),grow(holt.lunge[0],.85)],lunge:[grow(holt.lunge[0],1.05)]};
 // He gives way backwards, the knees hit the boards, then the head sinks.
 const kneel=[[0,...still],[.13,-.02,-.24,.14,-.32,-.12,0,.08],[.42,-.03,.1,.06,.12,-.02,0,.03],[.7,-.045,.3,0,.28,.03,0,0],[.79,.012,.2,0,.16,.03,0,0],[1,-.015,.27,0,.36,.03,0,0]];
-const styles={zealot_a:choir,zealot_b:choir,rook_bare:watch,holt,crabb:fence},out=[...still];
+// The fencer has his own footwork in cast.js, here he only learns to reel and recoil.
+const styles={zealot_a:choir,zealot_b:choir,rook_bare:watch,holt,crabb:{}},out=[...still];
 export const trained=id=>Object.hasOwn(styles,id);
 // blow swings back after a hit, -1 to 1. side says from where it came.
 export function weigh(id,{action,variant=0,F=0,time=0,blow=0,side=1}){
- const own=styles[id],parts=own[action],keys=parts?parts[abs(variant)%parts.length]:action==='down'?kneel:null;
+ const own=styles[id],parts=own[action],keys=parts?parts[abs(variant)%parts.length]:action==='down'&&own.attack?kneel:null;
  if(keys){let i=0;while(i<keys.length-2&&keys[i+1][0]<=F)i++;const a=keys[i],b=keys[i+1],t=ramp(a[0],b[0],F);for(let n=0;n<7;n++)out[n]=mix(a[n+1],b[n+1],t)}else out.fill(0);
  // The held candlestick trembles in his hands.
  if(action==='delay'){const k=ramp(.12,.2,F)*(1-ramp(.44,.48,F));out[2]+=.014*k*sin(time*29);out[6]+=.012*k*sin(time*23)}

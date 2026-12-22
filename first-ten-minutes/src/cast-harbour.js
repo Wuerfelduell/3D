@@ -3,7 +3,7 @@
 import {PI,sin,cos,tau,abs,max,min,sqrt,exp,clamp,shade,brass,gilt,bronze,iron,pewter,coal,cloth,leather,tweed,bulb,mix,ramp,vec} from './cast-mesh.js';
 import {strap,button,strip,over,wrist,place,count,soil,grain,sleeve,hand,flesh,longskirts,epaulettes,belt,trail} from './cast-outfit.js';
 import {strand,whorl} from './cast-heads.js';
-import {north,northwear,northWigs} from './cast-north.js';
+import {rapier,north,northwear,northWigs} from './cast-north.js';
 
 const silk=cloth(0xd9ceb2),nut=leather(0x5c361f),umber=leather(0x3a2519),ink=cloth(0x17161b),lining=cloth(0x1f1a1c);
 
@@ -260,6 +260,7 @@ export function finishing(c,p,b){if(p.ghost)drown(c);if(p.seated)seat(c,b)}
 
 // ---- Weapons ------------------------------------------------------------------------
 export const tools={
+ rapier,
  // A constable's truncheon: turned, blackened, with the crown on its band and a wrist strap.
  truncheon(c,p,b){
   const x=-.232,z=.015,wood=leather(0x5a3220),grip=leather(0x2b1912);c.bind(b.cane);

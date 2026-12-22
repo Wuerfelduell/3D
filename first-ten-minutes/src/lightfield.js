@@ -66,7 +66,9 @@ export function lightfield(){
       float lfPeak=max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b));
       gl_FragColor.rgb*=mix(1.,min(1.,.12/max(.001,lfPeak)),smoothstep(.62,.9,air));
       gl_FragColor.rgb=mix(gl_FragColor.rgb,mistHue,air);
-     #endif`);
+     #endif
+     // One broken pixel would grow into a pale blot in the glow.
+     gl_FragColor.rgb=min(max(gl_FragColor.rgb,vec3(0.)),vec3(60.));`);
   };
   m.customProgramCacheKey=()=>key()+'|lamps'+name;m.needsUpdate=true;
  }

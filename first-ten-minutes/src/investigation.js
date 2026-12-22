@@ -16,31 +16,35 @@ import {has,meets} from './case.js';
 import {buildEvidence} from './evidence.js';
 import {Mold} from './clue-craft.js';
 import {seal} from './clue-models.js';
+import * as four from './scene4.js';
+import * as five from './scene5.js';
 const {sin,cos,hypot,abs,min,max}=Math;
 const smooth=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-dt*k));
 const vector=()=>new T.Vector3(),v=vector(),anchor=vector(),probe=vector(),offset=vector(),look=vector();
+// Later cases bring their places, close-ups and figures in a file of their own.
+const later=[four,five];
 const closeups={
  lamp_bridge:[[42.1,2.75,12.35],[43.63,3.32,14.43],33],seal:[[39.02,1.18,11.02],[39.64,.33,12.36],44],
  pole:[[49.32,1.26,27.49],[50.85,0.03,25.99],31],scratches:[[33.37,1.4,25.91],[33.97,0.03,24.47],31],
  bottle:[[47.72,1.12,10.58],[47.71,0.05,9.13],23],prints:[[43.9,1.95,26.9],[45.75,.3,31.6],50],
  coat:[[51.5,1.5,30.35],[50.72,1.13,32.42],44],coins:[[27.2,1.11,13.41],[28.32,-0.02,12.10],31],
- ...views,...views3
+ ...views,...views3,...four.views,...five.views
 };
 const endings={c1_good:[[47.3,1.55,28.9],[48.2,1.18,32],44],c1_half:[[46.1,1.62,27.6],[48.6,1.45,33],48],c1_drowned:[[38.2,1.7,10.6],[43.4,2.5,16.8],47],
  c2_perfect:[[37.3,1.62,36.2],[34.7,1.36,32.07],40],c2_good:[[37.3,1.62,36.2],[34.7,1.36,32.07],40],c2_runaway:[[33.5,1.5,24.6],[32.75,1.25,18.6],42],c2_anselm:[[31.2,1.75,16.6],[33.9,1.3,6],48],
- c3_perfect:[[20.1,1.5,10.4],[20.2,.98,4.9],42],c3_good:[[20.1,1.5,10.4],[20.2,.98,4.9],42],c3_holt:[[26.3,1.62,13.6],[28.75,1.36,11.5],40]};
+ c3_perfect:[[20.1,1.5,10.4],[20.2,.98,4.9],42],c3_good:[[20.1,1.5,10.4],[20.2,.98,4.9],42],c3_holt:[[26.3,1.62,13.6],[28.75,1.36,11.5],40],...four.endings,...five.endings};
 // Before and after a fight: the foe waits, or you come to again.
 const gates={hound:[[53.9,1.72,12.9],[62,1.3,10.2],48],warden:[[14.7,1.85,18.6],[12.7,1.35,10.4],50],wardenlost:[[31.1,1.72,14.9],[35.3,1.05,9.9],48],
  zealots:[[17.4,1.75,17.6],[16.7,1.3,11.4],48],zealotswon:[[5,1.5,17.2],[7.76,1.2,13.03],52],rook:[[14.9,1.62,10.3],[12.2,1.36,6.7],42],rookwon:[[11.6,1.62,9.2],[8.6,.86,5.8],44],
- zealotslost:[[30.7,1.3,11.4],[27.7,1.5,9.9],46],rooklost:[[30.7,1.3,11.4],[27.7,1.5,9.9],46]};
+ zealotslost:[[30.7,1.3,11.4],[27.7,1.5,9.9],46],rooklost:[[30.7,1.3,11.4],[27.7,1.5,9.9],46],...four.gates,...five.gates};
 // Where the drowned docker rises at the end of the pier, and how you see him.
 const risen=[21.1,.1,26.7],pier=[[20.1,1.62,22.7],[20.0,1.05,26.9],42];
 
 
 const facings={down:0,up:PI,left:-PI/2,right:PI/2};
-const builders={ebba:buildEbba,crypt:buildCrypt,docks:buildDocks,warehouse:buildWarehouse};
+const builders={ebba:buildEbba,crypt:buildCrypt,docks:buildDocks,warehouse:buildWarehouse,...four.builders,...five.builders};
 // People who don't stand.
-const poses={hester_awake:'sit'};
+const poses={hester_awake:'sit',...four.poses,...five.poses};
 function contact(){
  const map=canvas(128,128,c=>{
   const g=c.createRadialGradient(64,64,1,64,64,64);g.addColorStop(0,'rgba(9,6,9,.78)');g.addColorStop(.37,'rgba(8,6,8,.50)');g.addColorStop(1,'rgba(8,6,8,0)');c.fillStyle=g;c.fillRect(0,0,128,128);
@@ -99,12 +103,16 @@ export class Stage{
  constructor(view,sound){
   this.view=view;this.sound=sound;
   this.hero=createActor('player');this.hero.root.add(contact());view.setHero(this.hero);
+  // Opponents of later cases: rivals[kind] is the list of figures for that fight.
+  this.rivals={};
   this.at=this.hero.root.position;this.actors={};this.works={};this.yaw=PI/2;this.pitch=.189;this.zoom=1;
   this.stride=0;this.speed=0;this.walkStride=0;this.vision=0;this.clock=0;
   this.eye=vector();this.aim=vector();this.camGoal=vector();this.gazeGoal=vector();this.shot='';
   this.camera=view.camera;this.pace=vector();this.range=3.68;this.route=null;this.lastInteraction=0;
   this.hero.root.rotation.y=this.yaw;this.settle();
  }
+ // The soft shadow under everyone's feet, for figures that later cases add.
+ shade(root){root.add(contact());return root}
  // Forget every motion that is still running.
  settle(){this.pace.set(0,0,0);this.speed=this.cruise=this.spin=this.turning=this.tilting=0;this.want=this.hero.root.rotation.y;this.looked=-9;this.walkStride=Math.floor(this.hero.step/PI)}
  get active(){return this.view.world}
@@ -144,6 +152,7 @@ export class Stage{
   }
   yield;const traces=[];if(id==='ebba'||id==='crypt')traces.push(buildTraces(w,view.material));
   if(id==='revier'||id==='ebba'||id==='docks'||id==='warehouse')traces.push(buildTraces3(w,view.material));
+  for(const x of later){const f=x.traces(id,w,view.material);if(f)traces.push(f)}
   if(traces.length)w.traces=(...a)=>{for(const f of traces)f(...a)};
   yield;
   if(id==='crypt'){
@@ -161,6 +170,7 @@ export class Stage{
   if(id==='docks'){
    const n=this.nate=createActor('nate');n.root.position.set(...risen);n.root.rotation.y=PI;n.root.visible=false;this.misty=0;w.root.add(n.root);
   }
+  yield;for(const x of later){x.setup(this,id,w);yield}
   w.ready=true;
  }
  // Who is in the street right now. Nobody vanishes in the middle of a talk.
@@ -178,6 +188,7 @@ export class Stage{
    this.out=over?-9:keep==='vey'?this.out??null:null;hall.gone=over;this.late.root.visible=false;
   }
   const crypt=this.view.worlds.crypt;if(crypt?.ready)crypt.walk.away[s.flags.includes('warden_defeated')?'add':'delete']('warden');
+  for(const x of later)x.cast(this,s,keep);
  }
  hide(id){this.actors[id].root.visible=false}
  // Miriam lifts her hand: every candle goes out, and in the dark she is gone.
@@ -319,6 +330,8 @@ export class Stage{
   const {away}=this.active.walk;away.add('choir');away.add('rook_final');this.view.dim=1;
   if(kind==='rook')this.pair.forEach((a,i)=>a.update(dt,{time:t+i*1.7,speed:0,stride:0,vision:0,look:0,talk:false,action:'idle',pose:'kneel',progress:.5,variant:0}));
  }
+ // What else moves around a fight of a later case.
+ around(kind,dt,t,s){for(const x of later)x.around?.(this,kind,dt,t,s)}
  // The drowned docker, as long as someone listens to him.
  rise(dt,t,here){
   const n=this.nate;this.misty=this.snap&&!here?0:smooth(this.misty,here&&!this.fading?1:0,here?1.5:3,dt);
@@ -353,7 +366,7 @@ export class Stage{
    const [e,a,f]=endings[focusId]||endings.c1_half;eye.set(e[0]+drift,e[1],e[2]);aim.set(...a);fov=f;
   }else if(gate){
    const drift=calm?0:.12*sin(t*.3);
-   const [e,a,f]=gates[focusId+(w.id==='ebba'||w.id==='docks'?'lost':mode==='won'?'won':'')]||gates[focusId]||gates.hound;eye.set(e[0]+drift,e[1],e[2]);aim.set(...a);fov=f;hideHero=w.id==='docks'||w.id==='warehouse';
+   const [e,a,f]=gates[focusId+(w.id==='ebba'||w.id==='docks'||mode==='lost'?'lost':mode==='won'?'won':'')]||gates[focusId]||gates.hound;eye.set(e[0]+drift,e[1],e[2]);aim.set(...a);fov=f;hideHero=w.id!=='ashgrove'&&w.id!=='ebba'&&w.id!=='crypt';
    if(w.id==='crypt'){
     // Over the shoulder, from whichever side of the grave the hero came.
     const o=this.warden.root.position,d=hypot(o.x-p.x,o.z-p.z)||1,x=(o.x-p.x)/d,z=(o.z-p.z)/d;
@@ -384,7 +397,7 @@ export class Stage{
    const speaking=talking&&a.id===focusId;
    const dy=a.static||a.pose?a.home:speaking?a.interview:reach(p,a)<3.15&&a.id!=='barnaby'?Math.atan2(p.x-a.x,p.z-a.z):a.home;
    rot.y+=delta(rot.y,dy)*(this.snap||speaking&&change?1:1-Math.exp(-dt*4.25));
-   actor.update(this.snap?0:dt,{time:t+a.x*.73,speed:0,stride:0,vision:0,look:speaking||a.static||a.pose?.02*Math.sin(t):!talking&&reach(p,a)<4.4?clamp(delta(rot.y,Math.atan2(p.x-a.x,p.z-a.z)),-.9,.9):0,talk:speaking,action:speaking?'talk':mode==='hound'&&a.id==='rook_final'?'ready':'idle',pose:a.pose,progress:.5,variant:0});
+   actor.update(this.snap?0:dt,{time:t+a.x*.73,speed:0,stride:0,vision:0,look:speaking||a.static||a.pose?.02*Math.sin(t):!talking&&reach(p,a)<4.4?clamp(delta(rot.y,Math.atan2(p.x-a.x,p.z-a.z)),-.9,.9):0,talk:speaking,action:speaking?'talk':mode==='hound'&&(a.id==='rook_final'||a.id===focusId)?'ready':'idle',pose:a.pose,progress:.5,variant:0});
   }
   if(this.awake&&w.id==='ebba'){
    const h=this.awake,ivy=this.actors.ivy.root,here=h.root.visible=ending&&(focusId==='c2_good'||focusId==='c2_perfect');
@@ -394,8 +407,9 @@ export class Stage{
   if(w.id==='warehouse')this.hush(s,dt,t,mode);
   if(w.id==='docks')this.rise(dt,t,spoken);
   if(this.found?.root.visible)this.found.update(this.snap?0:dt,{time:t,speed:0,stride:0,vision:0,look:.04*sin(t*.5),talk:true,action:'talk',progress:.5,variant:0});
+  for(const x of later)x.frame(this,dt,t,s,mode,focusId,vision);
   const saved=ending&&focusId==='c1_good';
-  w.traces?.(s,this.vision,t,this.snap?0:dt,mode==='read'?focusId:null);
+  w.traces?.(s,this.vision,t,this.snap?0:dt,mode==='read'||mode==='talk'?focusId:null);
   if(w.id==='ashgrove'){
    this.traces(s,this.vision,t);this.elias.root.visible=saved;
    if(saved){this.elias.root.position.set(49.2,0,31.4);this.elias.root.rotation.y=-2.7;this.elias.update(this.snap?0:dt,{time:t,speed:0,stride:0,vision:0,look:.1*sin(t*.4),talk:false,action:'idle',progress:.5,variant:0})}

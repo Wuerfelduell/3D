@@ -33,7 +33,8 @@ const far=[[.25,4,.9],[1.7,3.7,.9],[-.6,3.6,.9]],near=[[-.3,1.05,1.6],[.1,.9,1.6
 // What the people of case 3 do besides: their blows and the poses they keep.
 const blow=[.2,.35,.58,.75],dazed=[['reel',[.2,.35,.5,.65]],['blind',[.4]]],swings=a=>[0,1,2].map(variant=>[a,blow,{variant,cap:1}]),choir=[...swings('attack'),...swings('chorus'),['delay',[.2,.45,.58,.75]],['ready',[0]],['hurt',[.18]],['down',[.5,1]],['idle',[0],{pose:'sing'}],['idle',[0],{pose:'kneel'}],...dazed];
 const lit={glow:1},felix=[...[0,1].map(variant=>['aria',blow,{...lit,variant}]),...[0,1].map(variant=>['choir',blow,{...lit,variant}]),['high',[.13,.4,.58,.75],lit],['whisper',blow,lit],['open',[.5],lit],['down',[.35,.7,1],lit],['ready',[0],lit],['hurt',[.18],lit]];
-const moves={holt:dazed,souffleur:felix,zealot_a:choir,zealot_b:choir,rook_bare:[...swings('attack'),['feint',[.2,.4,.58,.75],{cap:1}],['guard',[.5,1],{cap:1}],['open',[.3,.7],{cap:1}],['ready',[0],{cap:1}],['hurt',[.18],{cap:1}],['down',[.5,1],{cap:1}],['idle',[0],{pose:'sit',cap:1}],['idle',[0],{pose:'sit'}],...dazed.map(a=>[...a,{cap:1}])]};
+const duel=[['attack',blow,{variant:0}],['attack',blow,{variant:1}],['finale',[.2,.36,.5,.58,.75]],['ready',[0]],['hurt',[.18]],['open',[.5]],['down',[.5,1]],['idle',[0],{mask:0}],['ready',[0],{mask:0}],...dazed];
+const moves={crabb:duel,holt:dazed,souffleur:felix,zealot_a:choir,zealot_b:choir,rook_bare:[...swings('attack'),['feint',[.2,.4,.58,.75],{cap:1}],['guard',[.5,1],{cap:1}],['open',[.3,.7],{cap:1}],['ready',[0],{cap:1}],['hurt',[.18],{cap:1}],['down',[.5,1],{cap:1}],['idle',[0],{pose:'sit',cap:1}],['idle',[0],{pose:'sit'}],...dazed.map(a=>[...a,{cap:1}])]};
 function views(id){
  const fights=id==='player'||id==='holt',list=[];
  const add=(action,progress,time,extra,cams)=>list.push([{action,progress,time,...extra},cams]);

@@ -1,5 +1,9 @@
 import * as T from 'three';
-import {Bout,arenas,swings,clamp,wrap,heading,flat} from './fight-rules.js';
+import {Bout,arenas,foes,swings,clamp,wrap,heading,flat} from './fight-rules.js';
+import {rooms4} from './plans4.js';
+import {rooms5} from './plans5.js';
+import {styles as styles4} from './fight4.js';
+import {styles as styles5} from './fight5.js';
 import {lights} from './fight-fx.js';
 import {createHound,createMist} from './hound.js';
 import {bank} from './samples.js';
@@ -8,7 +12,7 @@ import {fightHud} from './fight-hud.js';
 import {Walk} from './nav.js';
 const mix=(a,b,t)=>a+(b-a)*t,ramp=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 // Where the camera may stand: inside the walls, never behind the barrier.
-const room={holt:{x0:-8.8,x1:8.8,z0:-7.6,z1:8.8},hound:{x0:58.4,x1:84.4,z0:6.6,z1:19},warden:{x0:4.8,x1:21.2,z0:3.6,z1:18.7},zealots:{x0:4.5,x1:25.5,z0:4,z1:19},rook:{x0:4.5,x1:25.5,z0:4,z1:19}};
+const room={holt:{x0:-8.8,x1:8.8,z0:-7.6,z1:8.8},hound:{x0:58.4,x1:84.4,z0:6.6,z1:19},warden:{x0:4.8,x1:21.2,z0:3.6,z1:18.7},zealots:{x0:4.5,x1:25.5,z0:4,z1:19},rook:{x0:4.5,x1:25.5,z0:4,z1:19},...rooms4,...rooms5};
 // Tall things in the yard that the camera must not look through: the two
 // leather bags, the training dummies and the lamp posts.
 const props=new Walk([[-8.2,.2,-6.6,1,3.1],[6.35,-2.95,7.95,-2.15,3.1],...[-1,1].flatMap(s=>[[s*5.75-1.65,-6.45,s*5.75+1.65,-5.35,2.3],[s*3.76-.15,-7.3,s*3.76+.15,-6.95,4],[s*8.22-.15,2.3,s*8.22+.15,2.65,4]])],true);
@@ -19,12 +23,12 @@ function swingPose([a,z],end,t,from=0){
 let shared;
 export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null,around=null,noise,lang,items,lore,audio,pressed,finish,lost}){
  const {scene,camera}=view,set=arenas[kind],shots=room[kind],calm=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
- const hound=kind==='hound'?createHound():null,warden=kind==='warden'?rivals[0]:null,pair=kind==='zealots',rook=kind==='rook',people=pair||rook,bodies=hound?[hound]:rivals||[holt],foe=bodies[0];
+ const hound=kind==='hound'?createHound():null,warden=kind==='warden'?rivals[0]:null,choir=kind==='zealots',pair=!!foes[kind].count,rook=kind==='rook',people=pair||rook||!!foes[kind].people,bodies=hound?[hound]:rivals||[holt],foe=bodies[0];
  const kept=[hero.root,holt.root,...(rivals||[]).map(a=>a.root)].map(n=>[n,n.position.clone(),n.rotation.clone()]);
  const bank_=shared??=bank(audio);bank_.warm();
  if(hound){scene.add(hound.root);view.mood(1)}
- const voice=voices.choir(audio),extra=voices.extras(audio),cast=people?voices.foes?.(audio):null,throats=pair?[cast?.zealot('man'),cast?.zealot('woman')]:rook?[cast?.rook()]:[];
- const fx=lights(scene,hero,bodies,warden?[.16,.62,.55]:pair?[1.1,.74,.34]:undefined),mist=hound?createMist(scene,noise):null;
+ const voice=voices.choir(audio),extra=voices.extras(audio),cast=people?voices.foes?.(audio):null,throats=choir?[cast?.zealot('man'),cast?.zealot('woman')]:rook?[cast?.rook()]:[];
+ const fx=lights(scene,hero,bodies,foes[kind].trail||(warden?[.16,.62,.55]:pair?[1.1,.74,.34]:undefined)),mist=hound?createMist(scene,noise):null;
  const bout=new Bout({kind,arena:set.arena,start:set.start,items,lore,event:onEvent});
  const hud=fightHud(root,bout,lang,cmd=>press(cmd));
  const p=bout.p,eye=new T.Vector3(),aim=new T.Vector3(),goal=new T.Vector3(),look=new T.Vector3(),at=new T.Vector3();
@@ -33,7 +37,10 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
  const seen={x:f.x,z:f.z};
  const say=(k,extra)=>hud.say(k,extra);
  const on=(m,o)=>m.hits.map(([a])=>a/bout.paceOf(o));
+ // Later opponents bring their look and voice along, see fight5.js.
+ const style=(styles4[kind]||styles5[kind])?.({kind,bodies,bout,audio,view,world,voices,bank:bank_,fx,say,lore,throats,burst:n=>{shake=Math.max(shake,n)},halt:n=>{stop=n}});
  function onEvent(id,v,extra_=[bout.f]){
+  if(style?.event?.(id,v,extra_))return;
   const s=bank_,who=v?.foe?bodies[v.foe.i]:foe,throat=v?.foe?throats[v.foe.i]:null;
   switch(id){
    case 'swing':s.play(v==='heavy'?'swing_heavy':'swing',Math.max(0,swings[v].hit[0]-.1));break;
@@ -92,8 +99,8 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
    case 'vanish':mist.burst(at.set(f.x,.6,f.z),26,1.8);say('vanish');break;
    case 'return':mist.burst(at.set(f.x,.6,f.z),14,1.4);s.growl(.95,66,104,.42);break;
    case 'phase':
-    s.music(true,rook?'rook':undefined);say(warden?'rage':rook?'rookphase':'phase');shake=.4;
-    if(warden){voice.chord([62,63,69,74],1.7,.24,{rise:.3});ash?.burst(at.set(f.x,1.2,f.z),60,1.8)}else if(rook)throats[0]?.phase();else{s.howl(.3);mist.burst(at.set(f.x,.7,f.z),30,2)}
+    s.music(true,rook?'rook':style?.music);say(warden?'rage':rook?'rookphase':hound?'phase':kind+'phase');shake=.4;
+    if(warden){voice.chord([62,63,69,74],1.7,.24,{rise:.3});ash?.burst(at.set(f.x,1.2,f.z),60,1.8)}else if(rook)throats[0]?.phase();else if(hound){s.howl(.3);mist.burst(at.set(f.x,.7,f.z),30,2)}
     break;
    case 'reform':say('reform');shake=.45;voice.hiss(1.2,.24);voice.chord([50,57,62,69],1.5,.2,{delay:.6,rise:.8});ash?.burst(at.set(f.x,1,f.z),70,1.7);break;
    case 'lesson':audio.play('link');hud.lesson(v);break;
@@ -134,10 +141,11 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   const v=f.speed,m=bout.moveOf(f);f.stride=(f.stride||0)+v*dt*4.4;
   actor.root.position.set(f.x,.006,f.z);actor.root.rotation.y=f.yaw;
   let action='ready',progress=0,variant=0,pose,talk=false;
-  if(m){const i=Math.min(f.hit,m.hits.length-1);action=m.pose;variant=i;progress=swingPose(m.hits[i],m.hits[i+1]?.[0]??m.end+(pair&&lore?.35:0),f.t,i?m.hits[i-1][1]:0);talk=m.pose==='chorus'}
-  else if(f.state==='open'){action='open';progress=clamp(f.t/(lore?2.3:1.1),0,1)}
+  if(style?.pose?.(dt,time,f,actor,m))return;
+  if(m){const i=Math.min(f.hit,m.hits.length-1);action=m.pose;variant=i;progress=swingPose(m.hits[i],m.hits[i+1]?.[0]??m.end+(pair&&lore?.35:0),f.t,i?m.hits[i-1][1]:0);talk=m.pose==='chorus'||!!m.sung}
+  else if(f.state==='open'){action='open';progress=clamp(f.t/bout.jam,0,1)}
   else if(f.state==='blind'){action='blind';progress=clamp(f.t/(f.blind||1),0,1)}
-  else if(f.state==='howl'){talk=true;if(f.intro&&pair&&f.t<1.2){action='idle';pose='sing'}else if(pair){action='hurt';progress=.35+.5*ramp(.4,1.4,f.t)}}
+  else if(f.state==='howl'){talk=true;if(f.intro&&choir&&f.t<1.2){action='idle';pose='sing'}else if(pair){action='hurt';progress=.35+.5*ramp(.4,1.4,f.t)}}
   else if(f.state==='stagger'){action='reel';progress=clamp(f.t/2.2,0,1)}
   else if(f.state==='down'){action='down';progress=clamp(f.t/1,0,1)}
   else if(f.flinch>.05&&!(f.guard>.5)){action='hurt';progress=1-f.flinch}
@@ -209,11 +217,11 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   if(snap){yaw=facing;swing=0}else{swing=mix(swing,wrap(facing-yaw)*rate,1-Math.exp(-dt*16));yaw+=swing*dt}
   wide=mix(wide,!calm&&p.run?1.6:0,snap?1:1-Math.exp(-dt*6));
   near=mix(near,over==='won'?3.4:clamp(3.35+d*.13,3.55,4.6)+.7*beside,snap?1:1-Math.exp(-dt*3));
-  const s=Math.sin(yaw),c=Math.cos(yaw),side=lean*mix(warden?2.35:1.62+.85*beside,warden?1.7:1.05+.4*beside,clamp((d-2)/6,0,1)),high=hound?2.42:warden?2.55:2.34;
+  const s=Math.sin(yaw),c=Math.cos(yaw),side=lean*mix(warden?2.35:1.62+.85*beside,warden?1.7:1.05+.4*beside,clamp((d-2)/6,0,1)),high=foes[kind].high||(hound?2.42:warden?2.55:2.34);
   at.set(p.x,1.5,p.z);
   goal.set(p.x-s*near-c*side,high,p.z-c*near+s*side);
   goal.x=clamp(goal.x,shots.x0,shots.x1);goal.z=clamp(goal.z,shots.z0,shots.z1);
-  const q=look.copy(goal).sub(at),free=(hound||warden||people?world.walk:props).ray(at.x,at.y,at.z,q.x,q.y,q.z,null,.2);
+  const q=look.copy(goal).sub(at),free=(kind!=='holt'?world.walk:props).ray(at.x,at.y,at.z,q.x,q.y,q.z,null,.2);
   goal.copy(at).addScaledVector(q,Math.max(.22,free));if(!hound)goal.y+=(1-free)*(warden?.35:.9);
   const w=clamp(.5-d*.012,.34,.5);
   look.set(mix(p.x,g.x,w)-c*.3*lean,(hound?.92:warden?1.12:1.06)+f.air*.25,mix(p.z,g.z,w)+s*.3*lean);
@@ -232,20 +240,21 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   flash=Math.max(0,flash-dt*2.2);view.blaze=flash;
   const s=swings[p.state];
   if(rook&&f.state==='stalk'&&!bout.over)throats[0]?.hum(true);
+  style?.update?.(step,time);
   fx.update(step,!!s&&p.t>s.hit[0]-.12&&p.t<s.hit[1]+.06,bout.foes.map(o=>{const m=bout.moveOf(o);return !!m&&!o.hidden&&m.hits.some(([a,z])=>o.t>a-.12&&o.t<z+.06)}));
   mist?.update(step,at.set(f.x,0,f.z),f.state==='down'?(f.t<2.4?26:0):f.hidden?20:f.phase===2?17:8);
   hud.frame(dt,yaw);
-  if((hound||warden||people)&&!bank_.on&&!bout.over&&bout.time>1.9&&!f.intro){bank_.on=true;bank_.music(true,rook?'rook':undefined)}
+  if(kind!=='holt'&&!bank_.on&&!bout.over&&bout.time>1.9&&!f.intro){bank_.on=true;bank_.music(true,rook?'rook':style?.music)}
   if(hound&&f.intro&&!bank_.cry){bank_.cry=true;bank_.play('hound_far');bank_.howl(.24)}
   if(warden&&f.intro&&!bank_.cry){bank_.cry=true;voice.chord([50,57,62],2.1,.2,{rise:1.2});voice.hiss(1.8,.2);ash?.burst(at.set(f.x,.4,f.z),40,1.4)}
   if(bout.over){
    ended+=dt;
-   if(bout.over==='won'&&ended>(warden?4.6:hound?4:3)){done=true;finish(bout)}
+   if(bout.over==='won'&&ended>(foes[kind].fall||(warden?4.6:hound?4:3))){done=true;finish(bout)}
    if(bout.over==='lost'&&ended>2.3){done=true;lost(bout)}
   }
  }
  function dispose(){
-  for(const t of throats)t?.hush();bank_.music(false);bank_.on=bank_.cry=false;view.blaze=0;fx.dispose();mist?.dispose();hud.dispose();
+  for(const t of throats)t?.hush?.();style?.dispose?.();bank_.music(false);bank_.on=bank_.cry=false;view.blaze=0;fx.dispose();mist?.dispose();hud.dispose();
   if(hound){hound.root.removeFromParent();hound.dispose();view.mood(0)}
   for(const [n,a,q] of kept){n.position.copy(a);n.rotation.copy(q)}
  }

@@ -12,6 +12,8 @@ import {Relic,write,sign,pen,noise} from '../src/clue-craft2.js';
 import * as second from '../src/clue-models2.js';
 import {Trace,rag,stiff} from '../src/clue-craft3.js';
 import * as third from '../src/clue-models3.js';
+import {Prop,say,three} from '../src/clue-craft4.js';
+import * as fourth from '../src/clue-models4.js';
 import * as own from '../src/clue-models.js';
 import {appendProp} from '../props-codex/index.js';
 import {lamp} from '../src/iron.js';
@@ -156,6 +158,51 @@ const traces={
  }
 };
 const PI=Math.PI;
+// --- Case 4 ---
+const pencil=(g,x,z,a,hue=0x2b4a78)=>g.rotate(x,.0055,z,0,a,PI/2,()=>{g.turn(0,-.08,0,[[0,.0038],[.14,.0038]],hue,.5,6);g.turn(0,-.08,0,[[.14,.0038],[.158,.0007]],0xd2a878,.2,6)});
+const grown=(c,x,y,q,rgb,a)=>{const g=c.createRadialGradient(x,y,0,x,y,q);g.addColorStop(0,'rgba('+rgb+','+a+')');g.addColorStop(1,'rgba('+rgb+',0)');c.fillStyle=g;c.fillRect(x-q,y-q,q*2,q*2)};
+// Varenne's writing pad with a silk ribbon.
+const pad=(g,now,lines,seed,extra)=>{
+ planks(g,0x54302c);g.wear('leather',3,()=>g.beam(0,.004,.004,.232,.012,.322,0x5a1f2c,.5,{b:.003,edge:1.4}));for(let i=0;i<4;i++)g.at(.001*i,.0112+i*.0009,.001*i,.006*(i-2),()=>g.beam(0,0,0,.215,.0008,.3,0xd9d0b8,.05,{b:.0002}));
+ for(let i=0;i<9;i++)g.ring(-.092+i*.023,.0125,-.152,.006,.0012,0xd8c07a,2.7,10);
+ const p=sheet(720,1000,.212,.295,(c,w,h)=>{const r=rnd(seed);rag(c,w,h,'#ece2ca',r,.8);for(let i=0;i<11;i++){c.fillStyle='rgba(90,110,130,.25)';c.fillRect(40,190+i*76,w-80,2)}lines.forEach((t,i)=>write(c,t,54+Math.sin(i*3+seed)*7,178+i*76,27,'#33204a',4.2));extra?.(c,w,h)},.0012);p.position.y=.0165;now.add(p);pencil(g,.155,.03,.25,0x7e1d22);
+};
+const board=(g,now,W,H,w,h,seed,base,paint)=>{planks(g,0x4a3426);g.wear('leather',2,()=>g.beam(0,.001,0,W+.03,.004,H+.03,0x33302a,.3,{b:.0015,edge:1.5}));const p=sheet(w,h,W,H,(c)=>{rag(c,w,h,base,rnd(seed),1.4);paint(c,w,h)});p.position.y=.0055;now.add(p)};
+const report=(g,now,rows,seed,mark)=>board(g,now,.265,.35,800,1050,seed,'#e6dab6',(c,w,h)=>{
+ const ink='#1a140d',b='#1a2646';say(c,'POLIZEIBERICHT',w/2,92,'500 54px Cinzel,serif',ink);say(c,'Wache Kettlegate',w/2,148,'36px Garamond,serif',ink);c.fillStyle=ink;c.fillRect(70,184,w-140,3);
+ rows.forEach(([a,t],i)=>{const y=262+i*112;say(c,a,76,y,'38px Garamond,serif',ink,'left');c.fillStyle='rgba(26,20,13,.35)';c.fillRect(76,y+34,w-152,2);write(c,t,226,y+18,29,b,5)});
+ say(c,'Gez.',76,800,'38px Garamond,serif',ink,'left');write(c,'Price',190,824,46,b,7);c.strokeStyle=b;c.lineWidth=5;c.beginPath();c.moveTo(180,850);c.quadraticCurveTo(360,826,500,852);c.stroke();mark(c,w,h)});
+const fourths={
+ police_mask(g,now){report(g,now,[['Person:','J. Pell'],['Ort:','Garderobe'],['Waren:','Gips, Lack'],['Gift:','im Puder?']],81,(c,w)=>{c.strokeStyle='#9a2c1c';c.lineWidth=6;c.beginPath();c.ellipse(390,590,205,50,-.03,0,6.5);c.stroke();c.save();c.translate(590,930);c.rotate(-.12);c.strokeStyle='rgba(150,34,24,.75)';c.lineWidth=6;c.strokeRect(-150,-40,300,80);say(c,'FESTNEHMEN',0,3,'500 37px Cinzel,serif','rgba(150,34,24,.85)');c.restore()});g.rotate(.17,.03,-.1,-1.1,-.3,.2,()=>g.at(0,0,-.05,0,()=>fourth.halfMask(g)))},
+ police_finn(g,now){report(g,now,[['Person:','Finn'],['Ort:','Theater, Foyer'],['Zeit:','nachts'],['Trug:','weisse Maske']],82,(c)=>{c.save();c.translate(600,920);c.rotate(.06);c.strokeStyle='#2a2620';c.lineWidth=4;c.beginPath();c.ellipse(0,0,62,86,0,0,7);c.stroke();for(const s of [-1,1]){c.beginPath();c.ellipse(s*25,-18,14,7,0,0,7);c.stroke()}c.beginPath();c.moveTo(0,-12);c.lineTo(-7,22);c.lineTo(5,22);c.moveTo(-18,48);c.quadraticCurveTo(0,42,18,48);c.stroke();c.restore();c.strokeStyle='#9a2c1c';c.lineWidth=6;c.beginPath();c.ellipse(400,590,215,50,-.03,0,6.5);c.stroke()});pencil(g,.17,.03,.3,0x1c1a18)},
+ fenwick_throat(g,now){board(g,now,.36,.26,1050,760,83,'#e6dcc0',(c,w,h)=>{
+  const ink='#2c2620',blue='#1c3a5c';c.lineCap='round';const line=(q,l=5,col=ink)=>{c.strokeStyle=col;c.lineWidth=l;c.beginPath();c.moveTo(q[0],q[1]);for(let i=2;i<q.length;i+=4)c.quadraticCurveTo(q[i],q[i+1],q[i+2],q[i+3]);c.stroke()};
+  grown(c,330,470,150,'90,170,180',.5);line([180,90,130,170,150,240,110,300,120,320,170,325,165,350,160,385,172,410,150,450,200,460,260,450,270,470,280,560,270,640,250,700],6);line([470,110,520,250,480,380,470,470,500,620,560,690],6);
+  line([190,330,280,320,330,380,350,450,345,690]);line([215,360,300,350,310,440,312,560,308,690]);line([345,430,400,480,392,690]);for(let i=0;i<7;i++)line([311,530+i*24,330,538+i*24,346,530+i*24],3.4);line([296,476,330,456,358,482],7,blue);line([296,498,330,518,358,496],7,blue);
+  line([370,486,520,450,600,452],3);c.fillStyle=ink;write(c,'kalt',616,462,34,blue,6);write(c,'keine Rötung',606,250,23,ink,4);write(c,'kein Gift',606,330,23,ink,4);write(c,'wie Lagerhaus 7',600,590,22,ink,4);say(c,'O. Varenne',770,110,'500 44px Cinzel,serif',ink);c.fillRect(610,146,330,3)});g.rotate(.205,.004,.0,0,.15,PI/2,()=>g.turn(0,-.09,0,[[0,.0012],[.05,.0035],[.17,.004],[.175,0]],0xb8c0c6,2.8,8))},
+ diva_singing(g,now){pad(g,now,['Ich höre mich','selbst singen.','Nachts. Unter','der Bühne.','Es ist meine','Arie, aber ich','singe sie nicht.'],84,(c,w,h)=>{c.globalAlpha=.35;grown(c,540,820,90,'60,60,110',.5);c.globalAlpha=1})},
+ diva_felix(g,now){pad(g,now,['Felix flüstert','die Texte so','schön. Manchmal','summt er mit.','Eine alte','Melodie:','drei Töne.'],85,(c,w,h)=>{three(c,430,860,40,'#33204a');three(c,436,862,40,'rgba(51,32,74,.3)')})},
+ mirror_frost:fourth.dressingTable,prompter_box:fourth.prompterDesk,
+ trapdoor_marks(g){g.wear('wood',.8,()=>{for(let i=0;i<9;i++){const z=-.8+i*.2;g.beam(.75,-.026,z,1.5,.05,.196,new T.Color(0x5c3c26).multiplyScalar(.8+(i*7%5)*.1),.3,{b:.003,edge:1.4});g.beam(-.36,Math.abs(z)<.7?-.02:-.026,z,.7,.05,.196,new T.Color(0x4c3220).multiplyScalar(.8+(i*3%5)*.1),.3,{b:.003,edge:1.4})}});g.box(-.004,-.02,0,.012,.06,1.4,0x050404);g.at(0,.002,0,0,()=>fourth.scrapes(g));for(const z of [-.42,.42])g.wear('steel',2,()=>g.beam(-.16,.008,z,.3,.012,.05,0x6a727a,2.5,{b:.002,edge:1.4}));g.ring(-.2,.012,0,.05,.007,0xc08a3a,2.7,18)},
+ mott_plan(g,now){board(g,now,.44,.3,1200,820,86,'#c9b98c',(c,w,h)=>{
+  const ink='#1d2a30',red='#8e2c1e';for(const [x,y,q] of [[160,640,170],[1040,150,190],[560,90,110],[850,700,130]])grown(c,x,y,q,'60,40,12',.55);say(c,'GASWERK KETTLEGATE',w/2,56,'500 40px Cinzel,serif',ink);say(c,'Hauptstrang Nordtor',w/2,102,'32px Garamond,serif',ink);
+  const pipe=(q,l,col)=>{for(const [k,s] of [[l,col],[l-7,'#c9b98c']]){c.strokeStyle=s;c.lineWidth=k;c.lineJoin='round';c.beginPath();c.moveTo(q[0],q[1]);for(let i=2;i<q.length;i+=2)c.lineTo(q[i],q[i+1]);c.stroke()}};
+  c.fillStyle='rgba(29,42,48,.16)';c.fillRect(120,200,230,150);c.fillRect(880,190,140,170);c.strokeStyle=ink;c.lineWidth=5;c.strokeRect(120,200,230,150);c.strokeRect(880,190,140,170);say(c,'Theater',235,275,'500 34px Cinzel,serif',ink);say(c,'Uhrturm',950,392,'500 32px Cinzel,serif',ink);c.beginPath();c.arc(950,265,44,0,7);c.moveTo(950,265);c.lineTo(978,274);c.moveTo(950,265);c.lineTo(940,300);c.stroke();
+  pipe([235,350,235,560,950,560,950,430],34,ink);pipe([600,560,600,760],20,ink);pipe([400,560,400,470,560,470],16,ink);pipe([780,560,780,690,1130,690],18,ink);for(const [x,y] of [[320,560],[500,560],[860,560],[600,660]]){c.fillStyle=ink;c.beginPath();c.arc(x,y,17,0,7);c.fill();c.fillStyle='#c9b98c';c.beginPath();c.arc(x,y,8,0,7);c.fill()}
+  c.strokeStyle=red;c.lineWidth=8;c.beginPath();c.moveTo(672,520);c.lineTo(728,602);c.moveTo(728,520);c.lineTo(672,602);c.stroke();c.beginPath();c.ellipse(700,560,72,64,0,0,6.6);c.stroke();write(c,'Mauer offen!',640,480,27,red,5)});g.turn(.18,.006,.1,[[0,.03],[.02,.031],[.026,.018],[.05,.016],[.052,.022],[.058,.022],[.06,0]],0xb07a34,2.65,14,0,true)},
+ hettie_gears(g){planks(g,0x5a3c26);fourth.chimeHammer(g)},
+ tower_vial(g,now){fourth.wedge(g);g.rotate(0,-.12,.01,0,.2,.3,()=>fourth.crackedPhial(g));specks(now,16,i=>[.045+(Math.sin(i*7.1))*.034-(i/16)*.05,-.09+i*.013,.075+.01*Math.sin(i*3)],.016)},
+ starling_glass(g,now){
+  // A splinter of star glass in tweezers before a lamp behind a ring of brass.
+  g.rotate(0,.0,0,.1,.5,.18,()=>{const top=[[0,.13,0],[.035,.03,.012],[.012,-.09,.004],[-.03,-.01,.01]],back=top.map(([x,y])=>[x*.6,y*.8,-.022]);const hue=[0x4fa8ac,0x2a6a74,0x7fd8d4,0x1c4c58];g.facet(top,[0,0,-1],0x3a98a0,1.42);for(let i=0;i<4;i++)g.facet([top[i],top[(i+1)%4],back[(i+1)%4],back[i]],[0,.02,0],hue[i],1.42);g.facet([[0,.13,.0005],[.035,.03,.0125],[.004,.03,.018]],[0,0,-1],0xa8f0ea,1.42);g.facet([[-.03,-.01,.0105],[.004,.03,.018],[.012,-.09,.0045]],[0,0,-1],0x5cc4c4,1.42)});
+  for(const s of [-1,1])g.tube([[s*.012,-.075,.012*s],[s*.02,-.14,.014*s],[s*.012,-.26,0],[0,-.34,0]],.0045,{steps:12,sides:6,cell:'steel',hue:0xb4bcc2,finish:2.8});
+  g.tube(Array.from({length:33},(_,i)=>[.21*Math.sin(i*Math.PI/16),.02+.21*Math.cos(i*Math.PI/16),-.12]),.011,{steps:40,sides:7,cell:'brass',hue:0xc08a3a,finish:2.7});g.rod([0,-.19,-.12],[0,-.36,-.12],.009,0xc08a3a,2.7,8);
+  const halo=canvas(256,256,c=>{c.clearRect(0,0,256,256);grown(c,128,128,127,'255,214,140',1);grown(c,128,128,80,'255,246,220',1)}),m=new T.Mesh(new T.PlaneGeometry(.5,.5),new T.MeshBasicMaterial({map:halo,transparent:true,depthWrite:false,opacity:.75}));m.position.set(0,.02,-.16);now.add(m);
+  specks(now,9,i=>[Math.sin(i*2.4)*.016,-.05+i*.016,.03],.02)},
+ rack_coat(g){fourth.coat(g)},
+ finn_mask(g){planks(g,0x3c2a22);g.rotate(0,.018,0,-1.25,.18,.1,()=>fourth.halfMask(g,true));g.tube([[-.083,.02,.0],[-.13,.004,.05],[-.1,.004,.1],[-.02,.004,.115]],.0018,{steps:14,sides:4,hue:0x1c1418,finish:.2});g.tube([[.083,.02,.0],[.14,.004,.03],[.15,.004,.09],[.09,.004,.12]],.0018,{steps:14,sides:4,hue:0x1c1418,finish:.2})}
+};
+const specks=(now,n,at,size)=>{const map=canvas(64,64,c=>{c.clearRect(0,0,64,64);grown(c,32,32,31,'70,240,220',.9);grown(c,32,32,12,'240,255,250',1)});for(let i=0;i<n;i++){const s=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthTest:false,blending:T.AdditiveBlending}));s.position.set(...at(i));s.scale.setScalar(size*(.7+.5*Math.abs(Math.sin(i*5))));now.add(s)}};
 // Two pages that swell from the spine, over the leaves of an open book.
 const page3=(w,h,W,H,paint)=>{const m=sheet(w,h,W,H,paint,0),p=m.geometry.attributes.position,soft3=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};for(let i=0;i<p.count;i++){const x=p.getX(i)/(W/2),t=Math.abs(x);p.setY(i,.0095+(x<0?.0208:.026)*soft3(0,.22,t)-(x<0?.005:.009)*soft3(.3,1,t))}m.geometry.computeVertexNormals();return m};
 scenes.box_engraving=scenes.music_box;
@@ -169,6 +216,7 @@ window.picture=(id,{light=[-1.2,2.2,1.1],model,codex,dir,crop=1,shift=[0,0,0],fl
   const g=new Mold();g.box(0,-.05,0,4,.1,4,0x2c3b42);g.make(old,now);
   for(let i=0;i<5;i++){const s=i%2?1:-1,m=new T.Mesh(new T.PlaneGeometry(.224,.43),new T.MeshBasicMaterial({map:print(),color:0x5ce0ca,transparent:true,side:T.DoubleSide,opacity:.95}));m.rotation.x=-Math.PI/2;m.rotation.z=-.5+s*.12;m.scale.x=-s;const a=.5,u=s*.125,v=(1.6-i)*.36;m.position.set(u*Math.cos(a)-v*Math.sin(a),.004,u*Math.sin(a)+v*Math.cos(a));now.add(m)}
  }
+ else if(fourths[id]){const g=new Prop();fourths[id](g,now);g.build(id,now)}
  else if(traces[id]){const g=new Trace();traces[id](g,now);g.build(id,now)}
  else if(scenes[id]){const g=new Relic();scenes[id](g,now);if(g.pos.length)g.build(id,now)}
  else{const g=new Mold();if(codex)appendProp(g,codex);else own[model](g);g.build(id,now)}
@@ -220,7 +268,21 @@ const views={
  halloway_candles:{dir:[.1,.36,1],flat:true,centre:[.01,.155,0],span:[.3,.35,.16],crop:.86,exposure:1.35},
  halloway_oil:{dir:[.1,1.15,1],flat:true,centre:[.004,.006,0],span:[.17,.02,.11],crop:.82,exposure:1.4},
  pimm_ledger:{dir:[-.08,1.6,1],flat:true,centre:[0,.02,0],span:[.48,.03,.33],crop:.8,exposure:1.15},
- police_report_barnaby:{dir:[.08,2,1],flat:true,centre:[.0,.005,-.0],span:[.36,.02,.36],crop:.86,exposure:1.15}
+ police_report_barnaby:{dir:[.08,2,1],flat:true,centre:[.0,.005,-.0],span:[.36,.02,.36],crop:.86,exposure:1.15},
+ police_mask:{dir:[.1,1.9,1],flat:true,centre:[.03,.01,0],span:[.38,.03,.36],crop:.84,exposure:1.15},
+ fenwick_throat:{dir:[.08,2,1],flat:true,centre:[.01,.005,0],span:[.4,.02,.27],crop:.82,exposure:1.15},
+ diva_singing:{dir:[.2,1.7,1],flat:true,centre:[.01,.01,-.0],span:[.32,.02,.31],crop:.8,exposure:1.15},
+ mirror_frost:{dir:[-.16,.12,1],flat:true,centre:[-.05,1.24,0],span:[1.35,1.0,.2],crop:.82,exposure:1.35,light:[-.8,1.0,2.2]},
+ prompter_box:{dir:[-.02,1.5,1],flat:true,centre:[.03,.01,.02],span:[.66,.04,.36],crop:.74,exposure:1.2},
+ diva_felix:{dir:[-.16,1.7,1],flat:true,centre:[.01,.01,-.0],span:[.32,.02,.31],crop:.8,exposure:1.15},
+ trapdoor_marks:{dir:[-.35,1.05,1],flat:true,centre:[.28,0,.05],span:[1.3,.05,1.2],crop:.72,exposure:1.5,light:[-1.8,1.2,.6]},
+ mott_plan:{dir:[.06,1.9,1],flat:true,centre:[0,.005,0],span:[.46,.02,.31],crop:.84,exposure:1.2},
+ hettie_gears:{dir:[.2,.95,1],flat:true,centre:[.02,.02,.01],span:[.42,.08,.26],crop:.84,exposure:1.5},
+ tower_vial:{dir:[.14,.1,1],flat:true,centre:[0,-.01,0],span:[.5,.36,.1],crop:.76,exposure:1.5,light:[-1.2,1.3,2]},
+ starling_glass:{dir:[.1,.05,1],flat:true,centre:[0,-.0,0],span:[.42,.42,.1],crop:.84,exposure:1.4,light:[-1.2,1.2,1.6]},
+ rack_coat:{dir:[.06,.05,1],flat:true,centre:[0,-.44,0],span:[.7,.74,.1],crop:.84,exposure:1.9,light:[-.6,.8,2.4]},
+ police_finn:{dir:[.08,2,1],flat:true,centre:[.0,.005,0],span:[.36,.02,.36],crop:.86,exposure:1.15},
+ finn_mask:{dir:[.1,1.2,1],flat:true,centre:[.01,.04,.02],span:[.26,.08,.22],crop:.84,exposure:1.25}
 };
 const only=process.argv[2]?.split(',');
 const {readFileSync}=await import('node:fs');

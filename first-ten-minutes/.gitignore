@@ -5,3 +5,4 @@ qa/performance-*.json
 qa/motion/
 __pycache__
 qa/case3/
+qa/case4/
