@@ -5,20 +5,21 @@
 import * as T from 'three';
 import {clamp,wrap,heading} from './fight-rules.js';
 const ramp=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
-const teal=[.16,.95,.85],amber=[1.05,.72,.26],gas=[.95,.82,.2],fire=[1.6,.7,.16],brass=[.95,.66,.3];
+const teal=[.16,.95,.85],amber=[1.05,.72,.26],fire=[1.6,.7,.16];
 // Song, gas and bell strokes have to be seen as well as heard. A wave is a sector
-// of a ring that runs outwards and arrives with the blow, a field on the floor
+// of a ring that runs outwards and arrives with the blow: a line on the floor, a
+// low veil and thin rings above it, so that nobody is hidden. A field on the floor
 // shows how far a heavy one will reach. One pool for all fights, made once.
 let pool;
 function sheets(half,field){
  const n=Math.max(8,Math.round(half*18)),pos=[],col=[],index=[];
  const strip=(points,alpha)=>{
   const from=pos.length/3,m=points.length;
-  for(let i=0;i<=n;i++){const a=-half+2*half*i/n,edge=half>3?1:Math.min(1,(1-Math.abs(a)/half)*4);for(let j=0;j<m;j++){const [r,y]=points[j];pos.push(Math.sin(a)*r,y,Math.cos(a)*r);col.push(1,1,1,alpha[j]*edge)}}
+  for(let i=0;i<=n;i++){const a=-half+2*half*i/n,side=half>3?1:Math.min(1,(1-Math.abs(a)/half)*2.4),edge=side*side*(3-2*side);for(let j=0;j<m;j++){const [r,y]=points[j];pos.push(Math.sin(a)*r,y,Math.cos(a)*r);col.push(1,1,1,alpha[j]*edge)}}
   for(let i=0;i<n;i++)for(let j=0;j<m-1;j++){const a=from+i*m+j;index.push(a,a+1,a+m,a+1,a+m+1,a+m)}
  };
  if(field)strip([[.06,.03],[.55,.03],[.93,.03],[.985,.03],[1,.03]],[.1,.2,.42,1,0]);
- else{strip([[.8,.03],[.95,.03],[1,.03]],[0,.55,0]);strip([[1,.05],[1,.6],[1,1.1],[1,1.75]],[.25,.8,.5,0]);strip([[.9,.5],[.93,1.1],[.93,1.5]],[0,.32,0])}
+ else{strip([[.74,.03],[.94,.03],[.975,.03],[1,.03]],[0,.16,.75,0]);strip([[1,.04],[1,.25],[1,.8]],[.3,.12,0]);for(const [r,y,k] of [[.985,.62,.42],[.955,1.08,.62],[.91,1.5,.34]])strip([[r,y-.05],[r,y-.012],[r,y+.012],[r,y+.05]],[0,k,k,0])}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,4));g.setIndex(index);return g;
 }
 function waves(scene){
@@ -92,13 +93,13 @@ export const styles={
  // The ghost of the leaking main. With Mott's valve the haze thins out before your eyes.
  gasgeist(ctx){
   const {bout,world,view,audio,fx,say,lore,throats,burst,halt,voices}=ctx,cry=voices.foes(audio).gasghost();throats.push(cry);
-  const s=song(ctx,{breath:{half:.62,dur:.34,color:gas,rows:3,power:.8},flicker:{half:.95,dur:.2,color:gas,power:.7},burst:{color:amber,dur:.22,rows:2,field:.5}});
+  const s=song(ctx,{burst:{color:amber,dur:.2,power:.5,field:.3}});
   let flash=0,shut=0,haze=1;if(lore)audio.play('valve');
   return {music:'gas',
    event(id,v,list){
     switch(id){
      case 'windup':speak(cry,v,times(bout,v,list[0]));s.windup(v,list);if(bout.def.moves[v].fuel)say('fuel');return true;
-     case 'ignite':flash=1;audio.play('burst');fx.burst('impact',2.2);burst(.5);halt(.1);say('ignite_');cry.hurt(true);{const {x,z}=bout.f;for(let i=0;i<3;i++)s.air.wave({x,z,r0:.3,r1:2.6+i*.8,dur:.24+i*.1,fade:.3,color:fire})}return true;
+     case 'ignite':flash=1;audio.play('burst');fx.burst('impact',2.2);burst(.5);halt(.1);say('ignite_');cry.hurt(true);{const {x,z}=bout.f;for(let i=0;i<3;i++)s.air.wave({x,z,r0:.3,r1:2.6+i*.8,dur:.24+i*.1,fade:.3,color:fire,power:.8})}return true;
      case 'singed':say('singed_');fx.burst('hurt',1);return true;
      case 'nogas':say('nogas');return true;
      case 'reform':say('refill_');burst(.45);cry.phase();return true;
@@ -116,7 +117,7 @@ export const styles={
  // The clockwork guard. Its key turns between the blows and stands still while it jams.
  clockguard(ctx){
   const {bout,audio,fx,say,lore,throats,burst,voices}=ctx,cry=voices.foes(audio).clockguard();throats.push(cry);
-  const s=song(ctx,{hour:{color:teal,dur:.2,rows:2,field:.55},quarter:{half:1,dur:.12,color:brass,power:.35}});
+  const s=song(ctx,{hour:{color:teal,dur:.2,rows:2,power:.7}});
   let told=0,tell='';
   return {music:'clock',
    event(id,v,list){
@@ -141,7 +142,7 @@ export const styles={
  // great clock strikes into it.
  felix(ctx){
   const {bout,world,audio,bodies,view,say,lore,throats,burst,voices}=ctx,cry=voices.foes(audio).felix();throats.push(cry);
-  const s=song(ctx,{aria:{half:.5,dur:.36,color:teal,rows:3},choir:{color:teal,dur:.26,rows:2,power:.9},high:{half:.3,dur:.2,color:[.6,1.25,1.2],rows:4,field:.6},whisper:{half:.9,dur:.14,color:teal,power:.5}});
+  const s=song(ctx,{aria:{half:.5,dur:.36,color:teal,rows:3,power:.9},choir:{color:teal,dur:.26,rows:2,power:.8},high:{half:.3,dur:.2,color:[.6,1.25,1.2],rows:4,field:.4},whisper:{half:.9,dur:.14,color:teal,power:.4}});
   let struck=0,glow=.35;
   return {music:'felix',
    event(id,v,list){
@@ -163,5 +164,5 @@ export const words=t=>({
  refill_:t('Das Rohr zischt. Er füllt sich wieder auf','The pipe hisses. It fills up again'),gasgeistphase:t('Motts Ventil hält. Er wird dünn','Mott’s valve holds. It is wearing thin'),
  stuck:t('Das Werk klemmt','The works jam'),key_:t('Das Werk klemmt. Der Schlüssel sitzt im Rücken','The works jam. The key is in his back'),behind:t('Von hinten getroffen','Hit from behind'),keyhit:t('Der Aufzugschlüssel','The winding key'),clockguardphase:t('Das Uhrwerk läuft schneller','The clockwork runs faster'),
  finale:t('Der große Auftritt','The grand finale'),maskedphase:t('„Zweiter Akt!“','“Second act!”'),
- high:t('Der hohe Ton. Weg aus der Linie','The high note. Out of the line'),tangle_:t('Die Uhr schlägt. Die Stimmen geraten durcheinander','The clock strikes. The voices tangle'),felixphase:t('Alle Stimmen zugleich','All the voices at once')
+ high:t('Der hohe Ton. Weg aus der Linie','The high note. Out of the line'),tangle_:t('Die Uhr schlägt. Er kommt aus dem Takt','The clock strikes. He loses the beat'),felixphase:t('Alle Stimmen zugleich','All the voices at once')
 });

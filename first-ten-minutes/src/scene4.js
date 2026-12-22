@@ -4,7 +4,7 @@
 // all as [[eye], [target], field of view]. poses: people who don't stand.
 import {createActor} from './cast.js';
 import {meets} from './case.js';
-import {plans4} from './plans4.js';
+import {plans4,rivals4} from './plans4.js';
 import {buildNordtor} from './nordtor.js';
 import {buildTheater} from './theater.js';
 import {buildClocktower} from './clocktower.js';
@@ -109,9 +109,10 @@ export function frame(stage,dt,t,s,mode,focus,vision){
 }
 // What moves around a fight: nobody else stands in the way.
 export function around(stage,kind,dt,t,s){
- const {away}=stage.active.walk;if(!stage.rivals[kind])return;away.add(kind);
+ const {away}=stage.active.walk;if(!rivals4[kind])return;away.add(kind);stage.active.traces?.(s,0,t,dt,null);
  if(kind==='felix')stage.guard.update(dt,{kind:'down',wind:1,ash:1,time:0,speed:0,stride:0,look:0,key:0});
  if(kind==='clockguard'||kind==='felix')stage.halted=true;
- if(kind==='masked')stage.active.trap(0);
+ // The prompter has slipped into his box. He would stand in the middle of it.
+ if(kind==='masked'){stage.active.trap(0);const a=point(stage.active,'souffleur');a.actor.root.visible=false;away.add('souffleur')}
  for(const a of stage.active.npcs)if(a.actor.root.visible)a.actor.update(dt,{...still,time:t+a.x*.73,pose:a.pose});
 }
