@@ -13,6 +13,8 @@ Case 2 “Asche von St. Ebba” follows straight on: Marlowe’s new file, the c
 - Fight rules and most fight sounds: `ashen-vigil/`.
 - New here: the second half of the case, Kit, Price, Halloway, Elias, the hound, the evidence on the ground, and both real-time fights.
 
+Sound: see SOUND.md.
+
 ## Controls
 
 | Exploring | |

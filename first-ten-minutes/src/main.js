@@ -431,6 +431,8 @@ class Game{
    this.audio.activate();this.pressed.add(e.code);this.key(e.code);
   });
   document.addEventListener('keyup',e=>this.pressed.delete(e.code));
+  // Browsers only allow sound after the first click or key, wherever it lands.
+  document.addEventListener('pointerdown',()=>this.audio.activate(),{once:true});
   document.addEventListener('click',e=>{
    const button=e.target.closest('button[data-act]');if(!button||button.disabled)return;
    button.blur();this.action(button.dataset.act);

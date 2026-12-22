@@ -20,6 +20,7 @@ export function bank(audio){
    audio.brush(900,length*.8,vol*.3,delay,.6);
   },
   howl(vol=.3){
+   vol*=.42;
    const c=ctx();if(!c)return;const t=c.currentTime;
    for(const [m,v] of [[1,vol],[1.007,vol*.6],[2.01,vol*.22],[.5,vol*.3]]){
     const o=c.createOscillator(),g=c.createGain(),vib=c.createOscillator(),d=c.createGain();o.type=m===.5?'sawtooth':'triangle';

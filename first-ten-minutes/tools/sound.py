@@ -8,6 +8,7 @@ Needs numpy, scipy and ffmpeg. <scores> holds score pieces of the original as
 import os,sys,subprocess,numpy as np
 from concurrent.futures import ThreadPoolExecutor
 here=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,here+'/../qa')
+from scipy.signal import lfilter
 from listen import loud,blocks
 R=48000;NEBEL,VIGIL,SCORE=[os.path.abspath(p) for p in sys.argv[1:4]];OUT=here+'/../sound'
 def read(path,ch):
@@ -33,8 +34,16 @@ def loop(name,path,start,length,rate,ch=2,lead=False,cross=1.2):
 def bed(name,path,rate=20):
  # Ambience is already seamless: only wrap a little of it round both ends.
  x=read(path,1);p=int(PAD*R);y=write(name,np.vstack([x[-p:],x,x[:p]]),rate);return name,loud(y,R),len(y)/R,[PAD,round(PAD+len(x)/R,5)]
+# These live almost wholly below 200 Hz, where a laptop has no voice.
+DEEP='hit_flesh hit_heavy player_hurt kf_stumpf kf_spieler_schwer block stagger riposte guard_break tuer_auf tuer_zu'.split()
+def lift(x,f=260,db=-11):
+ a=10**(db/40);w=2*np.pi*f/R;c=np.cos(w);s=np.sin(w)/2*2**.5;q=2*a**.5*s
+ b=[a*(a+1-(a-1)*c+q),2*a*(a-1-(a+1)*c),a*(a+1-(a-1)*c-q)];d=[a+1+(a-1)*c+q,-2*(a-1+(a+1)*c),a+1+(a-1)*c-q]
+ return lfilter(np.array(b)/d[0],np.array(d)/d[0],x,axis=0)
 def once(name,path,rate=40,end=None,fade=.02,ch=1):
- x=read(path,ch);e=np.abs(x).max(1);last=np.where(e>e.max()*.002)[0][-1]+240
+ x=read(path,ch)
+ if name.rstrip('_123') in DEEP:x=lift(x);x*=.89/np.abs(x).max()
+ e=np.abs(x).max(1);last=np.where(e>e.max()*.002)[0][-1]+240
  n=min(len(x),last,int((end or 99)*R));x=x[:n].copy();f=min(n,int(fade*R));x[n-f:]*=np.linspace(1,0,f)[:,None]**1.5
  y=write(name,x,rate);return name,blocks(np.vstack([y,np.zeros((R//2,ch))]),R,.4).max(),len(y)/R,None
 music=lambda f:f'{NEBEL}/public/audio/musik/{f}.mp3'
