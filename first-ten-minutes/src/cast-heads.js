@@ -64,7 +64,7 @@ function sculpt(f){
 
 function head(c,p,b,f,g){
  const raw=shade(p.skin,.83,.6,0,4),skin={...raw,g:raw.g*.9,b:raw.b*.78},lipColor=shade(p.lady?0x9c4038:p.kid?0xa85846:0x8c4b3c);
- const n=44,angle=i=>{const t=2*i/n-1;return PI*(.38*t+.62*t**3)};
+ const n=36,angle=i=>{const t=2*i/n-1;return PI*(.38*t+.62*t**3)};
  const tone=(x,y,z)=>{
   const front=ramp(.02,.06,z),ax=abs(x);
   const lip=clamp(1.5*G(x/.021,(y-1.6232)/.0042)*(1-ramp(.02,.026,ax))+1.5*G(x/.019,(y-1.6128)/.0045))*front*.85;
@@ -155,9 +155,9 @@ function strand(c,path,w,thick,color,seg=6,normal=null,profile=t=>.62+.5*sin(PI*
   if(normal)N.copy(normal(q));else N.copy(q).sub(centre);
   N.addScaledVector(A,-N.dot(A)).normalize();X.crossVectors(A,N);
   const k=max(.04,profile(t));
-  rings.push([[-1,-.3],[-.5,.62],[.05,.8],[.55,.6],[1,-.3]].map(([x,y])=>[q.x+X.x*x*w*k+N.x*y*thick*k,q.y+X.y*x*w*k+N.y*y*thick*k,q.z+X.z*x*w*k+N.z*y*thick*k,(abs(x)>.9?.8:1.03)*mix(.86,1.06,sin(PI*t))]));
+  rings.push([[-1,-.3],[-.38,.72],[.38,.76],[1,-.3]].map(([x,y])=>[q.x+X.x*x*w*k+N.x*y*thick*k,q.y+X.y*x*w*k+N.y*y*thick*k,q.z+X.z*x*w*k+N.z*y*thick*k,(abs(x)>.9?.8:1.03)*mix(.86,1.06,sin(PI*t))]));
  }
- c.grid(seg,4,(j,i)=>rings[j][i],color,false,false,(j,i)=>[v+i*.25*w*14,v*.37+j/seg*.24]);
+ c.grid(seg,3,(j,i)=>rings[j][i],color,false,false,(j,i)=>[v+i*.333*w*14,v*.37+j/seg*.24]);
 }
 
 function hair(c,p,b,f,g){
@@ -173,7 +173,7 @@ function hair(c,p,b,f,g){
  const lock=(pts,w=.011,t=1,thick=.005,seg=6)=>strand(c,pts.map(([a,y,o])=>vec(...g.at(a,y,o))),w,thick,shade(base,t),seg);
  const tint=()=>.78+.42*rnd();
  // Short back and sides, combed down.
- const crop=(rows,len,w,o=.007,from=1.2)=>{for(let r=0;r<rows;r++){const n=11;for(let i=0;i<n;i++){
+ const crop=(rows,len,w,o=.007,from=1.2)=>{for(let r=p.helmet?1:0;r<rows;r++){const n=11;for(let i=0;i<n;i++){
   const a=mix(from,tau-from,(i+.5*(r%2))/(n-.5)),k=a>PI?a-tau:a,y=1.735-r*.034+.006*rnd(),e=max(line(k)-.004,y-len*(.8+.5*rnd()));
   lock([[k,y,o],[k+.03,mix(y,e,.5),o+.004],[k+.1*(rnd()-.5),e,o-.003]],w*(.85+.4*rnd()),tint(),.005,4)}}};
  if(p.id==='player'||p.id==='elias'){
@@ -248,14 +248,14 @@ function flatcap(c,p){
  // Peak: curved down at the sides, stitched edge, dark underside.
  const peak=(j,u,o)=>{const t=2*u-1,a=t*1.08,e=j/4,r=.09+e*(.052*(1-.32*t*t));return [r*sin(a)*.98,1.733+(kid?.017:.004)-(kid?0:.1)*cos(a)*(r*1.1)*.3-.011*e*e-.019*e*abs(t)**2+o,r*1.12*cos(a)-.004]};
  c.grid(4,16,(j,i,u)=>[...peak(j,u,.0035),j===4?.8:1],shade(hat,.88),false,true);
- c.grid(4,16,(j,i,u)=>[...peak(j,u,-.0015),.4+.1*j],dark,false);
+ c.grid(4,8,(j,i,u)=>[...peak(j,u,-.0015),.4+.1*j],dark,false);
  c.pipe(Array.from({length:17},(_,i)=>peak(4,i/16,.001)),.0032,shade(hat,.72),5);
  const rows=[[1.737,.092,.7],[1.739,.112,.68],[1.748,.1275,.9],[1.762,.131,1.03],[1.778,.1235,1.05],[1.794,.098,1.06],[1.805,.06,1.07],[1.81,.02,1.02],[1.811,.003,1]];
  const crown=(j,a,o=0)=>{const [y,r,l]=rows[j],q=abs(sin(a*4+PI/8*0)),sag=ramp(1,3,j)*(1-ramp(5,8,j));
   const R=(r*size+o)*(1+.022*q*sag)*(1+.03*sin(a*3+1.2)*sag);
   return [...tip(R*sin(a),y+o*.8-.008*sag*(1-cos(a))*.5+.004*sin(a*2+.6)*sag+.004*q*ramp(4,6,j),R*1.1*cos(a)-.008),l*(.88+.14*q)]};
  c.grid(rows.length-1,32,(j,i,u)=>crown(j,tau*u),(j,i)=>kid&&((i>=4&&i<8)||(i>=20&&i<24))&&j>2&&j<6?patch:hat);
- for(let k=0;k<8;k++)c.pipe(rows.slice(1,8).map((_,j)=>{const q=crown(j+1,k*PI/4,.0004);return q.slice(0,3)}),.0016,shade(hat,.6),4,false);
+ for(let k=0;k<8;k++)c.pipe(rows.slice(1,8).map((_,j)=>{const q=crown(j+1,k*PI/4,.0004);return q.slice(0,3)}),.0016,shade(hat,.6),3,false);
  const button=tip(0,1.813,-.008);c.ball(...button,.0095,.0045,.0095,dark,9,5);
 }
 
@@ -264,11 +264,11 @@ function police(c,p){
  const wool=cloth(p.hat),trim=leather(0x18161b),old=p.id==='price';
  const lean=q=>{q[1]+=.004-.1*q[2];return q};
  const brim=[[.094,1.728,.45],[.118,1.7225,.55],[.124,1.7235,1],[.122,1.7275,1],[.0985,1.7365,.9]];
- c.grid(4,28,(j,i,u)=>{const a=tau*u,[r,y,l]=brim[j],k=1+.13*max(0,cos(a))**2+.09*max(0,-cos(a))**2;return lean([r*sin(a),y-.008*abs(cos(a))*(j>0&&j<4?1:0),r*1.13*k*cos(a)-.005,l])},j=>j<2?trim:wool);
- c.pipe(Array.from({length:29},(_,i)=>{const a=tau*i/28,k=1+.13*max(0,cos(a))**2+.09*max(0,-cos(a))**2;return lean([.1235*sin(a),1.7255-.008*abs(cos(a)),.1235*1.13*k*cos(a)-.005])}),.0023,old?brass:trim,5,false);
+ c.grid(4,24,(j,i,u)=>{const a=tau*u,[r,y,l]=brim[j],k=1+.13*max(0,cos(a))**2+.09*max(0,-cos(a))**2;return lean([r*sin(a),y-.008*abs(cos(a))*(j>0&&j<4?1:0),r*1.13*k*cos(a)-.005,l])},j=>j<2?trim:wool);
+ c.pipe(Array.from({length:29},(_,i)=>{const a=tau*i/28,k=1+.13*max(0,cos(a))**2+.09*max(0,-cos(a))**2;return lean([.1235*sin(a),1.7255-.008*abs(cos(a)),.1235*1.13*k*cos(a)-.005])}),.0023,old?brass:trim,3,false);
  const dome=[[1.735,.0985],[1.752,.0985],[1.78,.0975],[1.808,.091],[1.834,.0775],[1.852,.059],[1.865,.036],[1.87,.014],[1.8705,.002]];
- c.grid(8,28,(j,i,u)=>{const a=tau*u,[y,r]=dome[j];return lean([r*sin(a),y,r*1.12*cos(a)-.007,1+.05*cos(a*4)*(j>1?1:0)])},wool);
- for(const [y,r,t] of [[1.744,.1005,brass],[1.7505,.1003,trim],[1.757,.1003,brass]])c.pipe(Array.from({length:29},(_,i)=>lean([r*sin(tau*i/28),y,r*1.12*cos(tau*i/28)-.007])),y===1.7505?.0035:.0013,t,4,false);
+ c.grid(8,20,(j,i,u)=>{const a=tau*u,[y,r]=dome[j];return lean([r*sin(a),y,r*1.12*cos(a)-.007,1+.05*cos(a*4)*(j>1?1:0)])},wool);
+ for(const [y,r,t] of [[1.744,.1005,brass],[1.7505,.1003,trim],[1.757,.1003,brass]])c.pipe(Array.from({length:23},(_,i)=>lean([r*sin(tau*i/22),y,r*1.12*cos(tau*i/22)-.007])),y===1.7505?.0035:.0013,t,3,false);
  for(const a of [0,PI/2,PI,PI*1.5])c.pipe(dome.slice(2,8).map(([y,r])=>lean([(r+.0006)*sin(a),y,(r+.0006)*1.12*cos(a)-.007])),.0016,shade(wool,.7),4,false);
  const cap=y=>lean([0,y,-.007]);c.ball(...cap(1.872),.0165,.0045,.0165,brass,12,5);c.ball(...cap(1.879),.0095,.0095,.0095,gilt,10,6);
  // Eight-pointed star.
@@ -282,8 +282,8 @@ function kerchief(c,p,g){
  // Drawn from the brow over the crown and knotted behind the ear.
  const edge=a=>{const k=abs(a);return k<1.5?mix(1.768,1.695,ramp(.35,1.5,k)):mix(1.695,1.628,ramp(1.5,2.5,k))};
  const at=(a,j,o=0)=>{const y=mix(edge(a),1.808,(j/8)**.9),fold=sin(a*9+j*.9)*.0022+sin(a*4-j*.6)*.003;const q=g.at(a,min(y,1.8065),.021+o+fold*(j<8?1:0)-.005*(j===0?1:0));q[1]+=.012*ramp(3,8,j);q.push(j===0?.6:.93+fold*55);return q};
- c.grid(8,36,(j,i,u)=>at(u*tau-PI,j),linen);
- for(const [j,o,t] of [[.35,.0012,cloth(0x8a5a35)],[.62,.0012,cloth(0x5e6a48)]])c.pipe(Array.from({length:37},(_,i)=>at(i/36*tau-PI,j,o).slice(0,3)),.0017,t,4,false);
+ c.grid(8,30,(j,i,u)=>at(u*tau-PI,j),linen);
+ for(const [j,o,t] of [[.35,.0012,cloth(0x8a5a35)],[.62,.0012,cloth(0x5e6a48)]])c.pipe(Array.from({length:31},(_,i)=>at(i/30*tau-PI,j,o).slice(0,3)),.0017,t,3,false);
  c.ball(-.052,1.642,-.098,.019,.016,.017,dark,9,6);
  for(const [dx,dy,dz,w] of [[-.03,-.075,-.035,.02],[-.052,-.05,-.012,.017],[.004,-.085,-.03,.017]]){
   const a=vec(-.052,1.642,-.1);strand(c,[a,a.clone().add(vec(dx*.5,dy*.2,dz*.8)),a.clone().add(vec(dx,dy,dz))],w,.004,linen,5,()=>vec(-.4,.1,-1),t=>.4+.75*t-.35*max(0,t-.8)*3);
