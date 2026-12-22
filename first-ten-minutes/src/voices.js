@@ -122,7 +122,7 @@ export function extras(audio){
   hymn(near,muffled=false){
    const c=audio.ctx;if(!c||!audio.live)return;const t=c.currentTime;
    if(partOf!==c){part=[c.createGain(),c.createBiquadFilter()];part[1].type='lowpass';part[1].Q.value=.5;part[0].gain.value=0;part[0].connect(part[1]);part[1].connect(audio.world);partOf=c;sung=0}
-   part[0].gain.cancelScheduledValues(t);part[0].gain.setTargetAtTime(near*(muffled?1.5:1),t,.25);part[0].gain.setTargetAtTime(0,t+.4,.35);part[1].frequency.setTargetAtTime(muffled?430:5200,t,.1);
+   part[0].gain.cancelScheduledValues(t);part[0].gain.setTargetAtTime(near*(muffled?.6:.75),t,.25);part[0].gain.setTargetAtTime(0,t+.4,.35);part[1].frequency.setTargetAtTime(muffled?430:5200,t,.1);
    if(near<=.02||t<sung)return;if(t-sung>3)verse=0;
    const i=verse++%4,beat=1.24,to=part[0];sung=t+4*beat;
    for(const [k,n] of under[i].entries())voice.sing(n,4*beat+.5,.062,{to,crowd:3,mouth:k?'oh':'oo',rise:.7,fall:.25,pan:(k-1)*.5,size:.94});

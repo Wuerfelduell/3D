@@ -81,9 +81,13 @@ const scenes={
  long:()=>{free('ashgrove',[24,12,1.57]);return rec.run('long',190,(dt,t)=>beat(dt))},
  // From place to place, a menu, a won case and out again.
  journey:()=>{const g=nebelakten;free('revier',[20.8,7.8,2.08]);const at={8:()=>g.pause(true),13:()=>g.pause(false),16:()=>free('ashgrove',[24,12,1.57]),30:()=>free('revier',[20.8,7.8,2.08]),44:()=>g.ending('c1_good'),76:()=>g.free(),90:()=>g.title()};return rec.run('journey',100,(dt,t)=>{for(const k in at)if(t>=k&&t-dt<k)at[k]();beat(dt)})},
- // Places of case 3 by their name alone, until they are built.
- docks:()=>{free('ebba',[21,24,0]);window.place='docks';return rec.run('docks',40,(dt,t)=>{if(t>6&&t<14&&Math.floor(t/.55)!==Math.floor((t-dt)/.55))nebelakten.audio.foot('plank',.55);beat(dt)}).then(()=>{window.place=null})},
- warehouse:()=>{free('crypt',[13,14,Math.PI]);window.place='warehouse';return rec.run('warehouse',40,(dt,t)=>{nebelakten.extra.hymn?.(t>8&&t<36?.9:0,t<20);nebelakten.audio.boxed=1;beat(dt)}).then(()=>{window.place=null})},
+ // Case 3. In the warehouse the choir is heard as the game plays it.
+ docks:()=>{free('docks',[5,12.4,1.57]);return rec.run('docks',50,(dt,t)=>{keys(...(t>6&&t<18?['KeyW']:[]));beat(dt)})},
+ planks:()=>{free('docks',[21,18,0]);return rec.run('planks',14,(dt,t)=>{keys(...(t>3?['KeyW']:[]));beat(dt)})},
+ door7:()=>{free('docks',[33,8.6,Math.PI]);return rec.run('door7',20,(dt,t)=>beat(dt))},
+ warehouse:()=>{free('warehouse',[15,17.6,Math.PI]);return rec.run('warehouse',30,(dt,t)=>beat(dt))},
+ zealots:()=>{free('warehouse',[15,15,Math.PI]);nebelakten.fight('zealots');return rec.run('zealots',60,(dt,t)=>{duel(t);beat(dt)})},
+ rook:()=>{const g=nebelakten;free('warehouse',[11.2,9.4,-2.6]);g.s.flags.push('zealots_defeated');g.fight('rook');return rec.run('rook',70,(dt,t)=>{duel(t);beat(dt)})},
  // Every short sound by itself, four seconds each.
  single:()=>{free('revier',[20.8,7.8,2.08]);const k=['hover','click','paper','door','clue','link','spirit','off','deny','bell','song',...(nebelakten.audio.load?['map','gate','bandage','heart','whistle','crate','splash','burst','candles','cold','sootbell','knocks','chain','solved','dark']:[])];console.log('names '+k.join());nebelakten.audio.tick=1e9;return rec.run('single',k.length*4,(dt,t)=>{const i=Math.floor(t/4),a=nebelakten.audio;a.tick=1e9;if(Math.floor((t-dt)/4)!==i||t<dt*1.5)a.play(k[i])})}
 };
