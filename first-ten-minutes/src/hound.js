@@ -80,7 +80,7 @@ export function createHound(){
  const frame=[[-.79,.9,.05,.07],[-.72,.945,.125,.125],[-.6,.975,.168,.165],[-.46,.985,.165,.172],[-.3,.985,.132,.15],[-.15,.99,.115,.132],[0,.985,.135,.155],[.14,.96,.172,.212],[.28,.935,.202,.258],[.42,.945,.2,.258],[.54,.985,.166,.212],[.66,1.02,.115,.15]];
  const spline=(z,k)=>{let i=0;while(i<frame.length-2&&frame[i+1][0]<z)i++;const [a,b]=[frame[i],frame[i+1]],u=clamp((z-a[0])/(b[0]-a[0])),m=i?(b[k]-frame[i-1][k])/(b[0]-frame[i-1][0]):0,q=i<frame.length-2?(frame[i+2][k]-a[k])/(frame[i+2][0]-a[0]):0,h=b[0]-a[0];
   return a[k]+(b[k]-a[k])*u*u*(3-2*u)+m*h*u*(1-u)**2-q*h*u*u*(1-u)};
- const M=40,N=24,zs=Array.from({length:M+1},(_,j)=>mix(-.79,.66,j/M)),rib=z=>ramp(-.14,-.02,z)*(1-ramp(.42,.52,z))*sin(z*66);
+ const M=38,N=20,zs=Array.from({length:M+1},(_,j)=>mix(-.79,.66,j/M)),rib=z=>ramp(-.14,-.02,z)*(1-ramp(.42,.52,z))*sin(z*66);
  loft(zs.map(z=>[z,...[1,2,3].map(k=>spline(z,k))]),(k,i=0)=>{
   // Black-green hide, moss and rust along the ribs, a cold sheen at the flanks.
   const z=zs[k],up=-cos(tau*i/N),side=abs(sin(tau*i/N)),ridge=max(0,rib(z))*ramp(.3,.7,side);
@@ -170,8 +170,8 @@ export function createHound(){
  }
  let n=4211;const random=()=>{n=(n*16807+11)%2147483647;return n/2147483647};
  // Mane: many thin strands, wet at the neck, dissolving over the back.
- for(let i=0;i<128;i++){
-  const u=i/127,z=mix(.84,-.72,u),bone=z>.52?neck:z>.1?chest:z>-.25?spine:hips,v=(random()-.5)*2;
+ for(let i=0;i<100;i++){
+  const u=i/99,z=mix(.84,-.72,u),bone=z>.52?neck:z>.1?chest:z>-.25?spine:hips,v=(random()-.5)*2;
   const top=z>.5?mix(1.2,1.355,(z-.5)/.34):spline(max(-.7,z),1)+spline(max(-.7,z),3)*.97,x=v*(z>.5?.075:.095),y=top-.075*v*v;
   const len=(z>.2?.17:z>-.2?.12:.1)+random()*.1,lift=(z>.1?.62:.45)*(1-.55*abs(v)),smoke=ramp(.35,-.7,z);
   c.bind(bone);
