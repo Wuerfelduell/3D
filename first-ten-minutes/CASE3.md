@@ -13,7 +13,7 @@ The story in five lines: a constable carried Hester into the crypt, so there is 
 | Clue models, close-ups, notebook pictures | `src/evidence3.js`, own new `src/clue-*3.js`, `src/clue-pictures.js`, `data/clues/` | clues |
 | Story, notebook, map, saves, fights, HUD, tests, everything else | the rest | lead of case 3 |
 
-`src/plans.js` and `src/nav.js` hold every position. If one doesn't work for you, tell the lead of case 3 and it is moved there. Simple stand-ins are in place for all parts, so each part can be tried in the game right away.
+`src/plans.js` and `src/nav.js` hold every position. If one doesn't work for you, tell the lead of case 3 and it is moved there. Work on your own branch from the newest commit and send it to the lead of case 3.
 
 `node qa/case3.mjs <folder> [view ...]` draws fixed views and prints their load. It bundles the sources, no build needed. Add your own views to its list.
 
@@ -100,8 +100,19 @@ Ids as `createActor(id)` knows them. All of them exist as stand-ins at the end o
 
 Notebook pictures, same style and size as the others, ids as in `src/clue-pictures.js`: `cell_sigil`, `ash_boots`, `duty_roster`, `planted_note`, `pimm_ledger` (hospital visitors' book with signatures), `rook_locker` (robe and slip), `fenwick_fibres` (dark blue wool in a glass dish), `bell_missing`, `police_report_barnaby`, `halloway_candles` (two silver candlesticks), `halloway_oil` (stamped silver coins with the choir's arms). What only somebody says needs no picture.
 
-The clue texts are in `data/case.json` under `clues`, in the original's words. Limits: about 25,000 triangles more for the station in all, 12,000 for each other place. The page must stay under 6 MB, and is at 4.4 now.
+The clue texts are in `data/case.json` under `clues`, in the original's words. Limits: about 25,000 triangles more for the station in all, 12,000 for each other place. The page must stay under 6 MB, and is at 5.7 now.
 
-## Handing over
+## The fights
 
-Start from the newest commit of `claude/project-thread-4c0xai`, work on your own branch and send the commit to the lead of case 3. Don't commit the built HTML.
+Rules in `src/fight-rules.js`, picture and camera in `src/fight.js`, win rates from `qa/bots.mjs`. `bout.foes` holds everybody, `bout.f` is the one you face (Tab switches). With two of them the camera looks over the shoulder that leaves both in sight.
+
+| Won out of 100, with Holt's hint / without | Mashing | Beginner | Normal | Good |
+| --- | --- | --- | --- | --- |
+| Two singers | 16 / 6 | 70 / 44 | 94 / 79 | 99 / 95 |
+| Rook | 7 / 3 | 73 / 33 | 93 / 70 | 100 / 100 |
+
+If you lose, Price pulls you out onto the quay and you can try again at once.
+
+## State
+
+All parts are in: places, people, clues and sound. `node qa/case3-scenes.mjs <folder> [scene ...]` sets up every talk, gate, fight moment and ending in the real page (build first). The built HTML is committed by the lead thread only.

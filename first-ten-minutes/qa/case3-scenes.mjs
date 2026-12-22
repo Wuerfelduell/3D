@@ -40,8 +40,8 @@ for(const n of names){
  await p.evaluate(()=>play(2.4));await shot(n+'-start');
  for(const m of moments.length?moments:n==='fight-rook'?['service@.6','service@.95','triple@1.2','open@.4','feint@.7','feint@1.6','guard@0','down@1.2']:['swing@.7','swing@1.05','chorus@.5','chorus@1.1','chorus@1.5','delay@1.2','delay@1.8','stagger@.6']){
   const [k,t]=m.split('@');
-  await p.evaluate(([k,t])=>{const o=g.bout.bout;o.p.hp=100;Object.assign(o.p,{x:15,z:14.2,vx:0,vz:0});o.go(o.p,'move');o.foes.forEach((f,i)=>{Object.assign(f,o.foes.length>1?{x:15+(i?1.35:-1.35),z:11.9}:{x:15,z:11.8});f.hp=Math.max(f.hp,300);f.intro=false;f.wait=99;f.vx=f.vz=0;o.go(f,'stalk');f.yaw=Math.atan2(o.p.x-f.x,o.p.z-f.z)});
-   play(.5);const w=o.wound;o.wound=()=>false;if(k!=='guard')for(const f of k==='chorus'?o.foes:[o.foes[0]])o.go(f,k);play(+t);o.wound=w},[k,t]);
+  await p.evaluate(([k,t])=>{const o=g.bout.bout;if(k.startsWith('2')){k=k.slice(1);o.f=o.foes[1]}o.p.hp=100;Object.assign(o.p,{x:15,z:14.2,vx:0,vz:0});o.go(o.p,'move');o.foes.forEach((f,i)=>{Object.assign(f,o.foes.length>1?{x:15+(i?1.35:-1.35),z:11.9}:{x:15,z:11.8});f.hp=Math.max(f.hp,300);f.intro=false;f.wait=99;f.vx=f.vz=0;o.go(f,'stalk');f.yaw=Math.atan2(o.p.x-f.x,o.p.z-f.z)});
+   play(.5);const w=o.wound;o.wound=()=>false;if(k!=='guard')for(const f of k==='chorus'?o.foes:[o.f])o.go(f,k);play(+t);o.wound=w},[k,t]);
   await shot(n+'-'+k+'-'+String(t).replace('.','_'));
  }
  console.log(n);await p.evaluate(()=>g.disposeFight());

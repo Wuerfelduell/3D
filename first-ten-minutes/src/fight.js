@@ -29,7 +29,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
  const hud=fightHud(root,bout,lang,cmd=>press(cmd));
  const p=bout.p,eye=new T.Vector3(),aim=new T.Vector3(),goal=new T.Vector3(),look=new T.Vector3(),at=new T.Vector3();
  // f is the opponent you face. It changes when there are two.
- let f=bout.f;let yaw=heading(p,f),beside=0,stop=0,shake=0,stride=0,foeStride=0,beat=-1,clock=0,ended=0,done=false,snap=true,near=5,flash=0,swing=0,wide=0;
+ let f=bout.f;let yaw=heading(p,f),beside=0,stop=0,shake=0,stride=0,foeStride=0,beat=-1,clock=0,ended=0,done=false,snap=true,near=5,flash=0,swing=0,wide=0,turn=1,lean=1;
  const seen={x:f.x,z:f.z};
  const say=(k,extra)=>hud.say(k,extra);
  const on=(m,o)=>m.hits.map(([a])=>a/bout.paceOf(o));
@@ -143,6 +143,8 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   else if(f.flinch>.05&&!(f.guard>.5)){action='hurt';progress=1-f.flinch}
   else if(f.guard>.04){action='guard';progress=f.guard}
   const along=(f.vx*Math.sin(f.yaw)+f.vz*Math.cos(f.yaw))>=-.2?1:-1;
+  // Rook puts his cap on for this, as if he were on duty.
+  if(rook)actor.cap?.(ramp(.25,.95,clock));
   actor.update(dt,{time:time+f.i*1.3,speed:clamp(v/4.2,0,1),stride:f.stride*along,talk,look:0,vision:0,action,progress,variant,pose});
  }
  function poseFoe(dt,time){
@@ -188,23 +190,28 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   ash?.update(dt,at.set(f.x,0,f.z),rate);
  }
  function film(dt){
-  // With two of them the view keeps the other one in sight.
+  // With two of them you look over the shoulder that leaves both in sight: the one
+  // you face is never behind your own back, the other one further out on the same side.
   const mate=pair&&bout.foes.find(o=>o!==f&&o.state!=='down');beside=mix(beside,mate?1:0,snap?1:1-Math.exp(-dt*3));
-  if(mate){seen.x=mate.x;seen.z=mate.z}
+  if(mate){
+   const h=heading(p,f),r=(mate.z-p.z)*Math.sin(h)-(mate.x-p.x)*Math.cos(h);
+   seen.x=mate.x;seen.z=mate.z;if(Math.abs(r)>.6)turn=Math.sign(r);
+  }else turn=1;
+  lean=mix(lean,turn,snap?1:1-Math.exp(-dt*2.8));
   const g=beside>.01?{x:mix(f.x,seen.x,.32*beside),z:mix(f.z,seen.z,.32*beside)}:f;
   const d=flat(p,f),over=bout.over,rate=f.state==='lurk'?6.5:mix(2.6,5,clamp((d-1.4)/1.2,0,1));
   // The view gathers speed and slows down again, so quick side steps never jerk it.
-  if(snap){yaw=heading(p,g);swing=0}else{swing=mix(swing,wrap(heading(p,g)-yaw)*rate,1-Math.exp(-dt*16));yaw+=swing*dt}
+  if(snap){yaw=heading(p,f);swing=0}else{swing=mix(swing,wrap(heading(p,f)-yaw)*rate,1-Math.exp(-dt*16));yaw+=swing*dt}
   wide=mix(wide,!calm&&p.run?1.6:0,snap?1:1-Math.exp(-dt*6));
   near=mix(near,over==='won'?3.4:clamp(3.35+d*.13,3.55,4.6)+.7*beside,snap?1:1-Math.exp(-dt*3));
-  const s=Math.sin(yaw),c=Math.cos(yaw),side=mix(warden?2.35:1.62,warden?1.7:1.05,clamp((d-2)/6,0,1)),high=hound?2.42:warden?2.55:2.34;
+  const s=Math.sin(yaw),c=Math.cos(yaw),side=lean*mix(warden?2.35:1.62+.5*beside,warden?1.7:1.05+.4*beside,clamp((d-2)/6,0,1)),high=hound?2.42:warden?2.55:2.34;
   at.set(p.x,1.5,p.z);
   goal.set(p.x-s*near-c*side,high,p.z-c*near+s*side);
   goal.x=clamp(goal.x,shots.x0,shots.x1);goal.z=clamp(goal.z,shots.z0,shots.z1);
   const q=look.copy(goal).sub(at),free=(hound||warden||people?world.walk:props).ray(at.x,at.y,at.z,q.x,q.y,q.z,null,.2);
   goal.copy(at).addScaledVector(q,Math.max(.22,free));if(!hound)goal.y+=(1-free)*(warden?.35:.9);
   const w=clamp(.5-d*.012,.34,.5);
-  look.set(mix(p.x,g.x,w)-c*.3,(hound?.92:warden?1.12:1.06)+f.air*.25,mix(p.z,g.z,w)+s*.3);
+  look.set(mix(p.x,g.x,w)-c*.3*lean,(hound?.92:warden?1.12:1.06)+f.air*.25,mix(p.z,g.z,w)+s*.3*lean);
   const k=snap?1:1-Math.exp(-dt*10);eye.lerp(goal,k);aim.lerp(look,snap?1:1-Math.exp(-dt*9));
   shake*=Math.exp(-dt*9);const j=calm?0:shake*.13;
   camera.position.set(eye.x+Math.sin(clock*91)*j,eye.y+Math.cos(clock*77)*j,eye.z+Math.sin(clock*63)*j);

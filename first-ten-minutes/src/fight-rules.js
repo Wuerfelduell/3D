@@ -45,9 +45,9 @@ export const foes={
  // Two of the choir at once. They take turns, and only the chorus comes from
  // both together. Whoever learned from Holt sees how open they stand afterwards.
  zealots:{hp:600,count:2,radius:.4,poise:220,speed:1.9,near:2.5,rest:[.3,.7],dazzle:.85,moves:{
-  swing:{damage:21,hits:[[.95,1.1]],end:1.7,reach:2.35,arc:1,lunge:1.9,range:[0,4],weight:3,pose:'attack'},
+  swing:{damage:20,hits:[[.95,1.1]],end:1.7,reach:2.35,arc:1,lunge:1.9,range:[0,4],weight:3,pose:'attack'},
   chorus:{damage:14,hits:[[.7,.82],[1,1.12],[1.45,1.6]],end:2.3,reach:2.55,arc:1,lunge:1.1,range:[0,4.3],weight:3,pose:'chorus',both:true},
-  delay:{damage:31,hits:[[1.7,1.86]],end:2.65,reach:2.45,arc:.75,lunge:2.4,range:[0,5.5],weight:2,pose:'delay',heavy:true}
+  delay:{damage:29,hits:[[1.7,1.86]],end:2.65,reach:2.45,arc:.75,lunge:2.4,range:[0,5.5],weight:2,pose:'delay',heavy:true}
  }},
  // Constable Rook fences by the book and keeps his guard up. After his three
  // blows he has to breathe, and Holt knows it.
