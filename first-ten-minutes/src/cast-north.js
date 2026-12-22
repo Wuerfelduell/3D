@@ -222,13 +222,108 @@ function astronom(c,p,b,g){
  for(const s of [-1,1])button(c,g,s*.34,1.02,.009,brass,.012);
 }
 
-export const north={souffleur,diva,maskenmacher,uhrmacherin,turmwaechter,gaswerker,astronom};
+// ---- Lucius Crabb, the masked player ------------------------------------------------------
+function crabb(c,p,b,g){
+ arms(c,p,b,[-1,1]);const cream=cloth(p.sleeve),mantle=cloth(p.cloak),dark=shade(mantle,.42),[R,L]=b.sides;
+ // A player's ruff in deep folds, and a jabot under it.
+ c.bind(b.chest);const lace=cloth(0xd9cdab);
+ for(const back of [false,true])c.grid(3,back?33:55,(j,i,u)=>{const a=u*tau,w=sin(a*11)*.0125*j/3,r=.052+.0165*j;return [r*1.04*sin(a),1.532-.022*max(0,cos(a))+w-.004*j-(back?.003:0),r*cos(a)+.003,(back?.45:[.5,.8,1,1.12][j])*(1+w*22)]},lace,true,back);
+ for(let k=0;k<5;k++){const s=(k-2)/2;strip(c,[[s*.012,1.5],[s*.036,1.46],[s*.046,1.41],[s*.036,1.345-.016*(1-abs(s))]].map(([x,y])=>vec(x,y,g.at(0,y,.016+.01*(1-abs(s)))[2])),.019,shade(lace,.78+.13*(k%2)+.06*(1-abs(s))))}
+ // Doublet laced with brass.
+ c.bind(b.chest);
+ for(let j=0;j<6;j++)for(const s of [-1,1])c.pipe([g.at(-s*.09,1.04+j*.052,.012),g.at(s*.09,1.066+j*.052,.012)],.0022,gilt,3,false);
+ belt(c,p,b,g);
+ // Baldric over the right shoulder, with a buckle.
+ strap(c,g,[[-1.0,1.497,.014],[-.62,1.42,.016],[-.1,1.26,.018],[.45,1.1,.018],[.95,1.03,.02]],nut,.021,.005,14);
+ {const q=g.at(-.2,1.29,.028);c.pipe([[-.02,-.016],[.02,-.02],[.024,.02],[-.016,.024],[-.02,-.016]].map(([x,y])=>[q[0]+x,q[1]+y,q[2]]),.0034,brass,5,false)}
+ // The cloak hangs from both shoulders, torn at the hem.
+ const T0=1.42,at=(j,u,o=0)=>{const v=j/11,a=mix(T0,tau-T0,u),s=sin(a),k=cos(a),side=abs(s)**3,tear=.2*abs(sin(a*4.6+.4))**1.5+.06*sin(a*13),hem=.5+tear,f=(sin(a*9+v*2)+.5*sin(a*15-v*3))*ramp(.12,.9,v);
+  const top=over(p,mix(1.2,3.9,min(1,v/.24)),a,.026+o),y=mix(top[1],hem,ramp(.2,1,v)**.85*(v>.2?1:0)),w=ramp(.2,.4,v);
+  const x=mix(top[0],(.235+.1*v)*s*(1+.05*f)+o*s,w),z=mix(top[2],(.15+.17*v)*k*(1+.06*f)-.035*v+o*k,w),l=b.sides[s<0?0:1].arm.index;
+  return [x,v>.2?y:top[1],z,(1+.24*f)*(o?.5:1),b.tails[s<0?0:1].index,.72*ramp(.3,1,v),l,.5*side*ramp(.05,.22,v)*(1-ramp(.3,1,v))]};
+ c.bind(b.chest);c.grid(11,40,(j,i,u)=>at(j,u),mantle,false,true);c.grid(11,16,(j,i,u)=>at(j,u,-.008),dark,false,false);
+ for(const e of [0,1])c.pipe(Array.from({length:12},(_,j)=>{const q=at(j,e);return [q[0],q[1],q[2],.006,1,...q.slice(4)]}),.006,shade(mantle,.8),4,false);
+ // A rolled collar and the cord with two bosses that holds it.
+ c.pipe(Array.from({length:17},(_,i)=>{const u=i/16,q=over(p,1.15,mix(1.0,tau-1.0,u),.03);return [q[0],q[1]+.012,q[2],.019*(.45+.55*sin(PI*u)),1+.2*sin(i*2.1)]}),.018,shade(mantle,.85),6);
+ for(const s of [-1,1]){const q=over(p,1.6,s*.92,.034);c.ball(...q,.0145,.0145,.009,brass,9,5);c.ball(q[0],q[1],q[2]+.006,.0075,.0075,.006,gilt,7,4)}
+ c.pipe(Array.from({length:11},(_,i)=>{const t=i/10*2-1,q=over(p,1.6+1.3*(1-t*t),t*.9,.036);return q}),.0042,gilt,5,false);
+ // Lace falls over both hands.
+ for(const l of [R,L]){c.bind(l.hand);const x=l.s*.232;for(const e of [0,1])c.grid(2,e?14:18,(j,i,u)=>{const a=u*tau,w=.0055*sin(a*7+e)*j,r=.034+.013*j-.004*e+w;return [x+r*sin(a),.905-.02*j-.012*e+.004*sin(a*7)*j,r*cos(a),(.7+.2*j)*(1+w*40)]},shade(cream,1.12),true,e===0)}
+}
+// A slim blade behind a basket of brass bows. Its point leads.
+export function rapier(c,p,b){
+ const x=-.232,z=.015,steel=shade(0xaeb6bb,1,.22,.95,1);c.bind(b.cane);
+ c.body([[-.03,.0012,.0012],[.0,.0036,.0024],[.35,.0058,.0036],[.7,.0082,.005],[.775,.0095,.0062]].map(r=>[...r,z,x]),steel,6);
+ c.body([[.768,.009,.009],[.774,.016,.016],[.782,.012,.012],[.79,.0105,.0105],[.88,.0115,.0115],[.9,.0095,.0095]].map(r=>[...r,z,x]),j=>j<3?brass:umber,7);
+ for(let k=0;k<4;k++)c.band(x,.805+k*.02,z,.0118,.0118,.0026,gilt,6);
+ c.ball(x,.914,z,.0165,.019,.0165,brass,10,6);c.ball(x,.934,z,.006,.006,.006,gilt,6,4);
+ // Cup, long quillons and the knuckle bow.
+ c.grid(4,16,(j,i,u)=>{const a=u*tau,[y,r]=[[.766,.008],[.764,.026],[.77,.041],[.782,.05],[.79,.052]][j];return [x+r*sin(a),y,z+r*cos(a),1+.12*cos(a*10)*(j>1)]},brass,true,false);
+ c.grid(4,10,(j,i,u)=>{const a=u*tau,[y,r]=[[.768,.008],[.767,.025],[.773,.04],[.784,.049],[.79,.052]][j];return [x+r*sin(a),y,z+r*cos(a),.5]},bronze,true,true);
+ c.pipe(Array.from({length:19},(_,i)=>{const a=i/18*tau;return [x+.052*sin(a),.79,z+.052*cos(a)]}),.0032,gilt,4,false);
+ c.pipe([[x,.79,z-.085,.007],[x,.792,z-.05,.005],[x,.79,z,.006],[x,.792,z+.05,.005],[x,.785,z+.088,.007]],.005,brass,6);
+ c.pipe([[x,.79,z+.05],[x,.82,z+.062],[x,.87,z+.056],[x,.908,z+.018]],.004,brass,5);
+}
+// The mask of the villain: white, long in the nose, open at the eyes and above the mouth.
+function villain(c,b,f,g){
+ c.bind(b.mask);const white=shade(0xeae3d0,1,.34,.02),X=.0318*f.w,Y=1.6812,m=12,n=20;
+ const smooth=(x,y)=>{let z=0;for(const [u,v] of [[-.006,0],[.006,0],[0,.008],[0,-.008],[0,0]])z+=g.front(abs(x+u),y+v);return z/5};
+ const at=(j,i,o=0)=>{const t=2*i/n-1,s=t<0?-1:1,k=abs(t),h=j/m,low=1.634-.03*ramp(.2,.75,k)+.02*ramp(.8,1,k),high=1.757-.016*k*k,Y0=mix(low,high,h);
+  let x=k*.071*f.w*(1-.1*ramp(.75,1,h)),y=Y0;const r=Math.hypot((x-X)/.0155,(y-Y)/.0088);
+  if(r<1.75&&r>.4){const q=(1+.75*(r-.4)/1.35)/r;x=X+(x-X)*q;y=Y+(y-Y)*q}
+  const nose=exp(-((x/.0085)**2))*exp(-(((y-1.655)/.024)**2)),brow=exp(-(((y-1.703-.05*x)/.006)**2))*ramp(.006,.018,x)*(1-ramp(.05,.062,x)),cheek=exp(-(((x-.04)/.016)**2+((y-1.65)/.012)**2));
+  return [s*x,y+g.shift(y),smooth(x,y)+.0062+o+.017*nose*max(.3,1-(y-1.64)*14)+.005*brow+.004*cheek+.0025*exp(-(((r-1.25)/.3)**2)),1-.16*ramp(.8,1,k)+.12*brow-.14*exp(-(((r-1.1)/.3)**2)),r]};
+ const P=[0,-.0035].map(o=>Array.from({length:m+1},(_,j)=>Array.from({length:n+1},(_,i)=>at(j,i,o)))),wide=[1,4];
+ c.weld=true;for(const back of [0,1])for(let j=0,k=wide[back];j<m;j+=k)for(let i=0;i<n;i+=k){const q=[P[back][j][i],P[back][j][i+k],P[back][j+k][i+k],P[back][j+k][i]];if(q.some(v=>v[4]<=.42))continue;if(back)q.reverse();c.quad(...q.map(v=>v.slice(0,4)),back?shade(white,.45):white)}c.weld=false;
+ // Painted brows in an arch of contempt, red at the cheeks, a gilt rim.
+ const on=(x,y,o=.0072)=>[x,y+g.shift(y),smooth(abs(x),y)+o];
+ for(const s of [-1,1]){
+  c.pipe([[.012,1.699,.5],[.024,1.709,1],[.04,1.7165,.9],[.056,1.708,.2]].map(([x,y,k])=>[...on(s*x,y,.0098),.0027*k]),.0026,ink,4,false);
+  c.pipe(Array.from({length:15},(_,i)=>{const a=i/14*tau;return on(s*X+.0158*sin(a),Y+.009*cos(a),.0072)}),.0023,shade(0x2a2220),4,false);
+  c.ball(...on(s*.046,1.648,.0095),.0085,.0085,.0016,shade(0xb4503c,1,.6),8,3);
+  c.pipe([[.066,1.708],[.07,1.703]].map(([x,y])=>[s*x*f.w,y+g.shift(y),smooth(x*f.w,y)+.004]).concat([[s*.083,1.715,.0],[s*.088,1.72,-.03]]),.0026,cloth(0x5a231f),4,false);
+ }
+ c.pipe(Array.from({length:n+1},(_,i)=>P[0][0][i].slice(0,3)),.0018,gilt,4,false);
+}
+function playerhat(c,p,b){
+ c.bind(b.head);const felt=tweed(p.hat),dark=shade(felt,.45),tip=(x,y,z)=>[x,y+.012-.13*(z+.01)+.09*x,z-.004];
+ const brim=(j,a,o=0)=>{const t=j/5,r=mix(.094,.205,t),s=sin(a),k=cos(a),up=ramp(.1,1,s)*.085*t**1.6-.022*t*t*abs(k)+.012*t*sin(a*3+1)+.02*ramp(.2,1,-s)*t;return [...tip((r-.05*ramp(.2,1,s)*t*t)*s,1.732+up+o,r*1.1*k-.004),1+.1*sin(a*7+t*3)]};
+ c.grid(5,28,(j,i,u)=>brim(j,u*tau,.003),j=>j===4?shade(felt,.8):felt,true,true);c.grid(5,24,(j,i,u)=>{const q=brim(j,u*tau,-.002);q[3]*=.6;return q},dark,true,false);
+ c.pipe(Array.from({length:29},(_,i)=>brim(5,i/28*tau).slice(0,3)),.0042,shade(felt,.7),4,false);
+ const R=[[1.732,.095],[1.75,.0965],[1.785,.0945],[1.815,.089],[1.836,.078],[1.842,.055],[1.832,.025],[1.83,.001]];
+ c.grid(7,22,(j,i,u)=>{const a=u*tau,[y,r]=R[j],d=j>2&&j<6?.014*exp(-(((abs(Math.atan2(sin(a),cos(a)))-.75)/.3)**2)):0;return [...tip((r-d)*sin(a),y+.006*sin(a*2),(r-d)*1.13*cos(a)-.004),1-d*20]},felt);
+ for(const [y,r,t] of [[1.743,.0058,umber],[1.754,.0058,umber]])c.pipe(Array.from({length:19},(_,i)=>{const a=i/18*tau;return tip(.0985*sin(a),y,.0985*1.13*cos(a)-.004)}),r,t,4,false);
+ {const from=count(c);c.block(0,0,0,.03,.03,.006,brass);c.block(0,0,.0035,.018,.018,.003,umber);place(c,from,tip(-.055,1.749,.092),[0,-.5,0])}
+ // The feather: a quill that sweeps over the crown and back, with frayed vanes.
+ const plume=cloth(0x9a5530),Q=[vec(.092,1.76,.055),vec(.105,1.86,.05),vec(.06,1.95,-.02),vec(-.0,1.985,-.13),vec(-.03,1.95,-.245),vec(-.03,1.87,-.31)],curve=t=>{const u=t*(Q.length-1),i=min(Q.length-2,Math.floor(u)),r=u-i,a=Q[max(0,i-1)],B=Q[i],C=Q[i+1],D=Q[min(Q.length-1,i+2)];return vec().addScaledVector(a,-.5*r**3+r*r-.5*r).addScaledVector(B,1.5*r**3-2.5*r*r+1).addScaledVector(C,-1.5*r**3+2*r*r+.5*r).addScaledVector(D,.5*r**3-.5*r*r)};
+ c.pipe(Array.from({length:15},(_,i)=>{const q=curve(i/14);return [q.x,q.y,q.z,.0034*(1-.8*i/14)]}),.003,shade(0xd8bf94),4);
+ for(const s of [-1,1])for(const lay of [0,1])c.grid(18,2,(j,i)=>{const t=.06+.94*j/18,q=curve(t),A=curve(min(1,t+.02)).sub(curve(t-.02)).normalize(),N=vec().crossVectors(A,vec(.35,.2,1).cross(A)).normalize(),X=vec().crossVectors(A,vec(1,.1,.1)).normalize(),w=.052*sin(PI*min(1,.12+t*.82))**.7*(j%2?1:.72+.1*lay)*(lay?.8:1),e=i/2;
+  q.addScaledVector(X,s*w*e).addScaledVector(A,-.035*e*e).x+=.012*e*e*(lay?-1:1)-.02*e*sin(t*3);return [...q.toArray(),(lay?.65:1)*(.75+.4*e)*(j%2?1.08:.86)]},plume,false,(s>0)===(lay===0));
+}
+
+// ---- Finn, the apprentice --------------------------------------------------------------------
+function lehrling(c,p,b,g){
+ arms(c,p,b,[-1,1]);shirtcollar(c,p,b,cloth(0xb9aa88));
+ bibapron(c,p,b,g,cloth(0x8c8468),{medical:false});
+ neckcloth(c,p,b,g,cloth(0x8a3a2c),{turns:1,r:.056,thick:.0105,ends:.08});
+ soil(c,0,(x,y,z)=>[z>.12&&y<1.2?.65*ramp(.6,.84,grain(x*1.6,y*1.5,z)):0,cloth(0x3d352a)]);
+ // A tin pail full of water. It keeps its balance on its own joint.
+ c.bind(b.lamp);const X=.232,Z=.015,tin=shade(0x8b9293,1,.42,.7,1);
+ c.pipe(Array.from({length:15},(_,i)=>{const a=(i/14-.5)*PI;return [X,.622+.205*cos(a),Z+.128*sin(a)]}),.0042,iron,5,false);c.pipe([[X,.826,Z-.035],[X,.828,Z+.035]],.0095,nut,7);
+ c.body([[.36,.001,.001],[.361,.088,.088],[.37,.094,.094],[.44,.104,.104],[.445,.107,.107],[.452,.105,.105],[.56,.12,.12],[.565,.123,.123],[.572,.121,.121],[.632,.13,.13],[.64,.134,.134],[.642,.128,.128],[.6,.122,.122]].map(r=>[...r,Z,X]),j=>j===4||j===7?shade(tin,.75):tin,20,null,false);
+ c.grid(2,18,(j,i,u)=>{const a=u*tau,r=[.001,.07,.1235][j];return [X+r*sin(a),.612+.002*sin(a*3+j),Z+r*cos(a),j?1:1.3]},shade(0x2f4a50,1,.08,.1),true,true);
+ for(const s of [-1,1])c.ball(X,.622,Z+s*.131,.011,.011,.007,iron,7,4);
+ c.bind(b.waist);const rag=cloth(0xa89a78);strip(c,[[-.62,1.02],[-.66,.94],[-.6,.84],[-.64,.77]].map(([a,y])=>vec(...g.at(a,max(.97,y),.035)).setY(y)),.032,rag,t=>.5+.6*t);
+}
+
+export const north={crabb,lehrling,souffleur,diva,maskenmacher,uhrmacherin,turmwaechter,gaswerker,astronom};
 
 // What sits on heads and faces.
 export function northwear(c,p,b,f,g){
  if(p.dock==='maskenmacher')halfmask(c,b,f,g);
  if(p.dock==='uhrmacherin')goggles(c,b,g);
  if(p.dock==='gaswerker')minehelmet(c,p,b);
+ if(p.dock==='crabb'){playerhat(c,p,b);villain(c,b,f,g);c.bind(b.head);const drop=shade(0xe8d0bc,1.1,.12,.1);for(const [x,y] of [[-.03,1.728],[.012,1.735],[.038,1.72],[-.044,1.645],[.05,1.66]])c.ball(x,y+g.shift(y),g.front(abs(x),y)+.0008,.0019,.0032,.0014,drop,4,2)}
  if(p.dock==='turmwaechter'){c.bind(b.head);const wool=shade(0xe6e0d0,1,.95);for(const s of [-1,1]){const X=g.wide(1.67)*s;for(const [x,y,z,r] of [[.013,1.671,.002,.0135],[.017,1.68,-.004,.0095],[.019,1.664,-.004,.009],[.02,1.672,.008,.0085],[.024,1.67,-.001,.008]])c.ball(X+s*x,y,z,r,r*.95,r,wool,7,5)}}
  if(p.dock==='souffleur'){
   // The lenses light up from inside, they have their own joint.
@@ -245,6 +340,13 @@ function nest(c,base,rnd,tint,n,long,high){
   strand(c,[C,to(.35,.75,e),to(.95,1,e),to(1.5,.45,e+.4),to(1.6,-.3,e+.7)],.0165,.009,shade(base,tint()*1.05),6)}
 }
 export const northWigs={
+ // Dark, wet with sweat, down to the collar.
+ crabb(o){
+  const {c,g,base,rnd,tint,lock}=o;whorl(c,g,shade(base,.8),14,.003,.009);
+  for(let r=0;r<2;r++)for(let i=0;i<13;i++){const a=mix(1.12,tau-1.12,(i+.5*r)/12.5),k=a>PI?a-tau:a,y=1.735-.02*r,e=1.555-.03*rnd()+(abs(k)<1.5?.045:0),d=.24*(rnd()-.5),q=.013+.008*rnd()+.013*exp(-(((abs(k)-1.58)/.25)**2));lock([[k,y,.004],[k+d*.3,mix(y,e,.35),q],[k-d*.4,mix(y,e,.65),q+.004],[k+d*.7,mix(y,e,.88),q],[k+d,e,q+.016*rnd()]],.0175,tint(),.0065,4)}
+  for(const [a,e,l] of [[-.5,-.85,.05],[.42,.75,.042],[.1,.2,.03]])lock([[a,1.76,.004],[mix(a,e,.5),1.752-l*.4,.009],[e,1.752-l,.003]],.006,1.1,.0035,5);
+  moustache(o,0x2c201c,.03,-.003);
+ },
  // Brown curls in every direction.
  souffleur({c,g,base,rnd,tint,lock}){
   whorl(c,g,base,16,.01,.016);

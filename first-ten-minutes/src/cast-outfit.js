@@ -48,6 +48,9 @@ Object.assign(sets,{
  uhrmacherin:{dock:'uhrmacherin',cut:'dress',coat:0x44352b,accent:0x5a4636,pants:0x3b2f2a,hair:0x73899a,skin:0xe0b184,shawl:0x4c4a38,stature:.885,lady:true,old:true,sides:28,crane:.024,sink:.018,nod:.08},
  turmwaechter:{dock:'turmwaechter',cut:'vest',coat:0x45312a,accent:0x55403a,pants:0x36322c,hair:0x6d7058,skin:0xcda37c,scarf:0x743a2c,sleeve:0x8d937c,stature:1.03,bulk:.84,old:true,slight:true,sides:28,longarm:1.07,crane:.026,sink:.02,nod:.08},
  gaswerker:{dock:'gaswerker',cut:'vest',coat:0x8b7352,accent:0x9b8462,pants:0x37322b,hair:0x9aa39c,skin:0xcf9c70,sleeve:0x8b7352,stature:.975,bulk:1.12,old:true,helm:true,sides:28,crane:.01,sink:.014,nod:.03},
+ // tool: a weapon of its own. cut and thrust: Crabb plays the villain with a real rapier.
+ crabb:{dock:'crabb',cut:'vest',coat:0x272a33,accent:0x3c404c,pants:0x3d3c2c,hair:0x241b19,skin:0xd99474,hat:0x5e3b22,sleeve:0xc9b993,cloak:0x5b3b24,stature:1.01,bulk:.99,sides:24,helm:true,masked:true,armed:true,tool:'rapier',yields:1,crane:.004,sink:.004,nod:.02},
+ lehrling:{dock:'lehrling',cut:'vest',coat:0x54483a,accent:0x66583f,pants:0x3b352f,hair:0x9a5a2c,skin:0xe9b68e,hat:0x565c49,sleeve:0xb5a482,stature:.765,kid:true,cap:true,pail:true,grip:1,sides:26,crane:.004,sink:.008,nod:.02},
  astronom:{dock:'astronom',cut:'great',coat:0x2b384c,accent:0x384a62,pants:0x2b2b33,hair:0xe4e0d2,beard:0xe6e2d4,skin:0xd8b092,stature:1.0,bulk:.97,old:true,sides:28,crane:.02,sink:.014,nod:.05}
 });
 
