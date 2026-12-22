@@ -1,3 +1,4 @@
+import {Vector3} from 'three';
 import {PI,TAU,tint,Carve,rnd} from './carve.js';
 import {SHOPS,ROOMS} from './relief.js';
 import {iron,brass,gild,granite,dark,sign,clock} from './iron.js';
@@ -164,6 +165,8 @@ export function frontage(g,group,x,z,ang,w,idx,full=true,custom=null){
    const hh=.54+random()*.71,p=dx+(i-1)*.321;
    g.post(p,top,-2.52,.128,hh,0x7d4835,0,7,.139);
    g.post(p,top+hh,-2.52,.164,.135,iron,0,7);
+   // Where smoke can rise.
+   if(i===1)(group.userData.pots??=[]).push(new Vector3(p,top+hh+.15,-2.52).applyMatrix4(g.m));
   }
  });
 }

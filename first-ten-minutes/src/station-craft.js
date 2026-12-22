@@ -6,13 +6,26 @@ import {etch} from './station-etching.js';
 export function makeShop(group){
   const {rect,texture}=etch();
   const surface=new T.MeshPhongMaterial({map:texture,vertexColors:true,specular:0x887459,shininess:30});
+  // Rain runs down the outside of the tall windows, the only faces that glow with
+  // a strength of 1.3. Each strip of glass has its own drop and its own pace.
+  const rain={value:0};
   surface.onBeforeCompile=s=>{
-    s.vertexShader='attribute vec2 alloy; varying vec2 vAlloy;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvAlloy=alloy;');
-    s.fragmentShader='varying vec2 vAlloy;\n'+s.fragmentShader
+    s.uniforms.rain=rain;
+    s.vertexShader='attribute vec2 alloy; varying vec2 vAlloy; varying vec2 vGlass;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvAlloy=alloy;vGlass=vec2(position.x+position.z,position.y);');
+    s.fragmentShader='varying vec2 vAlloy;varying vec2 vGlass;uniform float rain;\n'+s.fragmentShader
       .replace('#include <specularmap_fragment>','#include <specularmap_fragment>\nspecularStrength*=vAlloy.x;')
-      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vAlloy.y;');
+      .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+        float glow=vAlloy.y;
+        if(abs(glow-1.3)<.02){
+          for(float k=0.;k<2.;k++){
+            float x=vGlass.x*(9.+5.*k)+.32*sin(vGlass.y*(3.1+k)+k)+.12*sin(vGlass.y*11.),strip=floor(x),odd=fract(sin(strip*91.7+k*17.)*437.5),side=x-strip-.5;
+            float run=fract(vGlass.y*(.34+.2*odd)+rain*(.05+.16*odd*odd)+odd*7.);
+            glow+=(side*7.+.65)*smoothstep(.34,.05,abs(side))*smoothstep(0.,.012,run)*exp(-run*(3.+4.*odd))*step(.35,odd);
+          }
+        }
+        totalEmissiveRadiance+=diffuseColor.rgb*glow;`);
   };
-  surface.customProgramCacheKey=()=> 'station-etched-2';
+  surface.customProgramCacheKey=()=> 'station-etched-3';
   let transform=new T.Matrix4(),local='hall',shadow=false,bag;
   const stack=[],parts=new Map(),pal=new Map();
   const tmp=new T.Matrix4(),euler=new T.Euler(0,0,0,'YXZ');
@@ -199,5 +212,5 @@ export function makeShop(group){
     if(stack.length)throw Error('Station transform stack mismatch '+stack.length);
     return tris
   };
-  return {push,pop,region,cast,panel,box,face,flat,disc,frustum,cyl,oval,beam,pipe,arch,finalize}
+  return {rain,push,pop,region,cast,panel,box,face,flat,disc,frustum,cyl,oval,beam,pipe,arch,finalize}
 }
