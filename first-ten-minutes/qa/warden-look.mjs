@@ -9,7 +9,7 @@ const [dir='qa/warden',...only]=process.argv.slice(2);mkdirSync(dir,{recursive:t
 const {outputFiles:[{text}]}=await build({stdin:{resolveDir:process.cwd(),contents:`
 import * as T from 'three';import {createView} from './src/view.js';import {Stage} from './src/investigation.js';import {createWarden,createChoir} from './src/warden.js';import {plans,cryptRing} from './src/plans.js';import {lights} from './src/fight-fx.js';
 const canvas=document.querySelector('canvas'),view=createView(canvas),stage=new Stage(view,{foot(){}}),hero=stage.hero;view.renderer.info.autoReset=false;
-const world=stage.setup('crypt');view.show(world);world.eye?.(1);for(const a of world.npcs)a.actor.root.visible=false;view.scene.add(hero.root);
+const world=stage.setup('crypt');view.show(world);world.eye?.(1);for(const a of world.npcs)a.actor.root.visible=false;if(stage.warden)stage.warden.root.visible=false;view.scene.add(hero.root);
 const {sin,cos,min,max,atan2,hypot}=Math,ramp=(a,b,x)=>{x=min(1,max(0,(x-a)/(b-a)));return x*x*(3-2*x)},[x0,z0]=plans.crypt.at.warden,home=[x0,z0+.9];
 // When the blows land in seconds, how long everything takes, from where the hero looks.
 const moves={claw:{hits:[[1,1.18]],end:1.9,reach:2.5,at:[0,.34,.67,.97,1.09,1.24,1.5,1.85]},chorus:{hits:[[.7,.82],[1,1.12],[1.3,1.42],[1.6,1.72]],end:2.5,reach:3.2,away:3.8,at:[0,.24,.47,.66,.76,1.05,1.66,2.2]},
@@ -24,7 +24,7 @@ const scenes={
  rise:{end:2.6,away:3.6,rate:26,at:[.1,.5,.85,1.2,1.5,1.8,2.1,2.5],act:t=>({kind:t<2.2?'rise':'',wind:min(1,t/2.2)})},
  stagger:{end:2.4,at:[0,.1,.25,.5,.9,1.4,1.9,2.3],act:t=>({kind:t<2.15?'stagger':'',wind:ramp(0,.2,t)*(1-ramp(1.7,2.15,t)),hurt:max(0,1-t*6)})},
  hurt:{end:1,at:[.02,.08,.14,.22,.3,.42,.6,.9],act:t=>({hurt:t>.03?max(0,1-(t-.03)*5):0})},
- down:{end:3.6,rate:20,at:[.1,.5,.9,1.3,1.7,2.1,2.7,3.5],act:t=>({kind:'down',wind:ramp(0,1,t),ash:ramp(.8,3,t)})},
+ down:{end:4.8,rate:20,at:[.2,.5,.9,1.5,1.9,2.3,3.6,4.7],act:t=>({kind:'down',wind:ramp(0,1,t),ash:ramp(.8,3,t)})},
  rage:{end:2,at:[.3,.6,.9,1.2,1.4,1.6,1.8,1.95],rage:1,act:t=>t<.9?{}:blows('claw',t-.9)},
  ragesong:{end:2.5,rage:1,away:3.8,reach:3.2,at:[0,.24,.47,.66,.76,1.05,1.66,2.2],act:t=>blows('chorus',t)}
 };
