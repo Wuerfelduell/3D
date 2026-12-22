@@ -18,15 +18,15 @@ const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),turn=(a,b)=>Math.a
 export const builders={giesserei:buildFoundry,haus_vey:buildHouse,resonanzkammer:buildVault};
 export const views={lilian_echo:shot([18.6,1.35,7.7],[20.5,.78,6.05],38),...clues};
 export const endings={
- c5_perfect:[[15.4,1.7,11],[12.7,1.7,5.6],50],c5_good:[[15.2,1.65,10.4],[12.9,1.3,5],50],
- c5_early:[[13.4,1.7,16.8],[13,2.3,5],50],c5_rust:[[9.3,1.6,13.2],[13.4,2.2,5],50]
+ c5_perfect:[[15.4,1.7,11],[14.32,1.7,4.79],50],c5_good:[[15.2,1.65,10.4],[14.52,1.3,4.31],50],
+ c5_early:[[13.4,1.7,16.8],[16.3,2.3,4.89],50],c5_rust:[[9.3,1.6,13.2],[15.45,2.2,6.03],50]
 };
 const wakes=[[26.3,1.65,17.7],[23.4,.9,13],50];
 export const gates={
- guard:[[10.9,1.65,15.8],[8.7,1.35,13.6],42],guardwon:[[11,1.55,15.2],[7.9,.85,12.9],44],guardlost:[[13.4,1.5,17.4],[9.2,1.4,11],50],
- eater:[[15.4,1.6,11.9],[18.6,1.3,9.9],44],eaterwon:[[17.2,1.5,9.9],[20.6,1,6],44],eaterlost:[[15.2,1.5,12.4],[19.6,1.2,6.6],50],
- angel:[[14.8,1.6,16.6],[12.7,1.65,12.4],48],angelwon:[[14.4,1.6,15.2],[12.9,1.4,7.6],44],angellost:wakes,
- miriam:[[14.2,1.6,10.9],[12.75,1.42,8],40],miriamwon:[[13.9,1.5,11],[11.9,1,7.8],46],miriamlost:wakes
+ guard:[[10.9,1.65,15.8],[9.05,1.35,13.25],42],guardwon:[[11,1.55,15.2],[7.9,.85,12.9],44],guardlost:[[13.4,1.5,17.4],[9.2,1.4,11],50],
+ eater:[[15.4,1.6,11.9],[19.16,1.3,10.8],44],eaterwon:[[17.2,1.5,9.9],[21.58,1,6.85],44],eaterlost:[[15.2,1.5,12.4],[19.6,1.2,6.6],50],
+ angel:[[14.8,1.6,16.6],[13.96,1.65,11.77],48],angelwon:[[14.4,1.6,15.2],[14.57,1.4,7.27],44],angellost:wakes,
+ miriam:[[14.2,1.6,10.9],[13.5,1.42,7.62],40],miriamwon:[[13.9,1.5,11],[12.8,1,7.24],46],miriamlost:wakes
 };
 export const poses={kind_streuner:'sit'};
 // Where the warder sinks down, and Miriam in front of her bell.

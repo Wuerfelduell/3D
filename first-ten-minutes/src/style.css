@@ -197,3 +197,4 @@ kbd{font-size:.72em;letter-spacing:.025em;min-width:1.8em;padding:.15em .48em;di
 .map .pin.ashgrove .tag{bottom:auto;top:1.21rem}.map .pin:last-child:not(.ashgrove) .tag{bottom:1.39rem;top:auto}
 .fact.refuted .itemtext{opacity:.62;text-decoration:line-through;text-decoration-color:#d08a6a99}.fact.refuted small{display:table;color:#e0a07e}
 [data-mode=open] #ui{pointer-events:none}
+.map .pin.giesserei:nth-child(n) .tag{bottom:auto;top:1.21rem}

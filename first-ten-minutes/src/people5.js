@@ -10,7 +10,7 @@ export const people5=sets=>({
  kaminkehrer:{...sets.tobias,as:'tobias',coat:0x1f1d1f,accent:0x2c292a,pants:0x1b1a1d,hair:0x2a211c,skin:0xa87858,hat:0x1a191b,linen:0x5a544c,stature:.98,bulk:1.02},
  kind_streuner:{...sets.kit,as:'kit',coat:0x6a4038,accent:0x7c5046,pants:0x3a3434,vest:0x4a5048,hair:0xa8683a,skin:0xe6b892,hat:0x6a5a48,scarf:0x7a8a86,stature:.72},
  kuenstler:{...sets.barnaby,as:'barnaby',coat:0x3c4a5c,accent:0x4e5e72,pants:0x2e2c34,vest:0x6a4a3a,hair:0x3a2a22,skin:0xd8ab86,scarf:0x9a4a34,stature:.99,old:false},
- chorwaechter:{...sets.zealot_a,as:'zealot_a',coat:0x3a3038,accent:0x6a5236,pants:0x231f24,hair:0xa9adb0,skin:0xc49a7a,hat:0x4a3a44,stature:1.03,bulk:1.06,old:true},
+ chorwaechter:{...sets.zealot_a,as:'zealot_a',coat:0xb5ae9a,accent:0xd2c9ae,pants:0x8c8575,hair:0xa9adb0,skin:0xc49a7a,hat:0xbdb49c,stature:1.03,bulk:1.06,old:true},
  miriam_bell:{...sets.miriam,as:'miriam',coat:0xb9b6a6,accent:0xcfcab6,pants:0x8f8c80,vest:0x7a7466,scarf:0x3f8f88,armed:true,tool:'truncheon',yields:2}
 });
 // Movements only case 5 has, built from the blows of the choir. Land between .52 and .68.

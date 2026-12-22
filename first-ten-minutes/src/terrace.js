@@ -12,12 +12,12 @@ const shops=[
  ['MAYHEW','TAILOR   &   HATTER'],
  ['ASHGROVE','FRESH CUT FLOWERS'],
  ['WICK & SON','GAS   ·   PARAFFIN   ·   OILS'],
- ['H. MOSS','WATCHES   ·   REPAIRS'],
+ ['V E Y',''],
  ['BLACKTHORN','BOOKS'],
  ['MARINER’S REST','LODGINGS'],
  ['VALE','CHEMIST   ·   DRUGGIST'],
  ['ASHES & SONS','FUNERAL DIRECTORS'],
- ['V E Y',''],
+ ['H. MOSS','WATCHES   ·   REPAIRS'],
  ['HOLLOWAY','SILVER   ·   GOLD']
 ];
 const lights=[0xffffff,0xd9b48c,0xffd9a8,0xc79a78];
@@ -169,8 +169,8 @@ export function frontage(g,group,x,z,ang,w,idx,full=true,custom=null){
 }
 // Shop emblems on iron brackets, ivy and pipework, as in the original street.
 // Which painted shop floor belongs to which name.
-const FLOOR=[0,1,2,3,0,1,4,2,1,1,3,5];
-const EMBLEMS={1:'bell',3:'hat',5:'cog',6:'watch',7:'book',9:'flask'},GREEN={0:-1,2:-1,4:1,7:-1,10:1,23:-1,25:1};
+const FLOOR=[0,1,2,3,0,1,5,2,1,1,3,4];
+const EMBLEMS={1:'bell',3:'hat',5:'cog',7:'book',9:'flask',11:'watch'},GREEN={0:-1,2:-1,4:1,7:-1,10:1,23:-1,25:1};
 function hang(g,x,kind){
  const y=4.62,z=1.25;
  g.rod([x,y,.1],[x,y,1.75],.028,iron,.7,6);g.box(x,y-.1,.12,.09,.62,.06,iron,.7);

@@ -7,12 +7,12 @@ const teal=[.16,.95,.85],deep=[.08,.55,.6],white=[.75,1.15,1.1],amber=[1.05,.72,
 // A held note fills the room around its singer until it is cut off.
 function chant(s,bout,f,k,color){
  const m=bout.def.moves[k],{from,radius}=m.song;let shut=0;
- s.air.field({reach:radius,color,at:()=>{const on=f.state===k&&f.t<m.hits.at(-1)[1];if(!on)shut+=.12;if(shut>1)return null;return [f.x,f.z,0,(.12+.3*ramp(0,from,f.t)+.05*Math.sin(f.t*9))*(1-shut)]}});
+ s.air.field({reach:radius,color,at:()=>{const on=f.state===k&&f.t<m.hits.at(-1)[1];if(!on)shut+=.12;if(shut>1)return null;return [f.x,f.z,0,(.07+.15*ramp(0,from,f.t)+.03*Math.sin(f.t*9))*(1-shut)]}});
 }
 // Rings run over the floor exactly as fast as the rules say.
 function rings(s,bout,color){
  const out=new Set();
- return r=>{if(out.has(r))return;out.add(r);for(const lag of [0,.35])s.air.follow({color,at:()=>{if(!bout.rings.includes(r)&&r.r>=r.max-.05)return null;const q=Math.max(.05,r.r-lag);return [r.x,r.z,0,(lag?.4:1)*(1-ramp(r.max*.75,r.max,r.r))*(r.done?.55:1),q]}})};
+ return r=>{if(out.has(r))return;out.add(r);for(const lag of [0,.35])s.air.follow({color,at:()=>{if(!bout.rings.includes(r)&&r.r>=r.max-.05)return null;const q=Math.max(.05,r.r-lag);return [r.x,r.z,0,(lag?.16:.5)*(1-ramp(r.max*.75,r.max,r.r))*(r.done?.55:1),q]}})};
 }
 const voiceOf=(ctx,name)=>{const all=ctx.voices.foes(ctx.audio),cry=all[name]();ctx.throats.push(cry);return cry};
 export const styles={
@@ -29,7 +29,7 @@ export const styles={
    },
    update(dt){
     s.update(dt);const f=bout.f;
-    if(f.state==='note'&&f.t<2.4){waves-=dt;if(waves<=0){waves=.42;s.air.wave({x:f.x,z:f.z,r0:.4,r1:5.4,dur:1,fade:.2,color:teal,power:.35})}}
+    if(f.state==='note'&&f.t<2.4){waves-=dt;if(waves<=0){waves=.42;s.air.wave({x:f.x,z:f.z,r0:.4,r1:5.4,dur:1,fade:.2,color:teal,power:.2})}}
    },dispose:()=>s.dispose()};
  },
  // The Voice Eater. In its silence everything else is quiet too.
@@ -87,7 +87,7 @@ export const styles={
    },
    update(dt){
     s.update(dt);flash=Math.max(0,flash-dt);view.blaze=Math.max(view.blaze||0,flash*.7);
-    const f=bout.f;if(f.state==='lullaby'&&f.t<2.8){pulse-=dt;if(pulse<=0){pulse=.6;s.air.wave({x:f.x,z:f.z,r0:.4,r1:6.8,dur:1.5,fade:.25,color:teal,power:.3})}}
+    const f=bout.f;if(f.state==='lullaby'&&f.t<2.8){pulse-=dt;if(pulse<=0){pulse=.6;s.air.wave({x:f.x,z:f.z,r0:.4,r1:6.8,dur:1.5,fade:.25,color:teal,power:.18})}}
     // The bell gathers before it strikes.
     const gather=f.state==='toll'?ramp(.4,2.2,f.t):0;sway=Math.max(gather,sway-dt*.28);glow+=((bout.over==='won'?.15:f.phase===2?1:.6)+.6*gather-glow)*(1-Math.exp(-dt*3));world.ring?.(sway);world.eye?.(glow);
    },
