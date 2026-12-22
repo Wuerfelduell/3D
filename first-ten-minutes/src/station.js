@@ -18,7 +18,7 @@ export function buildStation(){
   const stone=[0x796f63,'lime',.04],pale=[0xd7b986,'timber',.16],plaster=[0xd1bc98,'lime',.05],charcoal=0x201e1c;
   const paper=[0xf9eed1,'paper',.04],paperD=[0xc5ac78,'paper',.05],script=[0xfff8ec,'sheet',.03,.12],map=[0xffffff,'survey',.03,.13];
   const leather=[0x503329,'quilt',.35],felt=[0x214743,'lime',.03],maroon=[0x5d1a19,'lime',.05];
-  const warm=[0xffc15c,'plain',.1,3.8],cream=[0xffe6a1,'plain',.15,3.1],glass=[0xe3fbff,'stained',.22,1.9],greenGlass=[0x26bb77,'plain',.35,.76],frost=[0xe9fcff,'glass',.14,1.9];
+  const warm=[0xffc15c,'plain',.1,3.8],cream=[0xffe6a1,'plain',.15,3.1],glass=[0x7c9fd0,'stained',.22,1.3],greenGlass=[0x26bb77,'plain',.35,.76],frost=[0xe9fcff,'glass',.14,1.9];
   const darkwood=[0x251919,'timber',.21], woodL=[0x916137,'timber',.16];
   const spines=[0x835338,0x243b41,0x45201f,0x6f3a27,0x554330,0x322c22,0x393e2c,0x432d24,0x353544].map(c=>[c,'timber',.19]);
   const signM={};
@@ -56,15 +56,18 @@ export function buildStation(){
     }
     pop()
   }
+  // Timber posts and wainscot below, teal brick above, as in the original room.
+  const post=[0x5b3b28,'timber',.16],postD=[0x36241b,'timber',.12],postL=[0x7d5638,'timber',.18];
+  const teal=[0x44736e,0x3d6a69,0x4b7a70,0x3f6664].map(c=>[c,'brick',.07]);
   function pilaster(x,h=5.78){
-    box(x,h*.5,.135,.48,h,.31,greenD);
-    box(x,h*.5,.309,.31,h-.19,.05,greenL);
+    box(x,h*.5,.135,.48,h,.31,postD);
+    box(x,h*.5,.309,.31,h-.19,.05,postL);
     for(const j of [-1,1]){
       box(x+j*.18,h*.5,.329,.038,h-.31,.062,brass);
-      box(x+j*.095,h*.5,.358,.031,h-.31,.052,greenD);
+      box(x+j*.095,h*.5,.358,.031,h-.31,.052,postD);
     }
     for(const y of [.17,1.53,h-.26]){
-      box(x,y,.205,.57,.23,.47,greenD);box(x,y+.13,.215,.64,.06,.5,green);
+      box(x,y,.205,.57,.23,.47,postD);box(x,y+.13,.215,.64,.06,.5,post);
       box(x,y-.127,.245,.62,.045,.51,bronze)
     }
     for(const y of [2.01,h-.79])emblem(x,y,.373,.153,brass)
@@ -75,21 +78,23 @@ export function buildStation(){
     const step=width/bays;
     for(let i=0;i<bays;i++){
       const xx=-width/2+(i+.5)*step;
-      box(xx,3.66,.018,step-.012,4.32,.04,plaster);
+      // Painted brick, laid in small sheets so the courses keep their size.
+      const cols=2,rows=5,sw=(step-.012)/cols,sh=4.32/rows;
+      for(let c=0;c<cols;c++)for(let r=0;r<rows;r++)face(xx+(c-.5)*sw,1.5+(r+.5)*sh,.038,sw,sh,teal[(i*7+c*3+r*5)%4]);
       box(xx,6.11,.02,step-.03,.46,.05,[0x9e845c,'damask',.1]);
       box(xx,6.90,.02,step-.035,1.035,.10,oakDark);
       box(xx,6.87,.092,step-.17,.78,.05,[0x502e20,'fluted',.05]);
-      box(xx,1.03,.032,step-.005,1.93,.085,greenD);
+      box(xx,1.03,.032,step-.005,1.93,.085,postD);
       const n=Math.max(2,Math.round(step/.89));
       for(let j=0;j<n;j++){
         const w=step/n,xx2=xx+(j+.5-n*.5)*w;
-        box(xx2,.875,.111,w-.082,1.24,.099,green);
-        frame(xx2,.875,.174,w-.193,1.06,.029,.045,greenL);
-        box(xx2,.879,.171,w-.276,.965,.024,greenD);
-        box(xx2,.879,.187,w-.31,.934,.025,green);
+        box(xx2,.875,.111,w-.082,1.24,.099,post);
+        frame(xx2,.875,.174,w-.193,1.06,.029,.045,postL);
+        box(xx2,.879,.171,w-.276,.965,.024,postD);
+        box(xx2,.879,.187,w-.31,.934,.025,post);
       }
     }
-    for(const [y,h,d,m] of [[.13,.25,.23,greenD],[.28,.046,.255,bronze],[1.51,.17,.248,greenD],[1.615,.035,.275,brass],[1.68,.09,.31,green],[1.75,.033,.315,greenL],[1.93,.08,.23,greenD],[1.978,.017,.24,brass],[5.735,.17,.235,oakDark],[5.84,.045,.266,brass],[6.396,.09,.24,oakDark],[6.466,.053,.31,bronze],[7.38,.22,.46,oakDark]]){
+    for(const [y,h,d,m] of [[.13,.25,.23,postD],[.28,.046,.255,bronze],[1.51,.17,.248,postD],[1.615,.035,.275,brass],[1.68,.09,.31,post],[1.75,.033,.315,postL],[1.93,.08,.23,postD],[1.978,.017,.24,brass],[5.735,.17,.235,oakDark],[5.84,.045,.266,brass],[6.396,.09,.24,oakDark],[6.466,.053,.31,bronze],[7.38,.22,.46,oakDark]]){
       box(0,y,d*.49,width,h,d,m)
     }
     for(let i=0;i<=bays;i++)pilaster(-width*.5+step*i);
@@ -108,21 +113,21 @@ export function buildStation(){
     const h=5.56-y,arcY=y+h-w*.43;
     push(x,0,z,turn);
     box(0,(arcY+y)*.5,.117,w+.32,arcY-y+.16,.173,greenD);
-    disc(0,arcY,.164,w*.52,greenD,34);
+    disc(0,arcY,.164,w*.52,greenD,26);
     for(let j=0;j<2;j++){
       const xx=(j-.5)*(w*.5);
       face(xx,y+(h-.28)*.5,.226,w*.5-.043,h-.28,glass);
       for(const row of [y+.12,y+.65,arcY-.84,arcY+.03])box(xx,row,.255,w*.5,.042,.08,iron);
       box(xx,(y+arcY)*.5,.251,.032,arcY-y,.085,iron)
     }
-    disc(0,arcY,.262,w*.43,[0xe3f6ff,'rose',.12,1.6],30);
+    disc(0,arcY,.262,w*.43,[0x86a8d8,'rose',.12,1.25],30);
     arch(0,arcY,.263,w*.47,.077,.14,brass,20,0,PI*2);
     for(let i=0;i<16;i++){
       const a=i/16*PI*2;
       pipe([0,arcY,.298],[Math.sin(a)*w*.45,arcY+Math.cos(a)*w*.45,.298],.016,iron,5)
     }
     disc(0,arcY,.323,.34,greenD,20);disc(0,arcY,.33,.31,brass,20);disc(0,arcY,.338,.29,greenD,20);emblem(0,arcY,.35,.245,gold);
-    arch(0,arcY,.239,w*.536,.166,.196,greenD,25);arch(0,arcY,.344,w*.533,.044,.058,gold,25);
+    arch(0,arcY,.239,w*.536,.166,.196,greenD,21);arch(0,arcY,.344,w*.533,.044,.058,gold,25);
     for(const j of [-1,1]){
       box(j*w*.53,(y+arcY)*.5,.228,.177,arcY-y,.22,greenD);
       box(j*w*.53,(y+arcY)*.5,.352,.04,arcY-y,.049,brass);

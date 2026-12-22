@@ -191,13 +191,13 @@ function hang(g,x,kind){
  });
 }
 function ivy(g,x,h,w,seed){
- const r=rnd(7731+seed*53),greens=[0x35563f,0x426a48,0x2a4a3d,0x557645,0x675f3c];
- for(let j=0;j<4;j++){let p=[x+(r()-.5)*.3,0,.2];for(let k=1;k<6;k++){const q=[x+(r()-.5)*w*.62*(.3+k*.14),h*k/6,.18];g.rod(p,q,.022-.003*k,0x2b231c,0,4);p=q}}
+ const r=rnd(7731+seed*53),greens=[0x3f6a4b,0x4f8056,0x33594a,0x678c52,0x7a6f45];
+ for(let j=0;j<4;j++){let p=[x+(r()-.5)*.3,0,.56];for(let k=1;k<6;k++){const q=[x+(r()-.5)*w*.62*(.3+k*.14),h*k/6,h*k/6<4?.56:.16];g.rod(p,q,.022-.003*k,0x2b231c,0,4);p=q}}
  // Thick at the foot, then in clumps, thinning out towards the top.
  for(let i=0;i<620;i++){
   const t=Math.pow(r(),1.35),y=.12+t*h,clump=Math.sin(y*1.9+seed)*.5+.5,wide=w*(.17+.3*clump)*(1.15-t*.75);
-  const u=x+Math.sin(y*.9+seed*2)*w*.17+(r()-.5+(r()-.5)*.6)*wide,s=.1+r()*.1;
-  g.rotate(u,y,.2+r()*.17,-.35-r()*.5,(r()-.5)*1.3,r()*TAU,()=>g.rect([-s*.62,-s*.35,0],[0,-s,.02],[s*.62,-s*.35,0],[0,s,.03],tint(greens[Math.floor(r()*5)],.8+r()*1.1),.43));
+  const u=x+Math.sin(y*.9+seed*2)*w*.17+(r()-.5+(r()-.5)*.6)*wide,s=.13+r()*.13;
+  g.rotate(u,y,(y<4?.6:.16)+r()*.17,-.35-r()*.5,(r()-.5)*1.3,r()*TAU,()=>g.rect([-s*.62,-s*.35,0],[0,-s,.02],[s*.62,-s*.35,0],[0,s,.03],tint(greens[Math.floor(r()*5)],.8+r()*1.1),.43));
  }
 }
 function pipes(g,x,h){

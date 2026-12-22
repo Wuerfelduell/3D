@@ -30,13 +30,13 @@ export function lightShop(group){
     const windowPt=(u,v)=>[x+c*u*w+s*.22,y+v*h,z-s*u*w+c*.22];
     decal(4,windowPt(-1.5,-1),windowPt(1.5,-1),windowPt(1.5,1),windowPt(-1.5,1),0xa2dbea,.16);
     if(!main)return;
-    decal(2,corner(-.5,-.5,1),corner(.5,-.5,1),corner(.5,.5,1),corner(-.5,.5,1),0xffe6b9,.54);
-    const color=0xffe3af;
+    decal(2,corner(-.5,-.5,1),corner(.5,-.5,1),corner(.5,.5,1),corner(-.5,.5,1),0xb4ccf4,.5);
+    const color=0xb9d0f6;
     for(const level of [-.42,-.19,.02,.28,.46]){
       decal(3,corner(-.57,level,0),corner(.57,level,0),corner(.72,level,1),corner(-.72,level,1),color,.054);
     }
     for(const u of [-.42,-.16,.16,.42]){
-      decal(3,corner(u,-.52,0),corner(u,.52,0),corner(u,.55,1),corner(u,-.55,1),0xdcf0fc,.032);
+      decal(3,corner(u,-.52,0),corner(u,.52,0),corner(u,.55,1),corner(u,-.55,1),0xbcd4fa,.032);
     }
     for(let i=0;i<80;i++){
       const p=corner(rnd()-.5,rnd()-.5,rnd()*.98);
