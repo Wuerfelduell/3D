@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {createFooting} from './footing.js';
 import {Cutter,PI,tau,sin,cos,abs,max,min,clamp,mix,ramp,vec,shade,cloth,leather,bulb,brass,gilt,coal,iron} from './cast-mesh.js';
 
 // The fog hound from the original's bestiary: a starved hound the size of a
@@ -254,7 +255,8 @@ export function createHound(){
   }
   return paw;
  }
- let struck=0,blows=0,pace=0;
+ let struck=0,blows=0,pace=0,walking=0,strode=false,loose=0,placed=false;
+ const footing=createFooting(4,{near:.13,far:.42,lift:.06,quick:.12,slow:.24,together:1}),homes=legs.map(()=>({x:0,z:0,yaw:0})),paws=legs.map(()=>({x:0,z:0,lift:0,bend:0}));
  function update(dt,o={}){
   const {kind='',wind=0,strike=0,speed=0,stride=0,time=0,look=0,hidden=0,rage=0,hurt=0}=o;
   dt=clamp(dt,0,.1);feel(dt);
@@ -267,7 +269,7 @@ export function createHound(){
    for(const k in p[0])goal[k]=mix(goal[k],p[0][k],wind);
    for(const k in p[1])goal[k]=mix(goal[k],p[1][k],strike);
   }
-  if(hurt>0){goal.neck-=.3*hurt;goal.head+=.35*hurt;goal.roll+=.09*hurt;goal.z-=.12*hurt;goal.jaw+=.4*hurt}
+  if(hurt>0){goal.neck-=.3*hurt;goal.head+=.35*hurt;goal.roll+=.16*hurt;goal.z-=.16*hurt;goal.h-=.11*hurt;goal.yaw+=.4*hurt*(blows%2?1:-1);goal.jaw+=.4*hurt}
   const k=dt?1-Math.exp(-dt*(strike>.1?34:kind==='down'?5:17)):1;
   for(const e in cur)cur[e]+=(goal[e]-cur[e])*k;
   // A blow runs through the whole animal, harder when it wasn't attacking.
@@ -298,20 +300,33 @@ export function createHound(){
   });
   mesh.updateWorldMatrix(true,false);
   const airborne=kind==='pounce'?strike:0,going=Math.hypot(way.ahead,way.side),sure=ramp(.1,.5,going),toZ=mix(1,clamp(way.ahead/max(going,.1),-1,1),sure),toX=clamp(way.side/max(going,.1),-1,1)*sure;
-  for(const l of legs){
-   const ph=(l.s>0?PI:0)+(l.front?0:PI)+step,gallop=step+(l.front?0:2.7)+l.s*.33;
+  // Standing, turning, snapping or shoved: paws stay put until they have to step.
+  const r0=group.position,cy=cos(group.rotation.y),sy=sin(group.rotation.y),carried=air>.05||down>.1,moving=dt?going:speed,goes=!carried&&moving>(walking?.35:.6)&&!(hurt>.25&&moving<2.6)&&!(p&&kind!=='howl'&&moving<3);
+  legs.forEach((l,i)=>{const h=homes[i],x=l.x+l.s*cur.splay,z=l.paw;h.x=r0.x+x*cy+z*sy;h.z=r0.z-x*sy+z*cy;h.yaw=group.rotation.y});
+  const loosen=mix(loose,carried?1:0,dt?1-Math.exp(-dt*(carried?22:18)):1);
+  if(!dt||!placed){placed=true;walking=goes?1:0;loose=carried?1:0;legs.forEach((l,i)=>footing.place(i,homes[i].x,homes[i].z,homes[i].yaw))}
+  else{
+   if(!goes&&strode||loose>.4&&loosen<=.4){walking=0;legs.forEach((l,i)=>{const q=paws[i];footing.place(i,r0.x+q.x*cy+q.z*sy,r0.z-q.x*sy+q.z*cy,group.rotation.y,q.lift)})}
+   loose=loosen;walking=goes?min(1,walking+dt/.18):0;
+   footing.update(dt,homes,way.side*cy+way.ahead*sy,-way.side*sy+way.ahead*cy);
+  }
+  strode=goes;const flow=ramp(0,1,walking);
+  legs.forEach((l,i)=>{
+   const ph=(l.s>0?PI:0)+(l.front?0:PI)+step,gallop=step+(l.front?0:2.7)+l.s*.33,q=paws[i],e=footing.feet[i],ex=e.x-r0.x,ez=e.z-r0.z;
    gait(ph,.36,.312,.13);const z1=paw.z*trot,y1=paw.lift*trot,b1=paw.bend*trot;
    gait(gallop,.25,.314,.24);const z2=(paw.z*1.12)*dash,y2=paw.lift*dash,b2=paw.bend*dash;
-   // In the air the legs gather or stretch by the pose alone.
-   const reach=z1+z2,lift=y1+y2,fidget=(1-walk)*(1-down)*(p?0:1)*max(0,sin(time*.8+l.s*1.3+(l.front?0:2)))**30*.05;
-   const y=(l.front?cur.fy:cur.hy)+lift+fidget+cur.roll*l.s*.16,z=l.paw+reach*toZ+(l.front?cur.fz:cur.hz)+cur.z*(airborne||down?.7:.12);
-   const foot=(b1+b2)*(l.front?1:.8)+airborne*(l.front?-.7:.95);
+   const hx=l.x+l.s*cur.splay,fidget=(1-walk)*(1-down)*(p?0:1)*max(0,sin(time*.8+l.s*1.3+(l.front?0:2)))**30*.05;
+   q.x=mix(mix(ex*cy-ez*sy,hx+(z1+z2)*toX*.9,flow),hx,loose);
+   q.z=mix(mix(ex*sy+ez*cy,l.paw+(z1+z2)*toZ,flow),l.paw,loose);
+   q.lift=mix(mix(e.lift*1.3,y1+y2,flow),0,loose);q.bend=mix(mix(e.pitch*1.5,b1+b2,flow),0,loose);
+   const y=(l.front?cur.fy:cur.hy)+q.lift+fidget+cur.roll*l.s*.16,z=q.z+(l.front?cur.fz:cur.hz)+cur.z*(airborne||down?.7:.12);
+   const foot=q.bend*(l.front?1:.8)+airborne*(l.front?-.7:.95);
    const [ay,az]=l.ankle,cs=cos(foot),sn=sin(foot);
    target.set(l.x+l.s*cur.splay+down*l.s*.02,max(.02,y)+ay*cs-az*sn*.4+cur.roll*.32*down,z+az+ay*sn);
    const angle=solve(l,target);
-   l.a.rotation.z+=(reach*toX*.9-hips.position.x)/.75-hips.rotation.z*(1-down)*.6;
+   l.a.rotation.z+=(q.x-hx-hips.position.x)/.75-hips.rotation.z*(1-down)*.6;
    l.d.rotation.x=foot-angle-hips.rotation.x-(l.front?spine.rotation.x+chest.rotation.x:0);
-  }
+  });
   veil+=(hidden-veil)*(dt?1-Math.exp(-dt*9):1);flash=hurt>flash?hurt:max(0,flash-dt*6);
   hide.userData.time.value=time%200;hide.userData.veil.value=veil;hide.userData.flash.value=flash*.32;
   const blaze=(.5+.13*sin(time*7))*(kind==='down'?1-wind:1)+wind*(p&&strike<.4&&!['blind','stagger','down'].includes(kind)?1.1:0);

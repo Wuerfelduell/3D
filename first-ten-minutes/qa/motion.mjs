@@ -20,11 +20,18 @@ const ramp=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 const swing=(hit,end,t)=>t<hit[0]?.52*t/hit[0]:t<hit[1]?.52+.16*(t-hit[0])/(hit[1]-hit[0]):.68+.32*Math.min(1,(t-hit[1])/(end-hit[1]));
 // Each scene: who, seconds, a camera and a function that returns the state at t.
 const scenes={
- walk:{id:'player',time:3.2,cam:[3.6,1.1,.6],act(t,s){const v=t<.3?0:t<2.5?1.55:0;s.go(v);return {action:s.v>.1?'walk':'idle'}}},
- run:{id:'player',time:2.6,cam:[4,1.1,.6],act(t,s){const v=t<.2?0:t<1.8?4:0;s.go(v);return {action:s.v>3?'run':s.v>.1?'walk':'idle'}}},
- turn:{id:'player',time:2.4,cam:[1.4,1.2,4],act(t,s){s.go(1.55);s.yaw=1.2*Math.sin(t*2.6);return {action:'walk'}}},
- strafe:{id:'player',time:2.4,cam:[0,1.2,4.4],act(t,s){s.go(1.5,Math.PI/2);return {action:'ready'}}},
- back:{id:'player',time:2,cam:[4,1.2,.4],act(t,s){s.go(1.5,Math.PI);return {action:'ready'}}},
+ idle:{id:'player',time:12,step:1/30,cam:[2,1.3,3.4],act(){return {}}},
+ walk:{id:'player',time:3.2,cam:[3.9,1.1,.6],act(t,s){s.go(t<.3?0:t<2.2?2.8:0,0,t<2.2?10:13);return {action:s.v>.1?'walk':'idle'}}},
+ run:{id:'player',time:2.8,cam:[4.2,1.1,.6],act(t,s){s.go(t<.2?0:t<1.9?4.64:0,0,t<1.9?10:13);return {action:s.v>3?'run':s.v>.1?'walk':'idle'}}},
+ pivot:{id:'player',time:2.6,cam:[4,1.4,1.6],act(t,s){const w=t<1?0:Math.PI;s.yaw+=(w-s.yaw)*(1-Math.exp(-7/60));s.go(t<1||t>1.35?2.8:.4);return {action:'walk'}}},
+ spin:{id:'player',time:2.4,cam:[0,1.6,4],act(t,s){s.yaw=2.4*ramp(.3,1.3,t);return {}}},
+ turn:{id:'player',time:2.4,cam:[1.4,1.2,4],act(t,s){s.go(2.8);s.yaw=1.2*Math.sin(t*2.6);return {action:'walk'}}},
+ strafe:{id:'player',time:2.4,cam:[0,1.2,4.4],act(t,s){s.go(t<1.8?3.1:0,Math.PI/2);return {action:'ready'}}},
+ back:{id:'player',time:2.2,cam:[4,1.2,.4],act(t,s){s.go(t<1.6?3.1:0,Math.PI);return {action:'ready'}}},
+ sprint:{id:'player',time:2,cam:[4.4,1.2,.4],act(t,s){s.go(6);return {action:'run'}}},
+ press:{id:'player',time:2.4,cam:[3.9,1.3,.9],act(t,s){const p=t-.2;s.go(p>.12&&p<.36?3.74:0,0,13);if(p<0||p>.94)return {action:'ready'};return {action:'attack',variant:0,progress:swing([.34,.5],.94,p),speed:s.v/4.2*.4}}},
+ leapback:{id:'player',time:1.6,cam:[3.9,1.2,.4],act(t,s){const p=t-.2;if(p<0||p>.46){s.go(0,Math.PI,13);return {action:'ready'}}s.v=7*(1-p/.46);s.dir=Math.PI;return {action:'dodge',progress:.2+.6*p/.46,speed:.2}}},
+ pushed:{id:'player',time:1.8,cam:[3.9,1.2,.4],act(t,s){const p=t-.2;if(p<0||p>.55){s.go(0,Math.PI,13);return {action:'ready'}}if(p<.02)s.v=4;s.go(0,Math.PI,5);return {action:'hurt',progress:p/.55}}},
  combo:{id:'player',time:2.4,cam:[2.6,1.3,3],act(t){
   if(t<.3)return {action:'ready'};if(t<.9)return {action:'attack',variant:0,progress:swing([.2,.32],.6,t-.3)};
   if(t<1.5)return {action:'attack',variant:1,progress:swing([.2,.32],.6,t-.9)};
@@ -43,22 +50,28 @@ const scenes={
  trot:{id:'hound',time:2,cam:[4.6,1.1,.4],aim:.75,act(t,s){s.go(2.4);return {}}},
  gallop:{id:'hound',time:1.6,cam:[4.9,1.1,.4],aim:.75,act(t,s){s.go(6);return {}}},
  circle:{id:'hound',time:2.4,cam:[1.5,1.6,4.8],aim:.75,act(t,s){s.go(1.8,1.2);return {look:.3}}},
+ houndturn:{id:'hound',time:2.4,cam:[2.4,1.9,4.6],aim:.75,act(t,s){s.yaw=2.6*ramp(.3,1.5,t);return {look:.4*Math.sin(t*3)}}},
+ snap:{id:'hound',time:2.4,cam:[4.8,1.3,1.4],aim:.8,act(t,s){const T=t-.2,hits=[[.65,.76],[.98,1.09],[1.32,1.45]];let k=hits.findIndex(h=>T<h[1]);if(k<0)k=2;const [a,z]=hits[k],from=k?hits[k-1][1]:0,wind=T>1.45?1-ramp(1.45,2,T):ramp(from,Math.max(from+.12,a-.19),T);let strike=ramp(a-.09,a+.03,T)*(1-ramp(z,z+.2,T));if(k&&T<from+.18)strike=Math.max(strike,1-ramp(from,from+.18,T));s.go(T>a-.1&&T<z?3:0,0,12);return T>0&&T<2.1?{kind:'snap',wind,strike}:{}}},
  pounce:{id:'hound',time:2.2,cam:[5.2,1.2,1],aim:.8,act(t,s){const wind=ramp(.2,.8,t)*(1-ramp(1.5,1.9,t)),q=Math.min(1,Math.max(0,(t-1)/.45));s.v=t>1&&t<1.45?6.5:0;s.y=1.1*4*q*(1-q)*.45;return {kind:'pounce',wind,strike:ramp(.95,1.07,t)*(1-ramp(1.4,1.6,t))}}},
  houndhurt:{id:'hound',time:2.4,cam:[4.4,1.3,2.2],aim:.8,act(t){return {hurt:.8*(t>.3?Math.exp(-(t-.3)*6):0)+(t>.9?.7*Math.exp(-(t-.9)*6):0),...(t>1.4?{kind:'down',wind:ramp(1.4,2.1,t)}:{})}}}
 };
 window.film=(name,clip)=>{
  const S=scenes[name],actor=S.id==='hound'?createHound():createActor(S.id),dt=S.step||1/60,n=Math.round(S.time/dt),cols=8,rows=S.id&&name.startsWith('talk')?3:2,shots=cols*rows;
- const s={v:0,yaw:0,y:0,x:0,z:0,stride:0,dir:0,go(v,dir=0){this.dir=dir;this.v+=(v-this.v)*(1-Math.exp(-dt*9))}};
+ const s={v:0,yaw:0,y:0,x:0,z:0,stride:0,dir:0,go(v,dir=0,k=9){this.dir=dir;this.v+=(v-this.v)*(1-Math.exp(-dt*k))}};
  scene.add(actor.root);
  const sheet=document.createElement('canvas');sheet.width=cols*W/1.6;sheet.height=rows*H/1.6;const g=sheet.getContext('2d'),frames=[];
- const last=[],feet=[],q=new T.Vector3();let pop=0,popAt=0,slip=0;const bones=[];actor.root.traverse(o=>{if(o.isBone)bones.push(o)});
+ const last=[],feet=[],q=new T.Vector3();let pop=0,popAt=0,slip=0,slipAt=0;const ground=[];const bones=[];actor.root.traverse(o=>{if(o.isBone)bones.push(o)});
  let shown=0;
  for(let i=0;i<n;i++){
   const t=i*dt,st=S.act(t,s),h=s.yaw+s.dir,hound=S.id==='hound',along=Math.cos(s.dir)>=-.1?1:-1;
   s.x+=Math.sin(h)*s.v*dt;s.z+=Math.cos(h)*s.v*dt;s.stride+=s.v*dt*along*(hound?(s.v>4?2.5:3.6):s.v>3?3.84:4.5);
   actor.root.position.set(s.x,s.y,s.z);actor.root.rotation.y=s.yaw;
-  actor.update(i?dt:0,{time:t+1,speed:hound?s.v:s.v/4.1,stride:s.stride,...st});actor.root.updateMatrixWorld(true);
+  actor.update(i?dt:0,{time:t+1,speed:hound?s.v:Math.min(1,s.v/4.1),stride:s.stride,...st});actor.root.updateMatrixWorld(true);
   bones.forEach((b,k)=>{const l=last[k];if(l&&i>1){const a=2*Math.acos(Math.min(1,Math.abs(l.dot(b.quaternion))));if(a>pop&&!/lamp/.test(b.name)){pop=a;popAt=t.toFixed(2)+' '+b.name}}last[k]=b.quaternion.clone()});
+  // How fast a sole moves that should be standing: the lowest foot, ankle near the ground.
+  const ankles=bones.filter(b=>b.name==='ankle').map(b=>b.getWorldPosition(new T.Vector3()));
+  if(ankles.length&&i>2){const k=ankles[0].y<ankles[1].y?0:1,a=ankles[k],o=ground[k];if(o&&a.y<.112&&o.y<.112){const v=Math.hypot(a.x-o.x,a.z-o.z)/dt;if(v>slip){slip=v;slipAt=t.toFixed(2)}}}
+  ankles.forEach((a,k)=>ground[k]=a);
   const due=i>=shown*n/shots;
   if(due||clip&&i%2===0){
    camera.position.set(s.x+S.cam[0],S.cam[1],s.z+S.cam[2]);camera.lookAt(s.x,S.aim||.92,s.z);renderer.render(scene,camera);
@@ -67,7 +80,7 @@ window.film=(name,clip)=>{
   }
  }
  scene.remove(actor.root);actor.dispose?.();
- return {sheet:sheet.toDataURL('image/jpeg',.9),frames,note:'largest joint step '+pop.toFixed(2)+' rad at '+popAt};
+ return {sheet:sheet.toDataURL('image/jpeg',.9),frames,note:'largest joint step '+pop.toFixed(2)+' rad at '+popAt+', fastest standing foot '+slip.toFixed(2)+' m/s at '+slipAt};
 };window.names=Object.keys(scenes);`,resolveDir:process.cwd()},bundle:true,write:false});
 const b=await launch();
 try{
