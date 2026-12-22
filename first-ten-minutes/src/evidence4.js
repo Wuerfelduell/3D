@@ -9,11 +9,11 @@ import {has} from './case.js';
 // Physical traces of the fourth case and the close-ups that show them. The
 // positions belong to plans4.js and CASE4.md.
 const PI=Math.PI;
-export const places={mirror_table:[32.56,0,6.4],prompter:[18,.03,14.42],trapdoor:[18.7,0,9.2],rack:[9.6,1.84,4.0],vial:[9.3,1.18,3.95],shards:[3,1.1,7.6],vials:[20.6,0,3.62],playbill:[9.4,2.05,8.35],wall:[31.2,.92,5.2]};
+export const places={mirror_table:[32.56,0,6.4],prompter:[18,.12,14.3],trapdoor:[18.7,0,9.2],rack:[9.6,1.84,4.0],vial:[9.3,1.18,3.95],shards:[3,1.1,7.6],vials:[20.6,0,3.62],playbill:[9.4,2.05,8.35],wall:[31.29,.838,5.16]};
 export const views={
- mirror_table:shot([30.3,1.5,6.3],[32.6,1.27,6.4],37),prompter:shot([18.1,1.5,12.9],[18,.05,14.42],27),trapdoor:shot([18.7,2.0,11.3],[19.1,0,9.2],30),rack:shot([9.9,1.6,6.6],[9.6,1.24,4],33),
+ mirror_table:shot([30.3,1.5,6.3],[32.6,1.27,6.4],37),prompter:shot([18.05,1.72,13.0],[18,.13,14.28],24,.36),trapdoor:shot([21.2,2,10],[19.0,0,9.2],30),rack:shot([9.9,1.6,6.6],[9.6,1.24,4],33),
  vial:shot([9.5,1.5,6.0],[9.3,1.3,3.95],19),shards:shot([4.6,2.1,7.7],[3,1.12,7.6],14),vials:shot([20.4,1.6,8.3],[20.6,1.1,3.62],36),
- playbill:shot([9.5,1.62,11],[9.4,1.6,8.35],25),wall:shot([31.35,1.45,7],[31.24,.98,5.2],13)
+ playbill:shot([9.5,1.62,11],[9.4,1.6,8.35],25),wall:shot([31.6,1.4,6.9],[31.3,.87,5.16],15)
 };
 // Things are only drawn near the camera. Each clue is one mesh.
 function put(root,id,[x,y,z],angle,far,fn,shadow=true){
@@ -30,7 +30,8 @@ function theater(world){
   fragmentShader:`uniform float force,time;varying vec2 v;void main(){float l=length(v),lid=abs(v.x)<.76?abs(abs(v.y)-.37*max(0.,1.-v.x*v.x/.54)):1.;
    float d=min(min(abs(l-1.),lid),abs(l-.2)),a=exp(-d*d*900.)+.35*exp(-d*9.);a*=smoothstep(1.67,1.4,l)*(.8+.2*sin(time*1.7+l*5.));gl_FragColor=vec4(vec3(.30,1.,.90)*a*force,1.);}`}));
  eye.position.set(mirrorAt[0],mirrorAt[1],mirrorAt[2]+.012);table.add(eye);
- put(root,'prompter',p.prompter,PI,16,prompterDesk,false);
+ // The desk is tilted towards the stage, on a wedge of its own.
+ const desk=put(root,'prompter',p.prompter,PI,16,g=>{prompterDesk(g);g.wear('wood',1.6,()=>{for(const s of [-1,1])g.rotate(s*.33,-.03,-.1,-.17,0,0,()=>g.beam(0,-.03,0,.03,.12,.2,0x43261a,.4,{b:.003}))})},false);desk.rotation.set(.36,PI,0,'YXZ');
  put(root,'trapdoor',p.trapdoor,0,22,scrapes,false);
  put(root,'rack',p.rack,0,26,coat);put(root,'china',[p.rack[0],.004,p.rack[2]+.12],0,14,chinaDust,false);
  const m=new Contact();m.add(p.mirror_table[0],.012,6.4,.95,2.1,0,.9);m.add(18.35,.006,9.2,1.7,1.9,0,-.28);m.add(9.6,.012,4.05,1,.8,0,.5);m.build(root);
@@ -85,11 +86,12 @@ function tower(world){
  let force=null;
  return (state,vision,time,dt=0,reading=null)=>{
   const flag=f=>state.flags.includes(f),closed=flag('case_04_closed'),back=flag('voices_returned'),smashed=world.smashed??(closed&&!back&&flag('felix_arrested')),freed=clamp(world.freed??(closed&&back?1:0));
-  hold.visible=!has(state,'tower_vial');stir.u.time.value=time;stir.u.force.value=.75+.25*Math.max(vision,reading==='vial'?1:0);
+  // Taking a thing comes before its text: it stays until the text is closed.
+  hold.visible=reading==='vial'||!has(state,'tower_vial');stir.u.time.value=time;stir.u.force.value=.75+.25*Math.max(vision,reading==='vial'?1:0);
   full.visible=caps.visible=!smashed;broken.visible=glint.p.visible=!!smashed;glint.u.time.value=time;glint.u.force.value=1;
   const want=(flag('case_04_showdown')?1:.3)+.35*vision;force=force===null?want:force+(want-force)*Math.min(1,dt*1.5);
   spots.time.value=time;spots.freed.value=freed;spots.force.value=smashed||freed>=1?0:force;shelf.getObjectByName('voices').visible=!smashed&&freed<1;open(freed);
-  bench.visible=!flag('shards_found');hum.u.time.value=time;hum.u.force.value=.5+.5*vision;
+  bench.visible=reading==='shards'||!flag('shards_found');hum.u.time.value=time;hum.u.force.value=.5+.5*vision;
  };
 }
 function square(world){const root=new T.Group();world.root.add(root);put(root,'playbill',places.playbill,0,30,g=>playbill(g),false);return()=>{}}
