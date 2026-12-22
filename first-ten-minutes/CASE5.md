@@ -9,15 +9,13 @@ The story in five lines: seven women of the old choir are missing, and at night 
 | Part | Files | Thread |
 | --- | --- | --- |
 | Foundry, resonance chamber | `src/foundry.js`, `src/foundry-craft.js`, `src/vault.js` | lead of case 5 |
-| House Vey | `src/house-vey.js`, own new `src/house-*.js`. A simple first version stands there, replace it | places |
-| People | rows in `src/cast-outfit.js` / `cast-heads.js` / `cast.js` as for case 3, clothes in own new `src/cast-foundry.js`. Simple first versions exist under all ids | characters |
+| House Vey | `src/house-vey.js`, `src/house-craft.js` | places |
+| People | rows in `src/cast-outfit.js` / `cast-heads.js` / `cast.js` as for case 3, clothes in `src/cast-foundry.js` | characters |
 | Clue models, close-ups, notebook pictures | `src/evidence5.js`, own new `src/clue-*5.js`, `src/clue-pictures.js`, `data/clues/` | clues |
 | Music, ambience, voices, blows | `src/sound5.js`, own rows in `src/sounds.js`, `src/voices.js` | sound |
 | Angel and Voice Eater (no people, so not in the cast), story, notebook, map, saves, fights, tests | `src/angel.js`, `src/eater.js`, `src/fight5.js`, the rest | lead of case 5 |
 
-**Case 4 comes first for all helpers.** Everything here has a simple first version, so the case plays without you, and every part you send replaces one. The most visible first: Miriam and Brannock, the house, the bell and the mould. Work on your own branch from the newest commit of `claude/project-thread-1hmtfp` and send the commit to the lead of case 5 **by 18:50 Vienna**, also if only some of it is done.
-
-`src/plans5.js` holds every position. `node qa/case5.mjs <folder> [view ...]` draws fixed views and prints their load, no build needed.
+`src/plans5.js` holds every position. `node qa/places5.mjs <folder> [view ...]` draws fixed views of the three places and prints their load, no build needed. `node qa/case5-scenes.mjs <folder> [scene ...]` draws every talk, gate, ending and fight moment in the built page.
 
 ## The places
 
@@ -55,7 +53,7 @@ Ids as `createActor(id)` knows them. Each one draw call and at most 16,000 trian
 | `kuenstler` | Emil Szabo, painter (`E_kuenstler`) | lane (33.9, 12.7) | blue beret, beard, beige jacket with paint, brush in the hand |
 | `chorwaechter` | warder of the choir (`enemy_chorwaechter`) | foundry, fight | older man in a grey-white robe, hand bell on a long stick as weapon |
 
-**Fight actions**, given as `action`, `progress`, `variant` as for case 3 (the blow lands from progress .52 to .68). Until they exist, `fight5.js` uses the nearest old movement.
+**Fight actions**, given as `action`, `progress`, `variant` as for case 3 (the blow lands from progress .52 to .68).
 
 | who | action | what |
 | --- | --- | --- |
@@ -98,3 +96,11 @@ Rules in `src/fight-rules.js` and `src/plans5.js`. New: a **song** drains compos
 | `miriam` | Miriam, then with the bell | baton (2), seven voices (4), lullaby (song), first stroke (ring through the whole room), a stranger's face (heals) |
 
 Hettie's fork (clues `hettie_flaw` and an hour, link `break_bell` certain): Q strikes the fork instead of the lantern and breaks her song.
+
+Simulated players win this often with everything people told them (masher, beginner, normal, good, in per cent of 100 fights): warder 27, 71, 94, 98. Voice Eater 24, 72, 94, 99. Angel 36, 68, 91, 98. Miriam 16, 69, 88, 99. `qa/fight5.test.mjs` keeps it that way.
+
+The Bronze Angel (`src/angel.js`) and the Voice Eater (`src/eater.js`) are no people. `src/puppet.js` moves them: poses are written down by name (where the body leans, where each hand is and points), a move has a gathering and a landing pose per beat, two arms reach by themselves, cloth and bells swing behind. Both are one mesh with the figures' existing material. `skin` hardens the angel, `hide` makes the Eater a stain on the floor. Beaten, she breaks where the bell begins, and stays beside the ring for the rest of the case.
+
+## Load
+
+Most triangles and draw calls while turning on the spot, medium quality: foundry 194,000 and 72, house 215,000 and 55, chamber 160,000 and 66, the fights up to 219,000 and 79. Ashgrove Lane, measured the same way, needs 952,000 and 235. No shader is built in the open or during a fight (`node qa/loads.mjs 5`). Not timed on the Intel UHD 620.
