@@ -9,8 +9,9 @@ import {seventhStep} from './case7.js';
 export {db};
 export function tr(lang,value){return lang==='en'?(translations[value]||value):value}
 export const choose=(lang,de,en)=>lang==='en'?en:de;
+// The seventh case closes two files, so there is room for one ending more than there are cases.
 export function newCase(){
- return {version:3,map:'revier',stage:'intro',location:[20.8,7.8],yaw:2.08,flags:['einstieg_fall'],clues:[],links:[],quests:Object.fromEntries(db.start.quests.map(q=>[q,'active'])),ending:null,...Object.fromEntries(Array.from({length:lastCase-1},(_,i)=>['ending'+(i+2),null])),falls:0,seen:{},hp:40,nerves:100,honor:15,items:{...db.start.items},seconds:0,finish:false};
+ return {version:3,map:'revier',stage:'intro',location:[20.8,7.8],yaw:2.08,flags:['einstieg_fall'],clues:[],links:[],quests:Object.fromEntries(db.start.quests.map(q=>[q,'active'])),ending:null,...Object.fromEntries(Array.from({length:lastCase},(_,i)=>['ending'+(i+2),null])),falls:0,seen:{},hp:40,nerves:100,honor:15,items:{...db.start.items},seconds:0,finish:false};
 }
 export function flag(s,key){if(!s.flags.includes(key))s.flags.push(key)}
 export const has=(s,key)=>s.clues.includes(key);
@@ -98,7 +99,7 @@ export function loadCase(json){
   const c=JSON.parse(json);
   if(c?.version!==3||!Object.hasOwn(db.maps,c.map)||!Array.isArray(c.location)||c.location.length!==2||!c.location.every(Number.isFinite)||!Number.isFinite(c.yaw))return;
   if(!['intro','brief','free','training','after','report'].includes(c.stage)||!Array.isArray(c.flags)||!c.clues.every(x=>db.clues[x])||!c.links.every(x=>db.deductions.some(d=>d.id===x))||!Number.isFinite(c.seconds)||!c.items||!c.seen||!c.quests)return;
-  for(let n=1;n<=lastCase;n++){const k=n>1?'ending'+n:'ending';if(c[k]&&!db.endings[c[k]])return;if(n>1)c[k]??=null}
+  for(let n=1;n<=lastCase+1;n++){const k=n>1?'ending'+n:'ending';if(c[k]&&!db.endings[c[k]])return;if(n>1)c[k]??=null}
   // Older saves were finished earlier. They go on with the next case: Marlowe opens the new file once more.
   if(!c.flags.includes('briefed_03'))c.flags=c.flags.filter(f=>f!=='closed_02_talk');
   if(c.finish&&!c.flags.includes('epilogue'+lastCase+'_seen'))c.finish=false;
