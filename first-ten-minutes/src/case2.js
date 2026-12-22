@@ -1,18 +1,22 @@
 // The second case: how it starts, and the guided order through it. Everything
 // can be done earlier or skipped, except where the original asks for proof.
 import {db,choose,has,sources,certain,newCase} from './case.js';
-export const chapter=s=>s.flags.includes('briefed_02')?2:1;
+export const chapter=s=>s.flags.includes('briefed_03')?3:s.flags.includes('briefed_02')?2:1;
+// Which case a fact belongs to in the notebook.
+const late=['barnaby_thief','barnaby_innocent','cell_eye'];
+export const partOf=fact=>({case_02:2,case_03:3})[db.facts[fact].case]||(late.includes(fact)?3:1);
+export const partOfLink=d=>({case_02:2,case_03:3})[d.case]||1;
 // Where the city map can take you, and where you arrive: x, z, direction.
-export const arrivals={revier:[18.2,14.8,Math.PI-.361],ashgrove:[2,10,Math.PI*.5],ebba:[32,35.4,Math.PI]};
-export const destinations=s=>['revier','ashgrove','ebba'].filter(k=>k!==s.map&&(k!=='ebba'||s.flags.includes('travel_ebba')));
+export const arrivals={revier:[18.2,14.8,Math.PI-.361],ashgrove:[2,10,Math.PI*.5],ebba:[32,35.4,Math.PI],docks:[5,12.4,Math.PI*.5]};
+export const destinations=s=>['revier','ashgrove','ebba','docks'].filter(k=>k!==s.map&&(!['ebba','docks'].includes(k)||s.flags.includes('travel_'+k)));
 // Doors that lead straight from one place into the next.
-export const doors={crypt_door:{map:'crypt',at:[13,15.4,Math.PI]},stairs:{map:'ebba',at:[32,11.7,0]}};
+export const doors={crypt_door:{map:'crypt',at:[13,15.4,Math.PI]},stairs:{map:'ebba',at:[32,11.7,0]},door7:{map:'warehouse',at:[15,17.6,Math.PI]},out:{map:'docks',at:[33,8.6,0]}};
 // The evening after a well solved first case, for starting here directly.
 export function secondCase(){
- const s=newCase(),first=['case_01','side'];
+ const s=newCase();
  return Object.assign(s,{stage:'report',location:[27.3,6.4],yaw:Math.PI,honor:51,ending:'c1_good',items:{...s.items,verband:3,bannsalz:1},
   flags:[...s.flags,'briefed_01','training_done','kit_resolved','kit_informant','hound_lore','hound_defeated','case_01_closed','elias_rescued','spiritHint','from_02'],
-  clues:Object.keys(db.clues).filter(k=>first.includes(db.facts[db.clues[k].fact]?.case)),links:db.deductions.filter(d=>d.case==='case_01').map(d=>d.id),
+  clues:Object.keys(db.clues).filter(k=>partOf(db.clues[k].fact)===1),links:db.deductions.filter(d=>d.case==='case_01').map(d=>d.id),
   quests:{arrival:'done',case_01:'done',fog_hound:'done',pickpocket:'done',report_01:'active'}});
 }
 export function secondStep(s,lang='de'){
@@ -25,7 +29,7 @@ export function secondStep(s,lang='de'){
   const hint_=s.map==='revier'?t('Verlass das Revier durch die große Doppeltür.','Leave the station through the double doors.'):s.map==='ebba'?t('Das Friedhofstor liegt im Süden. Dort öffnest du die Stadtkarte.','The graveyard gate is in the south. Open the city map there.'):t('Die Stadtkarte öffnest du am Westende der Straße.','Open the city map at the west end of the street.');
   return map==='ebba'?go('exit',t('Reise zur Ruine von St. Ebba','Travel to the ruins of St. Ebba'),hint_,'ebba'):go('exit',t('Kehr ins Revier zurück','Return to the station'),hint_,'revier');
  };
- if(done('case_02_closed'))return done('closed_02_talk')?go('finish','',''):at('revier','marlowe',t('Sprich mit Marlowe','Talk to Marlowe'),t('Sie hat eine neue Akte vor sich.','She has a new file in front of her.'));
+ if(done('case_02_closed'))return at('revier','marlowe',t('Sprich mit Marlowe','Talk to Marlowe'),t('Sie hat eine neue Akte vor sich.','She has a new file in front of her.'));
  const been=['hester_diary','ivy_saw_moll','open_grave','anselm_grave','anselm_song','hymn_sheet'].some(have);
  // Still at the station: what can be learned here before you leave.
  if(s.map==='revier'&&!been){

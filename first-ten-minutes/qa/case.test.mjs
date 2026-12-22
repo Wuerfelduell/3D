@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {newCase,db,talk,link,facts,checkpoint,loadCase,sources,flag,nextStep,evidence,meets,certain,consequences,conclude,nodeId} from '../src/case.js';
 import {Walk,places,solids} from '../src/nav.js';
 import {secondCase,destinations,doors,arrivals} from '../src/case2.js';
+import {thirdCase} from '../src/case3.js';
 
 test('The case comes before optional practice',()=>{
  const s=newCase();assert.equal(nextStep(s).target,'marlowe');
@@ -18,7 +19,7 @@ function guided(s,finale,part=1){
  const steps=[];
  for(let n=0;n<90;n++){
   const next=nextStep(s);steps.push(next.target);
-  if(next.target==='finish'){if(part===2)s.finish=true;else flag(s,'chapter_02');return steps}
+  if(next.target==='finish'){if(part===3)s.finish=true;else flag(s,'chapter_0'+(part+1));return steps}
   if(next.target==='exit'){const to=next.to||(s.map==='revier'?'ashgrove':'revier');assert(destinations(s).includes(to),'no way to '+to);s.map=to;continue}
   if(next.target==='book'){
    const f=facts(s),before=s.links.length;
@@ -26,19 +27,26 @@ function guided(s,finale,part=1){
    assert(s.links.length>before,'the notebook step must be solvable');continue;
   }
   const place=places(s.map).find(p=>p.id===next.target);assert(place,'no place for '+next.target);assert(meets(s,place.visible_if),next.target+' is not there');
-  if(doors[next.target]){s.map=doors[next.target].map;continue}
-  if(place.kind==='combat'){consequences(s,db.encounters[next.target==='hound'?'fog_hound':'ash_warden'].on_win);continue}
+  if(doors[next.target]){assert(meets(s,place.lock),next.target+' is locked');s.map=doors[next.target].map;continue}
+  if(place.kind==='combat'){consequences(s,db.encounters[{hound:'fog_hound',warden:'ash_warden',zealots:'choir_zealots'}[next.target]].on_win);continue}
   assert(meets(s,place.lock),next.target+' is locked');
   if(place.clue){assert(evidence(s,place.clue));continue}
   if(place.effects){flag(s,place.done_flag);consequences(s,place.effects);continue}
   if(next.target==='marlowe'&&part===2&&s.flags.includes('hester_found')&&!s.ending2){
    const accuse=talk(s,'marlowe','accuse'),o=accuse.choices[finale],end=talk(s,'marlowe',nodeId(s,o.next)).node.ending;assert(end,'no ending for '+o.text);conclude(s,end);continue;
   }
-  if(next.target==='price'){
+  // The accusation at Marlowe's desk, and what it leads to.
+  if(next.target==='marlowe'&&part===3&&/Maulwurf/.test(next.text)){
+   const o=talk(s,'marlowe','accuse3').choices[finale?1:0],c=talk(s,'marlowe',nodeId(s,o.next));if(c.node.ending)conclude(s,c.node.ending);else assert(s.flags.includes('case_03_raid'),c.key);continue;
+  }
+  if(next.target==='rook_final'){assert.equal(talk(s,'rook_final','fight').node.combat,'rook_fight');consequences(s,db.encounters.rook_fight.on_win);continue}
+  if(next.target==='vey'){const c=talk(s,'vey'),o=c.choices[finale-1];assert(o,'the bell cannot be saved');const end=talk(s,'vey',talk(s,'vey',o.next).choices[0].next);conclude(s,end.node.ending);continue}
+  if(next.target==='price'&&part===1){
    talk(s,'price');const accuse=talk(s,'price','accuse'),node=nodeId(s,accuse.choices[finale].next);
    const end=talk(s,'price',node).node.ending;assert(end,node);conclude(s,end);continue;
   }
   let c=talk(s,next.target);const been=new Set([c.key]);
+  if(c.key==='hub'){for(const o of c.choices)if(['cell','bell','barnaby'].includes(o.next))talk(s,'marlowe',o.next);continue}
   for(;;){const o=c.choices.find(o=>{const k=nodeId(s,o.next);return k&&k!=='accuse'&&k!=='hub'&&k!=='smash_unsure'&&(!been.has(k)||k==='start')&&k!=='caught'&&(k!=='start'||c.key!=='start')});if(!o||been.size>14)break;c=talk(s,next.target,nodeId(s,o.next));been.add(c.key)}
  }
  throw Error('The guidance never ends: '+steps.join(' '));
@@ -65,15 +73,42 @@ test('The second case follows, from every ending of the first',()=>{
   assert.deepEqual(loadCase(JSON.stringify(checkpoint(s))),s);
  }
 });
+test('The third case follows, from every ending of the second',()=>{
+ const begin=k=>{const s=newCase();guided(s,k?2:0);guided(s,k,2);return s};
+ for(const from of [0,1,2,3,'button'])for(const [finale,id] of [[0,'c3_holt'],[1,'c3_good'],[2,'c3_perfect']]){
+  const s=from==='button'?thirdCase():begin(from);
+  if(from==='button'){const c=talk(s,'marlowe');assert.equal(c.key,'brief_03a');talk(s,'marlowe',c.choices[0].next);assert.equal(nextStep(s).target,'finish');flag(s,'chapter_03')}
+  assert(!nextStep(s).to);assert.equal(facts(s).length,0);const steps=guided(s,finale,3);
+  assert.equal(s.ending3,id,from+' '+id);assert.equal(s.quests.case_03,'done');assert.equal(s.quests.barnaby_case,'done');assert.equal(s.quests.cell_knock,'done');
+  for(const k of ['rook_mole','choir_docks','vey_bell'])assert(certain(s,k),k+' not certain');assert(!s.links.includes('holt_guilty'));
+  assert.equal(s.items.glocke||0,+(id==='c3_perfect'));assert.equal(s.flags.includes('tobias_told'),finale>0);assert(steps.length<70,steps.length+' '+steps.join(' '));
+  assert.deepEqual(loadCase(JSON.stringify(checkpoint(s))),s);
+ }
+});
+test('A refuted fact proves nothing, and Marlowe wants two sources',()=>{
+ const s=thirdCase();talk(s,'marlowe');evidence(s,'fenwick_fibres');evidence(s,'rook_holt');
+ assert.equal(link(structuredClone(s),'mole','holt_mole').id,'holt_guilty');
+ evidence(s,'pimm_ledger');assert.equal(link(s,'mole','holt_mole'),null);
+ evidence(s,'duty_roster');assert.equal(link(s,'mole','rook_nights').id,'rook_mole');
+ assert.equal(nodeId(s,talk(s,'marlowe','accuse3').choices[1].next),'unsure3');
+});
 test('An old save from the end of the first case goes on with the second',()=>{
  const s=newCase();guided(s,2);s.flags=s.flags.filter(f=>f!=='chapter_02');s.finish=true;delete s.ending2;
  const old=loadCase(JSON.stringify(s));assert.equal(old.finish,false);assert.equal(nextStep(old).target,'finish');flag(old,'chapter_02');assert.notEqual(nextStep(old).target,null);
 });
-test('Every place of the second case can be reached on foot',async()=>{
+test('An old save from the end of the second case goes on with the third',()=>{
+ // As the version with two cases left it: finished, and no third case begun.
+ const s=newCase();guided(s,2);guided(s,3,2);s.flags=s.flags.filter(f=>!['briefed_03','chapter_03','hester_awake'].includes(f));delete s.quests.case_03;delete s.ending3;s.finish=true;
+ const old=loadCase(JSON.stringify(s));assert.equal(old.finish,false);assert.equal(nextStep(old).target,'marlowe');
+ const c=talk(old,'marlowe');assert.equal(c.key,'brief_03a');assert.equal(nextStep(old).target,'finish');flag(old,'chapter_03');assert.equal(nextStep(old).target,'fenwick');
+});
+test('Every place of the second and third case can be reached on foot',async()=>{
  const {default:THREE}=await import('three').then(m=>({default:m}));const material=new THREE.MeshPhongMaterial();material.userData.clock={value:0};
- for(const [id,file,name] of [['ebba','../src/ebba.js','buildEbba'],['crypt','../src/crypt.js','buildCrypt']]){
+ // Signs are painted on a canvas, which only a browser has.
+ globalThis.document??={createElement:()=>({getContext:()=>new Proxy({},{get:(o,k)=>k in o?o[k]:()=>({addColorStop(){},data:[],width:9}),set:(o,k,v)=>(o[k]=v,true)})})};
+ for(const [id,file,name] of [['ebba','../src/ebba.js','buildEbba'],['crypt','../src/crypt.js','buildCrypt'],['docks','../src/docks.js','buildDocks'],['warehouse','../src/warehouse.js','buildWarehouse']]){
   const {[name]:make}=await import(file),{plans}=await import('../src/plans.js'),w=make(material),walk=new Walk(solids(id,w.blocks),!!w.room,plans[id].bounds);
-  const starts=[id==='ebba'?arrivals.ebba:doors.crypt_door.at,...Object.values(doors).filter(d=>d.map===id).map(d=>d.at)];
+  const starts=[...(arrivals[id]?[arrivals[id]]:[]),...Object.values(doors).filter(d=>d.map===id).map(d=>d.at)];
   for(const [x,z] of starts){assert(walk.valid(x,z),id+' start');for(const a of places(id)){const r=walk.route({x,z},a);assert(r,a.id+' unreachable');for(const q of r)assert(walk.valid(q.x,q.z))}}
  }
 });

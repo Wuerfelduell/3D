@@ -3,12 +3,12 @@ import {Bout,arenas,swings,clamp,wrap,heading,flat} from './fight-rules.js';
 import {lights} from './fight-fx.js';
 import {createHound,createMist} from './hound.js';
 import {bank} from './samples.js';
-import {choir,extras} from './voices.js';
+import * as voices from './voices.js';
 import {fightHud} from './fight-hud.js';
 import {Walk} from './nav.js';
 const mix=(a,b,t)=>a+(b-a)*t,ramp=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 // Where the camera may stand: inside the walls, never behind the barrier.
-const room={holt:{x0:-8.8,x1:8.8,z0:-7.6,z1:8.8},hound:{x0:58.4,x1:84.4,z0:6.6,z1:19},warden:{x0:4.8,x1:21.2,z0:3.6,z1:18.7}};
+const room={holt:{x0:-8.8,x1:8.8,z0:-7.6,z1:8.8},hound:{x0:58.4,x1:84.4,z0:6.6,z1:19},warden:{x0:4.8,x1:21.2,z0:3.6,z1:18.7},zealots:{x0:4.5,x1:25.5,z0:4,z1:19},rook:{x0:4.5,x1:25.5,z0:4,z1:19}};
 // Tall things in the yard that the camera must not look through: the two
 // leather bags, the training dummies and the lamp posts.
 const props=new Walk([[-8.2,.2,-6.6,1,3.1],[6.35,-2.95,7.95,-2.15,3.1],...[-1,1].flatMap(s=>[[s*5.75-1.65,-6.45,s*5.75+1.65,-5.35,2.3],[s*3.76-.15,-7.3,s*3.76+.15,-6.95,4],[s*8.22-.15,2.3,s*8.22+.15,2.65,4]])],true);
@@ -17,20 +17,24 @@ function swingPose([a,z],end,t,from=0){
  return t<a?.52*clamp((t-from)/(a-from),0,1):t<z?.52+.16*(t-a)/(z-a):.68+.32*clamp((t-z)/(end-z),0,1);
 }
 let shared;
-export function createFight({kind,root,view,world,hero,holt,rival=null,ash=null,noise,lang,items,lore,audio,pressed,finish,lost}){
+export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null,around=null,noise,lang,items,lore,audio,pressed,finish,lost}){
  const {scene,camera}=view,set=arenas[kind],shots=room[kind],calm=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
- const hound=kind==='hound'?createHound():null,warden=kind==='warden'?rival:null,foe=hound||warden||holt;
- const kept=[hero.root,holt.root,...(warden?[warden.root]:[])].map(n=>[n,n.position.clone(),n.rotation.clone()]);
+ const hound=kind==='hound'?createHound():null,warden=kind==='warden'?rivals[0]:null,pair=kind==='zealots',rook=kind==='rook',people=pair||rook,bodies=hound?[hound]:rivals||[holt],foe=bodies[0];
+ const kept=[hero.root,holt.root,...(rivals||[]).map(a=>a.root)].map(n=>[n,n.position.clone(),n.rotation.clone()]);
  const bank_=shared??=bank(audio);bank_.warm();
  if(hound){scene.add(hound.root);view.mood(1)}
- const voice=choir(audio),extra=extras(audio),fx=lights(scene,hero,foe,warden?[.16,.62,.55]:undefined),mist=hound?createMist(scene,noise):null;
+ const voice=voices.choir(audio),extra=voices.extras(audio),cast=people?voices.foes?.(audio):null,throats=pair?[cast?.zealot('man'),cast?.zealot('woman')]:rook?[cast?.rook()]:[];
+ const fx=lights(scene,hero,bodies,warden?[.16,.62,.55]:pair?[1.1,.74,.34]:undefined),mist=hound?createMist(scene,noise):null;
  const bout=new Bout({kind,arena:set.arena,start:set.start,items,lore,event:onEvent});
  const hud=fightHud(root,bout,lang,cmd=>press(cmd));
- const p=bout.p,f=bout.f,eye=new T.Vector3(),aim=new T.Vector3(),goal=new T.Vector3(),look=new T.Vector3(),at=new T.Vector3();
- let yaw=heading(p,f),stop=0,shake=0,stride=0,foeStride=0,beat=-1,clock=0,ended=0,done=false,snap=true,near=5,flash=0,swing=0,wide=0;
+ const p=bout.p,eye=new T.Vector3(),aim=new T.Vector3(),goal=new T.Vector3(),look=new T.Vector3(),at=new T.Vector3();
+ // f is the opponent you face. It changes when there are two.
+ let f=bout.f;let yaw=heading(p,f),beside=0,stop=0,shake=0,stride=0,foeStride=0,beat=-1,clock=0,ended=0,done=false,snap=true,near=5,flash=0,swing=0,wide=0;
+ const seen={x:f.x,z:f.z};
  const say=(k,extra)=>hud.say(k,extra);
- function onEvent(id,v){
-  const s=bank_;
+ const on=(m,o)=>m.hits.map(([a])=>a/bout.paceOf(o));
+ function onEvent(id,v,extra_=[bout.f]){
+  const s=bank_,who=v?.foe?bodies[v.foe.i]:foe,throat=v?.foe?throats[v.foe.i]:null;
   switch(id){
    case 'swing':s.play(v==='heavy'?'swing_heavy':'swing',Math.max(0,swings[v].hit[0]-.1));break;
    case 'roll':s.play('roll');fx.burst('dodge');break;
@@ -47,19 +51,33 @@ export function createFight({kind,root,view,world,hero,holt,rival=null,ash=null,
    case 'salt':say('salt');voice.sing(74,.9,.16,{slide:-9,crowd:4});voice.hiss(1,.2);ash?.burst(at.set(f.x,1.3,f.z),46,1.5);shake=Math.max(shake,.25);break;
    case 'blind':flash=1;say(lore?'blindlore':'blind');s.growl(.7,150,84,.34);mist?.burst(at.set(f.x,.7,f.z),12,1.2);break;
    case 'hit':
-    fx.burst('impact',v.heavy?1.6:1);stop=v.heavy||v.crit?.11:.055;shake=Math.max(shake,v.heavy?.3:.14);
+    fx.burst('impact',v.heavy?1.6:1,who);throat?.hurt(v.heavy);stop=v.heavy||v.crit?.11:.055;shake=Math.max(shake,v.heavy?.3:.14);
     s.play('hit_flesh');if(v.heavy)s.play('hit_heavy');if(v.crit)s.play('riposte');
     if(hound){mist.burst(at.set(f.x,.9,f.z),v.heavy?9:5,.95);if(Math.random()<.45)s.growl(.32,190,95,.2)}
     if(warden){ash?.burst(at.set(f.x,1.3,f.z),v.heavy?26:15,.95);voice.hiss(.4,.1);if(Math.random()<.4)voice.sing(62,.4,.06,{slide:-4,crowd:2})}
     if(v.crit)say('crit');break;
    case 'wasted':say('wasted');break;
-   case 'stagger':s.play('stagger');say('stagger');shake=Math.max(shake,.25);break;
+   case 'clang':throat?.clang?throat.clang():s.play('block');fx.burst('parry',.7,who);shake=Math.max(shake,.16);stop=.05;say('clang');break;
+   case 'cracked':s.play('guard_break');say('cracked');break;
+   case 'open':throat?.pant?.();say(lore?'openlore':'open');break;
+   case 'dazzle':flash=1;say('dazzle');break;
+   case 'fell':throat?.down();s.play('stagger');say('fell');shake=.4;stop=.14;break;
+   case 'turn':audio.play('hover');break;
+   case 'stagger':throat?.stagger();s.play('stagger');say('stagger');shake=Math.max(shake,.25);break;
    case 'parry':s.play('parry');fx.burst('parry',1.3);stop=.12;shake=.25;say('parry');break;
    case 'block':s.play('block');fx.burst('parry',.45);shake=.18;break;
    case 'broken':s.play('guard_break');fx.burst('hurt');shake=.45;say('broken');break;
    case 'hurt':s.play('hit_flesh');s.play('player_hurt');fx.burst('hurt',1.2);stop=.07;shake=v.heavy?.55:.34;hud.wound();break;
    case 'windup':
     // Each attack has its own sound, so it can be told by ear as well.
+    if(people){
+     const m=bout.def.moves[v],all=on(m,extra_[0]);
+     for(const o of extra_){
+      const t=throats[o.i];if(!t){for(const a of all)s.play('swing_heavy',Math.max(0,a-.1));break}
+      if(v==='feint')t.feint(.73/bout.paceOf(o),all[0]);else t[v](m.hits.length>1?all:all[0]);
+     }
+     if(v==='chorus')say('chorus');break;
+    }
     if(warden){
      const m=bout.def.moves[v],on=m.hits.map(([a])=>Math.max(0,a/bout.pace-.1));
      if(v==='chorus'){voice.chord([50,57,62,65],on[0]+.1,.11,{rise:.7});for(const [i,a] of on.entries())voice.chord([62,65,69,74].map(n=>n-i),.34,.2,{delay:a,rise:.03})}
@@ -74,18 +92,18 @@ export function createFight({kind,root,view,world,hero,holt,rival=null,ash=null,
    case 'vanish':mist.burst(at.set(f.x,.6,f.z),26,1.8);say('vanish');break;
    case 'return':mist.burst(at.set(f.x,.6,f.z),14,1.4);s.growl(.95,66,104,.42);break;
    case 'phase':
-    s.music(true);say(warden?'rage':'phase');shake=.4;
-    if(warden){voice.chord([62,63,69,74],1.7,.24,{rise:.3});ash?.burst(at.set(f.x,1.2,f.z),60,1.8)}else{s.howl(.3);mist.burst(at.set(f.x,.7,f.z),30,2)}
+    s.music(true,rook?'rook':undefined);say(warden?'rage':rook?'rookphase':'phase');shake=.4;
+    if(warden){voice.chord([62,63,69,74],1.7,.24,{rise:.3});ash?.burst(at.set(f.x,1.2,f.z),60,1.8)}else if(rook)throats[0]?.phase();else{s.howl(.3);mist.burst(at.set(f.x,.7,f.z),30,2)}
     break;
    case 'reform':say('reform');shake=.45;voice.hiss(1.2,.24);voice.chord([50,57,62,69],1.5,.2,{delay:.6,rise:.8});ash?.burst(at.set(f.x,1,f.z),70,1.7);break;
    case 'lesson':audio.play('link');hud.lesson(v);break;
-   case 'won':s.music(false);s.play('victory',.5);stop=.16;if(hound){mist.burst(at.set(f.x,.6,f.z),40,2.1);s.growl(1.6,120,38,.35)}if(warden){voice.chord([62,65,69],2.6,.2,{slide:-12,rise:.1});voice.hiss(2.4,.22,.4);ash?.burst(at.set(f.x,1.2,f.z),80,1.9)}break;
+   case 'won':for(const t of throats)(t?.beaten||t?.down)?.();s.music(false);s.play('victory',.5);stop=.16;if(hound){mist.burst(at.set(f.x,.6,f.z),40,2.1);s.growl(1.6,120,38,.35)}if(warden){voice.chord([62,65,69],2.6,.2,{slide:-12,rise:.1});voice.hiss(2.4,.22,.4);ash?.burst(at.set(f.x,1.2,f.z),80,1.9)}break;
    case 'lost':s.music(false);audio.play('bell');break;
   }
  }
  function press(cmd){if(bout.over){if(cmd==='light')ended=Math.max(ended,cmd&&ended>1?9:ended);return}bout.press(cmd)}
  function key(code){
-  const cmd={KeyE:'light',Enter:'light',NumpadEnter:'light',KeyR:'heavy',Space:'dodge',KeyI:'heal',KeyQ:'lamp'}[code];
+  const cmd={KeyE:'light',Enter:'light',NumpadEnter:'light',KeyR:'heavy',Space:'dodge',KeyI:'heal',KeyQ:'lamp',Tab:pair&&'target'}[code];
   if(cmd)press(cmd);
  }
  function input(){
@@ -111,7 +129,24 @@ export function createFight({kind,root,view,world,hero,holt,rival=null,ash=null,
   hero.root.position.set(p.x,.006,p.z);hero.root.rotation.y=p.yaw;
   hero.update(dt,{time,speed,stride:stride*along,talk:false,look:0,vision:0,action,progress,variant});
  }
+ // Holt, the two of the choir and Rook all move like people.
+ function posePerson(dt,time,f,actor){
+  const v=f.speed,m=bout.moveOf(f);f.stride=(f.stride||0)+v*dt*4.4;
+  actor.root.position.set(f.x,.006,f.z);actor.root.rotation.y=f.yaw;
+  let action='ready',progress=0,variant=0,pose,talk=false;
+  if(m){const i=Math.min(f.hit,m.hits.length-1);action=m.pose;variant=i;progress=swingPose(m.hits[i],m.hits[i+1]?.[0]??m.end+(pair&&lore?.35:0),f.t,i?m.hits[i-1][1]:0);talk=m.pose==='chorus'}
+  else if(f.state==='open'){action='open';progress=clamp(f.t/(lore?2.3:1.1),0,1)}
+  else if(f.state==='blind'){action='hurt';progress=.3+.12*Math.sin(f.t*17)}
+  else if(f.state==='howl'){talk=true;if(f.intro&&pair&&f.t<1.2){action='idle';pose='sing'}else if(pair){action='hurt';progress=.35+.5*ramp(.4,1.4,f.t)}}
+  else if(f.state==='stagger'){action='hurt';progress=.2+.1*Math.sin(f.t*9)*(1-f.t/2.2)+.75*ramp(1.6,2.2,f.t)}
+  else if(f.state==='down'){action='down';progress=clamp(f.t/1,0,1)}
+  else if(f.flinch>.05&&!(f.guard>.5)){action='hurt';progress=1-f.flinch}
+  else if(f.guard>.04){action='guard';progress=f.guard}
+  const along=(f.vx*Math.sin(f.yaw)+f.vz*Math.cos(f.yaw))>=-.2?1:-1;
+  actor.update(dt,{time:time+f.i*1.3,speed:clamp(v/4.2,0,1),stride:f.stride*along,talk,look:0,vision:0,action,progress,variant,pose});
+ }
  function poseFoe(dt,time){
+  if(!hound&&!warden){bout.foes.forEach((o,i)=>posePerson(dt,time,o,bodies[i]));return}
   const v=f.speed;foeStride+=v*dt*(hound?(v>4?2.5:3.6):4.4);
   foe.root.position.set(f.x,.006+(hound?f.air:0),f.z);foe.root.rotation.y=f.yaw;
   const m=bout.move;
@@ -127,15 +162,7 @@ export function createFight({kind,root,view,world,hero,holt,rival=null,ash=null,
    else if(f.state==='stagger'){kindOf='stagger';wind=ramp(0,.2,f.t)*(1-ramp(1.7,2.15,f.t))}
    else if(f.state==='down'){kindOf='down';wind=ramp(0,.7,f.t)}
    hound.update(dt,{kind:kindOf,wind,strike,speed:v,stride:foeStride,time,look:clamp(wrap(heading(f,p)-f.yaw),-.7,.7),hidden:f.state==='down'?ramp(.8,2.3,f.t)*1.25:f.hidden?1.25:f.phase===2?.1:0,rage:f.phase===2?1:0,hurt:f.flinch*(m?.25:.8)});
-   return;
   }
-  let action='ready',progress=0,variant=0;
-  if(m){const i=Math.min(f.hit,m.hits.length-1);action=m.pose;variant=i;progress=swingPose(m.hits[i],m.hits[i+1]?.[0]??m.end,f.t,i?m.hits[i-1][1]:0)}
-  else if(f.state==='stagger'){action='hurt';progress=.2+.1*Math.sin(f.t*9)*(1-f.t/2.2)+.75*ramp(1.6,2.2,f.t)}
-  else if(f.state==='down'){action='down';progress=clamp(f.t/1,0,1)}
-  else if(f.flinch>.05){action='hurt';progress=1-f.flinch}
-  const along=(f.vx*Math.sin(f.yaw)+f.vz*Math.cos(f.yaw))>=-.2?1:-1;
-  holt.update(dt,{time,speed:clamp(v/4.2,0,1),stride:foeStride*along,talk:false,look:0,vision:0,action,progress,variant});
  }
  // He gathers the whole announcement, then strikes in 0.12 s, exactly at the blow.
  function poseWarden(dt,time,m){
@@ -161,19 +188,23 @@ export function createFight({kind,root,view,world,hero,holt,rival=null,ash=null,
   ash?.update(dt,at.set(f.x,0,f.z),rate);
  }
  function film(dt){
+  // With two of them the view keeps the other one in sight.
+  const mate=pair&&bout.foes.find(o=>o!==f&&o.state!=='down');beside=mix(beside,mate?1:0,snap?1:1-Math.exp(-dt*3));
+  if(mate){seen.x=mate.x;seen.z=mate.z}
+  const g=beside>.01?{x:mix(f.x,seen.x,.32*beside),z:mix(f.z,seen.z,.32*beside)}:f;
   const d=flat(p,f),over=bout.over,rate=f.state==='lurk'?6.5:mix(2.6,5,clamp((d-1.4)/1.2,0,1));
   // The view gathers speed and slows down again, so quick side steps never jerk it.
-  if(snap){yaw=heading(p,f);swing=0}else{swing=mix(swing,wrap(heading(p,f)-yaw)*rate,1-Math.exp(-dt*16));yaw+=swing*dt}
+  if(snap){yaw=heading(p,g);swing=0}else{swing=mix(swing,wrap(heading(p,g)-yaw)*rate,1-Math.exp(-dt*16));yaw+=swing*dt}
   wide=mix(wide,!calm&&p.run?1.6:0,snap?1:1-Math.exp(-dt*6));
-  near=mix(near,over==='won'?3.4:clamp(3.35+d*.13,3.55,4.6),snap?1:1-Math.exp(-dt*3));
+  near=mix(near,over==='won'?3.4:clamp(3.35+d*.13,3.55,4.6)+.7*beside,snap?1:1-Math.exp(-dt*3));
   const s=Math.sin(yaw),c=Math.cos(yaw),side=mix(warden?2.35:1.62,warden?1.7:1.05,clamp((d-2)/6,0,1)),high=hound?2.42:warden?2.55:2.34;
   at.set(p.x,1.5,p.z);
   goal.set(p.x-s*near-c*side,high,p.z-c*near+s*side);
   goal.x=clamp(goal.x,shots.x0,shots.x1);goal.z=clamp(goal.z,shots.z0,shots.z1);
-  const q=look.copy(goal).sub(at),free=(hound||warden?world.walk:props).ray(at.x,at.y,at.z,q.x,q.y,q.z,null,.2);
+  const q=look.copy(goal).sub(at),free=(hound||warden||people?world.walk:props).ray(at.x,at.y,at.z,q.x,q.y,q.z,null,.2);
   goal.copy(at).addScaledVector(q,Math.max(.22,free));if(!hound)goal.y+=(1-free)*(warden?.35:.9);
   const w=clamp(.5-d*.012,.34,.5);
-  look.set(mix(p.x,f.x,w)-c*.3,(hound?.92:warden?1.12:1.06)+f.air*.25,mix(p.z,f.z,w)+s*.3);
+  look.set(mix(p.x,g.x,w)-c*.3,(hound?.92:warden?1.12:1.06)+f.air*.25,mix(p.z,g.z,w)+s*.3);
   const k=snap?1:1-Math.exp(-dt*10);eye.lerp(goal,k);aim.lerp(look,snap?1:1-Math.exp(-dt*9));
   shake*=Math.exp(-dt*9);const j=calm?0:shake*.13;
   camera.position.set(eye.x+Math.sin(clock*91)*j,eye.y+Math.cos(clock*77)*j,eye.z+Math.sin(clock*63)*j);
@@ -185,13 +216,14 @@ export function createFight({kind,root,view,world,hero,holt,rival=null,ash=null,
   if(stop>0){stop-=dt;step=dt*.06}
   // Small fixed steps keep hit windows the same on slow and fast computers.
   let left=step;while(left>1e-5){const h=Math.min(left,1/90);if(!bout.over||bout.over==='won'&&f.t<4.6||bout.over==='lost')bout.tick(h,bout.over?{x:0,z:0}:input());left-=h}
-  posePlayer(step,time);poseFoe(step,time);film(dt);
+  f=bout.f;posePlayer(step,time);poseFoe(step,time);around?.(step,time);film(dt);
   flash=Math.max(0,flash-dt*2.2);view.blaze=flash;
-  const s=swings[p.state],m=bout.move;
-  fx.update(step,!!s&&p.t>s.hit[0]-.12&&p.t<s.hit[1]+.06,!!m&&!f.hidden&&m.hits.some(([a,z])=>f.t>a-.12&&f.t<z+.06));
+  const s=swings[p.state];
+  if(rook&&f.state==='stalk'&&!bout.over)throats[0]?.hum(true);
+  fx.update(step,!!s&&p.t>s.hit[0]-.12&&p.t<s.hit[1]+.06,bout.foes.map(o=>{const m=bout.moveOf(o);return !!m&&!o.hidden&&m.hits.some(([a,z])=>o.t>a-.12&&o.t<z+.06)}));
   mist?.update(step,at.set(f.x,0,f.z),f.state==='down'?(f.t<2.4?26:0):f.hidden?20:f.phase===2?17:8);
   hud.frame(dt,yaw);
-  if((hound||warden)&&!bank_.on&&!bout.over&&bout.time>1.9&&!f.intro){bank_.on=true;bank_.music(true)}
+  if((hound||warden||people)&&!bank_.on&&!bout.over&&bout.time>1.9&&!f.intro){bank_.on=true;bank_.music(true,rook?'rook':undefined)}
   if(hound&&f.intro&&!bank_.cry){bank_.cry=true;bank_.play('hound_far');bank_.howl(.24)}
   if(warden&&f.intro&&!bank_.cry){bank_.cry=true;voice.chord([50,57,62],2.1,.2,{rise:1.2});voice.hiss(1.8,.2);ash?.burst(at.set(f.x,.4,f.z),40,1.4)}
   if(bout.over){
@@ -201,7 +233,7 @@ export function createFight({kind,root,view,world,hero,holt,rival=null,ash=null,
   }
  }
  function dispose(){
-  bank_.music(false);bank_.on=bank_.cry=false;view.blaze=0;fx.dispose();mist?.dispose();hud.dispose();
+  for(const t of throats)t?.hush();bank_.music(false);bank_.on=bank_.cry=false;view.blaze=0;fx.dispose();mist?.dispose();hud.dispose();
   if(hound){hound.root.removeFromParent();hound.dispose();view.mood(0)}
   for(const [n,a,q] of kept){n.position.copy(a);n.rotation.copy(q)}
  }

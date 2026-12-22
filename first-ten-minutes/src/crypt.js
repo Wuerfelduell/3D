@@ -291,7 +291,7 @@ export function buildCrypt(material){
  return world;
 }
 // The eye before the altar: a round of dark flagstones, grooves, and an inlay of its own that can go out.
-function eyeCircle(material,root){
+export function eyeCircle(material,root){
  const x=MID,z=7.3,bed=new Stone(5),ink=new Stone(6);
  const band=(g,r0,r1,y,col,k,n=64,a=0,b=TAU)=>g.sheet(n,1,(u,v)=>{const t=a+(b-a)*u,q=r1+(r0-r1)*v;return [x+q*sin(t),y,z+q*cos(t)]},col,k);
  const stroke=(pts,w,both=true)=>{for(const [g,y,q,c,k] of both?[[bed,.0125,w*1.9,0x0a1213,.3],[ink,.015,w,0xffffff,.4]]:[[ink,.015,w,0xffffff,.4]])for(let i=1;i<pts.length;i++){const [a,b]=pts[i-1],[c2,d]=pts[i],l=Math.hypot(c2-a,d-b)||1,u=-(d-b)/l*q/2,v=(c2-a)/l*q/2;g.face([x+a+u,y,z+b+v],[x+c2+u,y,z+d+v],[x+c2-u,y,z+d-v],[x+a-u,y,z+b-v],c,k,{to:[0,1,0]})}};

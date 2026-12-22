@@ -53,11 +53,12 @@ function makeTrail(group,actor,shade) {
   };
 }
 
-export function lights(scene,player,holt,wake=[.71,.96,1.16]) {
+// foes: one or more opponents, each with a trail of their own.
+export function lights(scene,player,foes,wake=[.71,.96,1.16]) {
   const group=new T.Group();
   scene.add(group);
   const playerTrail=makeTrail(group,player,[1.55,1.04,.46]);
-  const holtTrail=makeTrail(group,holt,wake);
+  const wakes=foes.map(f=>makeTrail(group,f,wake));
   const limit=164, pool=Array.from({length:limit},()=>({p:new Vector3(),v:new Vector3(),ttl:0}));
   let start=0;
   const geom=new BufferGeometry(),pos=attr(limit,3),color=attr(limit,4),radius=attr(limit,1);
@@ -88,7 +89,7 @@ export function lights(scene,player,holt,wake=[.71,.96,1.16]) {
   });
   const floorGeom=new T.PlaneGeometry(1.7,1.37);
   floorGeom.rotateX(-Math.PI/2);
-  for(const actor of [player,holt]){
+  for(const actor of [player,...foes]){
     const s=new T.Mesh(floorGeom,shadowMat);
     group.add(s);
     floorShades.push([actor,s]);
@@ -108,11 +109,11 @@ export function lights(scene,player,holt,wake=[.71,.96,1.16]) {
   const gold=[2.5,1.1,.27], ivory=[2.3,1.8,.85], blue=[.72,1.38,1.48], mint=[.49,1.56,1.12], rust=[1.49,.32,.11];
   const rand=Math.random;
   let pending;
-  function burst(type,power=1){
-    pending={type,power};
+  function burst(type,power=1,foe=foes[0]){
+    pending={type,power,foe};
   }
-  function release({type,power}){
-    const P=player.root.position,H=holt.root.position;
+  function release({type,power,foe}){
+    const P=player.root.position,H=foe.root.position;
     if(type==='heal'){
       for(let i=0;i<48;i++){
         const a=i/48*Math.PI*4, r=.24+rand()*.21;
@@ -133,7 +134,7 @@ export function lights(scene,player,holt,wake=[.71,.96,1.16]) {
       player.weapon.getWorldPosition(point);
       point.lerp(player.weaponTip.getWorldPosition(scratch1),.31);
     }else{
-      const tip=hurt?holt.weaponTip:player.weaponTip;
+      const tip=hurt?foe.weaponTip:player.weaponTip;
       if(tip){
         tip.getWorldPosition(scratch1);
         point.y=Math.max(1.09,Math.min(1.48,scratch1.y));
@@ -150,12 +151,12 @@ export function lights(scene,player,holt,wake=[.71,.96,1.16]) {
     }
     for(let i=0;i<4;i++)bit(point,rand()-.5,rand()-.5,rand()-.5,.084+.024*i,.46+.11*i,tint,0,false,.62);
   }
-  function update(dt,playerTrailActive,holtTrailActive){
+  function update(dt,playerTrailActive,striking){
     // Both skeletons are now at this frame's contact pose, even at low FPS.
     if(pending){release(pending);pending=null}
     for(const [actor,s] of floorShades){s.position.copy(actor.root.position);s.position.y=.012}
     playerTrail(dt,playerTrailActive);
-    holtTrail(dt,holtTrailActive);
+    wakes.forEach((trail,i)=>trail(dt,!!striking[i]));
     let n=0,l=0;
     for(const b of pool){
       if(b.ttl<=0||b.p.y<0)continue;

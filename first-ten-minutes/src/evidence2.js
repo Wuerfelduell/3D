@@ -11,7 +11,7 @@ export const views={
  musicbox:[[13.34,1.6,4.62],[13.01,1.16,3.6],32],stairs:[[14,1.6,16],[13,1.5,19.6],48]
 };
 // Small things are only drawn near the camera. Each clue is one mesh.
-function placed(root,id,[x,y,z],angle,far,fn,shadow=true){
+export function placed(root,id,[x,y,z],angle,far,fn,shadow=true){
  const g=new Relic(),lod=new T.LOD();g.at(0,0,0,angle,fn);lod.position.set(x,y,z);
  lod.addLevel(g.build(id,null,shadow),0);lod.addLevel(new T.Object3D(),far);lod.name=id;root.add(lod);return lod;
 }
@@ -65,12 +65,12 @@ function coldAir(root,[x0,z0,x1,z1]){
  return (time,force)=>{m.visible=force>.012;u.time.value=time;u.force.value=force};
 }
 // Single points of light: the glint on brass, sparks over the music box.
-function lights(root,count,size,vertex,fragment){
+export function lights(root,count,size,vertex,fragment,most=64){
  const seeds=new Float32Array(count*3),r=rnd(count*7+1),g=new T.BufferGeometry(),u={time:{value:0},force:{value:0}};
  for(let i=0;i<seeds.length;i++)seeds[i]=r();g.setAttribute('position',new T.BufferAttribute(seeds,3));
  const p=new T.Points(g,new T.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
   vertexShader:`uniform float time,force;varying float a,k;void main(){vec3 p=vec3(0.);k=position.x;${vertex}
-   vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(${size.toFixed(1)}/max(.3,-m.z),2.,64.);}`,
+   vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=clamp(${size.toFixed(1)}/max(.3,-m.z),2.,${most.toFixed(1)});}`,
   fragmentShader:`uniform float force;varying float a,k;void main(){vec2 q=gl_PointCoord-.5;float d=length(q);${fragment}}`}));
  p.frustumCulled=false;root.add(p);return {p,u};
 }

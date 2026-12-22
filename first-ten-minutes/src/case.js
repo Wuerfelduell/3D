@@ -1,24 +1,25 @@
 import db from '../data/case.json' with {type:'json'};
 import translations from '../data/en.json' with {type:'json'};
-import {chapter,secondStep} from './case2.js';
+import {chapter,partOf,secondStep} from './case2.js';
+import {thirdStep} from './case3.js';
 export {db};
 export function tr(lang,value){return lang==='en'?(translations[value]||value):value}
 export const choose=(lang,de,en)=>lang==='en'?en:de;
 export function newCase(){
- return {version:3,map:'revier',stage:'intro',location:[20.8,7.8],yaw:2.08,flags:['einstieg_fall'],clues:[],links:[],quests:Object.fromEntries(db.start.quests.map(q=>[q,'active'])),ending:null,ending2:null,falls:0,seen:{},hp:40,nerves:100,honor:15,items:{...db.start.items},seconds:0,finish:false};
+ return {version:3,map:'revier',stage:'intro',location:[20.8,7.8],yaw:2.08,flags:['einstieg_fall'],clues:[],links:[],quests:Object.fromEntries(db.start.quests.map(q=>[q,'active'])),ending:null,ending2:null,ending3:null,falls:0,seen:{},hp:40,nerves:100,honor:15,items:{...db.start.items},seconds:0,finish:false};
 }
 export function flag(s,key){if(!s.flags.includes(key))s.flags.push(key)}
 export const has=(s,key)=>s.clues.includes(key);
 export function sources(s,id){return s.clues.filter(k=>db.clues[k]?.fact===id)}
 // The notebook only shows the case you are working on.
-export const facts=s=>[...new Set(s.clues.map(k=>db.clues[k].fact))].filter(f=>(db.facts[f].case==='case_02')===(chapter(s)===2)).sort((a,b)=>refuted(s,a)-refuted(s,b));
+export const facts=s=>[...new Set(s.clues.map(k=>db.clues[k].fact))].filter(f=>partOf(f)===chapter(s)).sort((a,b)=>refuted(s,a)-refuted(s,b));
 export function refuted(s,id){const f=db.facts[id];return !!f.refuted_by?.some(k=>has(s,k))||!!f.refuted_if_likely?.some(k=>sources(s,k).length>=2)}
 export function evidence(s,id){
  if(!db.clues[id]||has(s,id))return false;
  s.clues.push(id);return true;
 }
 export function link(s,a,b){
- if(!sources(s,a).length||!sources(s,b).length||a===b)return null;
+ if(!sources(s,a).length||!sources(s,b).length||a===b||refuted(s,a)||refuted(s,b))return null;
  const chosen=db.deductions.find(d=>d.pairs.some(pair=>pair.includes(a)&&pair.includes(b)));
  if(chosen&&!s.links.includes(chosen.id)){
   s.links.push(chosen.id);
@@ -53,10 +54,11 @@ export function consequences(s,o){
   if(reward){s.honor+=reward.honor||0;for(const [k,n] of Object.entries(reward.gives_items||{}))s.items[k]=(s.items[k]||0)+n}
  }
  for(const [k,n] of Object.entries(o.gives_items||{}))s.items[k]=(s.items[k]||0)+n;
+ if(o.heal==='full'){s.hp=40;s.nerves=100}
  s.honor=Math.max(0,s.honor+(o.honor||0));
 }
 export function conclude(s,id){
- const end=db.endings[id],slot=end.case==='case_02'?'ending2':'ending';
+ const end=db.endings[id],slot={case_02:'ending2',case_03:'ending3'}[end.case]||'ending';
  if(!s[slot]){s[slot]=id;consequences(s,end)}
  return end;
 }
@@ -89,10 +91,13 @@ export function checkpoint(s){
 export function loadCase(json){
  try{
   const c=JSON.parse(json);
-  if(c?.version!==3||!['ashgrove','revier','ebba','crypt'].includes(c.map)||!Array.isArray(c.location)||c.location.length!==2||!c.location.every(Number.isFinite)||!Number.isFinite(c.yaw))return;
-  if(!['intro','brief','free','training','after','report'].includes(c.stage)||!Array.isArray(c.flags)||!c.clues.every(x=>db.clues[x])||!c.links.every(x=>db.deductions.some(d=>d.id===x))||!Number.isFinite(c.seconds)||!c.items||!c.seen||!c.quests||c.ending&&!db.endings[c.ending]||c.ending2&&!db.endings[c.ending2])return;
+  if(c?.version!==3||!Object.hasOwn(db.maps,c.map)||!Array.isArray(c.location)||c.location.length!==2||!c.location.every(Number.isFinite)||!Number.isFinite(c.yaw))return;
+  if(!['intro','brief','free','training','after','report'].includes(c.stage)||!Array.isArray(c.flags)||!c.clues.every(x=>db.clues[x])||!c.links.every(x=>db.deductions.some(d=>d.id===x))||!Number.isFinite(c.seconds)||!c.items||!c.seen||!c.quests||c.ending&&!db.endings[c.ending]||c.ending2&&!db.endings[c.ending2]||c.ending3&&!db.endings[c.ending3])return;
   // Saves from before the second case ended after the report. They go on with it.
-  c.ending2??=null;if(c.finish&&!c.flags.includes('closed_02_talk'))c.finish=false;
+  c.ending2??=null;c.ending3??=null;
+  // The same for the third case: Marlowe opens the new file once more.
+  if(!c.flags.includes('briefed_03'))c.flags=c.flags.filter(f=>f!=='closed_02_talk');
+  if(c.finish&&!c.flags.includes('epilogue3_seen'))c.finish=false;
   return c;
  }catch{return}
 }
@@ -100,8 +105,9 @@ export function loadCase(json){
 // original case asks for proof.
 export function nextStep(s,lang='de'){
  const t=(de,en)=>choose(lang,de,en),have=k=>has(s,k),done=k=>s.flags.includes(k),go=(target,text,hint)=>({target,text,hint});
- if(s.finish)return go(null,t('Erkunde Kettlegate','Explore Kettlegate'),t('Beide Fälle sind abgeschlossen.','Both cases are closed.'));
+ if(s.finish)return go(null,t('Erkunde Kettlegate','Explore Kettlegate'),t('Alle drei Fälle sind abgeschlossen.','All three cases are closed.'));
  if(!done('briefed_01'))return go('marlowe',t('Sprich mit Marlowe','Talk to Marlowe'),t('Sie wartet im Büro hinten rechts.','Her desk is at the back on the right.'));
+ if(done('briefed_03'))return done('chapter_03')?thirdStep(s,lang):go('finish','','');
  if(done('case_01_closed')){
   if(done('briefed_02'))return done('chapter_02')?secondStep(s,lang):go('finish','','');
   if(s.map==='ashgrove')return go('exit',t('Kehr ins Revier zurück','Return to the station'),t('Inspektorin Marlowe erwartet deinen Bericht. Die Stadtkarte öffnest du am Westende der Straße.','Inspector Marlowe expects your report. Open the city map at the west end of the street.'));

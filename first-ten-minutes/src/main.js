@@ -6,7 +6,8 @@ import {Sound} from './audio.js';
 import {paint,keys} from './menu.js';
 import {choose,db,tr,talk,flag,evidence,facts,link,nextStep,newCase,conclude,consequences,meets,loadCase,checkpoint} from './case.js';
 import {arrivals,destinations,doors,secondCase} from './case2.js';
-import {extras} from './voices.js';
+import {thirdCase} from './case3.js';
+import {extras,foes} from './voices.js';
 import {reach} from './nav.js';
 import {crest,icon} from './icons.js';
 const $=q=>document.querySelector(q);
@@ -18,7 +19,13 @@ const pos=new T.Vector3(),direction=new T.Vector3(),zero=new T.Vector3(0,0,0);
 const trim=(x,a,b)=>Math.max(a,Math.min(x,b));
 // Who fights where, and where you find yourself afterwards.
 const rivals={hound:{encounter:'fog_hound',map:'ashgrove',at:[55.6,11.2,Math.PI*.5]},
- warden:{encounter:'ash_warden',map:'crypt',at:[13,16.4,Math.PI],lost:{map:'ebba',at:[33.1,11.9,Math.PI]}}};
+ warden:{encounter:'ash_warden',map:'crypt',at:[13,16.4,Math.PI],lost:{map:'ebba',at:[33.1,11.9,Math.PI]}},
+ zealots:{encounter:'choir_zealots',map:'warehouse',at:[15,15,Math.PI],lost:{map:'docks',at:[30.4,10.8,-1.9]}},
+ rook:{encounter:'rook_fight',map:'warehouse',at:[11.2,9.4,-2.6],lost:{map:'docks',at:[30.4,10.8,-1.9]}}};
+// Doors that open before your eyes the first time: the flag they set, seconds, sounds.
+const opening={crypt_door:{flag:'crypt_open',time:2.9,run:g=>g.extra.slab(2.1)},door7:{flag:'raid_open',time:2.5,run:g=>{g.audio.play('whistle');setTimeout(()=>g.audio.play('burst'),700)}}};
+// Volume steps of the settings: full, half, quiet, off.
+const louder=v=>({1:.5,.5:.25,.25:0})[v]??1;
 function read(key){try{return localStorage.getItem(key)}catch{return null}}
 function write(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
 function failure(e){
@@ -32,7 +39,7 @@ class Game{
  constructor(){
   let pref={};try{pref=JSON.parse(read(prefs))||{}}catch{}
   this.lang=pref.lang==='en'?'en':'de';this.quality=modes.includes(pref.quality)?pref.quality:'auto';
-  this.audio=new Sound(pref.sound!==false);this.extra=extras(this.audio);this.pressed=new Set();
+  this.audio=new Sound(pref.sound!==false,pref.level);this.extra=extras(this.audio);this.rook=foes(this.audio).rook();this.pressed=new Set();
   this.fightNode=$('#fight');this.ui=$('#ui');this.modal=$('#modal');this.hud=$('#hud');this.tools=$('#tools');
   this.clock=0;this.lastSave=0;this.now=0;this.s=newCase();this.paused=false;this.mode='boot';this.busy=false;this.vision=false;
   this.saved=loadCase(read(slot));this.storageOK=true;this.calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -81,7 +88,7 @@ class Game{
   const copy=this.saved=checkpoint(this.s);
   this.storageOK=write(slot,copy);this.lastSave=this.clock;
  }
- preference(){write(prefs,{lang:this.lang,quality:this.quality,sound:this.audio.enabled})}
+ preference(){write(prefs,{lang:this.lang,quality:this.quality,sound:this.audio.enabled,level:this.audio.level})}
  async fade(action){
   if(this.busy)return;this.busy=true;this.pressed.clear();this.drag=null;
   $('#toast').classList.remove('show');$('#veil').classList.add('active');
@@ -97,11 +104,11 @@ class Game{
   this.paused=this.vision=false;this.s=newCase();this.view.resize(this.quality,true);
   this.stage.set('ashgrove',34.464,13.644,1.314);this.show('title');
  }
- start(fresh,second=false){
+ start(fresh,wish=''){
   this.audio.play('bell');
   this.fade(()=>{
    this.view.resize(this.quality,false);
-   this.s=second?secondCase():fresh?newCase():structuredClone(this.saved);
+   this.s=wish==='second'?secondCase():wish==='third'?thirdCase():fresh?newCase():structuredClone(this.saved);
    const s=this.s;this.vision=false;
    this.stage.set(s.map,...s.location,s.yaw);
    if(s.stage==='intro'){this.page=0;this.show('intro');this.save()}
@@ -129,8 +136,12 @@ class Game{
  free(zone=false){
   this.s.stage='free';this.stage.snap=this.mode!=='journal';this.stage.cast(this.s);this.show('play');this.save();
   if(this.objective.target==='finish'){this.result();return}
-  this.stage.active.door?.(this.s.flags.includes('crypt_open')?1:0);
+  this.doorway();
   if(zone)this.area();
+ }
+ // Doors stand as you left them. The raid ends with a seal on warehouse 7.
+ doorway(){
+  const f=this.s.flags;this.stage.active.door?.(f.includes(this.stage.active.id==='docks'?'raid_open':'crypt_open')&&!(this.stage.active.id==='docks'&&f.includes('case_03_closed'))?1:0);
  }
  begin(id,key,after=null){
   this.vision=false;this.after=after;this.history=[];
@@ -143,8 +154,13 @@ class Game{
   if(whole&&this.s.flags.includes('box_destroyed'))this.extra.smash();
   if(this.convo.found.length)this.audio.play('clue');
   if(this.convo.key==='lullaby')this.audio.play('song');
+  if(id==='vey'&&['accuse','bell'].includes(this.convo.key)){this.stage.snuff();setTimeout(()=>this.audio.play('candles'),1400)}
+  if(id==='ghost'){this.stage.fading=this.convo.key==='rest';if(this.convo.key==='start')this.audio.play('cold')}
+  if(id==='barnaby'&&this.convo.key==='knock')this.audio.play('knocks');
+  if(this.convo.key==='end_perfect')this.audio.play('sootbell');
+  if(id==='rook_final'&&this.convo.key==='beaten')this.rook.beaten();
   this.stage.cast(this.s,id);
-  if(this.convo.node.combat){this.s.stage='training';this.save()}
+  if(this.convo.node.combat==='holt_training'){this.s.stage='training';this.save()}
   this.show('talk',id);
  }
  reply(i){
@@ -152,12 +168,13 @@ class Game{
   if(c.choices.length&&!choice)return;
   if(choice?.next){this.node(c.id,choice.next);return}
   if(c.node.ending){this.ending(c.node.ending);return}
+  if(c.node.combat==='rook_fight'){this.rival='rook';this.show('hound','rook');return}
   if(c.node.combat){
    this.travelAfterFight=this.after==='travel';this.s.stage='training';this.save();
    this.fade(()=>this.fight('holt'));return;
   }
   if(this.after==='travel'){
-   this.after=null;this.s.stage='free';this.show('travel');this.save();return;
+   this.after=null;this.s.stage='free';this.audio.play('map');this.show('travel');this.save();return;
   }
   const brief=this.s.stage==='brief';
   this.free(brief);
@@ -168,7 +185,7 @@ class Game{
   if(s.map==='revier'&&!s.flags.includes('training_done')&&!s.flags.includes('training_abgelehnt')){
    this.begin('holt','training_ausgang','travel');return;
   }
-  this.vision=false;this.show('travel');
+  this.vision=false;this.audio.play('map');this.show('travel');
  }
  // Where the case leads from here, otherwise back to the station.
  get course(){const list=destinations(this.s),to=this.objective.to;return list.includes(to)?to:list.includes('revier')?'revier':list[0]}
@@ -177,7 +194,8 @@ class Game{
  }
  through(a){
   const {map,at}=doors[a.id];this.fade(()=>{this.arrive(map,at);
-   if(map==='crypt'&&!this.s.flags.includes('crypt_seen')){flag(this.s,'crypt_seen');this.popup(this.t('Etwas aus Asche steht vor Hester. An der Wand entlang kommst du unbemerkt zum Altar.','Something made of ash stands before Hester. Keep to the wall to reach the altar unnoticed.'),'eye',7200)}});
+   if(map==='crypt'&&!this.s.flags.includes('crypt_seen')){flag(this.s,'crypt_seen');this.popup(this.t('Etwas aus Asche steht vor Hester. An der Wand entlang kommst du unbemerkt zum Altar.','Something made of ash stands before Hester. Keep to the wall to reach the altar unnoticed.'),'eye',7200)}
+   if(map==='warehouse'&&!this.s.flags.includes('hall_seen')){flag(this.s,'hall_seen');this.popup(this.t('Zwei in grauen Kutten singen vor dem Altar. Noch haben sie dich nicht bemerkt.','Two in grey robes are singing before the altar. They have not noticed you yet.'),'eye',6200)}});
  }
  depart(to=this.course){
   this.audio.play('door');
@@ -189,7 +207,9 @@ class Game{
  inspect(a){
   const s=this.s;this.reading={...a};
   if(a.lock&&!meets(s,a.lock)){
-   this.reading={...a,clue:null,title:a.title||(a.npc?db.np[a.id].name:null),text:a.lock.text,note:a.lock.footer};this.audio.play('deny');
+   this.reading={...a,clue:null,title:a.title||(a.npc?db.np[a.id].name:a.clue?db.clues[a.clue].name:null),text:a.lock.text,note:a.lock.footer};
+   if(a.id==='locker')this.reading.title=this.t('Rooks Spind','Rook’s locker');
+   if(a.id==='door7'&&s.flags.includes('rook_arrested'))this.reading.text=this.t('Ein Siegel der Polizei klebt über dem Schloss. Drinnen ist es still.','A police seal covers the lock. Inside, all is silent.');this.audio.play('deny');
   }else if(a.clue){
    if(evidence(s,a.clue))this.audio.play('clue');else this.audio.play('paper');
    if(a.hidden)this.vision=true;
@@ -209,26 +229,26 @@ class Game{
  use(a){
   if(a.kind==='combat'){this.vision=false;this.audio.play('spirit');this.rival=a.id;this.show('hound',a.id)}
   else if(a.id==='exit')this.exit();
-  else if(a.kind==='door')this.pass(a);
+  else if(a.kind==='door'&&meets(this.s,a.lock))this.pass(a);
   else if((a.npc||a.talk)&&meets(this.s,a.lock))this.begin(a.id);
   else if(!a.hidden||this.vision||this.s.clues.includes(a.clue))this.inspect(a);
   else this.popup(this.t('Drück Q, um die Geistsicht einzuschalten.','Press Q to use Spirit Sight.'),'eye');
  }
- // The slab over the crypt slides aside once, before your eyes.
+ // The slab over the crypt slides aside once, before your eyes. So does the gate of warehouse 7.
  pass(a){
-  if(a.id!=='crypt_door'||this.s.flags.includes('crypt_open')){this.audio.play('door');this.through(a);return}
-  flag(this.s,'crypt_open');this.vision=false;this.opening=0;this.door=a;this.extra.slab(2.1);this.show('open',a.id);
+  const o=opening[a.id];if(!o||this.s.flags.includes(o.flag)){this.audio.play('door');this.through(a);return}
+  flag(this.s,o.flag);this.vision=false;this.opening=0;this.door=a;o.run(this);this.show('open',a.id);
  }
  fight(kind){
   const v=this.view,stage=this.stage,s=this.s,rival=rivals[kind],foe=rival&&db.encounters[rival.encounter];
   // The save keeps the moment before the fight, bandages included.
-  this.supplies={verband:s.items.verband||0,bannsalz:s.items.bannsalz||0};this.save();
+  this.supplies={verband:s.items.verband||0,tonikum:s.items.tonikum||0,bannsalz:s.items.bannsalz||0};this.save();
   this.vision=false;stage.vision=0;this.show('fight');this.kind=kind;
   if(rival)s.map=rival.map;
   v.show(stage.setup(rival?.map||'yard'));if(rival)stage.cast(s);
   v.scene.add(stage.hero.root);stage.hero.root.visible=true;
   if(!rival)v.scene.add(stage.actors.holt.root);
-  this.bout=createFight({kind,root:this.fightNode,view:v,world:v.world,hero:stage.hero,holt:stage.actors.holt||stage.setup('revier')&&stage.actors.holt,rival:kind==='warden'?stage.warden:null,ash:kind==='warden'?stage.choir:null,noise:v.noise,lang:this.lang,items:s.items,lore:!!foe&&meets(s,foe.weak_if),audio:this.audio,pressed:this.pressed,
+  this.bout=createFight({kind,root:this.fightNode,view:v,world:v.world,hero:stage.hero,holt:stage.actors.holt||stage.setup('revier')&&stage.actors.holt,rivals:{warden:[stage.warden],zealots:stage.pair,rook:[stage.actors.rook_final]}[kind],ash:kind==='warden'?stage.choir:null,around:rival?.map==='warehouse'?(dt,t)=>stage.watch(kind,dt,t):null,noise:v.noise,lang:this.lang,items:s.items,lore:!!foe&&meets(s,foe.weak_if),audio:this.audio,pressed:this.pressed,
    finish:()=>{
     if(rival){
      consequences(s,foe.on_win);s.hp=40;
@@ -240,7 +260,7 @@ class Game{
    },
    lost:()=>{
     Object.assign(s.items,this.supplies);s.falls++;const back=rival.lost||rival;s.map=back.map;
-    this.fade(()=>{this.disposeFight();stage.set(back.map,...back.at);stage.active.door?.(1);this.show('lost',kind);this.save()});
+    this.fade(()=>{this.disposeFight();stage.set(back.map,...back.at);this.doorway();stage.cast(s);this.show('lost',kind);this.save()});
    }});
  }
  disposeFight(){
@@ -250,7 +270,13 @@ class Game{
  }
  ending(id){
   const end=conclude(this.s,id);this.end=end;this.endId=id;
-  this.audio.play(['c1_good','c2_good','c2_perfect'].includes(id)?'link':'bell');
+  this.audio.play(['c1_good','c2_good','c2_perfect','c3_good','c3_perfect'].includes(id)?'solved':'dark');
+  if(end.case==='case_03'){
+   // Sergeant Holt hands in his badge right here. Otherwise the constables take over the hall.
+   const at=this.stage.at;this.back=id==='c3_holt'?[this.s.map,[at.x,at.z,this.stage.yaw]]:['docks',[31.2,8.9,.5]];
+   this.fade(()=>{this.stage.cast(this.s,id==='c3_holt'?'holt':null);if(id!=='c3_holt')this.stage.arrest(id==='c3_perfect');this.show('ending',id);this.save()});
+   return;
+  }
   if(end.case==='case_02'){
    // You hear it at the station, but you see what became of them at St. Ebba.
    const at=this.stage.at;this.back=[this.s.map,[at.x,at.z,this.stage.yaw]];
@@ -285,10 +311,10 @@ class Game{
   }
   this.pin=null;this.gained=this.s.links.length>n;this.link=d;this.audio.play(this.gained?'link':'paper');this.save();this.show('link');
  }
- // Between the two cases, and at the end.
+ // Between the cases, and at the end.
  result(){
-  const s=this.s;this.vision=false;this.closing=s.flags.includes('chapter_02')?2:1;
-  if(this.closing===2)s.finish=true;else flag(s,'chapter_02');
+  const s=this.s;this.vision=false;this.closing=s.flags.includes('chapter_03')?3:s.flags.includes('chapter_02')?2:1;
+  if(this.closing===3)s.finish=true;else flag(s,'chapter_0'+(this.closing+1));
   this.audio.play('bell');this.show('result');this.save();
  }
  close(){
@@ -335,6 +361,7 @@ class Game{
    p.catch(()=>this.popup('F11'));return;
   }
   if(cmd==='lang'){this.lang=this.lang==='de'?'en':'de';this.preference();this.render();return}
+  if(cmd==='music'||cmd==='world'){this.audio.mix(cmd,louder(this.audio.level[cmd]));this.preference();this.render();return}
   if(cmd==='sound'){this.audio.set(!this.audio.enabled);this.preference();this.render();return}
   if(cmd==='quality'){this.quality=modes[(modes.indexOf(this.quality)+1)%modes.length];this.preference();this.view.resize(this.quality,this.mode==='title');this.render();return}
   if(cmd==='resume'){this.pause(false);return}
@@ -342,7 +369,7 @@ class Game{
   if(this.paused)return;
   if(cmd==='pause'||cmd==='help')this.pause(true);
   if(cmd==='continue')this.start(false);
-  if(cmd==='start')this.start(true,this.wish==='second');
+  if(cmd==='start')this.start(true,this.wish);
   if(cmd==='new'){this.wish='';if(this.saved)this.show('confirm');else this.start(true)}
   if(cmd==='cancel')this.show('title');
   if(cmd==='advance'||cmd==='skip')this.advance(cmd==='skip');
@@ -354,10 +381,11 @@ class Game{
   if(cmd==='depart')this.depart();
   if(cmd==='explore'){
    if(this.mode==='hound'&&this.rival==='warden')this.stage.set('crypt',this.stage.at.x,Math.max(this.stage.at.z,15.6),Math.PI);
+   if(this.mode==='hound'&&this.rival==='zealots')this.stage.set('warehouse',this.stage.at.x,Math.max(this.stage.at.z,15.6),Math.PI);
    this.free();
   }
   if(cmd==='fight'||cmd==='retry')this.fade(()=>this.fight(this.rival||'hound'));
-  if(cmd==='second'){this.wish='second';if(this.saved)this.show('confirm');else this.start(true,true)}
+  if(cmd==='second'||cmd==='third'){this.wish=cmd;if(this.saved)this.show('confirm');else this.start(true,cmd)}
   if(cmd.startsWith('to-'))this.depart(cmd.slice(3));
   if(cmd==='go')this.go();
   if(cmd==='walkhint')this.popup(this.t('WASD zum Gehen. Halte Umschalt zum Laufen.','Use WASD to walk. Hold Shift to run.'),'walk');
@@ -420,7 +448,7 @@ class Game{
   const canvas=$('#world');
   document.addEventListener('keydown',e=>{
    if(e.altKey||e.ctrlKey||e.metaKey||e.code==='F11'||e.code==='F12'||e.code==='F5'||e.code==='F10')return;
-   if(e.code==='Tab'&&this.mode!=='play'&&this.mode!=='journal')return;
+   if(e.code==='Tab'&&!['play','journal','fight'].includes(this.mode))return;
    if(['Space','Enter'].includes(e.code)&&e.target instanceof HTMLButtonElement&&e.target.matches(':focus-visible')&&this.mode!=='fight'){
     if(e.repeat)e.preventDefault();return;
    }
@@ -536,12 +564,13 @@ class Game{
    this.warned();
   }else if(this.mode==='open'){
    this.opening+=dt;stage.active.door?.(trim((this.opening-.35)/1.9,0,1)**1.4);
-   if(this.opening>2.9&&this.door){const a=this.door;this.door=null;this.through(a)}
-  }else if(this.mode==='fight'&&this.bout)this.bout.update(dt,this.clock);
+   if(this.door&&this.opening>opening[this.door.id].time){const a=this.door;this.door=null;this.through(a)}
+  }else if(this.mode==='fight'&&this.bout){this.bout.update(dt,this.clock);this.audio.tread(this.bout?.bout,dt)}
   this.tune(stage);
  }
- // Whoever walks straight at the warden has to face him.
+ // Whoever walks straight at the warden has to face him, and nobody passes the two of the choir.
  warned(){
+  if(this.s.map==='warehouse'&&this.stage.at.z<13.7&&!this.s.flags.includes('zealots_defeated')){this.use(this.stage.point('zealots'));return}
   const stage=this.stage,a=this.s.map==='crypt'&&!stage.route&&stage.speed>.05&&stage.point('warden');
   if(!a||!meets(this.s,a.visible_if)||reach(stage.at,a)>2.95)return;
   const {x,z}=stage.pace,d=reach(stage.at,a);
@@ -551,7 +580,9 @@ class Game{
  tune(stage){
   const s=this.s,map=stage.active?.id,silent=s.flags.includes('box_destroyed')||s.flags.includes('case_02_closed');
   const near=silent||this.mode==='fight'?0:map==='crypt'?trim(1.25-reach(stage.at,{x:13,z:3.6})/16,.3,1):map==='ebba'?trim(1-reach(stage.at,{x:32,z:8})/17,0,1)*.4:0;
-  this.audio.boxed=near;this.extra.lullaby(near);
+  // The choir of warehouse 7, muffled on the quay, until its two guards fall silent.
+  const sung=!s.flags.includes('zealots_defeated')&&!s.flags.includes('case_03_closed')&&this.mode!=='fight'?map==='warehouse'?1:map==='docks'?trim(1.05-reach(stage.at,{x:33,z:6})/26,.12,1):0:0;
+  this.audio.boxed=Math.max(near,sung);this.extra.lullaby(near);if(sung)this.extra.hymn?.(sung,map==='docks');
  }
  draw(dt){
   if(this.mode==='fight'){
@@ -569,7 +600,7 @@ class Game{
     if(!this.paused&&!this.busy){
      this.clock+=dt;this.tick(dt);
     }
-    this.audio.step(dt,this.view.world.id,this.vision,this.paused);
+    this.audio.hear(this.mode,this.stage);this.audio.step(dt,this.view.world.id,this.vision,this.paused);
     if(!this.busy)this.draw(this.paused?0:dt);
    }
    requestAnimationFrame(this.loop);
