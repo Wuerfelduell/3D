@@ -28,7 +28,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
  const bank_=shared??=bank(audio);bank_.warm();
  if(hound){scene.add(hound.root);view.mood(1)}
  const voice=voices.choir(audio),extra=voices.extras(audio),cast=people?voices.foes?.(audio):null,throats=choir?[cast?.zealot('man'),cast?.zealot('woman')]:rook?[cast?.rook()]:[];
- const fx=lights(scene,hero,bodies,foes[kind].trail||(warden?[.16,.62,.55]:pair?[1.1,.74,.34]:undefined)),mist=hound?createMist(scene,noise):null;
+ const fx=lights(scene,hero,bodies,foes[kind].trail||(warden?[.16,.62,.55]:pair?[1.1,.74,.34]:undefined),{noise,kind}),mist=hound?createMist(scene,noise):null;
  const bout=new Bout({kind,arena:set.arena,start:set.start,items,lore,event:onEvent});
  const hud=fightHud(root,bout,lang,cmd=>press(cmd));
  const p=bout.p,eye=new T.Vector3(),aim=new T.Vector3(),goal=new T.Vector3(),look=new T.Vector3(),at=new T.Vector3();
@@ -51,12 +51,12 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
    case 'heal':audio.play('clue');fx.burst('heal');break;
    case 'bandage':audio.play('paper');break;
    case 'lamp':audio.play('spirit');break;
-   case 'glare':flash=.6;break;
-   case 'throw':extra.throw();break;
+   case 'glare':flash=.6;fx.burst('flare');break;
+   case 'throw':extra.throw();fx.burst('throw');break;
    case 'nosalt':say('nosalt');break;
-   case 'spilt':say('spilt');break;
-   case 'salt':say('salt');voice.sing(74,.9,.16,{slide:-9,crowd:4});voice.hiss(1,.2);ash?.burst(at.set(f.x,1.3,f.z),46,1.5);shake=Math.max(shake,.25);break;
-   case 'blind':flash=1;say(lore?'blindlore':'blind');s.growl(.7,150,84,.34);mist?.burst(at.set(f.x,.7,f.z),12,1.2);break;
+   case 'spilt':say('spilt');fx.burst('spilt');break;
+   case 'salt':say('salt');fx.burst('salt');voice.sing(74,.9,.16,{slide:-9,crowd:4});voice.hiss(1,.2);ash?.burst(at.set(f.x,1.3,f.z),46,1.5);shake=Math.max(shake,.25);break;
+   case 'blind':flash=1;fx.burst('flare');say(lore?'blindlore':'blind');s.growl(.7,150,84,.34);mist?.burst(at.set(f.x,.7,f.z),12,1.2);break;
    case 'hit':
     fx.burst('impact',v.heavy?1.6:1,who);throat?.hurt(v.heavy);stop=v.heavy||v.crit?.11:.055;shake=Math.max(shake,v.heavy?.3:.14);
     s.play('hit_flesh');if(v.heavy)s.play('hit_heavy');if(v.crit)s.play('riposte');
@@ -67,7 +67,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
    case 'clang':throat?.clang?throat.clang():s.play('block');fx.burst('parry',.7,who);shake=Math.max(shake,.16);stop=.05;say('clang');break;
    case 'cracked':s.play('guard_break');say('cracked');break;
    case 'open':throat?.pant?.();say(lore?'openlore':'open');break;
-   case 'dazzle':flash=1;say('dazzle');break;
+   case 'dazzle':flash=1;fx.burst('flare');say('dazzle');break;
    case 'fell':throat?.down();s.play('stagger');say('fell');shake=.4;stop=.14;break;
    case 'turn':ease=1;audio.play('hover');break;
    case 'stagger':throat?.stagger();s.play('stagger');say('stagger');shake=Math.max(shake,.25);break;
@@ -241,7 +241,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   const s=swings[p.state];
   if(rook&&f.state==='stalk'&&!bout.over)throats[0]?.hum(true);
   style?.update?.(step,time);
-  fx.update(step,!!s&&p.t>s.hit[0]-.12&&p.t<s.hit[1]+.06,bout.foes.map(o=>{const m=bout.moveOf(o);return !!m&&!o.hidden&&m.hits.some(([a,z])=>o.t>a-.12&&o.t<z+.06)}));
+  fx.update(step,!!s&&p.t>s.hit[0]-.12&&p.t<s.hit[1]+.06,bout.foes.map(o=>{const m=bout.moveOf(o);return !!m&&!o.hidden&&m.hits.some(([a,z])=>o.t>a-.12&&o.t<z+.06)}),dt);
   mist?.update(step,at.set(f.x,0,f.z),f.state==='down'?(f.t<2.4?26:0):f.hidden?20:f.phase===2?17:8);
   hud.frame(dt,yaw);
   if(kind!=='holt'&&!bank_.on&&!bout.over&&bout.time>1.9&&!f.intro){bank_.on=true;bank_.music(true,rook?'rook':style?.music)}

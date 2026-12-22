@@ -1,7 +1,8 @@
 import * as T from 'three';
 import {Carve,PI,TAU,rnd,tint,canvas,quad} from './carve.js';
 import {lamp,rail,iron,dark,brass,gild,granite,sign,hangSigns,clock,crate,barrel} from './iron.js';
-import {quietLife,sack,bucket,broom,coil,handLantern,cat} from './life.js';
+import {quietLife,sack,bucket,broom,coil,handLantern,drape,sheet} from './life.js';
+import {cat} from './cat.js';
 import {ROOMS,SHOPS} from './relief.js';
 import {frontage,bellTower,horizon} from './terrace.js';
 // Training gear and yard clutter, all of it outside the ring.
@@ -32,11 +33,12 @@ function gear(g,lamps,life){
  // Colours of the constabulary on the pillars, stirring in the draught.
  for(const s of [-1,1])for(const z of [-3,3.0])g.at(s*9.19,0,z,-s*PI/2,()=>{
   g.rod([-.42,3.62,.1],[.42,3.62,.1],.025,brass,.9,6);
-  g.sway((a,b,c)=>[Math.max(0,3.6-b)*.03,z+c],()=>{
-   for(let j=0;j<4;j++)g.rect([-.36,3.18-j*.42,.12],[.36,3.18-j*.42,.12],[.36,3.6-j*.42,.1],[-.36,3.6-j*.42,.1],j%2?0x1f4a48:0x234f4c,.05);
-   g.rect([0,1.62,.12],[.36,1.92,.12],[.36,1.92,.12],[-.36,1.92,.12],0x1f4a48,.05);
-   for(let i=0;i<8;i++){const a=i*PI/4,b=a+PI/8,q=a-PI/8,y=2.85;const tip=[.26*Math.sin(a),y+.26*Math.cos(a),.135];g.rect([.1*Math.sin(q),y+.1*Math.cos(q),.135],[.1*Math.sin(b),y+.1*Math.cos(b),.135],tip,tip,gild,.6)}
-   g.box(0,2.12,.13,.5,.05,.012,gild,.6);
+  // Woollen cloth on a rod, in soft folds that wander when the wind gets under it.
+  const fold=x=>.022*Math.sin(x*15+z)+.011*Math.sin(x*31+z*2),low=x=>1.92-.3*(1-Math.abs(x)/.36);
+  g.sway(drape(-s*PI/2,(a,b)=>Math.max(0,3.6-b)*.075,(a,b,c)=>z*2+c*4.2+(3.6-b)*1.3),()=>{
+   sheet(g,10,8,(i,j)=>{const x=(i/10-.5)*.72,v=j/8;return [x,3.6-(3.6-low(x))*v,.115+fold(x)*(.25+.75*v)]},(i,j)=>tint(i===0||i===10?0x9a7a3a:0x214c49,.78+.3*Math.sin(i*2.36+z+.6)+(i===0||i===10?.2:0)),.05);
+   for(let i=0;i<8;i++){const a=i*PI/4,b=a+PI/8,q=a-PI/8,y=2.85;const tip=[.26*Math.sin(a),y+.26*Math.cos(a),.158];g.rect([.1*Math.sin(q),y+.1*Math.cos(q),.158],[.1*Math.sin(b),y+.1*Math.cos(b),.158],tip,tip,gild,.6)}
+   g.box(0,2.12,.155,.5,.05,.008,gild,.6);
   });
  });
  // Fire basket, pump with trough, a bench, sacks and straw.
@@ -45,14 +47,15 @@ function gear(g,lamps,life){
  for(const [y,q] of [[.56,.2],[.74,.26],[.94,.32]])g.rotate(fx,y,fz,PI/2,0,0,()=>g.ring(0,0,0,q,.016,iron,.6,14));
  for(let i=0;i<12;i++){const a=i*TAU/12;g.rod([fx+.19*Math.sin(a),.54,fz+.19*Math.cos(a)],[fx+.33*Math.sin(a),.98,fz+.33*Math.cos(a)],.012,iron,.6,4)}
  for(let i=0;i<13;i++)g.ball(fx+(r()-.5)*.32,.62+r()*.2,fz+(r()-.5)*.32,.065+r()*.03,i%3?0xd9541a:0x2a1a14,i%3?1.5+r()*1.6:0,5);
- lamps.push([fx,1.1,fz,6,0xff8a3c]);life.push([3,fx,.78,fz,.85],[0,fx,1.3,fz,.8,1.9,0x4c535c],[2,fx,1.7,fz]);
+ lamps.push([fx,1.1,fz,6,0xff8a3c]);life.push([3,fx,.72,fz,.85],[0,fx,1.6,fz,.7,1.7,0x39404a],[2,fx,1.9,fz]);
+ life.push([5,-8.8,0,-7.4,8.8,7.8,12]);
  const px=8.3,pz=-.35;
  g.box(px-.35,.27,pz,.75,.54,1.35,0x6a6e74);g.box(px-.35,.5,pz,.55,.06,1.15,0x14242e,.95);
  g.post(px+.35,0,pz,.09,1.35,iron,.6,8);g.ball(px+.35,1.4,pz,.11,iron,.6,8);g.rod([px+.35,1.05,pz],[px-.12,.98,pz],.035,iron,.6,6);g.line([[px+.35,1.38,pz],[px+.35,1.5,pz+.32],[px+.35,1.02,pz+.6]],.02,iron,.6,5);
  life.push([1,px-.14,.96,pz,.54]);bucket(g,px-.3,pz+1.05);
  for(const [z,x] of [[8.75,-3.2],[8.75,3.4]]){for(const d of [-1,1])g.box(x+d*.85,.21,z,.1,.42,.36,wood,-2);g.box(x,.45,z,2.1,.07,.42,wood,-2)}
  for(const [x,z] of [[-8.4,3.1],[-8.75,3.7],[-8.2,3.85],[6.6,8.6]])sack(g,x,z,0,z>4?0x8a775a:0x74654f);
- coil(g,-8.1,5.1);broom(g,8.9,-3.3,-3.3);cat(g,7.652,.81,3.95,-1.9,0x2c2b30);
+ coil(g,-8.1,5.1);broom(g,8.9,-3.3,-3.3);
  for(let i=0;i<150;i++){const a=r()*TAU,q=5.5+r()*3.4,l=.08+r()*.13,b=r()*TAU;const x=q*Math.sin(a),z=q*Math.cos(a);if(Math.abs(x)<9.2&&Math.abs(z)<8.4)g.rod([x,.012,z],[x+l*Math.sin(b),.014,z+l*Math.cos(b)],.006,0x8d7a4c,0,3)}
 }
 export function buildYard(material){
@@ -132,7 +135,7 @@ export function buildYard(material){
  tex.colorSpace=T.SRGBColorSpace;
  const mat=new T.Mesh(new T.CircleGeometry(5.012,80),new T.MeshPhongMaterial({map:tex,color:0xbbafa4}));
  mat.rotation.x=-PI/2;mat.position.y=.005;mat.receiveShadow=true;root.add(mat);
- const alive=quietLife(root,life,material.userData.noise);
+ const alive=quietLife(root,life,material.userData.noise),puss=cat(root,material,7.652,.81,3.95,-1.9,0x34333a,{bib:0x4a4950,tabby:.15});
  hangSigns(root);
- return {root,blocks,lamps,yard:true,id:'yard',update(dt,t){material.userData.clock.value=t;alive(t)}};
+ return {root,blocks,lamps,yard:true,id:'yard',update(dt,t){puss(dt,t,this.visitor);material.userData.clock.value=t;alive(t)}};
 }

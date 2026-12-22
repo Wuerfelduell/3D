@@ -77,3 +77,8 @@ export function lightfield(){
   use(w){if(!w.field)bake(w);u.field.value=w.field;u.fieldBox.value.copy(w.fieldBox)}
  };
 }
+// For things that write their own shaders: the same lamps, read once per corner.
+// 'lamplight(p)' is the light that reaches point p from all lamps together.
+export const lamplight={uniforms:u,code:`uniform sampler2D field;uniform vec4 fieldBox,fieldTone;
+ vec3 lamplight(vec3 p){vec4 f=textureLod(field,(p.xz-fieldBox.xy)*fieldBox.zw,0.);
+  float reach=fieldTone.y>0.?exp(-pow(max(0.,abs(p.y-2.1)-.6)/fieldTone.y,2.)):1.;return mix(vec3(1.,.53,.2),vec3(.27,.68,1.),f.a)*(f.r*reach*fieldTone.x);}`};

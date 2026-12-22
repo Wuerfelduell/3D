@@ -87,12 +87,19 @@ export function surfaces(renderer,noise){
      vec3 stone;
      float high=1.;
      #ifdef WATER_PASS
-      vec2 rip=texture2D(grain,p*vec2(.045,.127)+vec2(.009,-.022)*clock).xy-.5;
-      rip+=.55*(texture2D(grain,p*vec2(.013,.079)-vec2(.001,.036)*clock).xy-.5);
-      n=.13*rip;
+      // Two sheets of small waves slide across each other, and a slow swell
+      // bends with them, so no two crests are parallel.
+      vec3 fine=texture2D(grain,p*vec2(.047,.118)+vec2(.009,-.021)*clock).rgb-.5;
+      vec3 broad=texture2D(grain,vec2(p.x*.9+p.y*.32,p.y*.9-p.x*.3)*vec2(.017,.061)-vec2(.003,.027)*clock+fine.xy*.012).rgb-.5;
+      vec2 rip=fine.xy+.75*broad.xy;
+      n=.125*rip;
       // The small waves melt into a sheen before they are finer than a pixel.
-      n.y+=.043*sin(p.x*3.54+p.y*7.+clock*2.)*exp(-.0022*dot(cameraPosition-floorP,cameraPosition-floorP));
-      stone=vec3(.014,.054,.06);
+      float close=exp(-.0022*dot(cameraPosition-floorP,cameraPosition-floorP)),swell=p.x*1.3+p.y*4.6+clock*1.45+broad.z*9.,cross_=p.x*3.7-p.y*2.3+clock*1.9+fine.z*6.;
+      n+=close*(vec2(.011,.034)*sin(swell)+vec2(-.024,.016)*sin(cross_));
+      float crest=smoothstep(.7,1.5,sin(swell)*.6+sin(cross_)*.45+fine.z*1.4)*close;
+      // Where it laps against the wall it is lighter and never still.
+      float lap=smoothstep(.5,.66,ao)*(1.-smoothstep(.7,.93,ao))*smoothstep(-.12,.3,fine.x+.32*sin(clock*1.1+p.x*.7+broad.y*8.));
+      stone=vec3(.013,.05,.057)+vec3(.022,.042,.05)*crest+vec3(.05,.075,.085)*lap;
      #else
       float wax=texture2D(grain,p*.0034).r,fleck=texture2D(grain,p*.27).b;
       vec4 flag=texture2D(relief,p/${kind==='wood'?'4.2':'4.6'});
@@ -175,7 +182,7 @@ export function surfaces(renderer,noise){
   add,step(x,z,t){foot.value.set(x,z,t)},
   resize(w,h){ref.setSize(Math.round(w),Math.round(h))},
   update(scene,camera,world,t,p,refresh){
-   clock.value=t;heel.value.set(p.x,p.z);if(!refresh)return;
+   clock.value=t;heel.value.set(p.x,p.z);world.visitor=p;if(!refresh)return;
    world.surfaces.visible=false;
    camera.getWorldDirection(forward);cam.position.copy(camera.position);cam.position.y*=-1;
    forward.y*=-1;look.addVectors(cam.position,forward);
