@@ -2,12 +2,9 @@
 // of them is, and here every sound is asked for by the loudness it should have
 // in the game (LUFS). So a new recording never needs a new volume.
 import {sounds} from './sounds.js';
-<<<<<<< HEAD
+import {choir} from './voices.js';
 import {places4,cues4} from './sound4.js';
 import {places5,cues5} from './sound5.js';
-=======
-import {choir} from './voices.js';
->>>>>>> 03fbc62
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),amp=db=>10**(db/20),pick=a=>a[Math.floor(Math.random()*a.length)];
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // Variants of one sound end in _1, _2, ...
@@ -30,17 +27,7 @@ const places={
  docks:{tune:'tune_docks',room:'yard',bed:{bed_harbour:-36,bed_wind:-41},near:[['bed_canal',-20,19,80,30,13,-31]],
   far:[['vm_tau_spannt',21,-39],['vm_wrack_knarren',27,-39],['vm_faehre_horn',95,-37],['wasser_platsch',33,-40],['glocke_fern',120,-41],['ratte',60,-43]]},
  warehouse:{tune:'tune_docks',quiet:-6,room:'hall',bed:{bed_hull:-37,bed_wind:-43},near:[['bed_canal',13.6,2.6,16.4,4,9,-34]],far:[['dielen_knarren',22,-39],['vm_tau_spannt',31,-41],['tropfen_rinne',16,-41]]},
-<<<<<<< HEAD
  ...places4,...places5
-=======
- // Case 4. clock: [seconds between ticks, loudness, x, z, how far it carries]; names with @ are made below.
- nordtor:{tune:'tune_night',quiet:-3,room:'street',bed:{bed_rain:-34,bed_wind:-41},near:[['bed_stove',26,17,26,17,6,-34],['bed_hiss',41,19.6,41,19.6,6,-37]],
-  far:[['hufe_vorbei',70,-38],['tropfen_rinne',7,-41],['fensterladen',40,-41],['hund_fern',70,-41],['glocke_fern',110,-39]]},
- theater:{tune:'tune_theater',room:'hall',bed:{bed_room:-41,bed_wind:-46},near:[['bed_record',31,8,31,8,15,-34]],record:[31,8,15],far:[['dielen_knarren',14,-37],['vm_tau_spannt',24,-38],['vm_wrack_knarren',37,-41],['ratte',70,-43]]},
- uhrturm:{tune:'tune_night',quiet:-6,room:'hall',bed:{bed_wind:-38},clock:[1.5,-26,15,3,40],far:[['@coo',17,-39],['@coo',29,-37],['vm_wrack_knarren',33,-41],['@ratchet',21,-39]]},
- gaskanaele:{tune:'tune_crypt',quiet:-4,slow:.84,room:'crypt',bed:{bed_hull:-38},near:[['bed_canal',2,9.2,42,11.6,9,-33],['bed_hiss',22,3.2,22,3.2,13,-29]],clock:[1.5,-36,42,7,42],far:[['tropfen_rinne',5,-38],['ratte',40,-42],['bh_dampf_austritt',26,-41]]},
- sternwarte:{tune:'tune_crypt',quiet:-4,room:'hall',bed:{bed_wind:-36,bed_room:-43},clock:[.75,-44,11,10.4,14],far:[['@ratchet',13,-38],['eule',50,-43],['dielen_knarren',35,-42]]}
->>>>>>> 03fbc62
 };
 // Echo: length in seconds, how fast the high tones die, share of the sound.
 const rooms={street:[.9,.5,.16],yard:[1.3,.62,.12],hall:[1.5,.5,.2],crypt:[3.4,.42,.36]};
@@ -172,11 +159,7 @@ export class Sound{
  }
  // Steps of everyone in a fight, and your own heart when it gets close.
  tread(bout,dt){
-<<<<<<< HEAD
   if(!bout||!this.live)return;const p=bout.p,all=bout.foes||[bout.f],ground=bout.kind==='holt'||this.place==='warehouse'?'wood':places[this.place]?.floor||'stone';
-=======
-  if(!bout||!this.live)return;const p=bout.p,all=bout.foes||[bout.f],ground=bout.kind==='holt'?'wood':['warehouse','theater','uhrturm','sternwarte'].includes(this.place)?'wood':'stone';
->>>>>>> 03fbc62
   this.at=p;this.yaw=Math.atan2(bout.f.x-p.x,bout.f.z-p.z);if(this.walked?.of!==bout)this.walked={of:bout,p:0,f:all.map(()=>0),heart:0};const w=this.walked;
   if(p.state==='move'||p.state==='block'){w.p+=p.speed*dt/(p.speed>4?1.15:.74);if(w.p>1){w.p%=1;this.foot(ground,p.speed/6,{loudness:2})}}
   all.forEach((f,i)=>{
@@ -188,6 +171,8 @@ export class Sound{
  }
  play(key){
   if(!this.live)return;
+  // A cue is a list of recordings or a function that plays it.
+  if(typeof cues[key]==='function')return cues[key](this);
   for(const [name,l,echo,delay=0] of cues[key]||[])this.sample(name,l,{echo,delay,late:.6});
   switch(key){
    case 'song':for(const [i,n] of [69,65,67,62,null,64,65,62].entries())if(n){const f=440*2**((n-69)/12);this.tone(f,.05,2.5,i*.51,'triangle',.1);this.tone(f*2,.012,1.6,i*.51,'sine',.06)}break;
@@ -202,14 +187,6 @@ export class Sound{
    case 'sootbell':for(const [m,v] of [[.5,.05],[1,.075],[1.19,.04],[1.5,.022],[2,.03],[2.74,.008]]){this.tone(392*m,v,6.5-m,0,'sine',.25,1);this.tone(392*m*1.0035,v*.7,6.2-m,.05,'sine',.4,1)}break;
    case 'knocks':for(let i=0;i<3;i++){this.sample('schritt_holz',-26,{delay:i*1.05,rate:.62,echo:1});this.tone(236,.07,.12,i*1.05,'triangle',.002,.75);this.brush(950,.07,.6,i*1.05)}break;
    case 'chain':for(let i=0;i<9;i++){const d=i*.085+Math.random()*.03;for(const f of [2130,3170,4480])this.tone(f*(.9+.2*Math.random()),.05,.09,d,'triangle',.002,.98)}this.brush(3800,.8,.11);break;
-   // Case 4: a lid in the boards, a wheel on the pipe, glass that held a voice.
-   case 'trapdoor':this.sample('vm_wrack_knarren',-28,{echo:1,rate:1.25});this.sample('tuer_auf',-26,{echo:1,delay:.35,rate:.75});this.sample('hit_heavy',-25,{echo:1,delay:1.15,rate:.7});this.brush(480,.3,.25,1.15,.7);break;
-   case 'valve':this.sample('bh_ventil_drehen',-25,{echo:1,rate:.9});this.brush(3400,2.6,.09,.2,1);this.sample('bh_dampf_austritt',-28,{echo:1,delay:1.9});this.sample('hit_heavy',-29,{echo:1,delay:2.2,rate:1.5});break;
-   case 'phial_open':{const n=pick([65,69,72,74]),s=this.singer;this.tone(2350,.05,.5,0,'sine',.002,.99);this.tone(3710,.03,.35,.01,'sine',.002,.99);s.sing(n,1.1,.085,{crowd:1,mouth:'oo',size:1.15,rise:.35,fall:.3,slide:2,breath:.12});s.sing(n+2,2.4,.08,{crowd:2,mouth:'ah',size:1.15,delay:.75,rise:.4,fall:.75,slide:5,breath:.1,pan:Math.random()-.5});break}
-   case 'phials_smashed':for(let i=0;i<16;i++){const d=i<5?i*.03:.15+Math.random()*1.1;this.brush(3000+3500*Math.random(),.12,.3*(1-d*.6),d,1.3);this.tone(1700+3300*Math.random(),.035*(1-d*.6),.4,d,'triangle',.001,.97,Math.random()*1.6-.8)}this.sample('hit_heavy',-25,{echo:.6,rate:1.2});for(const [i,n] of [74,69,65,62].entries())this.singer.sing(n,1.3-.1*i,.075,{crowd:1,mouth:'ah',size:1.15,delay:.15+i*.13,slide:-9,rise:.03,fall:.8,pan:(i-1.5)*.4});break;
-   // 3:33, the first notes of the lullaby, and one stroke of the same clock.
-   case 'three':for(const [i,n] of [69,65,67].entries())this.toll(n,.085,4.5,i*1.1);break;
-   case 'stroke':this.toll(45,.09,5);this.toll(57,.08,3.5);this.brush(240,.4,.35,0,.7);break;
    // The case is closed, well or badly: a piece of the original's score.
    case 'solved':this.interlude('end_bright',-22,27);break;
    case 'dark':this.interlude('end_dark',-23,22);break;
