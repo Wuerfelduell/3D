@@ -27,6 +27,8 @@ Read from the code, not yet timed one by one.
 
 ## What to take over, in this order
 
+Done on 2026-12-22 in `src/world.js`: 1 (walls, trim and cloth; the floor still uses the full material), 2 (all fires, summed per vertex) and 3.
+
 1. Arena walls and floor to Phong or a similarly cheap material, merged by material.
 2. Fire lights: keep the two nearest as real lights, show the rest as glow sprites.
 3. Painted contact shadows on the floor.
@@ -56,4 +58,15 @@ All on the target laptop, Intel UHD 620.
 
 Nebelakten 3D draws about 23% more pixels and almost six times the triangles in the same time. Triangles and draw calls are therefore not our limit, the cost per pixel is. That points to the materials and the number of lights, points 1 and 2 above. It also means the arena can have far more modelled detail than it has now.
 
-This was one run per setting, so repeat it when the laptop is idle.
+This was one run per setting.
+
+### After the first steps
+
+2026-12-22, about 01:05, laptop quieter, the versions timed in turn at 1152x648 with the same frozen pose:
+
+| Change | Before | After |
+| --- | --- | --- |
+| All fires summed per vertex instead of 4 pixel lights, plain stone on Lambert, painted contact shadows | 23.3 ms | 18.1 ms |
+| Sky drawn last from a cube map instead of first from a panorama | 23.6 and 24.1 ms | 22.2 and 21.8 ms |
+
+The second pair was taken a few minutes later under more load, so compare only within a row. Nebelakten 3D took 24 to 25 ms at 1280x720 (medium) between the two. Per pixel both games are now roughly level on this laptop.

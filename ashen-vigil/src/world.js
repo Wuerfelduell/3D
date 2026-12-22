@@ -114,7 +114,7 @@ export class World {
     this.scene.fog = new THREE.FogExp2(0x252d36, 0.03);
     this.camera = new THREE.PerspectiveCamera(52, 1, 0.1, 160);
     this.mirrorCamera = new THREE.PerspectiveCamera();
-    this.time = { value: 0 };
+    this.time = { value: 0 }; this.skyLevel = { value: 1 };
     this.scale = 0.7;
     this.samples = 0;
     this.fires = [];
@@ -251,11 +251,19 @@ export class World {
     quad.render(this.renderer);
     this.renderer.setRenderTarget(null);
     target.texture.mapping = THREE.EquirectangularReflectionMapping;
-    this.scene.background = target.texture;
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromEquirectangular(target.texture).texture;
     this.scene.environmentIntensity = 0.85;
     pmrem.dispose(); quad.dispose();
+    // Drawn after everything solid, so only the sky that is really visible costs time.
+    const cube = new THREE.WebGLCubeRenderTarget(1024, { type: THREE.HalfFloatType }).fromEquirectangularTexture(this.renderer, target.texture);
+    target.dispose();
+    const dome = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.ShaderMaterial({
+      uniforms: { sky: { value: cube.texture }, level: this.skyLevel }, side: THREE.DoubleSide, depthWrite: false,
+      vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*position,1.)).xyww;}',
+      fragmentShader: 'varying vec3 d;uniform samplerCube sky;uniform float level;void main(){gl_FragColor=vec4(textureCube(sky,d).rgb*level,1.);}' }));
+    dome.name = 'Sky'; dome.frustumCulled = false; dome.renderOrder = 50;
+    this.scene.add(dome);
   }
 
   #lights() {
@@ -556,7 +564,7 @@ export class World {
     this.mood += (this.emberHeat.value - this.mood) * Math.min(1, dt * 0.7);
     this.scene.fog.color.setHex(0x252d36).lerp(this.hotFog, this.mood);
     this.moon.color.setHex(0xffd6a0).lerp(this.hotMoon, this.mood);
-    this.scene.backgroundIntensity = 1 - this.mood * 0.35;
+    this.skyLevel.value = 1 - this.mood * 0.35;
     // The shadow area follows the fight. Whole-texel steps keep the edges from shimmering.
     const step = 30 / 2048, f = this.focus;
     this.moon.target.position.set(Math.round(f.x / step) * step, 0, Math.round(f.z / step) * step);
