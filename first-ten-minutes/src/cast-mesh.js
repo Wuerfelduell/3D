@@ -56,16 +56,27 @@ function costume(){
     .replace('#include <begin_vertex>','#include <begin_vertex>\n vTrim=tailoring; vWeave=uv;');
    shader.fragmentShader='uniform sampler2D castFibre; varying vec4 vTrim; varying vec2 vWeave;\n'+shader.fragmentShader
     .replace('#include <color_fragment>',`#include <color_fragment>
-      vec4 texel=texture2D(castFibre,vWeave);
-      float wear=(vTrim.z<.5?0.:(vTrim.z<1.5?(texel.r-.54)*.59:(vTrim.z<2.5?(texel.g-.5)*.49:(texel.b-.52)*.91)));
-      diffuseColor.rgb*=1.+wear;
-      totalEmissiveRadiance+=diffuseColor.rgb*vTrim.w;
+      // 1 leather and metal, 2 cloth, 3 tweed, 4 skin, 5 hair combed along v.
+      float kind=vTrim.z;
+      vec4 texel=texture2D(castFibre,kind>4.5?vWeave*vec2(1.6,.07):vWeave);
+      float broad=kind<.5?.5:texture2D(castFibre,vWeave*.137).r;
+      float wear=kind<.5?0.:kind<1.5?(texel.r-.54)*.59:kind<2.5?(texel.g-.5)*.49:kind<3.5?(texel.b-.52)*.91:kind<4.5?(texel.r-.54)*.13:(texel.b-.5)*.8;
+      diffuseColor.rgb*=1.+wear+(kind<.5||kind>3.5?0.:(broad-.52)*.55);
+      totalEmissiveRadiance+=diffuseColor.rgb*max(0.,vTrim.w);
     `)
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vTrim.x-.21*wear,.17,.98);')
     .replace('#include <metalnessmap_fragment>','float metalnessFactor=vTrim.y;')
+    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+       // Weave, pores and scratches also catch the light.
+       vec3 px=dFdx(vViewPosition),py=dFdy(vViewPosition),ex=cross(py,normal),ey=cross(normal,px);
+       float area=dot(px,ex);
+       float deep=kind<.5?0.:kind>4.5?.0011:kind>3.5?.0009:.0013;
+       normal=normalize(abs(area)*normal+sign(area)*deep*(dFdx(wear)*ex+dFdy(wear)*ey)*-1.);`)
     .replace('#include <opaque_fragment>',`
-       float nap=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
-       outgoingLight+=diffuseColor.rgb*nap*(.04+smoothstep(1.3,1.8,vTrim.z)*.46);
+       // Only shapes light that is already there, so nobody glows at night.
+       float seen=clamp(dot(normal,normalize(vViewPosition)),0.,1.),nap=pow(1.-seen,3.);
+       float woven=step(1.5,kind)*step(kind,3.5),flesh=step(3.5,kind)*step(kind,4.5);
+       outgoingLight*=1.+nap*woven*.35+flesh*vec3(.2,.05,.0)*(1.-seen*.7);
        #include <opaque_fragment>
     `);
  };
@@ -77,7 +88,7 @@ function costume(){
 export class Cutter{
  constructor(){
    this.bones=[];this.pos=[];this.colors=[];this.trim=[];this.uv=[];this.indices=[];
-   this.skin=[];this.weights=[];this.origins=[];this.active=0;this.joint(null,0,0,0,'root');
+   this.skin=[];this.weights=[];this.welded=[];this.weld=false;this.origins=[];this.active=0;this.joint(null,0,0,0,'root');
  }
  joint(parent,x,y,z,name=''){
    const bone=new T.Bone();bone.name=name;
@@ -90,13 +101,13 @@ export class Cutter{
  // Coordinates of all shapes use the initial T-pose's space.
  bind(bone){this.active=bone.index;return this}
  v(point,c,uv){
-   const [x,y,z,tint=1,other=0,h=0]=point;
-   const i=this.pos.length/3, a=typeof c==='object'?c:shade(c);
+   const [x,y,z,tint=1,other=0,h=0,third=0,h3=0]=point;
+   const i=this.pos.length/3;if(this.weld)this.welded.push(i);const a=typeof c==='object'?c:shade(c);
    this.pos.push(x,y,z);
    this.colors.push(a.r*tint,a.g*tint,a.b*tint);
    this.trim.push(a.rough,a.metal,a.surface,a.emit);
    this.uv.push(...(uv||[(x+.55*z)*3.25,(y-.35*z)*3.25]));
-   this.skin.push(this.active,other,0,0);this.weights.push(1-h,h,0,0);
+   this.skin.push(this.active,other,third,0);this.weights.push(1-h-h3,h,h3,0);
    return i;
  }
  face(a,b,c,t,flip=false){
@@ -109,14 +120,14 @@ export class Cutter{
    else this.indices.push(ia,ib,ic,ic,id,ia);
  }
  // Lofts are specified bottom to top. Positive angle moves +Z towards +X.
- grid(m,n,make,t,closed=true,flip=false){
+ grid(m,n,make,t,closed=true,flip=false,uv=null){
    let prev;
    for(let j=0;j<=m;j++){
      let row=[];
      for(let i=0;i<(closed?n:n+1);i++){
        const point=make(j,i,i/n,j/m);
        const color=typeof t==='function'?t(j,i,i/n,j/m):t;
-       row.push(this.v(point,color));
+       row.push(this.v(point,color,uv?.(j,i)));
      }
      if(j) for(let i=0;i<n;i++){
        let k=closed?(i+1)%n:i+1;
@@ -156,14 +167,14 @@ export class Cutter{
  pipe(points,r,t,n=6,cap=true){
    let basis;
    const rings=points.map((p,j)=>{
-      const [x,y,z,w=r,l=1]=p;
+      const [x,y,z,w=r,l=1,...bone]=p;
       const dir=vec(...points[min(points.length-1,j+1)]).sub(vec(...points[max(0,j-1)])).normalize();
       if(!basis||abs(dir.dot(basis))>.99)basis=abs(dir.z)>.94?vec(1,0,0):vec(0,0,1);
       const b=vec().crossVectors(dir,basis).normalize();
       basis=vec().crossVectors(b,dir).normalize();
       return Array.from({length:n},(_,i)=>{
         const u=cos(tau*i/n)*w,v=sin(tau*i/n)*w;
-        return [x+u*basis.x+v*b.x,y+u*basis.y+v*b.y,z+u*basis.z+v*b.z,l];
+        return [x+u*basis.x+v*b.x,y+u*basis.y+v*b.y,z+u*basis.z+v*b.z,l,...bone];
       });
    });
    this.grid(points.length-1,n,(j,i)=>rings[j][i],t);
@@ -196,13 +207,23 @@ export class Cutter{
    });
    this.grid(path.length-1,2,(j,i)=>rings[j][i],t,false);
  }
+ // Surfaces that meet edge to edge share their normals, so no seam shows.
+ join(normal){
+   const seen=new Map(),p=this.pos;
+   for(const i of this.welded){
+     const k=[0,1,2].map(q=>Math.round(p[i*3+q]*4e4)).join();
+     const n=[normal.getX(i),normal.getY(i),normal.getZ(i)],o=seen.get(k);
+     if(o){o.list.push(i);o.n=o.n.map((v,q)=>v+n[q])}else seen.set(k,{list:[i],n});
+   }
+   for(const {list,n} of seen.values())if(list.length>1){const l=Math.hypot(...n)||1;for(const i of list)normal.setXYZ(i,n[0]/l,n[1]/l,n[2]/l)}
+ }
  finish(){
    const geo=new T.BufferGeometry();
    for(const [k,a,n] of [['position',this.pos,3],['color',this.colors,3],['uv',this.uv,2],['tailoring',this.trim,4],['skinWeight',this.weights,4]]){
      geo.setAttribute(k,new T.Float32BufferAttribute(a,n));
    }
    geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(this.skin,4));
-   geo.setIndex(this.indices);geo.computeVertexNormals();
+   geo.setIndex(this.indices);geo.computeVertexNormals();this.join(geo.attributes.normal);
    const mesh=new T.SkinnedMesh(geo,costume());
    const skeleton=new T.Skeleton(this.bones);
    mesh.add(this.bones[0]);mesh.bind(skeleton);

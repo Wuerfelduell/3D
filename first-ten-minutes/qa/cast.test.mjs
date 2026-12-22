@@ -20,7 +20,7 @@ for(const id of ids)test('Articulated actor · '+id,()=>{
  assert.ok(geo.attributes.skinIndex.array.every(v=>v<mesh.skeleton.bones.length));
  for(let k=0;k<geo.attributes.skinWeight.count;k++){
    const w=geo.attributes.skinWeight;
-   assert.ok(Math.abs(w.getX(k)+w.getY(k)-1)<1e-5);
+   assert.ok(Math.abs(w.getX(k)+w.getY(k)+w.getZ(k)-1)<1e-5);
  }
  const pose=(action,progress,variant=0)=>{
    actor.update(0,{time:3.71+progress,action,progress,stride:progress*6.28,variant,look:.27});
