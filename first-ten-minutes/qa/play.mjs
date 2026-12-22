@@ -25,7 +25,7 @@ const install=()=>p.evaluate(()=>{
  const g=nebelakten;g.loop=()=>{};g.quality='low';g.view.resize('low');
  const send=(code,up=true)=>{document.dispatchEvent(new KeyboardEvent('keydown',{code,bubbles:true}));if(up)document.dispatchEvent(new KeyboardEvent('keyup',{code,bubbles:true}))};
  const T=window.tour={send,
-  run(sec,dt=1/60){for(let t=0;t<sec;t+=dt){if(g.busy)return;g.clock+=dt;g.tick(dt)}if(g.mode==='play')g.hudStep()},
+  run(sec,dt=1/60){for(let t=0;t<sec;t+=dt){if(g.busy)return;g.clock+=dt;g.tick(dt)}if(g.mode==='play')g.hudStep();g.foresee(1e12)},
   draw(n=3){for(let i=0;i<n;i++){g.clock+=1/60;g.draw(1/60)}},
   settle(){g.stage.snap=true;g.view.force();T.draw(3)},
   // Walks where the guidance points, exactly like the G key.
