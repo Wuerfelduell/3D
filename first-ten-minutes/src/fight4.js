@@ -22,10 +22,11 @@ function sheets(half,field){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,4));g.setIndex(index);return g;
 }
 export function waves(scene){
- pool??={shapes:{},free:Array.from({length:14},()=>{const m=new T.Mesh(undefined,new T.MeshBasicMaterial({vertexColors:true,transparent:true,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}));m.material.forceSinglePass=true;m.frustumCulled=false;m.renderOrder=4;m.visible=false;return m})};
+ // All of them hang in the scene from the start, unseen, so nothing has to be built during the fight.
+ pool??={shapes:{},group:new T.Group(),free:Array.from({length:14},()=>{const m=new T.Mesh(sheets(1,false),new T.MeshBasicMaterial({vertexColors:true,transparent:true,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}));m.material.forceSinglePass=true;m.frustumCulled=false;m.renderOrder=4;m.visible=false;return m})};if(!pool.group.children.length)pool.group.add(...pool.free);scene.add(pool.group);
  const live=[],shape=(half,field)=>pool.shapes[half+(field?'f':'w')]??=sheets(half,field);
- const take=(half,field)=>{const mesh=pool.free.pop();if(!mesh)return null;mesh.geometry=shape(half,field);scene.add(mesh);mesh.visible=true;mesh.material.opacity=0;return mesh};
- const drop=o=>{o.mesh.visible=false;o.mesh.removeFromParent();pool.free.push(o.mesh);live.splice(live.indexOf(o),1)};
+ const take=(half,field)=>{const mesh=pool.free.pop();if(!mesh)return null;mesh.geometry=shape(half,field);mesh.visible=true;mesh.material.opacity=0;return mesh};
+ const drop=o=>{o.mesh.visible=false;pool.free.push(o.mesh);live.splice(live.indexOf(o),1)};
  return {
   // From r0 to r1 in dur seconds, then it fades.
   wave({x,z,yaw=0,half=4,r0=.4,r1=3,dur=.3,fade=.16,color=teal,power=1}){const mesh=take(Math.min(half,Math.PI),false);if(!mesh)return;mesh.position.set(x,0,z);mesh.rotation.y=yaw;mesh.material.color.setRGB(...color);live.push({mesh,t:0,r0,r1,dur,fade,power})},
@@ -39,7 +40,7 @@ export function waves(scene){
     const r=o.r0+(o.r1-o.r0)*Math.min(u,1.06);mesh.scale.set(r,.75+.25*Math.min(u,1),r);mesh.material.opacity=o.power*ramp(0,.25,u)*(1-ramp(o.dur*.92,o.dur+o.fade,o.t));
    }
   },
-  dispose(){for(const o of live.slice())drop(o)}
+  dispose(){for(const o of live.slice())drop(o);pool.group.removeFromParent()}
  };
 }
 // Sends every hit of a move on its way so that it arrives exactly when it counts.

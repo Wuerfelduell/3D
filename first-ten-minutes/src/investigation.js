@@ -171,7 +171,7 @@ export class Stage{
   if(id==='docks'){
    const n=this.nate=createActor('nate');n.root.position.set(...risen);n.root.rotation.y=PI;n.root.visible=false;this.misty=0;w.root.add(n.root);
   }
-  for(const x of later){x.setup(this,id,w);yield}
+  yield;for(const x of later){x.setup(this,id,w);yield}
   w.ready=true;
  }
  // Who is in the street right now. Nobody vanishes in the middle of a talk.
