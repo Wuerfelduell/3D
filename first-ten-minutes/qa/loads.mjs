@@ -1,10 +1,10 @@
 // Which shaders are built when, and how long each place takes to appear.
 // Shaders built outside a loading screen are the hitches people feel.
-// node qa/loads.mjs [names]
+// node qa/loads.mjs [names] [1|2|3|4|5]     only the places of that case
 import {launch} from './browser.mjs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
-const b=await launch(),p=await b.newPage({viewport:{width:640,height:360}}),names=process.argv.includes('names');
+const b=await launch(),p=await b.newPage({viewport:{width:640,height:360}}),names=process.argv.includes('names'),only=process.argv.slice(2).find(a=>/^\d$/.test(a));
 p.on('pageerror',e=>console.error(e.stack));p.on('console',e=>{if(e.type()==='error')console.error(e.text())});
 await p.addInitScript(()=>{
  const P=WebGL2RenderingContext.prototype,link=P.linkProgram,source=P.shaderSource,attach=P.attachShader,L=window.links=[];
@@ -29,10 +29,11 @@ const rounds=async sec=>{
  const jumps=await p.evaluate(sec=>{const g=nebelakten,o=g.bout.bout,out=[];for(let i=0;i<sec*60&&g.bout&&!g.busy;i++){o.p.hp=100;if(i===sec*20)for(const f of o.foes||[o.f])f.hp=f.max*.48;g.clock+=1/60;g.tick(1/60);if(i%6===0){const n=links.length;g.draw(1/60);if(links.length>n)out.push((i/60).toFixed(1)+'s '+links.slice(n).map(x=>x.name).join('+'))}}return out},sec);
  report(await p.evaluate(()=>tell('  in the fight')));for(const j of jumps)console.log('     ',j);
 };
-const at={ashgrove:[4.5,10.4,1.5],revier:[20.8,9.5,2.6],ebba:[32,30,3.1],crypt:[13,16.4,3.1],docks:[20,16,3.1],warehouse:[15,18,3.1],nordtor:[5,12.6,1.57],theater:[4.8,12.4,1.57],uhrturm:[15,19.3,3.1],gaskanaele:[4.9,7,1.57],sternwarte:[11,16.6,3.1]};
+const at={ashgrove:[4.5,10.4,1.5],revier:[20.8,9.5,2.6],ebba:[32,30,3.1],crypt:[13,16.4,3.1],docks:[20,16,3.1],warehouse:[15,18,3.1],nordtor:[5,12.6,1.57],theater:[4.8,12.4,1.57],uhrturm:[15,19.3,3.1],gaskanaele:[4.9,7,1.57],sternwarte:[11,16.6,3.1],giesserei:[13.4,16.6,3.1],haus_vey:[7.2,13.1,3.1],resonanzkammer:[13,18.2,3.1]};
 const place=m=>go(m,"g.s.map=arg[0];g.view.resize(g.quality,false);g.stage.set(arg[0],...arg[1]);g.stage.cast(g.s);g.show('play')",[m,at[m]]);
-await place('ashgrove');await place('revier');await go('Holt',"g.fight('holt')");await rounds(3);await go('leave',"g.disposeFight();g.stage.set('ashgrove',4.5,10.4,1.5);g.show('play')");
-for(const [m,k] of [['ashgrove','hound'],['revier'],['ebba'],['crypt','warden'],['docks'],['warehouse','zealots'],['warehouse','rook'],['crypt','warden'],['nordtor'],['theater','masked'],['gaskanaele','gasgeist'],['uhrturm','clockguard'],['uhrturm','felix'],['sternwarte']]){
+await place('ashgrove');await place('revier');if(!only||only==='1'){await go('Holt',"g.fight('holt')");await rounds(3);await go('leave',"g.disposeFight();g.stage.set('ashgrove',4.5,10.4,1.5);g.show('play')")}
+const cases={1:[['ashgrove','hound'],['revier']],2:[['ebba'],['crypt','warden']],3:[['docks'],['warehouse','zealots'],['warehouse','rook'],['crypt','warden']],4:[['nordtor'],['theater','masked'],['gaskanaele','gasgeist'],['uhrturm','clockguard'],['uhrturm','felix'],['sternwarte']],5:[['giesserei','guard'],['haus_vey','eater'],['resonanzkammer','angel'],['resonanzkammer','miriam']]};
+for(const [m,k] of only?cases[only]:Object.values(cases).flat()){
  await place(m);if(k){await go(k,"g.fight(arg)",k);await rounds(k==='warden'?24:8);await p.evaluate(()=>{if(nebelakten.bout)nebelakten.disposeFight()})}
 }
 await b.close();

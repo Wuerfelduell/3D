@@ -14,6 +14,8 @@ import {Trace,rag,stiff} from '../src/clue-craft3.js';
 import * as third from '../src/clue-models3.js';
 import {Prop,say,three} from '../src/clue-craft4.js';
 import * as fourth from '../src/clue-models4.js';
+import {Find,anchor} from '../src/clue-craft5.js';
+import * as fifth from '../src/clue-models5.js';
 import * as own from '../src/clue-models.js';
 import {appendProp} from '../props-codex/index.js';
 import {lamp} from '../src/iron.js';
@@ -202,6 +204,12 @@ const fourths={
  rack_coat(g){fourth.coat(g)},
  finn_mask(g){planks(g,0x3c2a22);g.rotate(0,.018,0,-1.25,.18,.1,()=>fourth.halfMask(g,true));g.tube([[-.083,.02,.0],[-.13,.004,.05],[-.1,.004,.1],[-.02,.004,.115]],.0018,{steps:14,sides:4,hue:0x1c1418,finish:.2});g.tube([[.083,.02,.0],[.14,.004,.03],[.15,.004,.09],[.09,.004,.12]],.0018,{steps:14,sides:4,hue:0x1c1418,finish:.2})}
 };
+// --- Case 5 ---
+const fifths={
+ giessform_seen:fifth.mould,ledger_mv(g){planks(g);fifth.ledger(g)},chorliste_seen(g){planks(g,0x54302c);fifth.choirList(g)},diary_lilian(g){planks(g,0x5a3c30);fifth.diary(g)},
+ ben_slag(g){planks(g,0x3c2c26);fifth.slag(g)},martha_robes(g){planks(g,0x5c4630);fifth.foldedRobes(g)},emil_fog:fifth.easel,hettie_flaw(g){planks(g);fifth.tuningFork(g)},
+ police_rost(g,now){report(g,now,[['Wer:','Rostbrüder'],['Ort:','Gießerei'],['Waren:','Zinn, Fässer'],['Verdacht:','Ritual?']].map(([a,t])=>[a,t.replace('ß','ss')]),87,c=>{anchor(c,610,900,92,'#2a2620',.075);c.strokeStyle='#9a2c1c';c.lineWidth=6;c.beginPath();c.ellipse(320,590,130,48,-.03,0,6.5);c.stroke()});fifth.coin(g,.165,0,.05,.4);pencil(g,.18,-.05,.3,0x1c1a18)}
+};
 const specks=(now,n,at,size)=>{const map=canvas(64,64,c=>{c.clearRect(0,0,64,64);grown(c,32,32,31,'70,240,220',.9);grown(c,32,32,12,'240,255,250',1)});for(let i=0;i<n;i++){const s=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthTest:false,blending:T.AdditiveBlending}));s.position.set(...at(i));s.scale.setScalar(size*(.7+.5*Math.abs(Math.sin(i*5))));now.add(s)}};
 // Two pages that swell from the spine, over the leaves of an open book.
 const page3=(w,h,W,H,paint)=>{const m=sheet(w,h,W,H,paint,0),p=m.geometry.attributes.position,soft3=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};for(let i=0;i<p.count;i++){const x=p.getX(i)/(W/2),t=Math.abs(x);p.setY(i,.0095+(x<0?.0208:.026)*soft3(0,.22,t)-(x<0?.005:.009)*soft3(.3,1,t))}m.geometry.computeVertexNormals();return m};
@@ -216,6 +224,7 @@ window.picture=(id,{light=[-1.2,2.2,1.1],model,codex,dir,crop=1,shift=[0,0,0],fl
   const g=new Mold();g.box(0,-.05,0,4,.1,4,0x2c3b42);g.make(old,now);
   for(let i=0;i<5;i++){const s=i%2?1:-1,m=new T.Mesh(new T.PlaneGeometry(.224,.43),new T.MeshBasicMaterial({map:print(),color:0x5ce0ca,transparent:true,side:T.DoubleSide,opacity:.95}));m.rotation.x=-Math.PI/2;m.rotation.z=-.5+s*.12;m.scale.x=-s;const a=.5,u=s*.125,v=(1.6-i)*.36;m.position.set(u*Math.cos(a)-v*Math.sin(a),.004,u*Math.sin(a)+v*Math.cos(a));now.add(m)}
  }
+ else if(fifths[id]){const g=new Find();fifths[id](g,now);g.build(id,now)}
  else if(fourths[id]){const g=new Prop();fourths[id](g,now);g.build(id,now)}
  else if(traces[id]){const g=new Trace();traces[id](g,now);g.build(id,now)}
  else if(scenes[id]){const g=new Relic();scenes[id](g,now);if(g.pos.length)g.build(id,now)}
@@ -282,7 +291,16 @@ const views={
  starling_glass:{dir:[.1,.05,1],flat:true,centre:[0,-.0,0],span:[.42,.42,.1],crop:.84,exposure:1.4,light:[-1.2,1.2,1.6]},
  rack_coat:{dir:[.06,.05,1],flat:true,centre:[0,-.44,0],span:[.7,.74,.1],crop:.84,exposure:1.9,light:[-.6,.8,2.4]},
  police_finn:{dir:[.08,2,1],flat:true,centre:[.0,.005,0],span:[.36,.02,.36],crop:.86,exposure:1.15},
- finn_mask:{dir:[.1,1.2,1],flat:true,centre:[.01,.04,.02],span:[.26,.08,.22],crop:.84,exposure:1.25}
+ finn_mask:{dir:[.1,1.2,1],flat:true,centre:[.01,.04,.02],span:[.26,.08,.22],crop:.84,exposure:1.25},
+ giessform_seen:{dir:[-.1,.34,1],flat:true,centre:[.25,.8,.1],span:[2.9,2,1],crop:.72,exposure:1.9,light:[-.5,1.0,2.4]},
+ ledger_mv:{dir:[.08,1.6,1],flat:true,centre:[.03,.02,0],span:[.6,.03,.35],crop:.74,exposure:1.15},
+ chorliste_seen:{dir:[.08,1.8,1],flat:true,centre:[.01,.01,.02],span:[.42,.02,.3],crop:.72,exposure:1.15},
+ diary_lilian:{dir:[-.06,1.6,1],flat:true,centre:[.04,.02,0],span:[.46,.03,.27],crop:.78,exposure:1.15},
+ ben_slag:{dir:[.12,.75,1],flat:true,centre:[0,.035,0],span:[.27,.1,.18],crop:.74,exposure:1.5},
+ martha_robes:{dir:[.34,.75,1],flat:true,centre:[0,.1,0],span:[.42,.24,.28],crop:.82,exposure:1.1},
+ emil_fog:{dir:[.16,.05,1],flat:true,centre:[.02,1.2,.05],span:[.86,.68,.1],crop:.82,exposure:1.4,light:[-.6,.9,2.4]},
+ hettie_flaw:{dir:[.1,1.2,1],flat:true,centre:[.01,.02,0],span:[.32,.03,.2],crop:.72,exposure:1.4},
+ police_rost:{dir:[.08,2,1],flat:true,centre:[.02,.005,0],span:[.38,.02,.36],crop:.84,exposure:1.15}
 };
 const only=process.argv[2]?.split(',');
 const {readFileSync}=await import('node:fs');

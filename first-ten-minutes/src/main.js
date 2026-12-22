@@ -30,7 +30,7 @@ const opening={crypt_door:{flag:'crypt_open',time:2.9,run:g=>g.extra.slab(2.1)},
 const arrivalNotes=[...arrivalNotes4,...arrivalNotes5],scenes={...scenes4,...scenes5},talks={...talks4,...talks5};
 const starts={second:secondCase,third:thirdCase,fourth:fourthCase,fifth:fifthCase};
 // Where each case mostly takes place.
-const homes=[,'ashgrove','ebba','docks','nordtor'];
+const homes=[,'ashgrove','ebba','docks','nordtor','giesserei'];
 // Volume steps of the settings: full, half, quiet, off.
 const louder=v=>({1:.5,.5:.25,.25:0})[v]??1;
 function read(key){try{return localStorage.getItem(key)}catch{return null}}
@@ -286,7 +286,7 @@ class Game{
    if(this.s.stage==='report')next.unshift(homes[chapter(this.s)+1]);
    else if(this.s.map==='revier'&&!this.s.flags.includes('training_done'))next.unshift('yard');
   }
-  const id=next.find(m=>m&&!this.view.worlds[m]?.warm);if(!id)return;
+  const id=next.find(m=>m&&this.stage.knows(m)&&!this.view.worlds[m]?.warm);if(!id)return;
   if(this.stage.prepare(id)){const w=this.view.worlds[id];w.warm=true;this.view.ahead(w.root)}
   this.built=performance.now();
  }

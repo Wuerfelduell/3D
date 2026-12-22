@@ -28,11 +28,21 @@ const people={
  hester:{long:-.019,w:.935,jaw:.93,nose:.5,wing:.72,soft:1.1,brow:.15,slope:-.0024,thick:.72,open:1.06,iris:0x2f8d88,lips:.95,eye:1.32,blush:.5,gaunt:0,cheek:.85,chin:.65,corner:.0002,cols:40,mouth:.76,ear:.92,bare:1.77},
  // Case 3, at the canal docks.
  fenwick:{w:.955,jaw:.95,long:.002,nose:1.22,wing:1.08,hump:.5,cheek:1.4,gaunt:1.1,brow:1.3,slope:-.001,thick:1.5,lines:.9,open:.82,iris:0x5f7480,lips:.7,corner:-.0006,blush:.95,chin:1,age:.75,stubble:1.7,cols:40,bend:.0008,bare:1.776,shaggy:.55},
- miriam:{w:.94,jaw:.89,long:.001,nose:.9,wing:.84,hump:.15,cheek:1.3,gaunt:.65,brow:.45,slope:-.0006,thick:.72,lines:.4,open:.9,iris:0xa9c3cc,lips:.92,eye:1.1,corner:.0006,blush:.55,age:.42,cols:40,bare:1.772,chin:.9},
+ chorwaechter:{w:.98,jaw:.98,long:.002,nose:1.22,wing:1.15,hump:.6,cheek:1.35,gaunt:1.2,brow:1.4,slope:-.0004,thick:1.6,lines:1,open:.76,iris:0x6a7378,lips:.7,corner:-.0012,blush:.7,stubble:.5,age:.8,cols:32},
+ miriam:{w:.94,jaw:.89,long:.001,nose:.9,wing:.84,hump:.15,cheek:1.3,gaunt:.65,brow:.45,slope:-.0006,thick:.72,lines:.4,open:.9,iris:0xa9c3cc,lips:.92,eye:1.1,corner:.0006,blush:.55,age:.42,cols:34,bare:1.772,chin:.9},
  tobias:{w:1.0,jaw:1.07,long:.005,nose:1.14,wing:1.2,hump:.35,cheek:1.1,gaunt:.35,brow:1.35,slope:-.0012,thick:1.4,open:.82,iris:0x5c4530,lips:.95,corner:-.0008,blush:.9,stubble:.62,cols:40,bend:.0014,chin:1.15,ear:1.08},
  nate:{w:.96,jaw:.98,long:-.003,nose:.98,wing:1,hump:.1,cheek:1.2,gaunt:1.1,brow:.8,slope:-.0036,thick:1.1,open:.96,iris:0x7fc4c2,lips:.85,eye:1.1,corner:-.001,blush:0,cols:40,bare:1.768},
  zealot_a:{w:.92,jaw:.94,long:.006,nose:1.28,wing:.98,hump:.7,cheek:1.5,gaunt:1.7,brow:1.4,slope:.0006,thick:1.1,lines:.7,open:.68,iris:0x6d7f84,lips:.6,corner:-.001,blush:.3,stubble:.35,chin:1.2,cols:38,bend:-.001},
  zealot_b:{w:.99,jaw:1.02,long:-.001,nose:1.04,wing:1.02,hump:.2,cheek:1.3,gaunt:.8,brow:.7,slope:-.0008,thick:.8,lines:.7,open:.86,iris:0x7f97a0,lips:.7,corner:-.0006,blush:.7,age:.55,cols:40,bare:1.774},
+ // Case 5: the foundry, the children and the lanes.
+ brannock:{w:1.12,jaw:1.24,long:.002,nose:1.42,wing:1.5,hump:.45,cheek:1.3,gaunt:.35,brow:1.9,slope:.0002,thick:.55,lines:1,open:.74,iris:0x6b5a44,lips:.8,corner:-.0006,blush:1.5,stubble:.5,ear:1.4,age:.9,cols:36,bend:.0016,shaggy:.35},
+ oda_vey:{long:-.004,w:.955,jaw:.88,nose:.86,wing:.88,hump:.1,cheek:1.2,gaunt:.5,brow:.4,slope:-.0036,thick:.75,lines:.5,open:.9,iris:0x54707c,lips:.95,eye:1.12,corner:-.0008,blush:.8,age:.35,cols:34,bare:1.77,chin:.85},
+ lilian_echo:{long:-.021,w:1.0,jaw:.86,nose:.46,wing:.72,soft:1.1,brow:.1,slope:-.0024,thick:.65,open:1.14,iris:0x2fa39a,lips:.85,eye:1.36,blush:.3,gaunt:0,cheek:.85,chin:.6,corner:.0002,cols:34,mouth:.72,ear:.9,bare:1.768},
+ nachtwaechter:{w:1.05,jaw:1.08,long:-.003,nose:1.36,wing:1.35,hump:.35,cheek:1.4,gaunt:.6,brow:1.5,slope:-.0026,thick:1.7,lines:1,open:.72,iris:0x5f7480,lips:.7,corner:.0004,blush:1.8,age:.95,cols:34,shaggy:.7},
+ waescherin:{long:-.005,w:.98,jaw:.9,nose:.92,wing:.95,brow:.4,slope:-.0018,thick:.9,lines:.15,open:1,iris:0x6a5236,lips:1.05,eye:1.08,corner:.0002,blush:1.35,gaunt:.25,cheek:1.1,cols:36},
+ kaminkehrer:{w:.95,jaw:.95,long:.001,nose:.98,wing:1.15,brow:.8,slope:-.0012,thick:1.1,open:1.06,iris:0x4a3524,lips:1,eye:1.1,corner:.0014,blush:.2,gaunt:.8,cheek:1.3,cols:36},
+ kind_streuner:{long:-.012,w:1.0,jaw:.82,nose:.64,wing:.85,brow:.3,slope:.0008,thick:.9,open:1.1,iris:0x4f6a78,lips:.85,eye:1.24,blush:.7,gaunt:.35,cheek:1,chin:.7,corner:-.0002,ear:1.08,cols:36},
+ kuenstler:{w:.95,jaw:.95,long:.003,nose:1.12,wing:.98,hump:.4,cheek:1.3,gaunt:1,brow:.9,slope:-.0026,thick:1.2,lines:.3,open:.88,iris:0x5c4a30,lips:.85,eye:1.04,corner:-.0008,blush:.8,stubble:1,cols:34},
  // Case 4: theatre, tower and gas works.
  souffleur:{long:-.009,w:.985,jaw:.87,nose:.8,wing:.9,brow:.4,slope:-.0026,thick:1.05,open:1.06,iris:0x6a5236,lips:.82,eye:1.2,corner:-.0004,blush:1.05,gaunt:.15,cheek:.95,chin:.8,ear:1.08,cols:40,bare:1.77},
  diva:{long:-.002,w:.93,jaw:.88,nose:.88,wing:.86,hump:.12,brow:.45,slope:-.0008,thick:.7,lines:.15,open:.86,iris:0x54443a,lips:1.2,mouth:.95,eye:1.14,corner:-.0006,blush:.75,gaunt:.6,cheek:1.45,cols:40,bare:1.768,age:.12},
@@ -305,16 +315,16 @@ const wigs={
  },
  // Long loose waves, parted off the middle, down to the ribs. Every tress starts at the parting.
  hester({c,p,b,g,base,rnd,tint,lock}){
-  whorl(c,g,base);
+  const light=p.bell||p.kid;whorl(c,g,base);
   const from=c.pos.length/3,skull=(a,y,o)=>g.at(a,y,o);
   // Under layer, so nobody looks through between the locks.
   c.grid(10,20,(j,i,u)=>{const h=j/10,a=mix(1.5,tau-1.5,u),y=mix(1.72,1.21,h),r=mix(.092,.144,ramp(0,.5,h));return [r*sin(a)*(1+.05*h),y+.022*sin(i*2.3)*h,mix(.112,.128,h)*cos(a)-.012-.024*h+.006*sin(i*1.9+j)*h,.8]},shade(base,.45),false,true,(j,i)=>[i*.16,j*.06]);
-  for(let r=0;r<2;r++)for(let i=0;i<15;i++){const u=(i+.5*r)/14.5,a=mix(1.42,tau-1.42,u),s=sin(a),k=cos(a),K=min(k,-.55),l=1.05+.1*rnd()+.05*abs(s),o=1+.07*r,z=.012*r;
-   tress(c,[[-.008+.02*s,1.812,-.02],[...skull(a,1.788,.026+z)],[...skull(a,1.72,.034+z)],[.116*s*o,1.62,.124*mix(k,K,.4)*o-.018],[.138*s*o,1.5,.132*K*o-.036],[.15*s*o,1.38,.136*K*o-.04],[.15*s*o,1.25,.14*K*o-.034],[.14*s,l,.144*K-.024]],.0195,.0085,shade(base,tint()*(r?1.03:.9)),16,.017,u*5+r*1.2)}
+  for(let r=0;r<2;r++)for(let i=0;i<(light?10:15);i++){const u=(i+.5*r)/(light?9.5:14.5),a=mix(1.42,tau-1.42,u),s=sin(a),k=cos(a),K=min(k,-.55),l=1.05+.1*rnd()+.05*abs(s),o=1+.07*r,z=.012*r;
+   tress(c,[[-.008+.02*s,1.812,-.02],[...skull(a,1.788,.026+z)],[...skull(a,1.72,.034+z)],[.116*s*o,1.62,.124*mix(k,K,.4)*o-.018],[.138*s*o,1.5,.132*K*o-.036],[.15*s*o,1.38,.136*K*o-.04],[.15*s*o,1.25,.14*K*o-.034],[.14*s,l,.144*K-.024]],light?.029:.0195,.0085,shade(base,tint()*(r?1.03:.9)),light?11:16,.017,u*5+r*1.2)}
   // From the parting in an arch over the temples and forward over both shoulders.
-  for(const s of [-1,1])for(let r=0;r<2;r++)for(let i=0;i<8;i++){const h=i/7,o=.007*r+.003*rnd(),l=1.1+.13*rnd()+.04*h,d=.01*(rnd()-.5);
+  for(const s of [-1,1])for(let r=0;r<2;r++)for(let i=0;i<(light?6:8);i++){const h=i/(light?5:7),o=.007*r+.003*rnd(),l=1.1+.13*rnd()+.04*h,d=.01*(rnd()-.5);
    const P=[skull(-.09+s*(.02+.03*h),mix(1.774,1.808,h),.006),skull(s*mix(.32,.42,h)-.04*(1-h),mix(1.766,1.811,h),.02+o),skull(s*mix(.68,.9,h),mix(1.74,1.803,h),.028+o),skull(s*mix(1.02,1.34,h),mix(1.69,1.757,h),.028+o)];
-   tress(c,[...P,[s*(mix(.099,.114,h)+o),1.62,mix(.044,.024,h)+o],[s*(mix(.094,.132,h)+o),1.54,mix(.07,.064,h)+o],[s*(mix(.076,.122,h)+d),1.45,mix(.122,.112,h)+o],[s*(mix(.064,.116,h)+d),1.34,mix(.162,.13,h)+o],[s*(mix(.058,.108,h)+d),1.22,mix(.168,.146,h)+o],[s*(mix(.054,.1,h)+d),l,mix(.162,.146,h)+o]],.018,.0085,shade(base,tint()*(r?1.06:.9)),20,.017,h*1.8+s+r*1.1)}
+   tress(c,[...P,[s*(mix(.099,.114,h)+o),1.62,mix(.044,.024,h)+o],[s*(mix(.094,.132,h)+o),1.54,mix(.07,.064,h)+o],[s*(mix(.076,.122,h)+d),1.45,mix(.122,.112,h)+o],[s*(mix(.064,.116,h)+d),1.34,mix(.162,.13,h)+o],[s*(mix(.058,.108,h)+d),1.22,mix(.168,.146,h)+o],[s*(mix(.054,.1,h)+d),l,mix(.162,.146,h)+o]],light?.024:.018,.0085,shade(base,tint()*(r?1.06:.9)),light?14:20,.017,h*1.8+s+r*1.1)}
   for(const s of [-1,1])tress(c,[skull(s*.5,1.755,.02),[s*.073,1.735,.066],[s*.09,1.68,.064],[s*.084,1.62,.07],[s*.074,1.55,.084],[s*.06,1.45,.132]],.0062,.004,shade(base,1.12),11,.008,s*2);
   // Over a blanket the hair needs more room than over linen.
   if(p.wrapped)for(let i=from;i<c.pos.length/3;i++){const k=1-ramp(1.44,1.57,c.pos[i*3+1]),X=c.pos[i*3],Z=c.pos[i*3+2],d=Math.hypot(X,Z)||1;c.pos[i*3]+=X/d*.022*k;c.pos[i*3+2]+=Z/d*.036*k}
@@ -362,20 +372,21 @@ function hair(c,p,b,f,g){
  const base=shade(p.hair,.8,.74,0,5),deep=shade(base,.5);
  let seed=p.id.length*7919+p.id.charCodeAt(1)*131;const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
  c.bind(b.head);
- const under=p.cap||p.helmet||p.helm||p.knit||p.id==='greta',bald=p.id==='halloway';
+ const under=p.cap||p.helmet||p.helm||p.knit||p.kerchief||p.id==='greta',bald=p.id==='halloway';
  // Hairline: brow, temple, sideburn, behind the ear, nape.
  const line=a=>{const k=abs(a);
+  if(p.crown)return k<1.45?1.7:mix(1.69,1.612,ramp(1.7,2.3,k));
   if(f.bare)return k<.8?f.bare-.004*k:k<1.35?mix(f.bare-.003,1.71,ramp(.8,1.35,k)):k<1.7?mix(1.71,1.69,ramp(1.35,1.7,k)):mix(1.69,1.612,ramp(1.78,2.3,k));
   if(bald)return k<.7?1.795:k<1.3?mix(1.795,1.69,ramp(.7,1.3,k)):k<1.6?1.69:mix(1.69,1.622,ramp(1.75,2.2,k));
   return k<.75?1.742:k<1.12?mix(1.742,1.705,ramp(.75,1.12,k)):k<1.5?mix(1.705,p.lady?1.69:1.668,ramp(1.12,1.4,k)):k<1.78?1.7:mix(1.7,1.612,ramp(1.78,2.3,k))};
- if(!bald||true)c.grid(7,30,(j,i,u)=>{const a=u*tau-PI,y=mix(line(a),under?1.77:1.8079,j/7);return [...g.at(a,y,j?.0048:.0004),j?1:.8]},deep,true,false,(j,i)=>[i*.13,j*.05]);
+ if(!bald||true)c.grid(7,30,(j,i,u)=>{const a=u*tau-PI,y=mix(line(a),under?1.77:p.crown?mix(1.7001,1.735,ramp(1.4,1.9,abs(a))):1.8079,j/7);return [...g.at(a,y,p.crown&&abs(a)<1.5?-.012:j?.0048:.0004),j?1:.8]},deep,true,false,(j,i)=>[i*.13,j*.05]);
  const lock=(pts,w=.011,t=1,thick=.005,seg=6)=>strand(c,pts.map(([a,y,o])=>vec(...g.at(a,y,o))),w,thick,shade(base,t),seg);
  const tint=()=>.78+.42*rnd();
  // Short back and sides, combed down.
  const crop=(rows,len,w,o=.007,from=1.2)=>{for(let r=p.helmet?1:0;r<rows;r++){const n=11;for(let i=0;i<n;i++){
   const a=mix(from,tau-from,(i+.5*(r%2))/(n-.5)),k=a>PI?a-tau:a,y=1.735-r*.034+.006*rnd(),e=max(line(k)-.004,y-len*(.8+.5*rnd()));
   lock([[k,y,o],[k+.03,mix(y,e,.5),o+.004],[k+.1*(rnd()-.5),e,o-.003]],w*(.85+.4*rnd()),tint(),.005,4)}}};
- const wig=harbourWigs(p.wig||p.id)||wigs[p.face||p.id];if(wig)return wig({c,p,b,f,g,base,rnd,tint,lock,crop});
+ const wig=harbourWigs(p.wig||p.id)||wigs[p.wig||p.face||p.id];if(wig)return wig({c,p,b,f,g,base,rnd,tint,lock,crop});
  if(p.id==='player'||p.id==='elias'){
   crop(3,.052,.0125);
   // A restless fringe under the peak and longer locks before the ears.
@@ -390,7 +401,7 @@ function hair(c,p,b,f,g){
  }else if(p.helmet){
   crop(3,.042,.012,.005);
   for(const s of [-1,1])for(let i=0;i<3;i++)lock([[s*(1.16+i*.1),1.72,.006],[s*(1.13+i*.1),1.69,.008],[s*(1.12+i*.1),1.66-.006*i,.004]],.009,tint(),.004,4);
- }else if(p.id==='greta'){
+ }else if(p.kerchief||p.id==='greta'){
   // Loose waves escape the kerchief at both temples and the neck.
   for(const s of [-1,1])for(let i=0;i<7;i++){const a=.42+i*.13,l=.02+i*.012;
    lock([[s*(a-.3),1.765,.012],[s*a,1.742-i*.003,.017],[s*(a+.14),1.722-l*.5,.019],[s*(a+.06+.1*rnd()),1.7-l*.8,.014],[s*(a+.2*rnd()),1.695-l*1.25,.014]],.0115,tint(),.006,7)}
@@ -497,7 +508,7 @@ export function visage(c,p,b){
  if(p.cap)flatcap(c,p);
  if(p.helmet)police(c,p);
  if(p.dock)headwear(c,p,b,f,g);
- if(p.id==='greta')kerchief(c,p,g);
+ if(p.kerchief||p.id==='greta')kerchief(c,p,g);
  if(f.age)creases(c,p,b,f,g);
  if(f.freckles)freckled(c,p,b,f,g);
  if(p.crane)carry(c,p,b,from);

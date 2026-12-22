@@ -142,7 +142,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   actor.root.position.set(f.x,.006,f.z);actor.root.rotation.y=f.yaw;
   let action='ready',progress=0,variant=0,pose,talk=false;
   if(style?.pose?.(dt,time,f,actor,m))return;
-  if(m){const i=Math.min(f.hit,m.hits.length-1);action=m.pose;variant=i;progress=swingPose(m.hits[i],m.hits[i+1]?.[0]??m.end+(pair&&lore?.35:0),f.t,i?m.hits[i-1][1]:0);talk=m.pose==='chorus'||!!m.sung}
+  if(m){const i=Math.min(f.hit,m.hits.length-1);action=m.pose;variant=i;progress=swingPose(m.hits[i],m.hits[i+1]?.[0]??m.end+(pair&&lore?.35:0),f.t,i?m.hits[i-1][1]:0);talk=m.pose==='chorus'||!!m.sung||!!m.song}
   else if(f.state==='open'){action='open';progress=clamp(f.t/bout.jam,0,1)}
   else if(f.state==='blind'){action='blind';progress=clamp(f.t/(f.blind||1),0,1)}
   else if(f.state==='howl'){talk=true;if(f.intro&&choir&&f.t<1.2){action='idle';pose='sing'}else if(pair){action='hurt';progress=.35+.5*ramp(.4,1.4,f.t)}}

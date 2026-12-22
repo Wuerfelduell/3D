@@ -1,7 +1,7 @@
 import {db,has,meets} from './case.js';
 import {plans,choirStands,choirKneels} from './plans.js';
 import {moved4,inside4,facing4,stands4} from './plans4.js';
-import {moved5,inside5,facing5} from './plans5.js';
+import {moved5,inside5,facing5,stands5,things5} from './plans5.js';
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 export const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const sq=(a,b,c,d)=>(a-c)**2+(b-d)**2;
@@ -15,7 +15,7 @@ const inside={hester_awake:[34.74,9.55],fenwick:[32.3,7.5],boots:[30.5,18],roste
 const facing={halloway:'up',hester_awake:'left',fenwick:'down',...facing4,...facing5};
 export function places(map){
  const d=db.maps[map],scale=map==='revier'?1.3:2,plan=plans[map];
- if(plan)return [...d.npcs,...d.interactables].map(a=>({...a,facing:plan.face[a.id],npc:!!db.np[a.id]&&!a.talk,x:plan.at[a.id][0],z:plan.at[a.id][1],h:plan.high[a.id]??1.965,r:plan.reach[a.id]||2.26}));
+ if(plan)return [...d.npcs,...d.interactables].map(a=>({...a,facing:plan.face?.[a.id],npc:!!db.np[a.id]&&!a.talk,x:plan.at[a.id][0],z:plan.at[a.id][1],h:plan.high[a.id]??1.965,r:plan.reach[a.id]||2.26}));
  return [...d.npcs,...d.interactables].map(a=>{
   const [x,z]=(map==='revier'?inside:moved)[a.id]||a.tile.map(n=>n*scale);
   return {...a,facing:facing[a.id]||a.facing,npc:!!db.np[a.id],x,z,h:heights[a.id]??1.965,r:reachById[a.id]||2.26};
@@ -39,6 +39,8 @@ export function solids(map,extra=[]){
  if(map==='crypt'){blocks.push([11.5,18.95,14.5,20.5,5]);const [x,z]=plans.crypt.at.warden;blocks.push([x-2.4,z-2.4,x+2.4,z+2.4,.05,'warden'])}
  if(map==='warehouse')for(const [list,id] of [[choirStands,'choir'],[choirKneels,'kneeling']])for(const [x,z] of list)blocks.push([x-.35,z-.35,x+.35,z+.35,id==='choir'?1.7:1.1,id]);
  for(const [id,[on,r,h]] of Object.entries(stands4))if(on===map){const [x,z]=plans[map].at[id];blocks.push([x-r,z-r,x+r,z+r,h,id])}
+ for(const [id,[on,r,h]] of Object.entries(stands5))if(on===map){const [x,z]=plans[map].at[id];blocks.push([x-r,z-r,x+r,z+r,h,id])}
+ blocks.push(...things5[map]||[]);
  for(let a of places(map))if(a.npc)blocks.push([a.x-.194,a.z-.194,a.x+.194,a.z+.194,1.69,a.id]);
  return blocks;
 }

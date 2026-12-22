@@ -4,6 +4,7 @@ import {newCase,db,talk,link,facts,checkpoint,loadCase,sources,flag,nextStep,evi
 import {Walk,places,solids} from '../src/nav.js';
 import {secondCase,destinations,doors,arrivals,lastCase} from '../src/case2.js';
 import {thirdCase} from '../src/case3.js';
+import {fifthCase} from '../src/case5.js';
 import {fourthCase} from '../src/case4.js';
 import {rivals} from '../src/rivals.js';
 
@@ -40,6 +41,15 @@ function guided(s,finale,part=1){
   // The accusation at Marlowe's desk, and what it leads to.
   if(next.target==='marlowe'&&part===3&&/Maulwurf/.test(next.text)){
    const o=talk(s,'marlowe','accuse3').choices[finale?1:0],c=talk(s,'marlowe',nodeId(s,o.next));if(c.node.ending)conclude(s,c.node.ending);else assert(s.flags.includes('case_03_raid'),c.key);continue;
+  }
+  if(next.target==='marlowe'&&part===5&&/Glocke hängt/.test(next.text)){
+   const c=talk(s,'marlowe','accuse5');let n=talk(s,'marlowe',nodeId(s,c.choices[finale>1?1:finale?2:0].next));
+   if(n.key==='early5')n=talk(s,'marlowe',n.choices[0].next);
+   if(n.node.ending)conclude(s,n.node.ending);else assert(s.flags.includes('case_05_showdown'),n.key);continue;
+  }
+  if(next.target==='glocke5'){
+   if(!s.flags.includes('lilian_told')){talk(s,'glocke5','lilian');continue}
+   const o=talk(s,'glocke5').choices.find(o=>o.next===(finale>2?'perfect':'smash'));assert(o,'the bell cannot be broken');conclude(s,talk(s,'glocke5',o.next).node.ending);continue;
   }
   if(next.target==='marlowe'&&part===4&&/Stimmendieb/.test(next.text)){
    const o=talk(s,'marlowe','accuse4').choices[[0,2,1,1][finale]],c=talk(s,'marlowe',nodeId(s,o.next)),end=c.node.ending;
@@ -93,6 +103,29 @@ test('The third case follows, from every ending of the second',()=>{
   assert.deepEqual(loadCase(JSON.stringify(checkpoint(s))),s);
  }
 });
+test('The fifth case leads to all four endings, and the guidance finds two sources for everything',()=>{
+ for(const [finale,id] of [[0,'c5_rust'],[1,'c5_early'],[2,'c5_good'],[3,'c5_perfect']]){
+  const s=fifthCase();assert.equal(nextStep(s).target,'marlowe');const c=talk(s,'marlowe');assert.equal(c.key,'brief_05');assert.equal(nextStep(s).target,'finish');flag(s,'chapter_05');
+  const steps=guided(s,finale,5);
+  assert.equal(s.ending5,id);assert.equal(s.quests.case_05,'done');assert(s.flags.includes('epilogue5_seen'));assert(steps.length<70,steps.length+' '+steps.join(' '));
+  for(const k of ['voice_bell','veiled_vey','for_lilian','break_bell'])assert(certain(s,k),k+' not certain');assert(!s.links.includes('rust_guilty'));
+  assert.equal(s.flags.includes('vey_arrested'),finale===3);assert.equal(talk(s,'marlowe').key,'hub');
+  assert.deepEqual(loadCase(JSON.stringify(checkpoint(s))),s);
+ }
+});
+test('The fifth case follows from every ending of the fourth',()=>{
+ for(const from of [0,1,2,3])for(const finale of [0,3]){
+  const s=fourthCase();talk(s,'marlowe');flag(s,'chapter_04');guided(s,from,4);
+  const steps=guided(s,finale,5);assert.equal(s.ending5,finale?'c5_perfect':'c5_rust');assert(steps.length<75,steps.join(' '));
+ }
+});
+test('The Rust Brothers fall out of suspicion once Brannock’s book is read, and Marlowe wants two sources for the bell',()=>{
+ const s=fifthCase();talk(s,'marlowe');evidence(s,'giessform_seen');assert.equal(link(structuredClone(s),'rost_bell','bell_cast').id,'rust_guilty');
+ evidence(s,'ledger_mv');assert.equal(link(s,'rost_bell','bell_cast'),null);
+ for(const k of ['martha_robes','oda_face','brannock_hour'])evidence(s,k);assert.equal(link(s,'bell_cast','seven_voices').id,'voice_bell');assert.equal(link(s,'foundry_buyer','vey_face').id,'veiled_vey');
+ assert.equal(nodeId(s,talk(s,'marlowe','accuse5').choices[1].next),'unsure5');
+ for(const k of ['tam_night','emil_fog','brannock_lady','nan_face'])evidence(s,k);assert.equal(nodeId(s,talk(s,'marlowe','accuse5').choices[1].next),'showdown5');
+});
 test('The fourth case follows, from every ending of the third',()=>{
  const begin=k=>{const s=newCase();guided(s,2);guided(s,3,2);guided(s,k,3);return s};
  for(const from of [0,1,2,'button'])for(const [finale,id] of [[0,'c4_mask'],[1,'c4_early'],[2,'c4_good'],[3,'c4_perfect']]){
@@ -129,12 +162,13 @@ test('An old save from the end of the third case goes on with the fourth',()=>{
  const old=loadCase(JSON.stringify(s));assert.equal(old.finish,false);assert.equal(nextStep(old).target,'marlowe');assert.equal(old['ending'+lastCase],null);
  assert.equal(talk(old,'marlowe').key,'brief_04');assert.equal(nextStep(old).target,'finish');
 });
-test('Every place of the second, third and fourth case can be reached on foot',async()=>{
+test('Every place of the second to the fifth case can be reached on foot',async()=>{
  const {default:THREE}=await import('three').then(m=>({default:m}));const material=new THREE.MeshPhongMaterial();material.userData.clock={value:0};
  // Signs are painted on a canvas, which only a browser has.
  globalThis.document??={createElement:()=>({getContext:()=>new Proxy({},{get:(o,k)=>k in o?o[k]:()=>({addColorStop(){},data:[],width:9}),set:(o,k,v)=>(o[k]=v,true)})})};
  for(const [id,file,name] of [['ebba','../src/ebba.js','buildEbba'],['crypt','../src/crypt.js','buildCrypt'],['docks','../src/docks.js','buildDocks'],['warehouse','../src/warehouse.js','buildWarehouse'],
-  ['nordtor','../src/nordtor.js','buildNordtor'],['theater','../src/theater.js','buildTheater'],['uhrturm','../src/clocktower.js','buildClocktower'],['gaskanaele','../src/gasworks.js','buildGasworks'],['sternwarte','../src/observatory.js','buildObservatory']]){
+  ['nordtor','../src/nordtor.js','buildNordtor'],['theater','../src/theater.js','buildTheater'],['uhrturm','../src/clocktower.js','buildClocktower'],['gaskanaele','../src/gasworks.js','buildGasworks'],['sternwarte','../src/observatory.js','buildObservatory'],
+  ['giesserei','../src/foundry.js','buildFoundry'],['haus_vey','../src/house-vey.js','buildHouse'],['resonanzkammer','../src/vault.js','buildVault']]){
   const {[name]:make}=await import(file),{plans}=await import('../src/plans.js'),w=make(material),walk=new Walk(solids(id,w.blocks),!!w.room,plans[id].bounds);
   const starts=[...(arrivals[id]?[arrivals[id]]:[]),...Object.values(doors).filter(d=>d.map===id).map(d=>d.at)];
   for(const [x,z] of starts){assert(walk.valid(x,z),id+' start');for(const a of places(id)){const r=walk.route({x,z},a);assert(r,a.id+' unreachable');for(const q of r)assert(walk.valid(q.x,q.z))}}

@@ -122,6 +122,7 @@ export class Stage{
   const work=this.works[id]??=this.make(id);let r;do r=work.next();while(!r.done);
   return this.view.worlds[id];
  }
+ knows(id){return !!builders[id]||['ashgrove','revier','yard'].includes(id)}
  // One more piece of a place that is needed soon. True once it stands.
  prepare(id){return !!this.view.worlds[id]?.ready||(this.works[id]??=this.make(id)).next().done}
  *make(id){

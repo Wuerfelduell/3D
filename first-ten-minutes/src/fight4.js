@@ -4,7 +4,7 @@
 // movement, update(dt, time), dispose(). words: lines for the fight display.
 import * as T from 'three';
 import {clamp,wrap,heading} from './fight-rules.js';
-const ramp=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+export const ramp=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const teal=[.16,.95,.85],amber=[1.05,.72,.26],fire=[1.6,.7,.16];
 // Song, gas and bell strokes have to be seen as well as heard. A wave is a sector
 // of a ring that runs outwards and arrives with the blow: a line on the floor, a
@@ -22,7 +22,7 @@ function sheets(half,field){
  else{strip([[.74,.03],[.94,.03],[.975,.03],[1,.03]],[0,.16,.75,0]);strip([[1,.04],[1,.25],[1,.8]],[.3,.12,0]);for(const [r,y,k] of [[.985,.62,.42],[.955,1.08,.62],[.91,1.5,.34]])strip([[r,y-.05],[r,y-.012],[r,y+.012],[r,y+.05]],[0,k,k,0])}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,4));g.setIndex(index);return g;
 }
-function waves(scene){
+export function waves(scene){
  // All of them hang in the scene from the start, unseen, so nothing has to be built during the fight.
  pool??={shapes:{},group:new T.Group(),free:Array.from({length:14},()=>{const m=new T.Mesh(sheets(1,false),new T.MeshBasicMaterial({vertexColors:true,transparent:true,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending}));m.material.forceSinglePass=true;m.frustumCulled=false;m.renderOrder=4;m.visible=false;return m})};if(!pool.group.children.length)pool.group.add(...pool.free);scene.add(pool.group);
  const live=[],shape=(half,field)=>pool.shapes[half+(field?'f':'w')]??=sheets(half,field);
@@ -33,10 +33,12 @@ function waves(scene){
   wave({x,z,yaw=0,half=4,r0=.4,r1=3,dur=.3,fade=.16,color=teal,power=1}){const mesh=take(Math.min(half,Math.PI),false);if(!mesh)return;mesh.position.set(x,0,z);mesh.rotation.y=yaw;mesh.material.color.setRGB(...color);live.push({mesh,t:0,r0,r1,dur,fade,power})},
   // The field follows its owner until he lets go. at() gives x, z, yaw, strength 0..1, or nothing when it is over.
   field({half=4,reach,color=teal,at}){const mesh=take(Math.min(half,Math.PI),true);if(!mesh)return;mesh.scale.set(reach,1,reach);mesh.material.color.setRGB(...color);live.push({mesh,at,t:0})},
+  // A wave whose place and size somebody else knows: at() gives x, z, yaw, strength and radius.
+  follow({half=4,color=teal,at}){const mesh=take(Math.min(half,Math.PI),false);if(!mesh)return;mesh.material.color.setRGB(...color);live.push({mesh,at,t:0})},
   update(dt){
    for(const o of live.slice()){
     o.t+=dt;const {mesh}=o;
-    if(o.at){const q=o.at();if(!q){drop(o);continue}mesh.position.set(q[0],0,q[1]);mesh.rotation.y=q[2];mesh.material.opacity=q[3];continue}
+    if(o.at){const q=o.at();if(!q){drop(o);continue}mesh.position.set(q[0],0,q[1]);mesh.rotation.y=q[2];mesh.material.opacity=q[3];if(q[4])mesh.scale.set(q[4],1,q[4]);continue}
     const u=o.t/o.dur;if(o.t>o.dur+o.fade){drop(o);continue}
     const r=o.r0+(o.r1-o.r0)*Math.min(u,1.06);mesh.scale.set(r,.75+.25*Math.min(u,1),r);mesh.material.opacity=o.power*ramp(0,.25,u)*(1-ramp(o.dur*.92,o.dur+o.fade,o.t));
    }
@@ -46,7 +48,7 @@ function waves(scene){
 }
 // Sends every hit of a move on its way so that it arrives exactly when it counts.
 // table: move -> {half, reach, dur, color, from}, field: a floor mark while it is announced.
-function song(ctx,table){
+export function song(ctx,table){
  const {bout,view}=ctx,air=waves(view.scene),sent=new Map();
  return {air,
   windup(k,list){
@@ -67,10 +69,10 @@ function song(ctx,table){
   },
   dispose:()=>air.dispose()};
 }
-const times=(bout,k,f)=>bout.def.moves[k].hits.map(([a])=>a/bout.paceOf(f));
-const speak=(throat,k,on)=>throat?.[k]?.(on.length>1?on:on[0]);
+export const times=(bout,k,f)=>bout.def.moves[k].hits.map(([a])=>a/bout.paceOf(f));
+export const speak=(throat,k,on)=>throat?.[k]?.(on.length>1?on:on[0]);
 // The two creatures gather for the whole announcement and strike in 0.12 s, exactly at the blow.
-function creature(ctx,more){
+export function creature(ctx,more){
  const {bout,lore}=ctx;
  return (dt,time,f,body,m)=>{
   let o={};

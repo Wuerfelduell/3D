@@ -10,6 +10,8 @@ Case 3 “Der Chor singt woanders” comes next: someone in the station sings wi
 
 Case 4 “Die gestohlenen Stimmen” is the next one: Madame Varenne has lost her voice and the clock at the north gate strikes three wrong notes at 3:33. The square at the north gate, the Lumen Theatre, the old gas main, the clock tower and the observatory; eight people, a masked actor, a ghost of gas, a clockwork guard and the prompter Felix; four endings. Plan, fights and load: CASE4.md.
 
+Case 5 “Der Chor in der Glocke” closes the arc after case 4: Brannock’s bell foundry by the canal, the Veys’ house behind its dust sheets, Lilian’s echo on her bed, and at new moon the resonance chamber under the foundry. Four fights (the warder of the choir with his held note, the Voice Eater who vanishes in his own silence, the Bronze Angel whose blows go on ringing over the floor, Miriam Vey and her bell) and four endings. CASE5.md says how it is built.
+
 ## Where things come from
 
 - Texts, clues, deductions, endings and maps: `Wuerfelduell/Nebelakten`, read by `tools/import.mjs` and never changed there.
@@ -38,7 +40,7 @@ Sound: see SOUND.md.
 | F or right mouse button | Block, or parry at the last moment |
 | Tab | Face the other one, when there are two |
 | I | Bandage, and Fenwick’s tonic once the bandages are gone |
-| Q | Against the hound a lantern flash, which blinds it longer if Kit told you about it. Against the Ash Warden warding salt, which breaks up the ash. Against people the lantern dazzles them for a moment |
+| Q | Against the hound a lantern flash, which blinds it longer if Kit told you about it. Against the Ash Warden warding salt, which breaks up the ash. Against people the lantern dazzles them for a moment. Against Miriam it strikes Hettie’s tuning fork, if you know what it is for |
 
 The Ash Warden pulls himself together again for as long as the music box plays. Smash it first and he crumbles sooner.
 
@@ -52,5 +54,5 @@ Every enemy blow is announced. The enemy commits before it lands, so dodging lat
 
 - `npm test`: case logic of all four cases along the shown guidance to every ending, old saved games, walkable paths, and hundreds of simulated fights with players of different skill (`node qa/bots.mjs hound`, `warden`, `zealots`, `rook`, `masked`, `gasgeist`, `clockguard` or `felix` prints the win rates).
 - `npm run check`: plays the page from start to finish and tries real keys and mouse buttons. `node qa/play.mjs en drowned` and `node qa/play.mjs half` run the other endings, `node qa/play.mjs both` goes through both cases, `node qa/play.mjs second [runaway|anselm|good]` plays case 2 from the title, `node qa/play.mjs third [holt|bell]` case 3, `node qa/play.mjs fourth [mask|early|smash]` case 4, `node qa/play.mjs saga` all four. `quick` leaves out the pictures.
-- `node qa/case2.mjs <folder>` (St. Ebba and the crypt, with their load), `node qa/case3.mjs <folder>` (docks, warehouse and their clues), `node qa/case3-scenes.mjs <folder> [scene]` (every talk, fight and ending of case 3), `node qa/case4-scenes.mjs <folder> [scene]` (the same for case 4), `node qa/case4-load.mjs` (what case 4 draws), `node qa/camera.mjs [fight]` (the camera at every wall), `node qa/fight-look.mjs hound`, `node qa/closeups.mjs`, `node qa/cast-preview.mjs`: pictures to look at.
+- `node qa/case2.mjs <folder>` (St. Ebba and the crypt, with their load), `node qa/case3.mjs <folder>` (docks, warehouse and their clues), `node qa/case3-scenes.mjs <folder> [scene]` (every talk, fight and ending of case 3), `node qa/case4-scenes.mjs <folder> [scene]` (the same for case 4), `node qa/places5.mjs <folder>` and `node qa/case5-scenes.mjs <folder> [scene]` (the same for case 5), `node qa/creatures.mjs <folder> [angel|eater][:movement]` (every movement of the Bronze Angel and the Voice Eater), `node qa/case4-load.mjs` (what case 4 draws), `node qa/camera.mjs [fight]` (the camera at every wall), `node qa/fight-look.mjs hound`, `node qa/closeups.mjs`, `node qa/cast-preview.mjs`: pictures to look at.
 - Set `CHROME_PATH` if Chrome is not installed in the usual place.
