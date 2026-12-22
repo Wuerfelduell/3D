@@ -369,7 +369,7 @@ function basket(c,b){
 export function outfit(c,p,b){
  p.outer=p.cap?tweed(p.coat):cloth(p.coat);p.edge=cloth(p.accent);p.breeches=cloth(p.pants);p.warden=p.id==='holt';
  // The detective has clothes of his own, see cast-hero.js.
- if(p.hero){dressHero(c,p,b);satchel(c,b);return}
+ if(p.hero){dressHero(c,p,b);return}
  const g=form(p);
  torso(c,p,b,g);
  // Those of case 2 rest their arms in their own way, see parish().
@@ -760,40 +760,6 @@ function boots(c,p,l,s,x){
  const bend=(v,a,b,j)=>{v[0]=x+(v[0]-x)*thin*(1+.1*b);return v};
  c.body([[.009,.068,.143,.062,x,.51],[.033,.073,.145,.062,x],[.043,.074,.143,.062,x],[.047,.072,.137,.063,x]],(j)=>j>1?bootLight:coal,12,bend);
  c.body([[.045,.07,.14,.062,x,.63],[.071,.069,.138,.061,x],[.091,.066,.127,.053,x],[.112,.061,.099,.025,x],[.148,.056,.068,.002,x],[.17,.055,.063,.001,x]],black,12,bend);
-}
-
-function satchel(c,b){
- c.bind(b.pack);
- const x=-.136,z=-.198;
- c.block(x,.867,z,.262,.197,.086,umber);
- c.body([[.763,.128,.045,z,x,.55],[.777,.145,.056,z,x,.88],[.936,.143,.054,z,x,.82],[.979,.137,.045,z,x]],nut,10);
- c.block(x,.871,z-.052,.273,.185,.021,ochre);
- for(let i=0;i<2;i++){
-   let s=i?1:-1;
-   let off=s*.135;
-   c.block(x+off,.86,z-.064,.011,.158,.014,umber);
-   c.block(x+off,.928,z-.028,.019,.052,.082,nut);
-   c.pipe([[x+off,.942,z-.046],[x+off,.965,z-.007],[x+off,.954,z+.025]],.006,brass,5);
-   c.block(x+s*.092,.864,z-.063,.021,.185,.014,umber);
-   c.block(x+s*.092,.859,z-.074,.029,.029,.008,brass);
-   c.block(x+s*.092,.859,z-.079,.019,.019,.003,nut);
-   c.ball(x+s*.092,.836,z-.08,.0036,.0036,.0017,gilt,5,3);
- }
- const flap=[[-.13,.97],[-.13,.902],[-.091,.874],[-.035,.868],[0,.85],[.035,.868],[.091,.874],[.13,.902],[.13,.97]];
- const path=flap.map(([xx,y])=>[x+xx,y,z-.076]);
- for(let i=0;i<path.length-1;i++)c.face([x,.966,z-.081],path[i+1],path[i],nut);
- c.pipe(path,.004,ochre,4,false);
- c.pipe([[x-.129,.967,z-.068],[x+.129,.967,z-.068]],.013,umber,8);
- c.block(x,.854,z-.075,.041,.045,.013,bronze);
- c.block(x,.85,z-.082,.032,.029,.007,brass);
- c.ball(x,.852,z-.086,.0045,.006,.003,coal,6,4);
- for(let i=0;i<3;i++){
-   c.pipe([[x-.051+i*.012,.907,z-.083],[x-.02+i*.012,.935,z-.083]],.0016,cordDark,3,false);
- }
- // Rolled evidence papers tucked into the side loop.
- c.pipe([[x-.147,.83,z-.025],[x-.16,1.009,z-.022]],.023,silk,9);
- c.pipe([[x-.149,.853,z-.025],[x-.15,.896,z-.025]],.024,nut,9);
- c.pipe([[x-.154,.967,z-.022],[x-.155,.977,z-.022]],.024,cordDark,9);
 }
 
 export function props(c,p,b){

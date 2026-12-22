@@ -5,8 +5,8 @@ import {drapeAt,frontEdge,hangs,skirtHeight} from './cast-coat.js';
 
 // The detective, cut after the key art: a heavy brown coat that falls in deep
 // folds from a half belt, a full cap with eight panels, unruly hair.
-const wool=shade(0x5f412b,1,.88,0,2),dark=cloth(0x463020),edge=shade(0x33231a,1,.98,0,0),inner=cloth(0x1d1719),thread=cloth(0x6e4d33);
-const strapping=leather(0x5a3520),boot=leather(0x35221a),glove=leather(0x33211a),scarf=tweed(0x7e4736);
+const wool=shade(0x5f412b,1,.88,0,2),dark=cloth(0x463020),edge=shade(0x33231a,1,.98,0,-1),inner=cloth(0x1d1719),thread=cloth(0x6e4d33);
+const strapping=leather(0x5a3520),boot=leather(0x35221a),glove=leather(0x33211a),scarf=tweed(0x7e4736),paper=shade(0xb3a383,1,.9,0,2);
 const valley=(d,w)=>exp(-((d/w)**2));
 // Creases drawn by hand as lines on the body: [angle, height, angle, height, width, depth].
 const lines=[
@@ -39,7 +39,7 @@ function body(c,p,b,g){
  // A second layer over the shoulder blades, as rain coats have it.
  const yoke=(j,u,o=0)=>{const a=mix(1.62,tau-1.62,u),k=max(0,-cos(a)),low=1.4-.075*k**.7+.012*cos(a*6),y=mix(low,1.512,(j/4)**.9);return g.at(a,y,.0085+.0035*(1-j/4)+.007*exp(-((abs(abs(a-PI)-.64)/.42)**2))*ramp(1.5,1.38,y)+o)};
  c.grid(4,20,(j,i,u)=>[...yoke(j,u),[.92,1.06,1,.96,.85][j]*(1-.24*valley(abs(u-.5)*3.04,.09))],damp(wool,.35),false,false,(j,i)=>metres(i/20*.6,j*.035));
- c.pipe(Array.from({length:21},(_,i)=>yoke(0,i/20,-.001)),.0034,shade(wool,.62),3,false);
+ c.pipe(Array.from({length:21},(_,i)=>yoke(0,i/20,-.001)),.0034,shade(edge,1.7),3,false);
 }
 const knob=(c,g,a,y,r,t,o)=>c.ball(...g.at(a,y,o),r,r,r*.62,t,7,4);
 // Rain has darkened the shoulders and the hem, and wet wool catches lamplight.
@@ -71,7 +71,7 @@ function skirt(c,p,b,g){
  for(const s of [-1,1]){
   const flap=(j,u,o)=>{const w=.15+.028*j+.03*u*(s>0?1:1)+.02*(u-.5)*0,a0=1.02+.62*u,a=s>0?a0:tau-a0,q=drapeAt(a,w,.014+.004*sin(PI*j/3)+o);return [...q,[.6,1.12,1.05,.85][j],...hangs(net,a,w)]};
   c.grid(3,5,(j,i,u)=>flap(j,u,0),shade(wool,1.06),false,s>0);
-  c.pipe(Array.from({length:6},(_,i)=>{const q=flap(3,i/5,0);return [q[0],q[1],q[2],.003,.7,...q.slice(4)]}),.003,dark,3,false);
+  c.pipe(Array.from({length:6},(_,i)=>{const q=flap(3,i/5,0);return [q[0],q[1],q[2],.003,.7,...q.slice(4)]}),.003,edge,3,false);
  }
 }
 
@@ -96,7 +96,7 @@ function trimmings(c,p,b,g){
  c.grid(6,20,(j,i,u)=>col(j,u),j=>j>4?dark:j>3?shade(dark,1.3):wool,false,false);
  // The strap of the case: up the chest, over the left shoulder, down the back.
  const over=[...[[-1.3,1.05],[-.62,1.18],[.1,1.31],[.62,1.41]].map(([a,y])=>[...g.at(a,y,.019),sin(a),.1,cos(a)]),[.139,1.483,.088,.35,.7,.6],[.146,1.522,.005,.2,1,0],[.14,1.492,-.088,.3,.7,-.7],...[[2.5,1.4],[2.88,1.3],[3.5,1.16],[4.12,1.045]].map(([a,y])=>[...g.at(a,y,.021),sin(a),.1,cos(a)])];
- ribbon(c,over,.024,.0036,strapping,25);
+ ribbon(c,over,.024,.0036,strapping,21);
  const q=g.at(.42,1.378,.032);c.pipe([[-.019,-.021],[.019,-.021],[.019,.021],[-.019,.021],[-.019,-.021]].map(([x,y])=>[q[0]+x*.8-y*.55,q[1]+y*.8+x*.55,q[2]+.002]),.0033,brass,4,false);
  // Scarf: rough turns, one end inside the coat. It fills the collar at the nape.
  c.pipe(Array.from({length:11},(_,i)=>{const a=mix(1.25,tau-1.25,i/10),k=max(0,-cos(a));return [.073*sin(a),1.556+.044*k+.004*sin(i*1.9),.074*cos(a)-.006+.004*k,.0165+.005*k+.002*sin(i*2.7),.95+.16*sin(i*1.3)]}),.02,shade(scarf,1.1),5,false);
@@ -184,7 +184,42 @@ export function dressHero(c,p,b){
  for(let i=from;i<c.pos.length/3;i++)if(c.pos[i*3+1]>.8&&c.pos[i*3+2]<-.02){c.colors[i*3]=wool.r*.5;c.colors[i*3+1]=wool.g*.5;c.colors[i*3+2]=wool.b*.5}
  for(const l of b.sides){boots(c,p,l);arm(c,p,b,l)}
  skirt(c,p,b,g);trimmings(c,p,b,g);
- scarfEnd(c,b);bandage(c,b);
+ scarfEnd(c,b);bandage(c,b);fileCase(c,b);
+}
+
+// The case for the files: soft old leather that has bent itself round the hip.
+// Everything is given from the middle of the bag: [to the right, height, outwards].
+const hide=leather(0x6b3f24),flapHide=leather(0x54301d),trimHide=leather(0x2f1c13);
+function fileCase(c,b){
+ c.bind(b.pack);
+ const X=-.136,Z=-.156,W=.131,at=([x,y,z,...more])=>[X+x,y,Z-z+1.35*x*x,...more];
+ // Outline of the bag seen from above, with rounded corners and a full front.
+ const round=[[0,-1],[.8,-1],[1,-.62],[1,.5],[.86,.94],[.4,1.06],[-.4,1.06],[-.86,.94],[-1,.5],[-1,-.62],[-.8,-1]],n=round.length;
+ const rows=[[.762,.93,.8,.5],[.772,.99,.98,.72],[.86,1.025,1.12,1.05],[.945,1,1,.95],[.968,.955,.84,.6]];
+ c.body(rows.map(r=>[r[0],1,1,Z-.041,X,r[3]]),(j)=>j?hide:trimHide,n,(p,s,k,j,i)=>{const [u,v]=round[i%n],[y,w,d,l]=rows[j];return at([u*W*w,y,.041+v*.039*d,l])});
+ // The flap comes over from behind, its lower edge is worn into a wave.
+ const wave=u=>.862+.05*abs(u)**3+.004*sin(u*7),lid=(j,i,o=0)=>{
+  const u=i/4-1,side=abs(u)===1?1:0,x=-u*(W+.0035+(j>2?.001:0)),low=wave(u),t=(j-3)/3;
+  const [y,z]=j<4?[[.962,.002],[.977,.024],[.976,.062],[.957,.083]][j]:[mix(.957,low,t),.0868+.003*sin(PI*t)+.002*t];
+  return at([x,y,z+o-side*.013,(j===6?.8:j<2?.75:1.08)*(side?.62:1)]);
+ };
+ c.grid(6,8,(j,i)=>lid(j,i),flapHide,false,true);
+ c.pipe([...[2,4].map(j=>lid(j,0,.002)),...Array.from({length:9},(_,i)=>lid(6,i,.001)),...[4,2].map(j=>lid(j,8,.002))].map(q=>[q[0],q[1],q[2]]),.0032,edge,3,false);
+ for(const s of [-1,1]){
+  // Straps over the flap, with a buckle and a loose end.
+  const x=s*.076,out=[[.981,.03,0,1],[.978,.068,.5,.8],[.95,.0915,1,.15],[.9,.0955,1,0],[.84,.0955,1,0],[.79,.0875,1,-.2]];
+  ribbon(c,out.map(([y,z,f,h])=>[...at([x,y,z]),0,h,-f]),.0105,.0022,trimHide,6);
+  const Y=.835;c.pipe([[-.015,-.013],[.015,-.013],[.015,.013],[-.015,.013],[-.015,-.013]].map(([u,v])=>at([x+u,Y+v,.0985])),.0028,brass,4,false);
+  c.pipe([at([x,Y-.012,.1]),at([x,Y+.013,.101])],.0018,gilt,3,false);
+  // Tab, ring and the short strap up to the belt.
+  const e=s*(W+.001);c.pipe(Array.from({length:7},(_,i)=>at([e+.003*s,.965+.0135*cos(i*PI/3),.038+.0135*sin(i*PI/3)])),.0026,brass,3,false);
+  ribbon(c,[[e,.93,.038,s,0,0],[e+.004*s,.96,.036,s,0,-.2],[s*.112,1.0,.003,s*.6,0,-.8],[s*.076,1.046,-.046,s*.2,.1,-1]].map(([x,y,z,...f])=>[...at([x,y,z]),...f]),.0095,.002,strapping,3);
+ }
+ // Lock plate with its keyhole.
+ const lock=at([0,.873,.0945]);c.block(...lock,.036,.041,.007,bronze);c.block(lock[0],lock[1]+.001,lock[2]-.004,.027,.03,.003,brass);c.block(lock[0],lock[1]-.002,lock[2]-.006,.0055,.013,.001,inner);
+ // Rolled papers at the side.
+ const roll=(y0,y1,r,t,m,cap)=>c.pipe([at([-W-.017,y0,.047]),at([-W-.0205,y1,.046])],r,t,m,cap);
+ roll(.815,.996,.0165,paper,8,true);roll(.836,.85,.0182,trimHide,8,false);roll(.924,.938,.0182,trimHide,8,false);
 }
 
 // The long end of the scarf is thrown over the collar and hangs down the back.

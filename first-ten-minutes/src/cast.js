@@ -221,6 +221,7 @@ function rig(c,p,b,mesh,id){
  }
  const grips=[Q(),Q(),Q()],elbowOut=vec(.8,-.8,.3),palm=Q(),wrists=[Q(),Q()],freeAt=vec(),footing=createFooting(2),homes=[{x:0,z:0,yaw:0},{x:0,z:0,yaw:0}],soles=b.sides.map(()=>({x:0,y:0,z:0,pitch:0,yaw:0,lift:0}));
  const [SX,SZ]=[mesh.scale.x,mesh.scale.z];
+ const packAt=b.pack.position.clone();
  let walking=0,strode=false,loose=0,lastFall=0;
  // A change of action starts from the pose on screen and lets go of it quickly.
  const legs=new Set(b.sides.flatMap(l=>[l.thigh,l.knee,l.foot])),joints=[b.waist,b.chest,...c.bones.filter(o=>![c.bones[0],b.waist,b.chest,b.cap,...b.flames,...b.coat?.nodes||[],b.wrap,...b.scarf].includes(o))],shown=joints.map(b=>({q:b.quaternion.clone(),p:b.position.clone()})),drift=joints.map(()=>({q:Q(),p:vec()}));
@@ -400,7 +401,10 @@ function rig(c,p,b,mesh,id){
    b.eyes.scale.y=max(.034,(1-.17*effort-.3*pain+.05*up-.05*smile)*(1-blink)-.932*knock-.42*sung*(1-blink)-.35*sat*(p.dock?1:.3)*(1-blink)-.3*knees);
    const glance=Math.floor(t*(.55+bother*.7)),dart=(hash(glance+7)-.5)*(speech?1.1+bother*1.6:1.5)*(hash(glance+90)>(speech?.62-bother*.35:.4)?1:.12);
    b.gaze.position.x=spring('gaze',.0021*clamp(dart+turnHead*2.5,-1,1),420,34,delta);b.gaze.position.y=.0006*sin(glance*2.3)-.0008*examining;
-   b.pack.rotation.set(.043+spring('packX',.05*abs(step)+.033*sway+.15*run*(1+.5*cos(2*stride))+way.pushZ*.02+(coat?clamp(2.4*coat.swell,-.05,.45):0),85,7,delta),.022*step,spring('packZ',.06*step-way.turn*.05+way.pushX*.012,85,7,delta));
+   // The case lies on the hip and goes along when the cloth under it billows.
+   const puff=coat?clamp(coat.swell,-.075,.1):0;
+   b.pack.rotation.set(.043+spring('packX',.05*abs(step)+.033*sway+.15*run*(1+.5*cos(2*stride))+way.pushZ*.02+(coat?clamp(1.5*puff,-.04,.15)-.06:0),85,7,delta),(coat?.56:0)+.022*step,spring('packZ',.06*step-way.turn*.05+way.pushX*.012,85,7,delta),coat?'YXZ':'XYZ');
+   if(b.coat)b.pack.position.set(packAt.x-.53*puff,packAt.y,packAt.z-.85*puff);
 
    for(let j=0;j<6;j++)values[j]=mix(hold[j],guard[j],stance);
    if(strokes){

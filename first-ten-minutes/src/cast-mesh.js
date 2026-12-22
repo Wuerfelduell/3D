@@ -57,7 +57,8 @@ function costume(){
     .replace('#include <begin_vertex>','#include <begin_vertex>\n vTrim=tailoring; vWeave=uv;');
    shader.fragmentShader='uniform sampler2D castFibre,castCrease; varying vec4 vTrim; varying vec2 vWeave;\n'+shader.fragmentShader
     .replace('#include <color_fragment>',`#include <color_fragment>
-      // 1 leather and metal, 2 cloth, 3 tweed, 4 skin, 5 hair combed along v.
+      // 1 leather and metal, 2 cloth, 3 tweed, 4 skin, 5 hair combed along v,
+      // -1 piping: a hair's breadth wide, it must not collect the light of the rim.
       float kind=vTrim.z;
       vec4 texel=texture2D(castFibre,kind>4.5?vWeave*vec2(1.6,.07):vWeave);
       // Worn cloth is never flat: slope of the creases, their depth, and stains.
@@ -74,7 +75,11 @@ function costume(){
        float area=dot(px,ex);
        float deep=kind<.5?0.:kind>4.5?.0011:kind>3.5?.0009:.0013;
        vec2 slope=(fold.rg*2.-1.)*.105*limp;
-       normal=normalize(abs(area)*normal-sign(area)*((deep*dFdx(wear)-dot(slope,dFdx(vWeave)))*ex+(deep*dFdy(wear)-dot(slope,dFdy(vWeave)))*ey));`)
+       vec3 towards=normalize(vViewPosition);
+       if(kind<-.5)normal=normalize(normal+2.*towards);
+       else normal=normalize(abs(area)*normal-sign(area)*((deep*dFdx(wear)-dot(slope,dFdx(vWeave)))*ex+(deep*dFdy(wear)-dot(slope,dFdy(vWeave)))*ey));
+       // A fold seen edge-on would throw the whole rim light into single pixels.
+       normal=normalize(normal+max(0.,.16-dot(normal,towards))*towards);`)
     .replace('#include <opaque_fragment>',`
        // Only shapes light that is already there, so nobody glows at night.
        float seen=clamp(dot(normal,normalize(vViewPosition)),0.,1.),nap=pow(1.-seen,3.);
