@@ -55,6 +55,34 @@ export const arenas5={
  miriam:{arena:{...ring5},start:[13,16.4,13,8.8]}
 };
 export const rooms5={guard:{x0:3.2,x1:30,z0:10.9,z1:19.6},eater:{x0:13.7,x1:24,z0:3.6,z1:14.8},angel:{x0:5.2,x1:20.8,z0:3.6,z1:19.9},miriam:{x0:5.2,x1:20.8,z0:3.6,z1:19.9}};
-export const foes5={};
+export const foes5={
+ // The warder of the choir: an old man with a bell on a stick. His long note wears you down.
+ guard:{people:true,intro:true,hp:890,radius:.4,poise:260,speed:1.9,near:2.4,rest:[.3,.7],dazzle:.8,trail:[1.0,.86,.5],moves:{
+  baton:{damage:22,hits:[[.8,.94],[1.3,1.46]],end:2.05,reach:2.4,arc:1,lunge:1.7,range:[0,4],weight:2.6,pose:'attack'},
+  note:{damage:24,hits:[[2.5,2.66]],end:3.4,reach:4.4,arc:4,lunge:0,range:[0,5.5],weight:2.2,pose:'song',song:{from:.6,radius:5.6,drain:26},cool:9},
+  forte:{damage:38,hits:[[1.8,1.96]],end:2.8,reach:2.5,arc:.75,lunge:2.6,range:[0,5.5],weight:2.4,pose:'delay',heavy:true}
+ }},
+ // The Voice Eater: a mouth without a face. In the silence you only have your eyes.
+ eater:{intro:true,hp:900,radius:.6,poise:250,speed:2.4,near:2.7,rest:[.35,.8],dazzle:.7,trail:[.2,.75,.62],fall:3.6,moves:{
+  whisper:{damage:12,hits:[[.8,.9],[1.2,1.3],[1.6,1.7]],end:2.5,reach:2.6,arc:1,lunge:1,range:[0,3.6],weight:2.4},
+  swallow:{damage:39,hits:[[1.5,1.66]],end:2.6,reach:2.5,arc:.75,lunge:3.6,range:[0,6.5],weight:2.5,lead:.36,heavy:true},
+  silence:{damage:36,hits:[[1.9,2.06]],end:2.8,reach:2.45,arc:.75,lunge:3.2,range:[0,9],weight:1.6,lead:.36,heavy:true,vanish:[.3,.95],cool:7}
+ }},
+ // The Bronze Angel: slow, hard, and everything it does goes on ringing.
+ angel:{hp:860,radius:.65,poise:290,speed:1.7,near:2.9,rest:[.5,1.1],howls:true,guards:'skin',trail:[.95,.62,.25],high:2.6,fall:4.2,moves:{
+  bell:{damage:27,hits:[[1.2,1.36]],end:2.1,reach:2.6,arc:1,lunge:2,range:[0,4.4],weight:3},
+  echo:{damage:8,hits:[[.9,1],[1.6,1.7],[2.3,2.4]],end:3.4,reach:1.9,arc:4,lunge:0,range:[0,6],weight:2.4,ring:{speed:6,max:7}},
+  skin:{damage:0,hits:[[1,1.1]],end:1.5,reach:0,arc:0,lunge:0,range:[0,9],weight:3,skin:9,cool:13},
+  fall:{damage:43,hits:[[2.1,2.28]],end:3.3,reach:2.9,arc:1.2,lunge:4.2,range:[0,8],weight:2,lead:.42,heavy:true}
+ }},
+ // Miriam Vey. Halfway through she becomes one with the bell.
+ miriam:{people:true,hp:970,radius:.42,poise:170,speed:2,near:2.6,rest:[.5,1.1],howls:true,dazzle:.45,fork:true,bell:[13,4.9],trail:[.35,.95,.85],fall:4.4,moves:{
+  baton:{damage:15,hits:[[.8,.94],[1.3,1.46]],end:2.05,reach:2.4,arc:1,lunge:1.9,range:[0,4.2],weight:2.6,pose:'attack'},
+  voices:{damage:9,hits:[[.7,.8],[1.1,1.2],[1.5,1.62]],end:2.4,reach:2.5,arc:1,lunge:1.1,range:[0,3.8],weight:2.5,pose:'voices'},
+  lullaby:{damage:18,hits:[[2.9,3.05]],end:3.8,reach:5,arc:4,lunge:0,range:[0,7],weight:2,pose:'song',song:{from:.6,radius:7,drain:24},cool:12},
+  toll:{damage:27,hits:[[2.2,2.3]],end:3.2,reach:0,arc:0,lunge:0,range:[0,12],weight:2,pose:'toll',heavy:true,ring:{speed:7.5,max:15,bell:true,again:.95},cool:8},
+  mask:{damage:0,hits:[[1.7,1.8]],end:2.3,reach:0,arc:0,lunge:0,range:[2,12],weight:2.5,pose:'mask',heals:.06,below:.8,cool:20}
+ }}
+};
 // Facts of side stories that belong to this case in the notebook.
 export const side5={};

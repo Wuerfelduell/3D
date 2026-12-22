@@ -62,6 +62,11 @@ export const foes={
  }},
  ...foes4,...foes5
 };
+// What later foes can do on top, given with a move:
+// song {from, radius, drain}: until the blow, everyone near loses composure. A heavy blow cuts it off.
+// ring {speed, max, bell?, again?}: the blow runs on over the floor and hits once, when it passes you.
+// skin: seconds in which light blows glance off (guards: 'skin'). heals: share of health, unless hit.
+// cool: seconds until the move comes again. below: only when health is under this share. phase: only then.
 export class Bout{
  // arena: {x,z,r} for a ring or {x0,z0,x1,z1} for a stretch of quay.
  constructor({kind,arena,start,items={},lore=false,event=()=>{},random=Math.random}){
@@ -69,16 +74,16 @@ export class Bout{
   this.p={x:start[0],z:start[1],vx:0,vz:0,yaw:0,hp:MAX,stamina:MAX,nerve:MAX,state:'move',t:0,rest:0,speed:0,buffer:'',age:9,lamp:0};
   this.foes=Array.from({length:this.def.count||1},(_,i)=>({i,x:start[2+i*2],z:start[3+i*2],vx:0,vz:0,yaw:0,hp:this.def.hp,max:this.def.hp,poise:0,state:'stalk',t:0,wait:1.3+i,side:i?-1:1,phase:1,hit:0,struck:false,last:'',flinch:0,speed:0,air:0,hidden:false,guard:0,low:0,r0:this.def.radius}));
   // f is the one you face.
-  this.f=this.foes[0];this.calm=0;this.lure=0;this.shared={at:-9,parry:false};
+  this.f=this.foes[0];this.calm=0;this.lure=0;this.rings=[];this.shared={at:-9,parry:false};
   this.p.yaw=heading(this.p,this.f);
-  for(const f of this.foes){f.yaw=heading(f,this.p);if(this.def.howls||this.def.count){f.state='howl';f.intro=true}}
+  for(const f of this.foes){f.yaw=heading(f,this.p);if(this.def.howls||this.def.count||this.def.intro){f.state='howl';f.intro=true}}
  }
  get move(){return this.moveOf(this.f)}
  get pace(){return this.paceOf(this.f)}
  moveOf(f){return this.def.moves[f.state]}
  paceOf(f){return f.phase===2?1.14:1}
  // Whoever is about to strike. Two at once only in the chorus.
- get threats(){return this.foes.filter(f=>this.moveOf(f)&&f.hit<this.moveOf(f).hits.length)}
+ get threats(){return this.foes.filter(f=>this.moveOf(f)?.damage&&f.hit<this.moveOf(f).hits.length)}
  get alive(){return this.foes.filter(f=>f.state!=='down')}
  go(who,state){who.state=state;who.t=0;if(who!==this.p){who.hit=0;who.struck=false}else{who.landed=false;who.clean=false}}
  press(cmd){if(!this.over){this.p.buffer=cmd;this.p.age=0}}
@@ -101,8 +106,8 @@ export class Bout{
    this.items.bannsalz--;this.go(p,'lamp');this.event('throw');return true;
   }
   if(this.take('lamp')){
-   if(p.nerve<34){this.event('nerveless');return false}
-   p.nerve-=34;this.go(p,'lamp');this.event('lamp');return true;
+   const cost=this.def.fork&&this.lore?22:34;if(p.nerve<cost){this.event('nerveless');return false}
+   p.nerve-=cost;this.go(p,'lamp');this.event('lamp');return true;
   }
   return false;
  }
@@ -112,7 +117,7 @@ export class Bout{
   this.time+=dt;const p=this.p,f=this.f;p.age+=dt;
   p.wx=input.x;p.wz=input.z;p.wish=Math.hypot(p.wx,p.wz)>.1;
   if(this.def.count)this.face(dt);
-  this.player(dt,input);for(const f of this.foes)this.foe(dt,f);this.apart();
+  this.player(dt,input);for(const f of this.foes)this.foe(dt,f);this.echo(dt);this.apart();
   p.speed=Math.hypot(p.vx,p.vz);for(const f of this.foes)f.speed=Math.hypot(f.vx,f.vz);
  }
  // Which of two opponents you turn to: the near one, but never in the middle
@@ -171,6 +176,11 @@ export class Bout{
     if(this.def.salt){
      if(inView&&!['howl','down'].includes(f.state)){this.event('salt');this.harm(this.def.salt);if(!this.over&&f.state!=='howl'){this.go(f,'blind');f.blind=1.6}}else this.event('spilt');
     }else if(this.kind==='hound'&&inView&&!['howl','stagger','down'].includes(f.state)){this.go(f,'blind');f.blind=this.lore?1.7:.75;this.event('blind')}
+    // Hettie's fork: off by a hair, and no song holds against it.
+    else if(this.def.fork&&this.lore){
+     this.event('fork');
+     if(sees(f)&&this.singing(f))this.hush(f);else if(sees(f)&&!['howl','stagger','open','down'].includes(f.state)){this.go(f,'blind');f.blind=.75}
+    }
     else if(this.def.dazzle){
      const caught=this.foes.filter(o=>sees(o)&&!['howl','stagger','open','down'].includes(o.state));
      for(const o of caught){this.go(o,'blind');o.blind=this.def.dazzle}this.event(caught.length?'dazzle':'glare');
@@ -184,7 +194,25 @@ export class Bout{
   p.vx+=(tx-p.vx)*k;p.vz+=(tz-p.vz)*k;p.x+=p.vx*dt;p.z+=p.vz*dt;
  }
  // He parries what comes from the front as long as he stands ready.
- guarded(f=this.f){return !!this.def.guards&&f.state==='stalk'&&f.low<=0&&this.p.state!=='dead'&&Math.abs(wrap(heading(f,this.p)-f.yaw))<1.1}
+ guarded(f=this.f){
+  if(this.def.guards==='skin')return f.skin>0&&this.p.state!=='dead'&&!['stagger','blind','open','howl','down'].includes(f.state);
+  return !!this.def.guards&&f.state==='stalk'&&f.low<=0&&this.p.state!=='dead'&&Math.abs(wrap(heading(f,this.p)-f.yaw))<1.1;
+ }
+ singing(f=this.f){const m=this.moveOf(f);return !!m?.song&&f.t>m.song.from&&f.hit<1}
+ // The song breaks off, and whoever sang it stands open.
+ hush(f){this.event('songbreak',{foe:f});f.poise=0;this.go(f,'stagger')}
+ // Rings of sound run outwards. Only the moment they pass you counts.
+ echo(dt){
+  for(const r of this.rings){
+   const was=r.r,d=flat(this.p,r);r.r+=r.speed*dt;
+   if(!r.done&&was<=d&&r.r>d&&this.p.state!=='dead'){r.done=true;this.wound(r.move,r.foe,r)}
+  }
+  this.rings=this.rings.filter(r=>r.r<r.max);
+ }
+ toll(f,m,done=false,late=0){
+  const at=m.ring.bell?this.def.bell:[f.x,f.z],r={x:at[0],z:at[1],r:m.reach-late*m.ring.speed,speed:m.ring.speed,max:m.ring.max,move:m,foe:f,done};
+  this.rings.push(r);this.event('ring',r);
+ }
  reaches(f=this.f){const p=this.p;return f.state!=='down'&&!f.hidden&&!(f.air>.6)&&flat(p,f)<1.8+this.def.radius&&Math.abs(wrap(heading(p,f)-p.yaw))<1.15}
  strike(s,f=this.f){
   const m=this.moveOf(f),open=['stagger','blind','open'].includes(f.state),heavy=s===swings.heavy;
@@ -192,15 +220,17 @@ export class Bout{
   if(this.guarded(f)){
    // Light blows glance off and invite his answer. A heavy one beats the guard down.
    if(!heavy){this.p.stamina-=8;this.p.buffer='';this.p.rest=.8;f.wait=Math.min(f.wait,.1);f.flinch=.4;this.event('clang',{foe:f});return}
-   f.low=1.5;f.wait=Math.max(f.wait,.9);this.event('cracked',{foe:f});
+   f.low=1.5;f.skin=0;f.wait=Math.max(f.wait,.9);this.event('cracked',{foe:f});
   }
+  if(m?.heals&&f.hit<1){this.event('maskbreak',{foe:f});this.go(f,'blind');f.blind=.9}
+  const cut=heavy&&this.singing(f);
   // Out of breath after the third blow, or spent after a wild one.
   const spent=this.lore&&(f.state==='open'||!!this.def.count&&!!m&&f.hit>=m.hits.length);
   const crit=f.state==='stagger'||spent,damage=Math.round(s.damage*(spent&&this.def.count?1.35:crit?1.6:1)*(this.def.reform&&this.lore?1.12:1)*(.94+this.random()*.12));
   this.event('hit',{damage,heavy,crit,open,foe:f});
   if(!this.harm(damage,f))return;
   if(this.lesson===0&&++this.count>=3)this.advance();else if(this.lesson===3&&heavy)this.advance();
-  this.stagger(s.poise,f);
+  if(cut)this.hush(f);else this.stagger(s.poise,f);
  }
  // Takes health and says whether the foe simply fights on.
  harm(damage,f=this.f){
@@ -230,16 +260,16 @@ export class Bout{
   if(this.lesson===5)this.f.hp=this.def.hp*.75;
   this.event('lesson',this.lesson);
  }
- wound(m,f=this.f){
+ wound(m,f=this.f,from=f){
   // Both voices of the chorus fall as one blow.
   if(this.def.count&&this.time-this.shared.at<.2){if(this.shared.parry)this.stagger(85,f);return true}
   const p=this.p,damage=m.damage*(f.phase===2?1.1:1);
   if(this.safe){if(p.state!=='dead'&&!p.clean){p.clean=true;this.event('dodged');if(this.lesson===1)this.advance()}return false}
   this.shared={at:this.time,parry:false};
-  const dx=p.x-f.x,dz=p.z-f.z,l=Math.hypot(dx,dz)||1,push=v=>{p.vx=dx/l*v;p.vz=dz/l*v};
-  if(p.state==='block'&&Math.abs(wrap(heading(p,f)-p.yaw))<1.2){
+  const dx=p.x-from.x,dz=p.z-from.z,l=Math.hypot(dx,dz)||1,push=v=>{p.vx=dx/l*v;p.vz=dz/l*v};
+  if(p.state==='block'&&Math.abs(wrap(heading(p,from)-p.yaw))<1.2){
    if(p.t<.22){
-    p.stamina=Math.min(MAX,p.stamina+14);p.nerve=Math.min(MAX,p.nerve+12);this.shared.parry=true;this.event('parry');this.stagger(85,f);
+    p.stamina=Math.min(MAX,p.stamina+14);p.nerve=Math.min(MAX,p.nerve+12);this.shared.parry=true;this.event('parry');if(from===f)this.stagger(85,f);
     if(this.lesson===2)this.advance();return true;
    }
    p.stamina-=damage*(m.heavy?1.25:.9);p.rest=.8;p.hp-=damage*.18;push(m.heavy?7:4);
@@ -256,14 +286,14 @@ export class Bout{
  }
  choose(d,angle,f=this.f){
   let total=0;
-  const list=Object.entries(this.def.moves).filter(([k,m])=>d>=m.range[0]&&d<=m.range[1]&&!(this.lesson>=0&&this.lesson<5&&k!=='swing')&&!(m.both&&!this.foes.every(o=>o===f||o.state==='stalk'&&flat(o,this.p)<5))).map(([k,m])=>{
+  const list=Object.entries(this.def.moves).filter(([k,m])=>d>=m.range[0]&&d<=m.range[1]&&!(this.lesson>=0&&this.lesson<5&&k!=='swing')&&!(m.both&&!this.foes.every(o=>o===f||o.state==='stalk'&&flat(o,this.p)<5))&&!(m.cool&&this.time<(f.ready?.[k]||0))&&!(m.below&&f.hp>f.max*m.below)&&!(m.skin&&f.skin>0)&&!(m.phase&&m.phase!==f.phase)).map(([k,m])=>{
    let w=m.weight*(k===f.last?.3:1)*(f.phase===2&&k!=='snap'?1.5:1);if(Math.abs(angle)>.9&&m.arc<1)w*=.3;total+=w;return [k,w];
   });
   let r=this.random()*total;for(const [k,w] of list)if((r-=w)<=0)return k;return list[0]?.[0];
  }
  foe(dt,f=this.f){
   const p=this.p,def=this.def,d=flat(f,p),to=heading(f,p),angle=wrap(to-f.yaw),m=this.moveOf(f),mate=def.count?this.alive.find(o=>o!==f):null,busy=!!mate&&(!!this.moveOf(mate)||this.calm>0);
-  if(f===this.foes[0])this.calm=Math.max(0,this.calm-dt);f.low=Math.max(0,f.low-dt);f.guard+=((this.guarded(f)&&d<4.6?1:0)-f.guard)*(1-Math.exp(-9*dt));
+  if(f===this.foes[0])this.calm=Math.max(0,this.calm-dt);f.low=Math.max(0,f.low-dt);f.skin=Math.max(0,(f.skin||0)-dt);f.guard+=((this.guarded(f)&&d<4.6?1:0)-f.guard)*(1-Math.exp(-9*dt));
   f.t+=dt*(m?this.paceOf(f):1);f.poise=Math.max(0,f.poise-2.2*dt);f.flinch=Math.max(0,f.flinch-dt*5);f.air=0;f.r0=def.radius;
   let tx=0,tz=0,snap=false;const along=(a,v)=>{tx+=Math.sin(a)*v;tz+=Math.cos(a)*v};
   if(f.state==='down'){/* done */}
@@ -283,6 +313,11 @@ export class Bout{
     }
     const hidden=f.t>g&&f.t<b;if(f.hidden&&!hidden)this.event('return');if(!f.hidden&&hidden)this.event('vanish');f.hidden=hidden;
    }
+   // Close to the singer your composure runs out. Nothing left of it, and it takes your strength.
+   if(m.song&&this.singing(f)&&d<m.song.radius&&p.state!=='dead'&&!this.over){
+    p.nerve=Math.max(0,p.nerve-m.song.drain*(this.lore?.6:1)*dt);p.rest=Math.max(p.rest,.12);
+    if(p.nerve<=0){p.hp-=9*dt;if(p.hp<=0){p.hp=0;this.go(p,'dead');this.over='lost';this.event('lost')}}
+   }
    // It tracks while winding up, then commits, so a late dodge works.
    if(f.t<a-.2&&f.hit<m.hits.length)f.yaw=turn(f.yaw,to,(f.hit?1.7:m.vanish?4:2.7)*dt);
    const lead=m.lead||.3,near=def.radius+.95;
@@ -290,7 +325,12 @@ export class Bout{
    if(f.state==='pounce'&&f.t>a-lead&&f.t<z)f.air=Math.sin((f.t-a+lead)/(z-a+lead)*Math.PI)*.85;
    if(f.hit<m.hits.length&&f.t>=a){
     if(!f.struck&&d<m.reach&&Math.abs(angle)<m.arc&&p.state!=='dead'&&!f.hidden&&this.wound(m,f))f.struck=true;
-    if(f.t>z){f.hit++;f.struck=false}
+    if(m.ring&&f.rung!==f.hit){f.rung=f.hit;this.toll(f,m,f.struck);if(m.ring.again&&f.phase===2)this.toll(f,m,false,m.ring.again)}
+    if(f.t>z){
+     if(m.skin){f.skin=m.skin;this.event('skin',{foe:f})}
+     if(m.heals){f.hp=Math.min(f.max,f.hp+f.max*m.heals);this.event('healed',{foe:f})}
+     f.hit++;f.struck=false;
+    }
    }
    if(this.moveOf(f)&&f.t>=m.end+(def.count&&this.lore?.35:0)){
     if(m.opens){this.go(f,'open');this.event('open',{foe:f});return this.settle(dt,f,0,0)}
@@ -303,7 +343,7 @@ export class Bout{
     const k=this.choose(d,angle,f);
     if(k){
      const all=def.moves[k].both?this.alive:[f];
-     for(const o of all){o.last=k;o.moved=false;this.go(o,k)}
+     for(const o of all){o.last=k;o.moved=false;o.rung=-1;this.go(o,k);if(def.moves[k].cool)(o.ready??={})[k]=this.time+def.moves[k].cool}
      this.event('windup',k,all);
     }
    }
