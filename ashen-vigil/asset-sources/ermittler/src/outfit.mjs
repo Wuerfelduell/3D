@@ -62,7 +62,10 @@ function coat(c,p){
     for(let j=0;j<4;j++)c.ball(s*(.06+.013*j),1.105+.055*j,.123+.0085*j,.0115,.0115,.008,brass,8,4);
   }
   c.bind('chest');
-  c.body([[1.46,.088,.1,.012],[1.5,.082,.09,.008],[1.535,.069,.074,.008],[1.545,.057,.06,.01]],shirt,16);
+  c.body([[1.44,.08,.085,.012],[1.48,.074,.078,.008],[1.5,.06,.062,.008]],shirt,16);
+  // Neck. The scarf hides the shirt collar, a pale edge above it reads as a second mouth.
+  c.bind(([,y])=>blend('chest','head',ramp(1.49,1.56,y)));
+  c.body([[1.47,.06,.058,.006],[1.53,.056,.055,.004],[1.6,.055,.054,.002]],shade(p.skin,.7,.75),14);
 }
 
 // Belt with buckle in front and a buttoned half belt at the back, which marks the waist from behind.
