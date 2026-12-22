@@ -49,13 +49,18 @@ const scenes={
  holt:{id:'holt',time:2.6,cam:[2.6,1.3,3],act(t){
   if(t<.2)return {action:'ready'};if(t<.6)return {action:'hurt',progress:1-Math.exp(-(t-.2)*5)};
   if(t<.8)return {action:'ready'};if(t<2)return {action:'lunge',progress:swing([.6,.74],1.2,t-.8)};return {action:'ready'}}},
- ...Object.fromEntries(['greta','kit','halloway','price','holt','marlowe','fenwick','miriam','tobias','nate','rook_bare','price_lamp','hester_bed'].map(id=>['talk-'+id,{id,time:9.6,step:1/30,cam:[.55,1.45,2.05],aim:1.36,act(t){return {action:t<.4||t>9.2?'idle':'talk',talk:t>=.4&&t<=9.2}}}])),
+ ...Object.fromEntries(['greta','kit','halloway','price','holt','marlowe','fenwick','miriam','tobias','nate','rook_bare','price_lamp','hester_bed','souffleur','diva','maskenmacher','uhrmacherin','turmwaechter','gaswerker','astronom','crabb','lehrling'].map(id=>['talk-'+id,{id,time:9.6,step:1/30,cam:[.55,1.45,2.05],aim:1.36,act(t){return {action:t<.4||t>9.2?'idle':'talk',talk:t>=.4&&t<=9.2}}}])),
  ...Object.fromEntries(['zealot_a','zealot_b'].flatMap(id=>[
   ['wide-'+id,{id,time:2.1,cam:[2.6,1.4,3.4],aim:1,act:t=>chain('attack',[[.95,1.07]],1.6,t-.2)}],
   ['chorus-'+id,{id,time:2.6,cam:[2.6,1.4,3.4],aim:1,act:t=>chain('chorus',[[.7,.8],[1,1.1],[1.45,1.57]],2.1,t-.2)}],
   ['delay-'+id,{id,time:2.8,cam:[2.6,1.4,3.4],aim:1,act:t=>chain('delay',[[1.7,1.84]],2.4,t-.2)}],
   ['yield-'+id,{id,time:4,cam:[2.6,1.4,3.4],aim:.9,act:t=>t<.3?{pose:'sing'}:t<1.2?{action:'ready'}:t<2.4?{action:'down',progress:Math.min(1,t-1.2)}:{pose:'kneel'}}],
   ['sing-'+id,{id,time:6,step:1/30,cam:[1.2,1.5,2.6],aim:1.25,act:()=>({pose:'sing'})}]])),
+ ...Object.fromEntries([['aria',[[.9,1],[1.5,1.62]],2.2],['choir',[[.6,.7],[.85,.95],[1.1,1.2],[1.35,1.47]],2],['high',[[2.1,2.3]],2.9],['whisper',[[.7,.82]],1.4]].map(([a,hits,end])=>['felix-'+a,{id:'souffleur',glow:1,time:end+.6,cam:[2.3,1.3,2.7],aim:.95,act:t=>chain(a,hits,end,t-.2)}])),
+ 'felix-down':{id:'souffleur',glow:1,time:3.2,cam:[2.3,1.3,2.7],aim:.7,act:t=>t<.3?{action:'ready'}:t<1.5?{action:'open',progress:(t-.3)/1.2}:{action:'down',progress:Math.min(1,(t-1.5)/1)}},
+ thrusts:{id:'crabb',time:3.4,cam:[3,1.4,2.6],aim:.95,act:t=>t<1.6?chain('attack',[[.8,.92]],1.4,t-.2):chain('attack',[[.65,.75],[1.0,1.14]],1.7,t-1.6)},
+ finale:{id:'crabb',time:3.2,cam:[3,1.4,2.6],aim:.95,act:t=>chain('finale',[[1.8,1.98]],2.7,t-.2)},
+ unmasked:{id:'crabb',time:2.6,cam:[1.9,1.4,3],aim:.9,act:t=>t<.3?{action:'ready'}:t<.7?{action:'hurt',progress:(t-.3)/.5}:t<1.4?{action:'open',progress:(t-.7)/.9}:{action:'down',progress:Math.min(1,(t-1.4)/1)}},
  duty:{id:'rook_bare',time:2,cam:[2.6,1.4,3.4],aim:1,act:t=>chain('attack',[[.85,.97]],1.5,t-.2)},
  triple:{id:'rook_bare',time:3.6,cam:[2.6,1.4,3.4],aim:1,act:t=>t<2?chain('attack',[[.7,.8],[1.05,1.15],[1.4,1.52]],1.8,t-.2):{action:'open',progress:Math.min(1,(t-2)/1.5)}},
  feint:{id:'rook_bare',time:3,cam:[2.6,1.4,3.4],aim:1,act:t=>chain('feint',[[1.9,2.04]],2.6,t-.2)},
@@ -71,7 +76,7 @@ const scenes={
 };
 window.film=(name,clip)=>{
  const S=scenes[name],actor=S.id==='hound'?createHound():createActor(S.id),dt=S.step||1/60,n=Math.round(S.time/dt),cols=8,rows=S.id&&name.startsWith('talk')?3:2,shots=cols*rows;
- if(!name.startsWith('talk'))actor.cap?.(1);
+ if(!name.startsWith('talk'))actor.cap?.(1);actor.glow?.(S.glow||0);
  const s={v:0,yaw:0,y:0,x:0,z:0,stride:0,dir:0,go(v,dir=0,k=9){this.dir=dir;this.v+=(v-this.v)*(1-Math.exp(-dt*k))}};
  scene.add(actor.root);
  const sheet=document.createElement('canvas');sheet.width=cols*W/1.6;sheet.height=rows*H/1.6;const g=sheet.getContext('2d'),frames=[];

@@ -1,6 +1,8 @@
 // Where people and things stand in the second case, in metres. x is east, z is
 // south. The original's tile maps are stretched so that walking feels right.
 // at: [x, z], reach: how close to use it, high: where the marker floats.
+import {plans4,extra4} from './plans4.js';
+import {plans5,extra5} from './plans5.js';
 export const plans={
  // Graveyard and burnt chapel. The gate is in the south, the altar in the north.
  ebba:{
@@ -36,8 +38,10 @@ export const plans={
   reach:{out:2.3,zealots:4.2,hymns:2.1},
   high:{out:1.9,zealots:2.1,hymns:1.2},
   face:{rook_final:'down',vey:'down'}
- }
+ },
+ ...plans4,...plans5
 };
+for(const more of [extra4,extra5])for(const [id,p] of Object.entries(more))for(const k of ['at','reach','high','face'])Object.assign(plans[id][k]??={},p[k]);
 // Where the two zealots stand, where they kneel afterwards, and where Rook ends up.
 export const choirStands=[[13.5,11.4],[16.5,11.4]],choirKneels=[[4.9,11.2],[25.1,11.2]],rookSits=[8.1,6.1];
 // The floor of the warehouse where both fights happen.
