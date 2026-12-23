@@ -93,7 +93,8 @@ export function prints(root,list,{length=.2,wet=1,name='prints'}={}){
  list.forEach(([x,y,z,a,left,k],i)=>{const s=Math.sin(a),c=Math.cos(a),w=length*.52,b=i*4;for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]){const q=(u-.5)*w,d=(v-.5)*length*1.04;pos.push(x+s*d+c*q,y+i*.00002,z+c*d-s*q);nor.push(0,1,0);uv.push(left?1-u:u,v);col.push(1,1,1,k)}index.push(b,b+1,b+2,b,b+2,b+3)});
  const g=new T.BufferGeometry();for(const [n,q,m] of [['position',pos,3],['normal',nor,3],['uv',uv,2],['color',col,4]])g.setAttribute(n,new T.Float32BufferAttribute(q,m));g.setIndex(index);
  const map=barefoot();map.colorSpace=T.SRGBColorSpace;
- const m=new T.Mesh(g,new T.MeshStandardMaterial({map,vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,roughness:wet?.42:.9,metalness:0,envMapIntensity:wet?.4:.3,emissive:0x2aa89a,emissiveIntensity:0,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));
+ // Dry soot swallows every light, only a wet print shines.
+ const m=new T.Mesh(g,new (wet?T.MeshStandardMaterial:T.MeshLambertMaterial)({map,vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,...wet&&{roughness:.42,metalness:0,envMapIntensity:.4},emissive:0x2aa89a,emissiveIntensity:0,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));
  m.name=name;m.receiveShadow=true;root.add(m);return m;
 }
 // Steps along a path of points, left and right, a child's stride apart.

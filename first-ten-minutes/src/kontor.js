@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {PI,TAU,rnd,tint} from './carve.js';
+import {PI,TAU,color,rnd,tint} from './carve.js';
 import {Stone,COURSE,flames} from './crypt-craft.js';
 import {iron,brass,barrel,crate} from './iron.js';
 import {quietLife,bucket,sack} from './life.js';
@@ -7,18 +7,41 @@ import {timber,wet,rust,bolt,ladder} from './docks-craft.js';
 import {lattice} from './warehouse-craft.js';
 import {drape} from './lumen-craft.js';
 import {coalheap} from './foundry-craft.js';
-import {paper,damask,panels,frame,longClock,walnut} from './house-craft.js';
-const {sin,cos,sqrt,abs,max,min,floor,hypot}=Math;
+import {panels,frame,longClock,walnut} from './house-craft.js';
+const {sin,cos,sqrt,abs,max,min,floor,hypot,round,exp}=Math;
 // Thorne's counting house on a grey morning: the office where he drowned in a dry
 // chair, and behind the arch the coal cellar, where the canal comes up to the floor.
 const X0=3,X1=14,C0=14.4,C1=28,Z0=3,Z1=14,H=3.9,W=.92,SILL=.98,SPRING=2.35,ARCH=[10.8,1.0,2.0];
 const BAYS=3,A=(C1-C0)/BAYS/2,B=(Z1-Z0)/2,FOOT=1.9,RISE=2.55,POOL=[25.3,8.2,27.2,10.6,-.32];
+// Wide dull stripes with a gold thread between them and a small lozenge in every second row.
+function stripes(g,x0,x1,y0,y1,z,holes,seed){
+ const n=round((x1-x0)/.31),q=(x1-x0)/n,m=round((y1-y0)/.29),h=(y1-y0)/m,gone=(x,y,d)=>holes.some(([X,w,s,b=0,flat])=>abs(x-X)<w+d&&y>b-.08&&y<(flat?s:s+sqrt(max(0,(w+d)**2-(x-X)**2))));
+ const put=(p,c,a)=>{const e=g.pos.length/3;for(const [x,y] of p)g.vertex(x,y,a,0,0,1,color(c),.05,x,y,(.86+.14*sin(x*.9+seed)*cos(y*.8+seed))*(.8+.2*min(1,(y1-y)*2.2)));g.indices.push(e,e+1,e+2,e,e+2,e+3)};
+ for(let i=0;i<n;i++)for(let j=0;j<m;j++){
+  const x=x0+i*q,y=y0+j*h,k=[[x+.04,.22,STRIPE[i%2]],[x-.0,.04,0x7a6038]];
+  for(const [a,w,c] of k){const W=a===x+.04?q-.04:w;if(gone(a+W/2,y+h/2,W/2+.01))for(let t=0;t<3;t++){const A=a+W*t/3;if(!gone(A+W/6,y+h/2,.03))put([[A,y],[A+W/3,y],[A+W/3,y+h],[A,y+h]],c,z)}else put([[a,y],[a+W,y],[a+W,y+h],[a,y+h]],c,z)}
+  const X=x+.04+(q-.04)/2,Y=y+h/2;if((j+i)%2===0&&!gone(X,Y,.1)){put([[X-.05,Y],[X,Y-.085],[X+.05,Y],[X,Y+.085]],0x86693f,z+.004);put([[X-.022,Y],[X,Y-.04],[X+.022,Y],[X,Y+.04]],STRIPE[i%2],z+.007)}
+ }
+}
+const STRIPE=[0x54503e,0x4a4838];
+// A red carpet with a dark border, two gold lines and a field of lozenges.
+function carpet(g,x0,z0,x1,z1){
+ const w=x1-x0,d=z1-z0,wear=(x,z)=>.85+.3*exp(-((x-8.3)**2+(z-11.3)**2)/1.1)+.22*exp(-((x-8.2)**2+(z-7.6)**2)/.9),red=0x74201d,dark=0x3a1a1e,gold=0x8f6c3a;
+ g.sheet(20,16,(u,v)=>[x0+w*u,.011,z1-d*v],(u,v)=>tint(red,wear(x0+w*u,z1-d*v)),.05);
+ const strip=(a,b,A,B,y,c)=>{const n=max(1,round((A-a)/.7)),m=max(1,round((B-b)/.7));g.sheet(n,m,(u,v)=>[a+(A-a)*u,y,B-(B-b)*v],(u,v)=>tint(c,wear(a+(A-a)*u,B-(B-b)*v)),.05)},ring=(o,t,y,c)=>{strip(x0+o,z0+o,x1-o,z0+o+t,y,c);strip(x0+o,z1-o-t,x1-o,z1-o,y,c);strip(x0+o,z0+o+t,x0+o+t,z1-o-t,y,c);strip(x1-o-t,z0+o+t,x1-o,z1-o-t,y,c)};
+ ring(.05,.05,.015,gold);ring(.14,.34,.015,dark);ring(.52,.035,.015,gold);
+ const rhomb=(x,z,a,b,y,c)=>g.face([x-a,y,z],[x,y,z+b],[x+a,y,z],[x,y,z-b],tint(c,wear(x,z)),.05,{to:[0,1,0]});
+ // Leaves in the border, then the field: big lozenges with a small one inside, stars between them.
+ for(const [len,fix,flip] of [[w,z0+.31,0],[w,z1-.31,0],[d,x0+.31,1],[d,x1-.31,1]]){const n=round((len-.7)/.36),q=(len-.7)/n;for(let i=0;i<=n;i++){const t=.35+i*q,c=i%2?0x7f3a2c:gold,a=i%2?.07:.11,b=i%2?.07:.1;flip?rhomb(fix,z0+t,b,a,.019,c):rhomb(x0+t,fix,a,b,.019,c)}}
+ const N=7,M=6,q=(w-1.3)/N,h=(d-1.3)/M;for(let i=0;i<N;i++)for(let j=0;j<M;j++){const x=x0+.65+(i+.5)*q,z=z0+.65+(j+.5)*h,odd=(i+j)%2;rhomb(x,z,q*.47,h*.47,.015,0x561c1c);rhomb(x,z,q*.425,h*.425,.018,odd?0x6c1f1d:0x7a2521);rhomb(x,z,q*.1,h*.1,.021,odd?0x561c1c:0x86643a);if(i&&j){const X=x-q/2,Z=z-h/2;rhomb(X,Z,.045,.045,.017,0x86643a)}}
+ for(const z of [z0,z1])for(let i=0;i<w/.07;i++){const x=x0+.03+i*.07,o=z===z0?-1:1;g.face([x,.009,z],[x,.009,z+o*.08],[x+.03,.009,z+o*.08],[x+.03,.009,z],0xa08a5c,.05,{to:[0,1,0]})}
+}
 export function buildKontor(material){
  const root=new T.Group(),blocks=[],lamps=[],life=[],r=rnd(1847);
  const shell=new Stone(3),skin=new Stone(5),west=new Stone(7),east=new Stone(9),glass=new Stone(11),cloth=new Stone(13),vault=new Stone(15),cellar=new Stone(17),coal=new Stone(19),veil=new Stone(21);
  const block=(...a)=>blocks.push(a),brick=0x6b564c,wood=0x6e4a32,trim=0x6e7678,wall=0x8f7a68;
  // --- The office. Each wall has an origin, a turn, its length and what opens in it ---
- const print=damask(0x4e4238,0x6b563f),sky=(x,y)=>{const roof=1.55+.35*abs(sin(x*2.3+1))+.5*max(0,sin(x*5.1))**6;return y<roof?tint(0x55656e,.75):tint(0x9fb2b8,.95+.12*sin(x*1.7+y*2.3))};
+ const sky=(x,y)=>{const roof=1.55+.35*abs(sin(x*2.3+1))+.5*max(0,sin(x*5.1))**6;return y<roof?tint(0x55656e,.75):tint(0x9fb2b8,.95+.12*sin(x*1.7+y*2.3))};
  const walls=[[8.5,Z0,0,5.5,[-.3],[]],[X0,8.5,PI/2,5.5,[3.3,-2.9],[]],[8.5,Z1,PI,5.5,[-2.9],[[2.5,.62,2.25]]],[X1,8.5,-PI/2,5.5,[],[]]];
  for(const [i,[x,z,a,l,wins,doors]] of walls.entries()){
   const on=(m,fn)=>m.at(x,0,z,a,fn),f=i===3?east:west,side=i===3;
@@ -28,7 +51,7 @@ export function buildKontor(material){
    for(let j=0;j<edges.length-1;j++){const u=cuts[j+1],d=doors.find(d=>d[0]===u);if(d){for(const [p,q,b] of [[edges[j],u-d[1],0],[u+d[1],edges[j+1],0],[u-d[1],u+d[1],d[2]]])shell.sheet(4,3,(s,t)=>[p+(q-p)*s,b+(H+.1-b)*t,0],brick,-1,{uv:(s,t,v)=>[v[0]*COURSE,v[1]*COURSE],ao:()=>.8})}
     else{shell.wall(edges[j],edges[j+1],()=>H+.1,brick,{seed:i*4+j,hole:{x:u,w:W,y:SPRING}});shell.sheet(6,2,(s,t)=>[u-W+2*W*s,SILL*t,0],brick,-1)}}});
   const holes=[...wins.map(u=>[u,W,SPRING,SILL]),...doors.map(([u,w,h])=>[u,w,h,0,true]),...(side?[[ARCH[0]-8.5,ARCH[1],ARCH[2],0]]:[])];
-  on(skin,()=>{paper(skin,-l,l,1.22,H,.014,print,{seed:i*1.7+2,torn:.95,holes});
+  on(skin,()=>{stripes(skin,-l,l,1.22,H,.014,holes,i*1.7+2);
    panels(skin,-l,l,1.24,wood,[...doors.map(([u,w])=>[u-w-.1,u+w+.1]),...(side?[[ARCH[0]-8.5-ARCH[1]-.3,ARCH[0]-8.5+ARCH[1]+.3]]:[])]);
    skin.box(0,H-.08,.07,2*l,.16,.14,0x54402f,-2);skin.box(0,H-.2,.04,2*l,.05,.07,0x54402f,-2);skin.box(0,3.05,.03,2*l,.05,.05,0x4a3727,-2);
    for(const [u,w,h] of doors){for(const s of [-1,1])skin.box(u+s*(w+.08),h/2,.06,.18,h,.14,walnut,-2);skin.box(u,h+.09,.07,2*w+.42,.2,.18,walnut,-2);skin.box(u,h+.21,.09,2*w+.52,.05,.24,walnut,-2)}});
@@ -38,7 +61,7 @@ export function buildKontor(material){
     for(let j=-3;j<=3;j++){const X=u+j*.24,t=SPRING+sqrt(max(0,W*W-(X-u)**2));f.rod([X,SILL,.0],[X,t-.03,.0],.016,iron,.5,6)}for(const y of [1.5,2.25])f.box(u,y,.0,2*W,.045,.02,iron,.5)});
    on(cloth,()=>{for(const s of [-1,1])drape(cloth,s<0?u-W-.36:u+W-.14,s<0?u-W+.14:u+W+.36,.06,3.42,.22,{c:0x5b2620,folds:3,nu:14,nv:8,tie:1.35,lean:s,deep:.05,seed:i+u,hem:true});cloth.rod([u-W-.5,3.46,.22],[u+W+.5,3.46,.22],.028,brass,.7,7);for(const s of [-1,1])cloth.ball(u+s*(W+.53),3.46,.22,.055,brass,.8,8)})}
  }
- shell.sheet(14,14,(u,v)=>[X0-.1+(X1-X0+.2)*u,H,Z0-.1+(Z1-Z0+.2)*v],0x7a7364,.05);shell.box(8.5,H+.12,8.5,11.6,.1,11.6,0x1c1c1a);for(const z of [5.2,8.5,11.8])west.box(8.5,H-.1,z,11,.22,.24,walnut,-2);
+ shell.sheet(14,14,(u,v)=>[X0-.1+(X1-X0+.2)*u,H,Z0-.1+(Z1-Z0+.2)*v],0x7a7364,.05,{uv:(u,v)=>[11*u,11*v]});shell.box(8.5,H+.12,8.5,11.6,.1,11.6,0x1c1c1a);for(const z of [5.2,8.5,11.8])west.box(8.5,H-.1,z,11,.22,.24,walnut,-2);
  // House door. Constables have broken it open: the bolt hangs from splinters.
  west.at(8.5,0,Z1,PI,()=>{const g=west,u=2.5;g.box(u,1.12,.03,1.24,2.25,.05,0x3a281c,-2);for(const [x,y,w,h] of [[-.28,.55,.42,.7],[.28,.55,.42,.7],[-.28,1.5,.42,.95],[.28,1.5,.42,.95]]){g.box(u+x,y,.06,w,h,.02,0x2f2118,-2);g.box(u+x,y,.072,w-.1,h-.1,.02,0x4a3424,-2)}g.ball(u-.48,1.05,.12,.035,brass,.85,8);g.box(u-.48,1.05,.07,.07,.24,.02,brass,.7);for(const y of [.35,1.9])g.rod([u+.62,y,.07],[u+.62,y+.14,.07],.02,brass,.7,5);
   g.rotate(u-.42,1.5,.1,0,0,-.5,()=>{g.box(0,0,0,.26,.05,.03,iron,.6);g.rod([-.16,0,.02],[.12,0,.02],.014,iron,.7,6)});for(let i=0;i<9;i++)g.rotate(u-.62+(r()-.5)*.16,1.5+(r()-.5)*.2,.1+r()*.05,r()*2,r()*2,r()*3,()=>g.box(0,0,0,.012,.11*r()+.04,.012,0x9a7a54,-2));
@@ -76,13 +99,12 @@ export function buildKontor(material){
  east.at(13.05,0,8.1,-PI/2,()=>{const g=east,c=0x5a3c26;g.box(0,1.15,0,1.62,.06,.9,tint(c,1.2),-2);g.box(0,1.0,0,1.5,.24,.78,c,-2);for(const x of [-.35,.35]){g.box(x,1.0,.395,.6,.17,.02,tint(c,1.35),-2);g.ball(x,1.0,.415,.018,brass,.8,6)}for(const x of [-1,1])for(const z of [-1,1])g.turn(x*.7,0,z*.34,[[0,.03],[.1,.04],[.16,.025],[.5,.04],[.8,.03],[.88,.05]],c,.15,8,0,true);g.rod([-.7,.2,.34],[.7,.2,.34],.022,brass,.7,7);
   g.box(0,1.85,-.42,1.7,1.3,.03,tint(c,.6),-2);for(let i=0;i<=5;i++)g.box(-.83+i*.332,1.85,-.29,.03,1.3,.28,c,-2);for(let j=0;j<=4;j++)g.box(0,1.22+j*.32,-.29,1.7,.03,.28,tint(c,1.15),-2);for(let j=0;j<4;j++)for(let i=0;i<5;i++){const n=floor(g.r()*4);for(let k=0;k<n;k++)g.rotate(-.664+i*.332,1.27+j*.32+k*.045,-.26,0,(g.r()-.5)*.2,0,()=>g.box(0,0,0,.24,.03,.2,tint(0xa99d7a,.6+g.r()*.5),.05))}
   g.turn(.62,1.18,-.05,[[0,.07],[.012,.075],[.02,.02],[.07,.018],[.08,.035]],brass,.8,10,0,true);g.candle(.62,1.26,-.05,.16,.02);g.turn(-.6,1.18,.0,[[0,.045],[.05,.05],[.07,.025],[.085,.025],[.085,0]],0x1b2430,.7,9);g.box(-.42,1.2,.18,.34,.03,.42,0x4a2a22,.1);g.box(-.42,1.22,.18,.3,.02,.38,0xb5aa88,.05)});
- lamps.push([13.1,1.62,8.72,2.6,0xffb45a]);block(12.6,7.25,X1,8.95,1.25);
+ lamps.push([13.2,1.95,8.85,1.9,0xffb45a]);block(12.6,7.25,X1,8.95,1.25);
  // Stacked rent books by the door, a bin of torn notices.
  for(const [x,z,n] of [[10.3,13.5,7],[10.75,13.45,4],[12.9,13.4,6]])west.at(x,0,z,.2*(x-11),()=>{for(let i=0;i<n;i++)west.box(.02*sin(i*3),.05+i*.085,0,.42,.08,.3,[0x5a2a22,0x2f4a44,0x5d4a2c,0x3f3a4a][i%4],.1)});block(10.0,13.2,11.05,Z1,.6);block(12.6,13.1,13.2,Z1,.6);
  west.turn(9.95,0,6.6,[[0,.12],[.02,.13],[.32,.17],[.32,.155],[.05,.12]],0x4a3a28,.1,12);for(let i=0;i<7;i++)west.rotate(9.95+(r()-.5)*.2,.3+r()*.06,6.6+(r()-.5)*.2,r()*3,r()*3,0,()=>west.ball(0,0,0,.05,0xb3a884,.05,5,.035,.045));block(9.76,6.41,10.14,6.79,.4);
  // Carpet, worn where people had to stand and wait.
- west.sheet(48,40,(u,v)=>[5.3+6.1*u,.011,12.1-5.0*v],(u,v)=>{const x=u*6.1,z=v*5,e=min(x,6.1-x,z,5-z),k=sin(x*5.2)*sin(z*5.2),p=max(0,1-((x-3)**2+(z-4.2)**2)/1.6);return (e<.14?tint(0x7c5c32,.9):e<.42?tint(0x6a3a2c,.8+.5*(abs(sin(x*8)*sin(z*8))>.5)):tint(0x742620,.55+.5*max(0,k)+.35*(abs(cos(x*3.1)*cos(z*3.1))>.82)))
-  .multiplyScalar(1+.35*p)},.05);
+ carpet(west,5.3,7.1,11.4,12.1);
  // --- The arch between them ---
  for(const [x,a,g] of [[X1,-PI/2,east],[C0,PI/2,cellar]])g.at(x,0,ARCH[0],a,()=>{g.arch(0,ARCH[2],.03,ARCH[1],ARCH[1],.32,.24,13,trim,{key:.06});g.jambs(0,ARCH[1],ARCH[2],0,trim,.3,.1)});
  cellar.at(C0,0,ARCH[0],PI/2,()=>cellar.recess(0,ARCH[1],ARCH[2],C0-X1,trim,{back:false}));cellar.box((X1+C0)/2,.012,ARCH[0],.62,.03,2*ARCH[1],trim,.1);

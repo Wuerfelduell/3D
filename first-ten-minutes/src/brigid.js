@@ -129,13 +129,17 @@ g.line([[-.5,2.36,.02],[0,2.62,.03],[.5,2.36,.02]],.004,0x6a5a44,0,3);
  for(const z of [6,9.5,12.9])veil.at(X1,0,z,-PI/2,()=>{for(const [o,q] of [[-.3,.8],[.3,1]])veil.sheet(5,8,(u,v)=>[o+(u-.5)*BW*1.2+2.4*v,(BSPRING+.5)*(1-v)+.02,.2+3.7*v],(u,v)=>tint(0x8a9ce8,.1*q*sin(u*PI)**1.4*(1-v)**.7*min(1,v*6+.2)),0,{ao:()=>1})});
  // The moon itself, in the upper pane of the big window. Dust hangs in its light.
  glass.at(X1,0,mid,-PI/2,()=>glass.sheet(20,2,(u,v)=>{const a=-u*TAU;return [-.3+.25*v*cos(a),2.98+.25*v*sin(a),-.15]},(u,v)=>tint(0xe6ecff,1.5-.25*max(0,sin(u*TAU*2+1))*v),1.6));
- const dust=new Stone(37);for(let i=0;i<150;i++){const n=i%7,[x,z]=n<4?[16.8+n*2.4-r()*2,Z0+.6+r()*3.4]:[X1-.6-r()*3.4,6+(n-4)*3.4+r()*1.8],y=.4+r()*2.4,s=.004+.005*r();dust.face([x-s,y,z],[x,y-s,z],[x+s,y,z],[x,y+s,z],tint(0xa8b8ff,.35+.5*r()),0,{to:[0,0,1]})}
+ // Specks that never grow into flakes: a point keeps its size on the screen, and close by it fades.
+ const specks=[],bright=[];for(let i=0;i<150;i++){const n=i%7,[x,z]=n<4?[16.8+n*2.4-r()*2,Z0+.6+r()*3.4]:[X1-.6-r()*3.4,6+(n-4)*3.4+r()*1.8];specks.push(x,.4+r()*2.4,z);bright.push(.3+.7*r())}
+ const dust=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(specks,3)).setAttribute('bright',new T.Float32BufferAttribute(bright,1)),motes=new T.Points(dust,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  vertexShader:'attribute float bright;varying float k;void main(){vec4 p=modelViewMatrix*vec4(position,1.);k=bright*smoothstep(.7,2.4,-p.z);gl_PointSize=clamp(projectionMatrix[1][1]*4.2/-p.z,1.,4.5);gl_Position=projectionMatrix*p;}',
+  fragmentShader:'varying float k;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(.40,.44,.62)*k*smoothstep(.5,.1,d),1.);}'}));motes.name='Dust in the moonlight';motes.renderOrder=2;motes.layers.set(1);root.add(motes);
  // --- Meshes ---
  const put=(g,shadow,name,plain=true,to=root)=>{const o=g.make(material,to,shadow);if(!o)return;o.name=name;if(!plain)o.layers.set(1);return o};
  put(shell,true,'Walls and ceiling',false);put(skin,false,'Common room walls',false);put(skinEast,false,'Dormitory walls',false);put(west,true,'Common room',false);put(bits,false,'Cups, boots and toys',false);put(east,true,'Dormitory',false);put(beds,true,'Iron beds',false);put(soft,false,'Blankets and pillows',false);put(wear,true,'Coats, curtains and towels',false);put(glass,false,'Moonlit glass');put(stairs,false,'Cellar steps',false);
  put(wood,true,'Cellar door',false,leaf);put(bar,false,'Bolts',false,slide);const asleep=put(breath,false,'Sleeping children',false,lungs);for(const k of risers){k.mesh=put(k.g,false,'Children sitting up',false,k.hinge);k.mesh.visible=false}
  const ray=(g,name)=>{const m=new T.Mesh(g.make(material,null,false).geometry,new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false}));m.name=name;m.renderOrder=2;m.layers.set(1);root.add(m);return m};
- ray(veil,'Moonlight');const motes=ray(dust,'Dust in the moonlight'),violet=new Stone(39);
+ ray(veil,'Moonlight');const violet=new Stone(39);
  // Violet light that comes up the steps and falls into the room.
  violet.sheet(8,8,(u,v)=>[X0+.02+3.1*v,.02,cz+(u-.5)*(2*cw+1.5*v)],(u,v)=>tint(0x9a68f0,.42*sin(u*PI)**.8*(1-v)**1.5),0,{ao:()=>1});for(const y of [.4,1.0,1.6])violet.sheet(6,6,(u,v)=>[X0-1.6+3.4*v,y+.5*(v-.4),cz+(u-.5)*(2*cw+.5*v)],(u,v)=>tint(0xa070d8,.05*sin(u*PI)*sin(PI*v)),0,{ao:()=>1});for(const o of [-.3,.3])violet.sheet(6,6,(u,v)=>[X0-1.6+3.2*v,-.4+2.4*u,cz+o],(u,v)=>tint(0xa070d8,.06*sin(u*PI)*sin(PI*v)),0,{ao:()=>1});
  const below=ray(violet,'Light from below');below.material.opacity=0;

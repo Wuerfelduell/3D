@@ -587,7 +587,8 @@ class Game{
   if(!facing){
    x=Math.sign(-Math.cos(stage.yaw)*(target.x-stage.at.x)+Math.sin(stage.yaw)*(target.z-stage.at.z))||1;y=-.088;
   }
-  const xx=trim(x,-.899,.899),yy=trim(y,-.612,.57);
+  // On the left the arrow stays below the lines that say what to do next.
+  const xx=trim(x,-.899,.899),yy=trim(y,-.612,edge&&x<-.45?.42:.57);
   this.mark.style.left=(50+xx*50)+'%';this.mark.style.top=(50-yy*50)+'%';
   this.mark.classList.toggle('turn',edge);
   const angle=Math.atan2(-y,x);this.mark.style.setProperty('--dir',angle+'rad');
