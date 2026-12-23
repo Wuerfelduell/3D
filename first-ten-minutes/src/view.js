@@ -8,6 +8,7 @@ import {dawn} from './dawn.js';
 import {lightfield,lamplight} from './lightfield.js';
 import {outline,nearest,see} from './thrift.js';
 import {preparation} from './prepare.js';
+import {fine} from './cast-mesh.js';
 import {steps,Pace} from './pace.js';
 
 // The colours of each place. Blue hour outside, lamplight and one cold window
@@ -181,7 +182,7 @@ export function createView(canvasNode){
   const ms=mode==='high'||(isTitle&&mode!=='low');lean=mode==='low'||mode==='auto'&&step[1]>0;resolve.lean(lean&&!isTitle);
   renderer.setSize(w,h,false);resolve.resize(w,h,ms);
   let mul=lean?.35:ms?.596:.456;
-  ground.resize(w*mul,h*mul);changed=false;if(!gently)force=true;lastHeight=h;pace.settle();
+  fine.value=(ms?.7:1.36)/h;ground.resize(w*mul,h*mul);changed=false;if(!gently)force=true;lastHeight=h;pace.settle();
  }
  function draw(dt,time,focus,vision=0,localHero=hero,portrait=false,adapt=true){
   // A new size empties the canvas, so it comes right before a picture, not after.

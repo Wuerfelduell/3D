@@ -501,6 +501,7 @@ export function wrist(c,p,l){const x=l.s*.232;c.bind(l.elbow);c.body([[.835,.017
 export function place(c,from,[x,y,z],[rx,ry,rz]=[0,0,0]){
  const q=new Quaternion().setFromAxisAngle(vec(0,1,0),ry).multiply(new Quaternion().setFromAxisAngle(vec(1,0,0),rx)).multiply(new Quaternion().setFromAxisAngle(vec(0,0,1),rz)),v=vec();
  for(let i=from;i<c.pos.length/3;i++)v.fromArray(c.pos,i*3).applyQuaternion(q).add(vec(x,y,z)).toArray(c.pos,i*3);
+ for(let i=from;i<c.pos.length/3;i++)if(c.slim[i*4+3])v.fromArray(c.slim,i*4).applyQuaternion(q).toArray(c.slim,i*4);
 }
 export const count=c=>c.pos.length/3;
 // Mud, damp and wear: how(x,y,z) gives [strength 0..1, colour].
