@@ -1,4 +1,4 @@
-import {choose,tr,db,facts,sources,nextStep,certain,refuted} from './case.js';
+import {choose,tr,db,facts,sources,mainStep,nextStep,certain,meets,refuted} from './case.js';
 import {chapter,destinations,partOf,partOfLink,lastCase,endingSlot} from './case2.js';
 import {rivals} from './rivals.js';
 import {spots4} from './plans4.js';
@@ -9,6 +9,7 @@ import {notes4,results4} from './case4.js';
 import {notes5,results5} from './case5.js';
 import {notes6,results6} from './case6.js';
 import {notes7,results7} from './case7.js';
+import {coins,earned,listed,notesSide,running,tracked} from './side.js';
 import {icon,crest} from './icons.js';
 import atlas from '../data/Kettlegate.png';
 import {pictures} from './clue-pictures.js';
@@ -32,7 +33,7 @@ export function paint(g){
   6:t('Der dreizehnte Gast','The thirteenth guest'),
   7:t('Ertrunken im Trockenen','Drowned on Dry Land'),8:t('Die Schlafwandler von St. Brigid','The Sleepwalkers of St. Brigid')};
  const en=lang==='en',resume=t('Fortsetzen','Continue'),start=t('Neues Spiel','New game'),menu=t('Hauptmenü','Main menu'),more=t('Weiter','Continue'),close=t('Schließen','Close'),hint=t('Hinweis','Hint'),talk=t('Sprechen','Talk'),caseTitle=titles[part],notebook=t('Notizbuch','Notebook'),number=n=>t('Fall ','Case ')+roman[n-1],fall=number(part),objective=nextStep(s,lang),spirit=t('Geistsicht','Spirit Sight'),approach=t('Zum Ziel','Follow lead'),play=g.mode==='play',home=g.mode==='title';
- const sound=g.audio.enabled;
+ const sound=g.audio.enabled,job=tracked(s),heading=job?t('Nebenauftrag','Side job')+' &nbsp; · &nbsp; '+l(db.quests[job].title):fall+' &nbsp; · &nbsp; '+caseTitle;
  g.tools.innerHTML=home||play?
   (home?button('lang',(en?'<span>DE</span><i>/</i><b>EN</b>':'<b>DE</b><i>/</i><span>EN</span>'),'round lang','title="Deutsch / English" aria-label="Deutsch / English"'):'')+
   round('sound',sound?'volume':'mute',sound?t('Ton ausschalten','Mute'):t('Ton einschalten','Unmute'))+
@@ -57,10 +58,10 @@ export function paint(g){
    html('<section class="wash title fade"><div class="mast rise">'+crest()+'<h1>Nebelakten</h1><div class="subtitle">Kettlegate</div></div>'+
      '<div class="actions rise">'+cap(fall)+'<h3>'+caseTitle+'</h3>'+
      (saves?primary('continue',resume)+button('new',icon('note')+start,'action pale'):primary('new',start))+
-     '<div class="straight"><span>'+t('Direkt zu Fall','Straight to case')+'</span>'+starters.map((k,n)=>k&&n<=lastCase?button(k,roman[n-1],'jump','title="'+number(n)+': '+titles[n]+'" aria-label="'+t('Direkt zu ','Straight to ')+number(n)+': '+titles[n]+'"'):'').join('')+'</div>'+
+     '<div class="straight"><span>'+t('Direkt zu Fall','Straight to case')+'</span>'+starters.map((k,n)=>k&&n<=lastCase?button(k,roman[n-1],'jump','title="'+number(n)+': '+titles[n]+'" aria-label="'+t('Direkt zu ','Straight to ')+number(n)+': '+titles[n]+'"'):'').join('')+button('side',icon('note'),'jump','title="'+t('Nebenaufträge','Side jobs')+'" aria-label="'+t('Direkt zu den Nebenaufträgen','Straight to the side jobs')+'"')+'</div>'+
      '</div><div class="edge">'+button('help',icon('hint')+t('Steuerung','Controls'),'action pale')+'</div><div class="corner">'+t('Fall I bis '+roman[lastCase-1],'Cases I to '+roman[lastCase-1])+'</div></section>');break;
   }
-  case 'confirm':html(pane('paper-note',cap(number(Math.max(1,starters.indexOf(g.wish||'-')))+' &nbsp;·&nbsp; '+titles[Math.max(1,starters.indexOf(g.wish||'-'))])+'<h2>'+start+'</h2>'+prose(t('Damit ersetzt du den Spielstand dieser 3D-Fassung.','This will replace your save for this 3D version.'))+primary('start',start)+button('cancel',t('Zurück','Back'),'action pale')));break;
+  case 'confirm':html(pane('paper-note',cap(g.wish==='side'?t('Nebenaufträge','Side jobs'):number(Math.max(1,starters.indexOf(g.wish||'-')))+' &nbsp;·&nbsp; '+titles[Math.max(1,starters.indexOf(g.wish||'-'))])+'<h2>'+start+'</h2>'+prose(t('Damit ersetzt du den Spielstand dieser 3D-Fassung.','This will replace your save for this 3D version.'))+primary('start',start)+button('cancel',t('Zurück','Back'),'action pale')));break;
   case 'intro':{
    const paragraphs=l(db.start.intro_fall).split('\n\n');
    html('<section class="wash intro fade"><article class="interactive rise">'+cap(fall+' &nbsp;·&nbsp; '+caseTitle)+'<h2>'+l(db.start.intro_title)+'</h2>'+prose(paragraphs[g.page])+next('advance',g.page===2?t('Zu Marlowe','Meet Marlowe'):more)+'</article>'+button('skip',keys('Esc',t('Überspringen','Skip')),'skip')+'</section>');break;
@@ -68,11 +69,12 @@ export function paint(g){
   case 'talk':{
    const {id,key,node,text,choices,found}=g.convo,npc=db.np[id]||{name:'Spieldose',role:db.maps.crypt.name};
    let body=l(text);
-   if(node.hint)body+='\n\n'+objective.hint;
+   if(node.hint)body+='\n\n'+mainStep(s,lang).hint;
    if(node.rank){const rank=db.ranks.filter(o=>s.honor>=o.min).at(-1);body+='\n\n'+l(rank.name)+'  ·  '+s.honor+'\n'+l(rank.text)}
+   if(node.purse)body+='\n\n'+t('Du hast ','You have ')+coins(s.money||0,lang)+'.';
    let items=choices.map((o,i)=>button('reply-'+i,'<span>'+l(o.text)+'</span><kbd>'+(i+1)+'</kbd>','choice'+(g.cursor===i?' selected':''),'data-next="'+(o.next||'end')+'"')).join('');
    if(!items)items=next('reply-0',more);
-   const loot=finds(found);
+   const loot=finds(found)+(g.convo.gain?'<div class="loot">'+icon('check')+earned(g.convo.gain,lang)+'</div>':'');
    html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+cap(l(npc.role))+'<h2>'+l(npc.name)+'</h2>'+rule+prose(body)+loot+'<div class="choices">'+items+'</div><div class="footnote">'+keys('↑ ↓',t('Auswählen','Choose'))+keys('E',t('Antworten','Reply'))+'</div></div></section>');break;
   }
   case 'travel':{
@@ -85,11 +87,11 @@ export function paint(g){
   }
   case 'play':{
    const guards=objective.target==='book'?keys('J',notebook):g.stage?.point(objective.target)?.hidden&&!g.vision?keys('Q',spirit):keys('G',approach);
-   g.hud.innerHTML='<div class="top-left">'+crest()+'<div class="status"><header>'+t('Ermittler','Investigator')+'<span>'+t('Ruf','Standing')+' '+s.honor+'</span></header><div class="meter"><i style="width:'+s.hp/40*100+'%"></i></div><div class="meter soul"><i id="soul"></i></div></div></div>'+
-    button('hint',cap(fall+' &nbsp; · &nbsp; '+caseTitle)+objective.text,'objective','title="'+hint+'"')+
+   g.hud.innerHTML='<div class="top-left">'+crest()+'<div class="status"><header>'+t('Ermittler','Investigator')+'<span>'+t('Ruf','Standing')+' '+s.honor+(s.money?' &nbsp;·&nbsp; '+coins(s.money,lang):'')+'</span></header><div class="meter"><i style="width:'+s.hp/40*100+'%"></i></div><div class="meter soul"><i id="soul"></i></div></div></div>'+
+    button('hint',cap(heading)+objective.text,'objective','title="'+hint+'"')+
     button('go','<b></b><i></i>','mark','id="mark" hidden')+button('act','','interact','id="interact" hidden')+
     '<div class="bottombar">'+button('walkhint',keys('WASD',t('Gehen','Move')),'hide-narrow guide')+button('camerahint',keys('↔',t('Kamera','Camera')),'hide-narrow guide')+
-    button('vision',keys('Q',spirit),'guide q')+button('journal',keys('J',notebook),'guide')+button('go',keys('G',approach),'guide')+button('hint',keys('H',hint),'guide hide-narrow')+'</div>';
+    button('vision',keys('Q',spirit),'guide q')+button('journal',keys('J',notebook),'guide')+button('go',keys('G',approach),'guide')+(running(s).length?button('follow',keys('N',job?t('Zum Fall','To the case'):t('Nebenauftrag','Side job')),'guide'):'')+button('hint',keys('H',hint),'guide hide-narrow')+'</div>';
    g.meter=g.hud.querySelector('#soul');g.interact=g.hud.querySelector('#interact');g.mark=g.hud.querySelector('#mark');g.lastName=null;
    g.mark.title=approach;g.interact.title=t('Untersuchen oder ansprechen','Inspect or talk');
    g.hud.classList.toggle('seer',g.vision);
@@ -102,28 +104,31 @@ export function paint(g){
    if(spot.clue||['crane_note','hymns','playbill','clockface','wall','shards','scope','charts','toys','tin',
     'plates',
     'marble',
-    ].includes(spot.id)||spot.found?.length||spot.lock&&spot.note==='')html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+content+'</div></section>');else html(pane('paper-note',content));break;
+    ].includes(spot.id)||spot.near||spot.found?.length||spot.lock&&spot.note==='')html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+content+'</div></section>');else html(pane('paper-note',content));break;
   }
   case 'journal':{
    const list=facts(s),sel=list[g.cursor],empty=!list.length;
-   const helper=g.pin?t('Wähle jetzt den zweiten Fakt.','Now choose the second fact.'):list.length<2?t('Sammle Hinweise in der Welt und in Gesprächen.','Collect clues in the streets and in conversations.'):t('Wähle zwei Fakten, die zusammengehören.','Pick two facts that might be connected.');
+   const mine=job||part,helper=g.pin?t('Wähle jetzt den zweiten Fakt.','Now choose the second fact.'):list.length<2?t('Sammle Hinweise in der Welt und in Gesprächen.','Collect clues in the streets and in conversations.'):t('Wähle zwei Fakten, die zusammengehören.','Pick two facts that might be connected.');
    const rows=list.map((id,i)=>{
     const count=sources(s,id).length;
     return button('fact-'+id,'<div class="roman">'+(roman[i]||i+1)+'</div><div class="itemtext">'+l(db.facts[id].text)+'<small>'+(refuted(s,id)?t('Widerlegt','Refuted'):count===1?t('1 Quelle · Vermutung','1 source · Suspected'):t('2 Quellen · Wahrscheinlich','2 sources · Likely'))+'</small></div>'+icon(g.pin===id?'check':'link'),'fact'+(g.cursor===i?' selected':'')+(g.pin===id?' marked':'')+(refuted(s,id)?' refuted':''),'data-fact="'+id+'"');
    }).join('');
-   const links=s.links.filter(id=>partOfLink(db.deductions.find(a=>a.id===id))===part).map(id=>{
+   const links=s.links.filter(id=>partOfLink(db.deductions.find(a=>a.id===id))===mine).map(id=>{
     const d=db.deductions.find(a=>a.id===id);
     return button('link-'+id,icon('link')+'<span>'+l(d.name)+'<small>'+ (certain(s,id)?t('Gesichert','Confirmed'):t('Weitere Quelle nötig','Needs corroboration'))+'</small></span>','linkrow');
    }).join('');
-   const items=empty?prose(l(db.quests['case_0'+part].summary)):sources(s,sel).map(k=>{
+   const items=empty?prose(l(db.quests[job||'case_0'+part].summary)):sources(s,sel).map(k=>{
     const clue=db.clues[k];return '<div class="source">'+(pictures[k]?'<img class="exhibit" src="'+pictures[k]+'" alt="">':'')+cap(l(clue.source))+'<h3>'+l(clue.name)+'</h3>'+prose(l(clue.text))+'</div>';
    }).join('');
-   const clues=s.clues.filter(k=>partOf(db.clues[k].fact)===part).length,made=s.links.filter(id=>partOfLink(db.deductions.find(a=>a.id===id))===part).length;
+   const clues=s.clues.filter(k=>partOf(db.clues[k].fact)===mine).length,made=s.links.filter(id=>partOfLink(db.deductions.find(a=>a.id===id))===mine).length;
+   // The jobs are pages of their own: what is done, and what comes next.
+   const tabs=running(s).length?'<nav class="tabs">'+[['',fall],...running(s).map(k=>[k,l(db.quests[k].title)])].map(([k,n])=>button('follow-'+(k||'case'),n,'tab'+((job||'')===k?' on':''))).join('')+'</nav>':'';
+   const steps=job&&s.quests[job]?'<div class="steps">'+cap(t('Schritte','Steps'))+db.quests[job].steps.map(o=>{const done=meets(s,o.done);return '<div class="stepline'+(done?' done':'')+'">'+icon(done?'check':'pin')+'<span>'+l(o.text)+'</span></div>'}).join('')+'</div>':'';
    const pinName=g.pin===sel?t('Auswahl aufheben','Clear selection'):g.pin?t('Fakten verbinden','Connect facts'):t('Fakt auswählen','Select fact');
-   html('<section class="wash journal interactive fade"><header><div><span class="caps">'+fall+' · '+caseTitle+'</span><h2>'+notebook+'</h2></div><span class="counter">'+clues+' '+(clues===1?t('Hinweis','Clue'):t('Hinweise','Clues'))+' &nbsp; · &nbsp; '+made+' '+(made===1?t('Schluss','Deduction'):t('Schlüsse','Deductions'))+'</span>'+round('close','close',close)+'</header><div class="pages"><section class="facts">'+cap(t('Fakten','Facts'))+(empty?'<p style="margin-top:1rem">'+helper+'</p>':rows)+
+   html('<section class="wash journal interactive fade'+(tabs?' tabbed':'')+'"><header><div><span class="caps">'+(job?t('Nebenauftrag','Side job')+' · '+l(db.quests[job].title):fall+' · '+caseTitle)+'</span><h2>'+notebook+'</h2></div><span class="counter">'+clues+' '+(clues===1?t('Hinweis','Clue'):t('Hinweise','Clues'))+' &nbsp; · &nbsp; '+made+' '+(made===1?t('Schluss','Deduction'):t('Schlüsse','Deductions'))+'</span>'+round('close','close',close)+'</header>'+tabs+'<div class="pages"><section class="facts">'+steps+(job&&empty?'':cap(t('Fakten','Facts')))+(empty?(job?'':'<p style="margin-top:1rem">'+helper+'</p>'):rows)+
    (links?'<div class="links">'+cap(t('Schlüsse','Deductions'))+links+'</div>':'')+'</section><section class="leaf">'+items+
-   (empty?'':button('fact-'+sel,icon('link')+pinName,'action'))+'<div class="links">'+cap(t('Nächster Schritt','Next step'))+'<p>'+objective.text+'</p></div></section></div><footer><span>'+helper+'</span>'+button('hint',keys('H',hint),'action')+button('close',keys('J',close),'action')+'</footer></section>');
-   g.ui.querySelector('.fact.selected')?.scrollIntoView({block:'nearest'});break;
+   (empty?'':button('fact-'+sel,icon('link')+pinName,'action'))+'<div class="links">'+cap(t('Nächster Schritt','Next step'))+'<p>'+objective.text+'</p></div></section></div><footer><span>'+(job&&empty?'':helper)+'</span>'+(tabs?button('follow',keys('N',t('Umblättern','Turn page')),'action'):'')+button('hint',keys('H',hint),'action')+button('close',keys('J',close),'action')+'</footer></section>');
+   g.ui.querySelector('.fact.selected')?.scrollIntoView({block:'nearest'});g.ui.querySelector('.tab.on')?.scrollIntoView({block:'nearest',inline:'center'});break;
   }
   case 'link':{
    const d=g.link;
@@ -140,7 +145,7 @@ export function paint(g){
      note:has('training_done')?null:t('Du hast Sergeant Holts Übungskampf ausgelassen. Er zeigt dir, wann ein Gegner die Deckung offen lässt.','You skipped Sergeant Holt’s sparring. He shows you when an opponent leaves himself open.')},
     rook:{key:'rook_fight',place:l(db.maps.warehouse.name),gain:'',
      note:has('rook_lore')?null:t('Rook hält die Deckung dicht. Sergeant Holt kennt ihn am besten, aber niemand hat ihn gefragt.','Rook keeps a tight guard. Sergeant Holt knows him best, but nobody asked him.')}
-   }[foe]||{key:rivals[foe].encounter,place:l(db.maps[rivals[foe].map].name),gain:'',note:null,...({...notes4,...notes5,...notes6,...notes7})[foe]?.(s,t)},e=db.encounters[key];
+   }[foe]||{key:rivals[foe].encounter,place:l(db.maps[rivals[foe].map].name),gain:'',note:null,...({...notes4,...notes5,...notes6,...notes7,...notesSide})[foe]?.(s,t)},e=db.encounters[key];
    html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+cap(place)+'<h2>'+l(e.name)+'</h2>'+rule+prose(l(won?e.win_text:lost?e.lose_text||e.intro:e.intro)+(won||!note&&!e.weak_text?'':'\n\n'+(note||l(e.weak_text))))+
     (won?(gain?'<div class="loot">'+icon('check')+gain+'</div>':'')+primary('advance',more):primary(lost?'retry':'fight',lost?t('Noch einmal','Try again'):t('Kämpfen','Fight'))+button('explore',lost?t('Später wiederkommen','Come back later'):t('Noch nicht','Not yet'),'action pale'))+
     '</div></section>');break;
@@ -174,7 +179,7 @@ export function paint(g){
   const setting=(act,name,value)=>'<div class="lineup">'+name+button(act,value+' &nbsp;›','action')+'</div>';
   const volume=v=>({1:t('Laut','Loud'),.5:t('Mittel','Medium'),.25:t('Leise','Quiet')})[v]||t('Aus','Off');
   const labels={auto:t('Automatisch','Automatic'),high:t('Hoch','High'),medium:t('Mittel','Medium'),low:t('Flüssig','Performance')};
-  const controls=g.mode==='fight'?[['WASD',t('Bewegen','Move')],['Shift',t('Laufen','Sprint')],['E',t('Schlag, auch linke Maustaste','Strike, or left mouse button')],['R',t('Schwerer Schlag','Heavy blow')],[t('Leertaste','Space'),t('Ausweichen','Dodge')],['F',t('Blocken und parieren, auch rechte Maustaste','Block and parry, or right mouse button')],['I',t('Verband','Bandage')],...(g.kind==='zealots'?[['Tab',t('Gegner wechseln','Switch opponent')]]:[]),['Q',g.kind==='warden'?t('Bannsalz werfen','Throw warding salt'):t('Laterne','Lantern')]]:[['WASD',t('Bewegen','Move')],['Shift',t('Laufen','Sprint')],['E',t('Interagieren','Interact')],['↑↓←→',t('Kamera','Camera')],['Q',spirit],['J',notebook],['G',approach],['H',hint]];
+  const controls=g.mode==='fight'?[['WASD',t('Bewegen','Move')],['Shift',t('Laufen','Sprint')],['E',t('Schlag, auch linke Maustaste','Strike, or left mouse button')],['R',t('Schwerer Schlag','Heavy blow')],[t('Leertaste','Space'),t('Ausweichen','Dodge')],['F',t('Blocken und parieren, auch rechte Maustaste','Block and parry, or right mouse button')],['I',t('Verband','Bandage')],...(g.kind==='zealots'?[['Tab',t('Gegner wechseln','Switch opponent')]]:[]),['Q',['warden','schlotgeist'].includes(g.kind)?t('Bannsalz werfen','Throw warding salt'):t('Laterne','Lantern')]]:[['WASD',t('Bewegen','Move')],['Shift',t('Laufen','Sprint')],['E',t('Interagieren','Interact')],['↑↓←→',t('Kamera','Camera')],['Q',spirit],['J',notebook],['G',approach],['N',t('Fall oder Nebenauftrag','Case or side job')],['H',hint]];
   g.modal.innerHTML=pane('pause','<div class="lineup"><h2>'+(home?t('Einstellungen','Settings'):t('Pause','Paused'))+'</h2>'+round('resume','close',close)+'</div>'+
     '<div class="controls">'+controls.map(q=>keys(...q)).join('')+'</div><p class="subtle">'+(g.mode==='fight'?t('Der Gegner holt sichtbar aus. Weich aus, kurz bevor der Schlag landet, und schlag danach zu.','Every blow is announced. Dodge just before it lands, then strike back.'):t('Zieh mit der Maus, um dich umzusehen. Mit dem Mausrad änderst du den Abstand.','Drag to look around. Scroll to adjust the camera distance.'))+'</p>'+
     '<div class="settings">'+(g.mode==='fight'?'':setting('lang','Sprache / Language',en?'English':'Deutsch'))+setting('quality',t('Grafik','Graphics'),labels[g.quality])+setting('sound',t('Ton','Sound'),sound?t('Ein','On'):t('Aus','Off'))+(sound?setting('music',t('Musik','Music'),volume(g.audio.level.music))+setting('world',t('Geräusche','Effects'),volume(g.audio.level.world)):'')+setting('full',t('Vollbild','Full screen'),document.fullscreenElement?t('Verlassen','Exit'):t('Öffnen','Enter'))+'</div>'+

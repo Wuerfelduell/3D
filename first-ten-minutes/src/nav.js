@@ -4,23 +4,24 @@ import {moved4,inside4,facing4,stands4} from './plans4.js';
 import {moved5,inside5,facing5,stands5,things5} from './plans5.js';
 import {moved6,inside6,facing6,stands6,things6} from './plans6.js';
 import {moved7,inside7,facing7,stands7,things7} from './plans7.js';
+import {insideSide,facingSide,heightsSide,reachSide,standsSide,thingsSide} from './plans-side.js';
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 export const delta=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const sq=(a,b,c,d)=>(a-c)**2+(b-d)**2;
 export const reach=(p,a)=>Math.hypot(p.x-a.x,p.z-a.z);
-const heights={hound:1.6,pole:.35,scratches:.95,bottle:.3,prints:.3,coat:1.55,coins:.2,kit:1.55,exit:1.75,lamp_bridge:2.55,seal:.44,rules:1.61,medkit:1.31,cot:.86};
-const reachById={hound:2.4,coat:2.1,scratches:2.1,pole:2,prints:2.3,marlowe:3.26,holt:3.15,barnaby:3.16,exit:2.08,lamp_bridge:2.33,seal:2.12,rules:2.48,medkit:1.95,cot:1.92};
+const heights={hound:1.6,pole:.35,scratches:.95,bottle:.3,prints:.3,coat:1.55,coins:.2,kit:1.55,exit:1.75,lamp_bridge:2.55,seal:.44,rules:1.61,medkit:1.31,cot:.86,...heightsSide};
+const reachById={hound:2.4,coat:2.1,scratches:2.1,pole:2,prints:2.3,marlowe:3.26,holt:3.15,barnaby:3.16,exit:2.08,lamp_bridge:2.33,seal:2.12,rules:2.48,medkit:1.95,cot:1.92,...reachSide};
 // The 3D lane is shorter than the original map, so the far places move closer.
 const moved={kit:[52.6,11.2],hound:[56.7,11],coins:[27.3,11.9],bottle:[47.4,9.2],pole:[49.4,26.2],scratches:[33.4,25],prints:[40.6,26.6],coat:[51.1,31.45],halloway:[47.7,31.2],price:[27.4,28.4],kit_late:[52.6,11.2],...moved4,...moved5,...moved6,...moved7};
 // At the station too, where furniture stands in the way.
-const inside={hester_awake:[34.74,9.55],fenwick:[32.3,7.5],boots:[30.5,18],roster:[17,9.1],holt_desk:[27.3,12.9],locker:[25.1,18],cell_sigil:[9.2,14.4],...inside4,...inside5,...inside6,...inside7};
-const facing={halloway:'up',hester_awake:'left',fenwick:'down',...facing4,...facing5,...facing6,...facing7};
+const inside={hester_awake:[34.74,9.55],fenwick:[32.3,7.5],boots:[30.5,18],roster:[17,9.1],holt_desk:[27.3,12.9],locker:[25.1,18],cell_sigil:[9.2,14.4],...inside4,...inside5,...inside6,...inside7,...insideSide};
+const facing={halloway:'up',hester_awake:'left',fenwick:'down',...facing4,...facing5,...facing6,...facing7,...facingSide};
 export function places(map){
  const d=db.maps[map],scale=map==='revier'?1.3:2,plan=plans[map];
  if(plan)return [...d.npcs,...d.interactables].map(a=>({...a,facing:plan.face?.[a.id],npc:!!db.np[a.id]&&!a.talk,x:plan.at[a.id][0],z:plan.at[a.id][1],h:plan.high[a.id]??1.965,r:plan.reach[a.id]||2.26}));
  return [...d.npcs,...d.interactables].map(a=>{
   const [x,z]=(map==='revier'?inside:moved)[a.id]||a.tile.map(n=>n*scale);
-  return {...a,facing:facing[a.id]||a.facing,npc:!!db.np[a.id],x,z,h:heights[a.id]??1.965,r:reachById[a.id]||2.26};
+  return {...a,facing:facing[a.id]||a.facing,npc:!!db.np[a.id]&&!a.talk,x,z,h:heights[a.id]??1.965,r:reachById[a.id]||2.26};
  });
 }
 export function solids(map,extra=[]){
@@ -41,8 +42,8 @@ export function solids(map,extra=[]){
  if(map==='crypt'){blocks.push([11.5,18.95,14.5,20.5,5]);const [x,z]=plans.crypt.at.warden;blocks.push([x-2.4,z-2.4,x+2.4,z+2.4,.05,'warden'])}
  if(map==='warehouse')for(const [list,id] of [[choirStands,'choir'],[choirKneels,'kneeling']])for(const [x,z] of list)blocks.push([x-.35,z-.35,x+.35,z+.35,id==='choir'?1.7:1.1,id]);
  for(const [id,[on,r,h]] of Object.entries(stands4))if(on===map){const [x,z]=plans[map].at[id];blocks.push([x-r,z-r,x+r,z+r,h,id])}
- for(const [id,[on,r,h]] of Object.entries({...stands5,...stands6,...stands7}))if(on===map){const [x,z]=plans[map].at[id];blocks.push([x-r,z-r,x+r,z+r,h,id])}
- for(const things of [things5,things6,things7])blocks.push(...things[map]||[]);
+ for(const [id,[on,r,h]] of Object.entries({...stands5,...stands6,...stands7,...standsSide}))if(on===map){const [x,z]=plans[map].at[id];blocks.push([x-r,z-r,x+r,z+r,h,id])}
+ for(const things of [things5,things6,things7,thingsSide])blocks.push(...things[map]||[]);
  for(let a of places(map))if(a.npc)blocks.push([a.x-.194,a.z-.194,a.x+.194,a.z+.194,1.69,a.id]);
  return blocks;
 }
@@ -130,7 +131,7 @@ export class Walk{
    const node=open.pop(),k=id(node.i,node.j);if(seen.has(k))continue;
    seen.add(k);
    if(node.d<goal.r-.105&&node.d<best){end=node;best=node.d}
-   if(node.d<Math.min(goal.r-.27,goal.npc||goal.id==='seal'||goal.id==='prints'||goal.id==='hound'?1.67:1.129))break;
+   if(node.d<Math.min(goal.r-.27,goal.id==='kanalgeist'?2.4:goal.npc||goal.id==='seal'||goal.id==='prints'||goal.id==='hound'?1.67:1.129))break;
    if(end&&node.f>end.f+2)break;
    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
     if(i===0&&j===0||seen.has(id(node.i+i,node.j+j)))continue;

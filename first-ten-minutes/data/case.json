@@ -904,6 +904,54 @@
       "source": "Jasper Reed",
       "name": "Was die Flöte hört",
       "text": "„Wenn ich spiele, spür ich einen Zug, wie an einer Angelschnur. Von jedem Kind nach unten. In den Keller von St. Brigid. Ich hab mich nie getraut, da runterzugehen.“"
+    },
+    "kg_bestatter_vermerk": {
+      "fact": "kg_tern_wille",
+      "name": "Der Vermerk am Rand",
+      "source": "Vermerk des Bestatters",
+      "text": "Der Bestatter hat Terns Wunsch nach geschlossenen Augen auf der Rechnung festgehalten und der Familie mitgeteilt."
+    },
+    "kg_wren_brief": {
+      "fact": "kg_wren_auslegung",
+      "name": "Wrens Brief an das Kontor",
+      "source": "Brief von Miss Wren",
+      "text": "Wren verlangt schriftlich, das Brenngeld an sie persönlich auszuzahlen, gleich wer St. Brigid künftig leitet."
+    },
+    "kg_retusche": {
+      "fact": "kg_augen_retusche",
+      "name": "Kratzer über dem Firnis",
+      "source": "Adas Abzug",
+      "text": "Die Pupillen wurden nachträglich in den Abzug geritzt; die Glasplatte zeigt geschlossene Lider."
+    },
+    "kg_rechnung": {
+      "fact": "kg_augen_retusche",
+      "name": "Die bezahlten Augen",
+      "source": "Nachlassrechnung",
+      "text": "Terns Schwester bestellte die Retusche zum Trost ihrer Mutter, ohne Adas Wissen."
+    },
+    "kg_verfuegung": {
+      "fact": "kg_tern_wille",
+      "name": "Endlich die Augen schließen",
+      "source": "Bezeugte Verfügung",
+      "text": "Tern hat künstlich geöffnete Augen ausdrücklich abgelehnt."
+    },
+    "kg_kodizill_fonds": {
+      "fact": "kg_fonds_haus",
+      "name": "Der verschwiegene Fonds",
+      "source": "Bezeugter Nachtrag",
+      "text": "Edmund hat den Brenngeldfonds verschwiegen, obwohl er St. Brigid ausdrücklich zusteht."
+    },
+    "kg_kodizill_zweck": {
+      "fact": "kg_fonds_haus",
+      "name": "An die jeweilige Verwaltung",
+      "source": "Ältere Empfangskopie",
+      "text": "Die ältere Abschrift bindet das Geld an Kohlen und Brennholz, unabhängig von der Person der Leitung."
+    },
+    "kg_wren_fonds": {
+      "fact": "kg_wren_auslegung",
+      "name": "Wren beansprucht persönliche Verfügung",
+      "source": "Miss Imogen Wren",
+      "text": "Wren erklärt „meine Verwaltung“ zur eigenen Person und beansprucht weiterhin das Verfügungsrecht."
     }
   },
   "facts": {
@@ -1248,6 +1296,22 @@
     "dream_thread": {
       "case": "case_07",
       "text": "Von jedem Kind führt ein unsichtbarer Faden in den Keller des Waisenhauses."
+    },
+    "kg_augen_retusche": {
+      "case": "side",
+      "text": "Die offenen Augen sind eine bestellte Retusche, kein Zeichen neuen Lebens."
+    },
+    "kg_tern_wille": {
+      "case": "side",
+      "text": "Der Verstorbene wollte mit geschlossenen Augen erinnert werden."
+    },
+    "kg_fonds_haus": {
+      "case": "side",
+      "text": "Das Vermächtnis gehört dem Haus, nicht Edmund oder einer bestimmten Leiterin."
+    },
+    "kg_wren_auslegung": {
+      "case": "side",
+      "text": "Wren deutet einen zweckgebundenen Hausfonds als persönliches Recht um."
     }
   },
   "deductions": [
@@ -1700,6 +1764,32 @@
       ],
       "name": "Die Tür zum Kanal",
       "text": "Benji war nie mit seinem Körper im Kontor. Miss Wren hat ihn am Faden in Thornes Traum geschickt, und dort hat er eine Tür zum Kanal aufgemacht. Was Thorne geträumt hat, stand am Morgen in seiner Lunge. Die Spuren unter dem Schacht zeigen nur, wo sein Traumkörper ins Kontor trat."
+    },
+    {
+      "id": "kg_totenbild_schluss",
+      "case": "side",
+      "pairs": [
+        [
+          "kg_augen_retusche",
+          "kg_tern_wille"
+        ]
+      ],
+      "name": "Trost gegen letzten Willen",
+      "text": "Die Retusche hilft den Lebenden, widerspricht aber Terns Verfügung. Ada wurde nicht von einem Spuk getäuscht; die Entscheidung betrifft den Umgang mit dem Bild.",
+      "honor": 0
+    },
+    {
+      "id": "kg_kodizill_schluss",
+      "case": "side",
+      "pairs": [
+        [
+          "kg_fonds_haus",
+          "kg_wren_auslegung"
+        ]
+      ],
+      "name": "Zwei Ansprüche, kein Eigentümer",
+      "text": "Edmund verschweigt einen echten Fonds, Wren verdreht dessen Begünstigung. Das Geld gehört zweckgebunden St. Brigid; beide haben über ihren Anspruch getäuscht.",
+      "honor": 0
     }
   ],
   "endings": {
@@ -2203,7 +2293,7 @@
       "summary": "Greta hört nachts ein Heulen aus dem Nebel am Kanal. Etwas hat den Hund des Bäckers geholt.",
       "steps": [
         {
-          "text": "Frag in Ashgrove herum, was im Nebel lauert (optional: Kit)",
+          "text": "Optional: Frag Kit in Ashgrove, was im Nebel lauert",
           "done": {
             "requires_flags": [
               "hound_lore"
@@ -3107,6 +3197,258 @@
           "label": "Nan Kettle"
         }
       }
+    },
+    "lost_watch": {
+      "title": "Die Uhr ohne Besitzer",
+      "kind": "side",
+      "case": "side",
+      "summary": "Mr. Halloway hat eine versetzte Taschenuhr, die nie abgeholt wurde. Die Gravur lautet „Für E., von G.“",
+      "steps": [
+        {
+          "text": "Finde heraus, wem die Uhr gehört",
+          "done": {
+            "requires_flags": [
+              "watch_owner_known"
+            ]
+          }
+        },
+        {
+          "text": "Bring die Uhr zurück",
+          "done": {
+            "requires_flags": [
+              "watch_returned"
+            ]
+          }
+        }
+      ],
+      "reward": {
+        "honor": 4,
+        "honor_reason": "Eine Uhr heimgebracht"
+      }
+    },
+    "kg_nachtschicht": {
+      "title": "Das Fenster ohne Zimmer",
+      "kind": "side",
+      "case": "side",
+      "summary": "Tam braucht Gesellschaft bei seiner Runde. Emils nächtliches Bild führt zu einer verlorenen Arbeitspause.",
+      "steps": [
+        {
+          "text": "Befrage Emil",
+          "done": {
+            "requires_flags": [
+              "kg_fenster_befragt"
+            ]
+          }
+        },
+        {
+          "text": "Untersuche die Pausenecke",
+          "done": {
+            "requires_flags": [
+              "kg_pausennische_gelesen"
+            ]
+          }
+        },
+        {
+          "text": "Entscheide mit Tam und Emil",
+          "done": {
+            "requires_flags": [
+              "kg_nachtschicht_done"
+            ]
+          }
+        }
+      ]
+    },
+    "kg_schornstein": {
+      "title": "Feierabend im Schornstein",
+      "kind": "side",
+      "case": "side",
+      "summary": "Ein Rußgeist liest fremde Lohnzettel wie eine endlose Anwesenheitsliste.",
+      "steps": [
+        {
+          "text": "Lies Bens Kehrbuch und nimm die Kerzen",
+          "done": {
+            "requires_flags": [
+              "kg_kehrbuch_gelesen"
+            ]
+          }
+        },
+        {
+          "text": "Beruhige oder vertreibe den Rußgeist",
+          "done": {
+            "requires_flags": [
+              "kg_schornstein_ruhig"
+            ]
+          }
+        },
+        {
+          "text": "Berichte Ben",
+          "done": {
+            "requires_flags": [
+              "kg_schornstein_done"
+            ]
+          }
+        }
+      ]
+    },
+    "kg_totenbild": {
+      "title": "Die offenen Augen",
+      "kind": "side",
+      "case": "side",
+      "summary": "Drei Orte klären eine beunruhigende Retusche und einen missachteten letzten Wunsch.",
+      "steps": [
+        {
+          "text": "Untersuche den Abzug",
+          "done": {
+            "requires_flags": [
+              "kg_abzug_gelesen"
+            ]
+          }
+        },
+        {
+          "text": "Lies den Retuschauftrag",
+          "done": {
+            "requires_flags": [
+              "kg_retuschauftrag_gelesen"
+            ]
+          }
+        },
+        {
+          "text": "Lies Terns Verfügung",
+          "done": {
+            "requires_flags": [
+              "kg_tern_wunsch_gelesen"
+            ]
+          }
+        },
+        {
+          "text": "Verbinde Retusche und letzten Willen",
+          "done": {
+            "requires_conclusions": [
+              "kg_totenbild_schluss"
+            ]
+          }
+        },
+        {
+          "text": "Entscheide mit Ada",
+          "done": {
+            "requires_flags": [
+              "kg_totenbild_done"
+            ]
+          }
+        }
+      ]
+    },
+    "kg_letzte_fahrt": {
+      "title": "Die letzte Fahrt",
+      "kind": "side",
+      "case": "side",
+      "summary": "Abels stummer Fahrgast wartet auf ein Ziel, dessen Bedeutung ihm entfallen ist.",
+      "steps": [
+        {
+          "text": "Lies den Fahrschein",
+          "done": {
+            "requires_flags": [
+              "kg_fahrschein_gelesen"
+            ]
+          }
+        },
+        {
+          "text": "Prüfe das Gräberregister",
+          "done": {
+            "requires_flags": [
+              "kg_bell_register_gelesen"
+            ]
+          }
+        },
+        {
+          "text": "Entscheide über die letzte Fahrt",
+          "done": {
+            "requires_flags": [
+              "kg_letzte_fahrt_done"
+            ]
+          }
+        }
+      ]
+    },
+    "kg_landgang": {
+      "title": "Landgang ohne Rückkehr",
+      "kind": "side",
+      "case": "side",
+      "summary": "Hales Kamerad sitzt hinter einem Gasgeist fest. Sein Arbeitsvertrag hält ihn beinahe ebenso fest.",
+      "steps": [
+        {
+          "text": "Lies Orrins Auftrag",
+          "done": {
+            "requires_flags": [
+              "kg_orrin_auftrag_gelesen"
+            ]
+          }
+        },
+        {
+          "text": "Besiege den Gasgeist und rette Orrin",
+          "done": {
+            "requires_flags": [
+              "kg_landgang_gerettet"
+            ]
+          }
+        },
+        {
+          "text": "Entscheide über den Vermittler",
+          "done": {
+            "requires_flags": [
+              "kg_landgang_done"
+            ]
+          }
+        }
+      ]
+    },
+    "kg_kodizill": {
+      "title": "Licht für einen Schuldner",
+      "kind": "side",
+      "case": "side",
+      "summary": "Ein Nachtrag verspricht Brenngeld unter einer seltsamen Bedingung. Edmund und Wren machen einander widersprechende Ansprüche geltend.",
+      "steps": [
+        {
+          "text": "Prüfe das Original",
+          "done": {
+            "requires_flags": [
+              "kg_kodizill_original_gelesen"
+            ]
+          }
+        },
+        {
+          "text": "Prüfe die Empfangskopie",
+          "done": {
+            "requires_flags": [
+              "kg_kodizill_kopie_gelesen"
+            ]
+          }
+        },
+        {
+          "text": "Befrage Wren zum Anspruch",
+          "done": {
+            "requires_flags": [
+              "kg_wren_befragt"
+            ]
+          }
+        },
+        {
+          "text": "Verbinde Hausfonds und Wrens Auslegung",
+          "done": {
+            "requires_conclusions": [
+              "kg_kodizill_schluss"
+            ]
+          }
+        },
+        {
+          "text": "Regle den Fonds mit Edmund",
+          "done": {
+            "requires_flags": [
+              "kg_kodizill_done"
+            ]
+          }
+        }
+      ]
     }
   },
   "encounters": {
@@ -4134,6 +4476,100 @@
       "armor": 3,
       "deckel_leben": 1.1,
       "ramp": 0.03
+    },
+    "kg_schlotgeist": {
+      "name": "Rußgeist im Lohnschlot",
+      "sprite": "apparition",
+      "fleeable": true,
+      "hp": 88,
+      "intro": "Der Ruß verdichtet sich vor der kalten Putztür. Er ruft die alte Schicht zusammen.",
+      "attacks": [
+        {
+          "name": "Ersticken",
+          "damage": 8,
+          "hits": [
+            1000
+          ]
+        },
+        {
+          "name": "Rußwolke",
+          "damage": 5,
+          "hits": [
+            600,
+            900,
+            1200
+          ],
+          "nerves": 2
+        },
+        {
+          "name": "Glutstoß",
+          "damage": 17,
+          "hits": [
+            2000
+          ]
+        }
+      ],
+      "on_win": {
+        "sets_flags": [
+          "kg_schornstein_ruhig",
+          "kg_schornstein_gewalt"
+        ]
+      },
+      "lose_to": {
+        "map": "revier",
+        "spawn": "default"
+      },
+      "lose_text": "Neben den Kohlen kommst du wieder zu dir, schwarz bis in die Lunge. Hinter der Putztür wird weitergezählt.",
+      "flee_text": "Du ziehst dich zurück. Du kannst den Ort später erneut aufsuchen.",
+      "win_text": "Der Ruß fällt auseinander. Ben wird den Schlot neu verfugen müssen.",
+      "occult": true
+    },
+    "kg_kanalrettung": {
+      "name": "Gasgeist am hinteren Ventil",
+      "sprite": "apparition",
+      "fleeable": true,
+      "hp": 105,
+      "intro": "Ein Gasgeist steht zwischen dir und Orrins erhobener Hand. Der Mann liegt hinter dem Ventilkasten und kann nicht an ihm vorbei.",
+      "attacks": [
+        {
+          "name": "Erstickender Hauch",
+          "damage": 7,
+          "hits": [
+            900,
+            1300
+          ]
+        },
+        {
+          "name": "Flackern",
+          "damage": 4,
+          "hits": [
+            500,
+            800,
+            1100,
+            1400
+          ]
+        },
+        {
+          "name": "Verpuffung",
+          "damage": 14,
+          "hits": [
+            2000
+          ]
+        }
+      ],
+      "on_win": {
+        "sets_flags": [
+          "kg_landgang_gerettet"
+        ]
+      },
+      "lose_to": {
+        "map": "gaskanaele",
+        "spawn": "default"
+      },
+      "lose_text": "Hustend kommst du an der Leiter wieder zu dir. Weiter hinten hustet Orrin auch noch. Das ist die gute Nachricht.",
+      "flee_text": "Du ziehst dich zurück. Du kannst den Ort später erneut aufsuchen.",
+      "win_text": "Der Geist zerfällt. Du ziehst Orrin vom undichten Ventil zur Leiter und übergibst ihn Hale.",
+      "occult": true
     }
   },
   "items": {
@@ -4271,6 +4707,18 @@
       "atk": 9,
       "occult": true,
       "desc": "Miss Wrens Schere. Sie schneidet Fäden, die es nicht gibt."
+    },
+    "taschenuhr": {
+      "name": "Gravierte Taschenuhr",
+      "kind": "key",
+      "desc": "Silber, zerkratzt, steht auf zehn vor zwölf. Gravur: „Für E., von G.“",
+      "inspect": "inspect_uhr"
+    },
+    "kg_kerzenbund": {
+      "name": "Drei Feierabendkerzen",
+      "kind": "key",
+      "weight": 0,
+      "desc": "Ben hat sie für die kalte Putztür in der Gießerei bereitgelegt. Drei kleine Flammen für eine Schicht, die längst vorbei ist."
     }
   },
   "maps": {
@@ -4577,6 +5025,46 @@
             ],
             "text": "Rooks Spind. Ohne begründeten Verdacht darfst du ihn nicht aufbrechen. Holt würde dir die Hand abhacken.",
             "footer": "Verknüpfe zuerst im Notizbuch, wer der Maulwurf ist."
+          }
+        },
+        {
+          "id": "kg_tern_wunsch",
+          "kind": "read",
+          "title": "Hinterlegte Verfügung Tern",
+          "prompt": "Hinterlegte Verfügung Tern",
+          "text": "Tern hat seine Bestattungswünsche vor Monaten im Revier bezeugen lassen. „Keine gemalten Augen. Ich habe mein Leben lang wach ausgesehen, wenn ich schlafen wollte.“ Seine Schwester ist als Empfängerin des Andenkenbildes eingetragen.",
+          "done_flag": "kg_tern_wunsch_gelesen",
+          "effects": {
+            "gives_clues": [
+              "kg_verfuegung"
+            ]
+          },
+          "tile": [
+            10,
+            4
+          ],
+          "visible_if": {
+            "requires_quests_active": [
+              "kg_totenbild"
+            ]
+          },
+          "near": true
+        },
+        {
+          "id": "aushang",
+          "dialogue": "aushang",
+          "talk": true,
+          "kind": "dialogue",
+          "title": "Aushang",
+          "prompt": "Aushang",
+          "tile": [
+            9,
+            12
+          ],
+          "visible_if": {
+            "requires_flags": [
+              "case_01_closed"
+            ]
           }
         }
       ],
@@ -5157,6 +5645,33 @@
           "visible_if": {
             "requires_flags": [
               "briefed_03"
+            ]
+          }
+        },
+        {
+          "id": "wren_zelle",
+          "figure": "gouvernante",
+          "tile": [
+            6,
+            11
+          ],
+          "facing": "right",
+          "reach": 36,
+          "visible_if": {
+            "requires_quests_active": [
+              "kg_kodizill"
+            ],
+            "any": [
+              {
+                "requires_flags": [
+                  "wren_arrested"
+                ]
+              },
+              {
+                "requires_flags": [
+                  "case_78_showdown"
+                ]
+              }
             ]
           }
         }
@@ -5752,8 +6267,17 @@
           ],
           "facing": "down",
           "visible_if": {
-            "requires_quests_active": [
-              "case_05"
+            "any": [
+              {
+                "requires_quests_active": [
+                  "case_05"
+                ]
+              },
+              {
+                "requires_quests_active": [
+                  "kg_nachtschicht"
+                ]
+              }
             ]
           }
         },
@@ -5942,6 +6466,25 @@
               "briefed_03"
             ]
           }
+        },
+        {
+          "id": "kg_bell_register",
+          "kind": "read",
+          "title": "Eintrag am Friedhofstor",
+          "prompt": "Eintrag am Friedhofstor",
+          "text": "Im öffentlich ausgehängten Gräberregister stehen Enoch und Ruth Bell in derselben Zeile. Beide starben beim Kesselbruch am Bahnhof, drei Tage vor der vorgesehenen Beisetzung. Der Fahrgast wartet auf die Ankunft bei einer Frau, die nicht mehr auf ihn warten kann.",
+          "done_flag": "kg_bell_register_gelesen",
+          "effects": {},
+          "tile": [
+            14,
+            16
+          ],
+          "visible_if": {
+            "requires_quests_active": [
+              "kg_letzte_fahrt"
+            ]
+          },
+          "near": true
         }
       ],
       "decor": [
@@ -6616,8 +7159,17 @@
           ],
           "facing": "right",
           "visible_if": {
-            "requires_quests_active": [
-              "case_05"
+            "any": [
+              {
+                "requires_quests_active": [
+                  "case_05"
+                ]
+              },
+              {
+                "requires_flags": [
+                  "case_05_closed"
+                ]
+              }
             ]
           }
         },
@@ -7195,6 +7747,25 @@
             ]
           },
           "title": "Spiegelkabinett"
+        },
+        {
+          "id": "kg_fahrschein",
+          "kind": "read",
+          "title": "Durchnässter Fahrschein",
+          "prompt": "Durchnässter Fahrschein",
+          "text": "Der Fahrschein lautet auf Enoch Bell, Linienheizer, Ziel St. Ebba. Die Rückseite trägt eine Bitte: „Wenn ich eingeschlafen bin, wecken Sie mich am Tor. Ich will beim Begräbnis meiner Frau nicht fehlen.“ Die Schrift ist zwanzig Jahre alt.",
+          "done_flag": "kg_fahrschein_gelesen",
+          "effects": {},
+          "tile": [
+            24,
+            8
+          ],
+          "visible_if": {
+            "requires_quests_active": [
+              "kg_letzte_fahrt"
+            ]
+          },
+          "near": true
         }
       ],
       "npcs": [
@@ -7227,6 +7798,20 @@
             ],
             "requires_quests_active": [
               "masked_thief"
+            ]
+          }
+        },
+        {
+          "id": "kutscher_tor",
+          "figure": "kutscher",
+          "tile": [
+            0,
+            0
+          ],
+          "facing": "down",
+          "visible_if": {
+            "requires_flags": [
+              "case_06_closed"
             ]
           }
         }
@@ -9004,6 +9589,47 @@
               "gasgeist_defeated"
             ]
           }
+        },
+        {
+          "id": "kg_orrin_auftrag",
+          "kind": "read",
+          "title": "Durchnässter Arbeitszettel",
+          "prompt": "Durchnässter Arbeitszettel",
+          "text": "Orrin soll am hinteren Ventil ein Leck melden, nicht reparieren. Eine Zeile darunter erklärt jeden fehlenden Arbeitstag zur neuen Schuld. Neben dem Zettel führt eine frische Schleifspur um die Ecke, und jemand hustet hinter dem Gasnebel.",
+          "done_flag": "kg_orrin_auftrag_gelesen",
+          "effects": {},
+          "tile": [
+            8,
+            5
+          ],
+          "visible_if": {
+            "requires_quests_active": [
+              "kg_landgang"
+            ]
+          },
+          "near": true
+        },
+        {
+          "id": "kanalgeist",
+          "kind": "combat",
+          "encounter": "kg_kanalrettung",
+          "prompt": "Orrin aus dem Gas holen",
+          "tile": [
+            36,
+            6
+          ],
+          "visible_if": {
+            "requires_quests_active": [
+              "kg_landgang"
+            ],
+            "requires_flags": [
+              "kg_orrin_auftrag_gelesen"
+            ],
+            "hide_if_flags": [
+              "kg_landgang_gerettet"
+            ]
+          },
+          "near": true
         }
       ],
       "npcs": [],
@@ -9412,8 +10038,17 @@
           ],
           "facing": "up",
           "visible_if": {
-            "requires_quests_active": [
-              "case_05"
+            "any": [
+              {
+                "requires_quests_active": [
+                  "case_05"
+                ]
+              },
+              {
+                "requires_flags": [
+                  "case_05_closed"
+                ]
+              }
             ]
           }
         }
@@ -9515,6 +10150,69 @@
               "case_05_closed"
             ]
           }
+        },
+        {
+          "id": "kg_kehrbuch",
+          "kind": "read",
+          "title": "Ben Sothebys Kehrbuch",
+          "prompt": "Ben Sothebys Kehrbuch",
+          "text": "In den Schlot wurden alte Lohnzettel als Anzünder geworfen. Seitdem verlangt der Rußgeist jede Nacht die nächste Schicht. Ben notiert eine Abhilfe: Drei Kerzen um die kalte Putztür, jeden Namen einmal lesen, dann ausdrücklich Feierabend ansagen. Ein verschnürtes Kerzenbund liegt beim Buch.",
+          "done_flag": "kg_kehrbuch_gelesen",
+          "effects": {
+            "gives_items": {
+              "kg_kerzenbund": 1
+            }
+          },
+          "tile": [
+            18,
+            6
+          ],
+          "visible_if": {
+            "requires_quests_active": [
+              "kg_schornstein"
+            ]
+          },
+          "near": true
+        },
+        {
+          "id": "kg_schlot",
+          "kind": "dialogue",
+          "title": "Kalte Putztür",
+          "prompt": "Kalte Putztür",
+          "dialogue": "kg_schlot",
+          "tile": [
+            18,
+            7
+          ],
+          "visible_if": {
+            "requires_quests_active": [
+              "kg_schornstein"
+            ],
+            "hide_if_flags": [
+              "kg_schornstein_ruhig"
+            ]
+          },
+          "near": true,
+          "talk": true
+        },
+        {
+          "id": "kg_pausennische",
+          "kind": "read",
+          "title": "Zugemauerte Pausenecke",
+          "prompt": "Zugemauerte Pausenecke",
+          "text": "Am Mauerfuß sind Abriebspuren einer alten Bank. Dahinter steckt ein Schichtplan: Dieser Pausenraum wurde vor Jahren zugemauert, als die Öfen vergrößert wurden. Aus dem Mörtel riecht es für einen Moment nach billigem Tee. An der Wand schlägt ein Löffel genau dort an, wo Emil die Tasse malt.",
+          "done_flag": "kg_pausennische_gelesen",
+          "effects": {},
+          "tile": [
+            7,
+            8
+          ],
+          "visible_if": {
+            "requires_quests_active": [
+              "kg_nachtschicht"
+            ]
+          },
+          "near": true
         }
       ],
       "decor": [
@@ -10803,6 +11501,30 @@
               "schattenabzug_defeated"
             ]
           }
+        },
+        {
+          "id": "kg_retuschauftrag",
+          "kind": "read",
+          "title": "Nachlassrechnung Tern",
+          "prompt": "Nachlassrechnung Tern",
+          "text": "Eine Rechnung an Terns Schwester: „Augen nach gelieferten Jugendbildern öffnen, ausdrücklich ohne Wissen der Fotografin.“ Daneben bittet sie um Ratenzahlung. Sie wollte ein Bild, das ihre Mutter ansehen kann, ohne wieder an den Sarg zu denken. Am Rand hat der Bestatter vermerkt: „Verstorbener wünschte geschlossene Augen. Der Familie mitgeteilt.“",
+          "done_flag": "kg_retuschauftrag_gelesen",
+          "effects": {
+            "gives_clues": [
+              "kg_rechnung",
+              "kg_bestatter_vermerk"
+            ]
+          },
+          "tile": [
+            11,
+            11
+          ],
+          "visible_if": {
+            "requires_quests_active": [
+              "kg_totenbild"
+            ]
+          },
+          "near": true
         }
       ],
       "decor": [
@@ -11398,6 +12120,29 @@
               "plate_vision"
             ]
           }
+        },
+        {
+          "id": "kg_abzug",
+          "kind": "read",
+          "title": "Andenkenabzug Tern",
+          "prompt": "Andenkenabzug Tern",
+          "text": "Die offenen Pupillen spiegeln kein Fenster. Unter der Lupe liegen feine Kratzer über dem bereits trockenen Firnis; die Platte ist unverändert. Auf dem Umschlag steht eine Quittung für eine Retusche nach der Auslieferung.",
+          "done_flag": "kg_abzug_gelesen",
+          "effects": {
+            "gives_clues": [
+              "kg_retusche"
+            ]
+          },
+          "tile": [
+            10,
+            7
+          ],
+          "visible_if": {
+            "requires_quests_active": [
+              "kg_totenbild"
+            ]
+          },
+          "near": true
         }
       ],
       "decor": [
@@ -12024,8 +12769,20 @@
           ],
           "facing": "right",
           "visible_if": {
-            "requires_quests_active": [
-              "case_07"
+            "any": [
+              {
+                "requires_quests_active": [
+                  "case_07"
+                ]
+              },
+              {
+                "requires_flags": [
+                  "case_08_closed"
+                ],
+                "hide_if_flags": [
+                  "edmund_arrested"
+                ]
+              }
             ]
           }
         }
@@ -12116,6 +12873,30 @@
               "briefed_07"
             ]
           }
+        },
+        {
+          "id": "kg_kodizill_original",
+          "kind": "read",
+          "title": "Nachtrag mit Lichtbedingung",
+          "prompt": "Nachtrag mit Lichtbedingung",
+          "text": "Ein bezeugter Nachtrag nennt St. Brigid als Empfänger eines kleinen Brenngeldfonds. Dreißig Abende soll das Kontor ein Licht für einen abgewiesenen Schuldner tragen. Edmund hat den Fonds im Verzeichnis verschwiegen, weil er die Bedingung lächerlich findet; im Rand steht seine bestätigende Paraphe. Angeheftet liegt ein Brief von Miss Wren: Das Brenngeld sei „an mich persönlich“ auszuzahlen, gleich wer St. Brigid künftig leitet.",
+          "done_flag": "kg_kodizill_original_gelesen",
+          "effects": {
+            "gives_clues": [
+              "kg_kodizill_fonds",
+              "kg_wren_brief"
+            ]
+          },
+          "tile": [
+            6,
+            9
+          ],
+          "visible_if": {
+            "requires_quests_active": [
+              "kg_kodizill"
+            ]
+          },
+          "near": true
         }
       ],
       "decor": [
@@ -12603,6 +13384,29 @@
               "case_08_closed"
             ]
           }
+        },
+        {
+          "id": "kg_kodizill_kopie",
+          "kind": "read",
+          "title": "Empfangskopie im Hausbuch",
+          "prompt": "Empfangskopie im Hausbuch",
+          "text": "Die ältere Empfangskopie lautet: „An die jeweilige Verwaltung von St. Brigid, ausschließlich für Kohlen und Brennholz.“ Wren hat den Empfang als damalige Leiterin quittiert. Es gibt weder eine persönliche Erbin des Fonds noch eine Schuldentilgung für Edmund.",
+          "done_flag": "kg_kodizill_kopie_gelesen",
+          "effects": {
+            "gives_clues": [
+              "kg_kodizill_zweck"
+            ]
+          },
+          "tile": [
+            12,
+            11
+          ],
+          "visible_if": {
+            "requires_quests_active": [
+              "kg_kodizill"
+            ]
+          },
+          "near": true
         }
       ],
       "decor": [
@@ -14234,6 +15038,38 @@
     "webstuhl8": {
       "name": "Der Webstuhl",
       "role": "Keller unter St. Brigid"
+    },
+    "kg_schlot": {
+      "name": "Kalte Putztür",
+      "role": "Der alte Schlot der Gießerei"
+    },
+    "kutscher_tor": {
+      "name": "Abel Crouch",
+      "role": "Droschkenkutscher",
+      "dialogue": "kutscher",
+      "palette": {
+        "coat": "#4a4450",
+        "hat": "#2a2630",
+        "skin": "#d8b898",
+        "hair": "#4a3a2a",
+        "legs": "#2a2630"
+      }
+    },
+    "wren_zelle": {
+      "name": "Miss Imogen Wren",
+      "role": "Leiterin von St. Brigid",
+      "dialogue": "gouvernante",
+      "palette": {
+        "coat": "#2a2a3a",
+        "hat": "#1a1a24",
+        "skin": "#e8d0c0",
+        "hair": "#3a3030",
+        "legs": "#1a1a24"
+      }
+    },
+    "aushang": {
+      "name": "Aushang",
+      "role": "Revier Kettlegate"
     }
   },
   "dialogues": {
@@ -16391,6 +17227,16 @@
               ]
             },
             {
+              "text": "Kennst du diese Taschenuhr?",
+              "next": "watch",
+              "requires_items": [
+                "taschenuhr"
+              ],
+              "hide_if_flags": [
+                "watch_owner_known"
+              ]
+            },
+            {
               "text": "Danke, das war alles."
             }
           ],
@@ -16567,6 +17413,16 @@
               ]
             },
             {
+              "text": "Kennst du diese Taschenuhr?",
+              "next": "watch",
+              "requires_items": [
+                "taschenuhr"
+              ],
+              "hide_if_flags": [
+                "watch_owner_known"
+              ]
+            },
+            {
               "text": "Pass auf dich auf."
             }
           ],
@@ -16620,6 +17476,55 @@
             {
               "text": "Noch etwas anderes ...",
               "next": "start"
+            }
+          ]
+        },
+        "watch": {
+          "text": "Greta wird blass. „Das ist ... die hab ich Elias geschenkt. Zur Hochzeit. Er hat sie nie abgelegt.“",
+          "sets_flags": [
+            "watch_owner_known"
+          ],
+          "choices": [
+            {
+              "text": "Elias ist im Revier. Ich bringe sie ihm.",
+              "next": "watch_alive",
+              "requires_flags": [
+                "elias_rescued"
+              ]
+            },
+            {
+              "text": "Es tut mir leid. Behalt sie.",
+              "next": "watch_dead",
+              "hide_if_flags": [
+                "elias_rescued"
+              ]
+            }
+          ]
+        },
+        "watch_alive": {
+          "text": "Tu das. Und sag ihm, er soll nicht so stur sein und mich besuchen.",
+          "choices": [
+            {
+              "text": "Mache ich.",
+              "next": "after"
+            }
+          ]
+        },
+        "watch_dead": {
+          "text": "Greta drückt die Uhr an die Brust. Lange sagt sie nichts. Dann: „Danke. Wenigstens das ist zurück.“",
+          "takes_items": {
+            "taschenuhr": 1
+          },
+          "sets_flags": [
+            "watch_returned"
+          ],
+          "complete_quests": [
+            "lost_watch"
+          ],
+          "choices": [
+            {
+              "text": "Pass auf dich auf.",
+              "next": "after"
             }
           ]
         }
@@ -16918,6 +17823,16 @@
               ]
             },
             {
+              "text": "Hast du Dinge, die nie abgeholt wurden?",
+              "next": "watch",
+              "requires_flags": [
+                "case_01_closed"
+              ],
+              "hide_if_quests": [
+                "lost_watch"
+              ]
+            },
+            {
               "text": "Wer bezahlt hier mit Chorsilber?",
               "next": "oil",
               "requires_flags": [
@@ -17019,6 +17934,21 @@
           "choices": [
             {
               "text": "Danke, Mr. Halloway.",
+              "next": "start"
+            }
+          ]
+        },
+        "watch": {
+          "text": "Jede Menge. Aber das hier ... eine Taschenuhr, seit einem Jahr. Gravur: „Für E., von G.“ Nimm sie, wenn du den Besitzer findest. Mir bringt sie nur schlechte Laune.",
+          "gives_items": {
+            "taschenuhr": 1
+          },
+          "start_quests": [
+            "lost_watch"
+          ],
+          "choices": [
+            {
+              "text": "Ich finde ihn.",
               "next": "start"
             }
           ]
@@ -17286,6 +18216,16 @@
               ]
             },
             {
+              "text": "Ich glaube, die gehört dir.",
+              "next": "watch",
+              "requires_items": [
+                "taschenuhr"
+              ],
+              "requires_flags": [
+                "watch_owner_known"
+              ]
+            },
+            {
               "text": "Ruh dich aus."
             }
           ],
@@ -17308,6 +18248,27 @@
           "choices": [
             {
               "text": "Natürlich.",
+              "next": "start"
+            }
+          ]
+        },
+        "watch": {
+          "text": "Elias starrt die Uhr an. Dann lacht er, zum ersten Mal, seit du ihn kennst.\n\n„Gretas Geschenk. Ich musste sie versetzen, als das Geld knapp war. Deshalb hab ich mich auf diese Frau eingelassen, auf Vey ... Danke. Nimm das, mir hilft es nicht mehr.“",
+          "takes_items": {
+            "taschenuhr": 1
+          },
+          "gives_items": {
+            "tonikum": 1
+          },
+          "sets_flags": [
+            "watch_returned"
+          ],
+          "complete_quests": [
+            "lost_watch"
+          ],
+          "choices": [
+            {
+              "text": "Pass auf dich auf.",
               "next": "start"
             }
           ]
@@ -18059,6 +19020,10 @@
               ]
             },
             {
+              "text": "Verkaufst du mir etwas?",
+              "next": "laden"
+            },
+            {
               "text": "Auf Wiedersehen."
             }
           ],
@@ -18109,6 +19074,157 @@
           "choices": [
             {
               "text": "Danke, Doktor.",
+              "next": "start"
+            }
+          ]
+        },
+        "laden": {
+          "text": "Fenwick zieht eine Schublade auf. „Das Revier bezahlt mir den Faden, nicht die Geduld. Verband sechs Schilling, Tonikum fünfzehn, Bannsalz zwölf. Das Salz ist vom Küster. Frag nicht.“",
+          "purse": true,
+          "choices": [
+            {
+              "text": "Einen Verband, sechs Schilling.",
+              "next": "kauf_verband",
+              "requires_money": 6,
+              "below": {
+                "verband": 5
+              }
+            },
+            {
+              "text": "Ein Tonikum, fünfzehn Schilling.",
+              "next": "kauf_tonikum",
+              "requires_money": 15,
+              "below": {
+                "tonikum": 2
+              }
+            },
+            {
+              "text": "Bannsalz, zwölf Schilling.",
+              "next": "kauf_bannsalz",
+              "requires_money": 12,
+              "below": {
+                "bannsalz": 2
+              }
+            },
+            {
+              "text": "Das reicht mir.",
+              "next": "start"
+            }
+          ]
+        },
+        "kauf_verband": {
+          "text": "Fenwick rollt einen Verband ab, riecht daran und rollt ihn wieder auf. „Sauber. Bring ihn so zurück.“",
+          "purse": true,
+          "each": true,
+          "takes_money": 6,
+          "gives_items": {
+            "verband": 1
+          },
+          "choices": [
+            {
+              "text": "Einen Verband, sechs Schilling.",
+              "next": "kauf_verband",
+              "requires_money": 6,
+              "below": {
+                "verband": 5
+              }
+            },
+            {
+              "text": "Ein Tonikum, fünfzehn Schilling.",
+              "next": "kauf_tonikum",
+              "requires_money": 15,
+              "below": {
+                "tonikum": 2
+              }
+            },
+            {
+              "text": "Bannsalz, zwölf Schilling.",
+              "next": "kauf_bannsalz",
+              "requires_money": 12,
+              "below": {
+                "bannsalz": 2
+              }
+            },
+            {
+              "text": "Das reicht mir.",
+              "next": "start"
+            }
+          ]
+        },
+        "kauf_tonikum": {
+          "text": "„In einem Zug. Wer nippt, behält den Geschmack.“ Er zählt die Münzen nach, zweimal.",
+          "purse": true,
+          "each": true,
+          "takes_money": 15,
+          "gives_items": {
+            "tonikum": 1
+          },
+          "choices": [
+            {
+              "text": "Einen Verband, sechs Schilling.",
+              "next": "kauf_verband",
+              "requires_money": 6,
+              "below": {
+                "verband": 5
+              }
+            },
+            {
+              "text": "Ein Tonikum, fünfzehn Schilling.",
+              "next": "kauf_tonikum",
+              "requires_money": 15,
+              "below": {
+                "tonikum": 2
+              }
+            },
+            {
+              "text": "Bannsalz, zwölf Schilling.",
+              "next": "kauf_bannsalz",
+              "requires_money": 12,
+              "below": {
+                "bannsalz": 2
+              }
+            },
+            {
+              "text": "Das reicht mir.",
+              "next": "start"
+            }
+          ]
+        },
+        "kauf_bannsalz": {
+          "text": "Fenwick schiebt dir das Päckchen mit dem Bleistift über den Tisch. „Ich glaube nicht daran. Ich fasse es nur nicht an.“",
+          "purse": true,
+          "each": true,
+          "takes_money": 12,
+          "gives_items": {
+            "bannsalz": 1
+          },
+          "choices": [
+            {
+              "text": "Einen Verband, sechs Schilling.",
+              "next": "kauf_verband",
+              "requires_money": 6,
+              "below": {
+                "verband": 5
+              }
+            },
+            {
+              "text": "Ein Tonikum, fünfzehn Schilling.",
+              "next": "kauf_tonikum",
+              "requires_money": 15,
+              "below": {
+                "tonikum": 2
+              }
+            },
+            {
+              "text": "Bannsalz, zwölf Schilling.",
+              "next": "kauf_bannsalz",
+              "requires_money": 12,
+              "below": {
+                "bannsalz": 2
+              }
+            },
+            {
+              "text": "Das reicht mir.",
               "next": "start"
             }
           ]
@@ -19460,6 +20576,30 @@
               "next": "calm"
             },
             {
+              "text": "Das gemalte Fenster",
+              "next": "kg_nachtschicht_angebot",
+              "requires_flags": [
+                "case_05_closed"
+              ],
+              "hide_if_quests": [
+                "kg_nachtschicht"
+              ]
+            },
+            {
+              "text": "Das gemalte Fenster: weiterarbeiten.",
+              "next": "kg_nachtschicht_stand",
+              "requires_quests_active": [
+                "kg_nachtschicht"
+              ]
+            },
+            {
+              "text": "Das gemalte Fenster: Was bleibt?",
+              "next": "kg_nachtschicht_nachher",
+              "requires_flags": [
+                "kg_nachtschicht_done"
+              ]
+            },
+            {
               "text": "Nichts."
             }
           ]
@@ -19482,6 +20622,108 @@
             {
               "text": "Gute Nacht.",
               "next": "start"
+            }
+          ]
+        },
+        "kg_nachtschicht_angebot": {
+          "text": "Tam hält die Laterne mit beiden Händen. „Seit der Glocke traue ich keiner stillen Nacht. Emil malt drüben immer dasselbe beleuchtete Fenster, aber hinter der Wand gibt es keinen Raum.“",
+          "choices": [
+            {
+              "text": "Ich kümmere mich darum.",
+              "next": "kg_nachtschicht_annehmen",
+              "hide_if_quests": [
+                "kg_nachtschicht"
+              ]
+            },
+            {
+              "text": "Ein anderes Mal."
+            }
+          ]
+        },
+        "kg_nachtschicht_annehmen": {
+          "text": "„Frag erst Emil in der Ashgrove Lane, dann sieh dir die zugemauerte Pausenecke hier in der Gießerei an. Ich gehe meine Runde, wenn du weißt, was dort auf mich wartet.“",
+          "start_quests": [
+            "kg_nachtschicht"
+          ],
+          "sets_flags": [
+            "kg_nachtschicht_angenommen"
+          ],
+          "choices": [
+            {
+              "text": "Den nächsten Schritt besprechen.",
+              "next": "kg_nachtschicht_stand"
+            }
+          ]
+        },
+        "kg_nachtschicht_stand": {
+          "text": "„Frag erst Emil in der Ashgrove Lane, dann sieh dir die zugemauerte Pausenecke hier in der Gießerei an. Ich gehe meine Runde, wenn du weißt, was dort auf mich wartet.“",
+          "choices": [
+            {
+              "text": "Eine Bank hinstellen und eine gemeinsame Pause halten.",
+              "next": "kg_nachtschicht_bank",
+              "requires_quests_active": [
+                "kg_nachtschicht"
+              ],
+              "requires_flags": [
+                "kg_fenster_befragt",
+                "kg_pausennische_gelesen"
+              ]
+            },
+            {
+              "text": "Das Fenster übermalen und den Rundgang verlegen.",
+              "next": "kg_nachtschicht_farbe",
+              "requires_quests_active": [
+                "kg_nachtschicht"
+              ],
+              "requires_flags": [
+                "kg_fenster_befragt",
+                "kg_pausennische_gelesen"
+              ]
+            },
+            {
+              "text": "Erst die Spuren prüfen."
+            }
+          ]
+        },
+        "kg_nachtschicht_nachher": {
+          "text": "Tam trägt seine Laterne wieder mit einer Hand. „Eine Runde kann ruhig sein, ohne dass alles gut ist.“ Den Schlüssel zur Gießerei legt er trotzdem jeden Morgen ordentlich zurück.",
+          "choices": [
+            {
+              "text": "Weiter."
+            }
+          ]
+        },
+        "kg_nachtschicht_bank": {
+          "text": "Du stellst mit Tam eine Bank an die Wand, Emil bringt drei Tassen. Hinter dem Mauerwerk rückt jemand einen Stuhl zurück, dann klingt nur noch euer eigener Löffel. Tam bezahlt 22 Schilling; Emil malt am nächsten Abend zum ersten Mal den Morgen.",
+          "sets_flags": [
+            "kg_nachtschicht_done",
+            "kg_nachtschicht_bank"
+          ],
+          "complete_quests": [
+            "kg_nachtschicht"
+          ],
+          "gives_money": 22,
+          "honor": 3,
+          "choices": [
+            {
+              "text": "Weiter."
+            }
+          ]
+        },
+        "kg_nachtschicht_farbe": {
+          "text": "Emil übermalt das Fenster, während Tam die neue Runde aufzeichnet. Das Klopfen hört ihr vom Hof aus nicht mehr, doch auf Emils Ärmel bleibt ein heller rechteckiger Fleck. Tam bezahlt 28 Schilling und schaut nicht zurück.",
+          "sets_flags": [
+            "kg_nachtschicht_done",
+            "kg_nachtschicht_farbe"
+          ],
+          "complete_quests": [
+            "kg_nachtschicht"
+          ],
+          "gives_money": 28,
+          "honor": -1,
+          "choices": [
+            {
+              "text": "Weiter."
             }
           ]
         }
@@ -19557,6 +20799,30 @@
               "next": "luck"
             },
             {
+              "text": "Ein Schlot ruft Namen",
+              "next": "kg_schornstein_angebot",
+              "requires_flags": [
+                "case_05_closed"
+              ],
+              "hide_if_quests": [
+                "kg_schornstein"
+              ]
+            },
+            {
+              "text": "Ein Schlot ruft Namen: weiterarbeiten.",
+              "next": "kg_schornstein_stand",
+              "requires_quests_active": [
+                "kg_schornstein"
+              ]
+            },
+            {
+              "text": "Ein Schlot ruft Namen: Was bleibt?",
+              "next": "kg_schornstein_nachher",
+              "requires_flags": [
+                "kg_schornstein_done"
+              ]
+            },
+            {
               "text": "Heute nicht."
             }
           ],
@@ -19580,6 +20846,106 @@
             {
               "text": "Danke, Ben.",
               "next": "start"
+            }
+          ]
+        },
+        "kg_schornstein_angebot": {
+          "text": "Ben dreht seinen Besen zwischen den Händen. „Glockenspeise kann ich herauskratzen. Aber im alten Schlot der Gießerei ruft jemand die Namen meiner Kunden, und gestern hat er meinen Lehrling bestellt.“",
+          "choices": [
+            {
+              "text": "Ich kümmere mich darum.",
+              "next": "kg_schornstein_annehmen",
+              "hide_if_quests": [
+                "kg_schornstein"
+              ]
+            },
+            {
+              "text": "Ein anderes Mal."
+            }
+          ]
+        },
+        "kg_schornstein_annehmen": {
+          "text": "„Mein Kehrbuch liegt noch vor der Putztür, da steht drin, was hilft. Die Kerzen sind schon bezahlt, sie liegen daneben. Du kannst das Ding hinauslocken oder mit Gewalt austreiben.“",
+          "start_quests": [
+            "kg_schornstein"
+          ],
+          "sets_flags": [
+            "kg_schornstein_angenommen"
+          ],
+          "choices": [
+            {
+              "text": "Den nächsten Schritt besprechen.",
+              "next": "kg_schornstein_stand"
+            }
+          ]
+        },
+        "kg_schornstein_stand": {
+          "text": "„Mein Kehrbuch liegt noch vor der Putztür, da steht drin, was hilft. Die Kerzen sind schon bezahlt, sie liegen daneben. Du kannst das Ding hinauslocken oder mit Gewalt austreiben.“",
+          "choices": [
+            {
+              "text": "Die Schicht hat Feierabend.",
+              "next": "kg_schornstein_bezahlt_friedlich",
+              "requires_quests_active": [
+                "kg_schornstein"
+              ],
+              "requires_flags": [
+                "kg_schornstein_friedlich"
+              ]
+            },
+            {
+              "text": "Der Schlot ist still, aber beschädigt.",
+              "next": "kg_schornstein_bezahlt_kampf",
+              "requires_quests_active": [
+                "kg_schornstein"
+              ],
+              "requires_flags": [
+                "kg_schornstein_gewalt"
+              ]
+            },
+            {
+              "text": "Ich gehe zur Gießerei."
+            }
+          ]
+        },
+        "kg_schornstein_nachher": {
+          "text": "Ben klopft dreimal gegen seinen Besen. „Feierabend“, sagt er vorsichtshalber. Irgendwo fällt ein wenig Ruß.",
+          "choices": [
+            {
+              "text": "Weiter."
+            }
+          ]
+        },
+        "kg_schornstein_bezahlt_friedlich": {
+          "text": "Ben prüft die kalte Putztür und zählt dir 24 Schilling ab. „Zum ersten Mal zahlt mir jemand eine Rechnung, ohne dass ich ihm aufs Dach steigen muss.“ Der Lehrling darf morgen wieder mit.",
+          "sets_flags": [
+            "kg_schornstein_done",
+            "kg_schornstein_bezahlt_friedlich"
+          ],
+          "complete_quests": [
+            "kg_schornstein"
+          ],
+          "gives_money": 24,
+          "honor": 3,
+          "choices": [
+            {
+              "text": "Weiter."
+            }
+          ]
+        },
+        "kg_schornstein_bezahlt_kampf": {
+          "text": "Ben betrachtet die losen Fugen. „Still ist er. Dicht ist ein anderes Gewerk.“ Nach Abzug des Mörtels bleiben dir 16 Schilling.",
+          "sets_flags": [
+            "kg_schornstein_done",
+            "kg_schornstein_bezahlt_kampf"
+          ],
+          "complete_quests": [
+            "kg_schornstein"
+          ],
+          "gives_money": 16,
+          "honor": 0,
+          "choices": [
+            {
+              "text": "Weiter."
             }
           ]
         }
@@ -19658,6 +21024,16 @@
               "next": "sell"
             },
             {
+              "text": "Tam hat Angst vor deinem Fenster.",
+              "next": "kg_fenster_maler",
+              "requires_quests_active": [
+                "kg_nachtschicht"
+              ],
+              "hide_if_flags": [
+                "kg_fenster_befragt"
+              ]
+            },
+            {
               "text": "Entschuldigung."
             }
           ]
@@ -19680,6 +21056,17 @@
             {
               "text": "Viel Glück.",
               "next": "start"
+            }
+          ]
+        },
+        "kg_fenster_maler": {
+          "text": "Emil zeigt drei Leinwände mit derselben verbogenen Tasse im Fenster. „Ich schlafe kaum, seit ich die Frauen im Nebel gemalt habe. Diesmal höre ich einen Löffel gegen Blech, und da ist Licht, selbst wenn ich die Augen schließe.“",
+          "sets_flags": [
+            "kg_fenster_befragt"
+          ],
+          "choices": [
+            {
+              "text": "Weiter."
             }
           ]
         }
@@ -19883,6 +21270,30 @@
               "next": "camera"
             },
             {
+              "text": "Die offenen Augen",
+              "next": "kg_totenbild_angebot",
+              "requires_flags": [
+                "case_06_closed"
+              ],
+              "hide_if_quests": [
+                "kg_totenbild"
+              ]
+            },
+            {
+              "text": "Die offenen Augen: weiterarbeiten.",
+              "next": "kg_totenbild_stand",
+              "requires_quests_active": [
+                "kg_totenbild"
+              ]
+            },
+            {
+              "text": "Die offenen Augen: Was bleibt?",
+              "next": "kg_totenbild_nachher",
+              "requires_flags": [
+                "kg_totenbild_done"
+              ]
+            },
+            {
               "text": "Danke."
             }
           ],
@@ -19932,6 +21343,116 @@
             {
               "text": "Natürlich.",
               "next": "start"
+            }
+          ]
+        },
+        "kg_totenbild_angebot": {
+          "text": "Ada legt einen Andenkenabzug unter eine saubere Scheibe. „Keine fremde Gestalt diesmal. Das ist der verstorbene Schreiber Ambrose Tern, aber seine Augen waren geschlossen, als ich ihn aufgenommen habe.“",
+          "choices": [
+            {
+              "text": "Ich kümmere mich darum.",
+              "next": "kg_totenbild_annehmen",
+              "hide_if_quests": [
+                "kg_totenbild"
+              ]
+            },
+            {
+              "text": "Ein anderes Mal."
+            }
+          ]
+        },
+        "kg_totenbild_annehmen": {
+          "text": "„Sieh dir die Schabspuren auf dem Abzug an, dann den Auftrag beim Nachlassschalter der Villa Ashcombe und Terns hinterlegte Notiz im Revier. Verbinde im Notizbuch die nachträgliche Retusche mit seinem eigenen Wunsch.“",
+          "start_quests": [
+            "kg_totenbild"
+          ],
+          "sets_flags": [
+            "kg_totenbild_angenommen"
+          ],
+          "choices": [
+            {
+              "text": "Den nächsten Schritt besprechen.",
+              "next": "kg_totenbild_stand"
+            }
+          ]
+        },
+        "kg_totenbild_stand": {
+          "text": "„Sieh dir die Schabspuren auf dem Abzug an, dann den Auftrag beim Nachlassschalter der Villa Ashcombe und Terns hinterlegte Notiz im Revier. Verbinde im Notizbuch die nachträgliche Retusche mit seinem eigenen Wunsch.“",
+          "choices": [
+            {
+              "text": "Das unveränderte Bild liefern und die Familie aufklären.",
+              "next": "kg_totenbild_original",
+              "requires_quests_active": [
+                "kg_totenbild"
+              ],
+              "requires_flags": [
+                "kg_abzug_gelesen",
+                "kg_retuschauftrag_gelesen",
+                "kg_tern_wunsch_gelesen"
+              ],
+              "requires_conclusions": [
+                "kg_totenbild_schluss"
+              ]
+            },
+            {
+              "text": "Die Retusche als solche kennzeichnen und der Familie lassen.",
+              "next": "kg_totenbild_retusche",
+              "requires_quests_active": [
+                "kg_totenbild"
+              ],
+              "requires_flags": [
+                "kg_abzug_gelesen",
+                "kg_retuschauftrag_gelesen",
+                "kg_tern_wunsch_gelesen"
+              ],
+              "requires_conclusions": [
+                "kg_totenbild_schluss"
+              ]
+            },
+            {
+              "text": "Ich brauche die drei Quellen und eine Schlussfolgerung."
+            }
+          ]
+        },
+        "kg_totenbild_nachher": {
+          "text": "Ada prüft den Firnis eines neuen Abzugs. „Seit dem Ball verdächtige ich jeden Schatten. Dabei reicht manchmal eine unbezahlte Trauer.“ Sie schließt den Deckel der Kamera.",
+          "choices": [
+            {
+              "text": "Weiter."
+            }
+          ]
+        },
+        "kg_totenbild_original": {
+          "text": "Ada fertigt einen neuen Abzug mit geschlossenen Augen an und erklärt der Schwester die Verfügung. Die Mutter dreht das Bild zunächst zur Wand. Ada zahlt dir 26 Schilling; auf der Rechnung steht diesmal nur, was tatsächlich getan wurde.",
+          "sets_flags": [
+            "kg_totenbild_done",
+            "kg_totenbild_original"
+          ],
+          "complete_quests": [
+            "kg_totenbild"
+          ],
+          "gives_money": 26,
+          "honor": 3,
+          "choices": [
+            {
+              "text": "Weiter."
+            }
+          ]
+        },
+        "kg_totenbild_retusche": {
+          "text": "Ada beschriftet den Rahmen mit „Nach Wunsch der Hinterbliebenen retuschiert“. Sie erhält dafür einen größeren Auftrag und gibt dir 34 Schilling. Terns Verfügung bleibt in der Akte, neben einer Entscheidung gegen seinen Wunsch.",
+          "sets_flags": [
+            "kg_totenbild_done",
+            "kg_totenbild_retusche"
+          ],
+          "complete_quests": [
+            "kg_totenbild"
+          ],
+          "gives_money": 34,
+          "honor": -2,
+          "choices": [
+            {
+              "text": "Weiter."
             }
           ]
         }
@@ -20341,6 +21862,33 @@
               ]
             },
             {
+              "text": "Der Nachtrag im blauen Umschlag",
+              "next": "kg_kodizill_angebot",
+              "requires_flags": [
+                "case_08_closed"
+              ],
+              "hide_if_quests": [
+                "kg_kodizill"
+              ],
+              "hide_if_flags": [
+                "edmund_arrested"
+              ]
+            },
+            {
+              "text": "Der Nachtrag im blauen Umschlag: weiterarbeiten.",
+              "next": "kg_kodizill_stand",
+              "requires_quests_active": [
+                "kg_kodizill"
+              ]
+            },
+            {
+              "text": "Der Nachtrag im blauen Umschlag: Was bleibt?",
+              "next": "kg_kodizill_nachher",
+              "requires_flags": [
+                "kg_kodizill_done"
+              ]
+            },
+            {
               "text": "Nichts."
             }
           ],
@@ -20390,6 +21938,116 @@
           "sets_flags": [
             "edmund_cousin"
           ]
+        },
+        "kg_kodizill_angebot": {
+          "text": "Edmund legt einen blauen Umschlag auf den Tisch. „Mein Onkel hinterlässt mir sogar nach seinem Tod noch Hausaufgaben. Dieser Nachtrag verspricht St. Brigid Brenngeld, wenn dreißig Abende lang am Kontor ein Licht für einen Schuldner brennt. Miss Wren sagt, das Geld gehöre ihr persönlich.“",
+          "choices": [
+            {
+              "text": "Ich kümmere mich darum.",
+              "next": "kg_kodizill_annehmen",
+              "hide_if_quests": [
+                "kg_kodizill"
+              ]
+            },
+            {
+              "text": "Ein anderes Mal."
+            }
+          ]
+        },
+        "kg_kodizill_annehmen": {
+          "text": "„Im Kontor liegt der Nachtrag, im Waisenhaus die alte Empfangskopie. Hör dir Wrens Anspruch an und verbinde das Begünstigtenblatt mit ihrem Wortlaut. Es geht um Brenngeld, nicht um die bereits verhandelte Räumung.“",
+          "start_quests": [
+            "kg_kodizill"
+          ],
+          "sets_flags": [
+            "kg_kodizill_angenommen"
+          ],
+          "choices": [
+            {
+              "text": "Den nächsten Schritt besprechen.",
+              "next": "kg_kodizill_stand"
+            }
+          ]
+        },
+        "kg_kodizill_stand": {
+          "text": "„Im Kontor liegt der Nachtrag, im Waisenhaus die alte Empfangskopie. Hör dir Wrens Anspruch an und verbinde das Begünstigtenblatt mit ihrem Wortlaut. Es geht um Brenngeld, nicht um die bereits verhandelte Räumung.“",
+          "choices": [
+            {
+              "text": "Den ganzen Wortlaut offenlegen und einen unabhängigen Verwalter bestellen lassen.",
+              "next": "kg_kodizill_offen",
+              "requires_quests_active": [
+                "kg_kodizill"
+              ],
+              "requires_flags": [
+                "kg_kodizill_original_gelesen",
+                "kg_kodizill_kopie_gelesen",
+                "kg_wren_befragt"
+              ],
+              "requires_conclusions": [
+                "kg_kodizill_schluss"
+              ]
+            },
+            {
+              "text": "Die Kohle direkt bezahlen lassen und beide Täuschungen vertraulich lassen.",
+              "next": "kg_kodizill_vergleich",
+              "requires_quests_active": [
+                "kg_kodizill"
+              ],
+              "requires_flags": [
+                "kg_kodizill_original_gelesen",
+                "kg_kodizill_kopie_gelesen",
+                "kg_wren_befragt"
+              ],
+              "requires_conclusions": [
+                "kg_kodizill_schluss"
+              ]
+            },
+            {
+              "text": "Ich prüfe beide Ansprüche."
+            }
+          ]
+        },
+        "kg_kodizill_nachher": {
+          "text": "Im Kontor brennt eine kleine Lampe für jemanden, dessen Name nicht in der Bilanz steht. Edmund hat die Rechnung dafür trotzdem aufgehoben. Dreißig Abende lassen sich zählen, Anstand schwerer.",
+          "choices": [
+            {
+              "text": "Weiter."
+            }
+          ]
+        },
+        "kg_kodizill_offen": {
+          "text": "Du lässt den vollständigen Nachtrag beim Revier hinterlegen. Ein unabhängiger Verwalter bezahlt die Kohle und übernimmt die dreißig Lichterabende; Edmund zahlt dir 24 Schilling für die Prüfung. Wren erhält weder das Geld noch eine Entlastung in ihren anderen Verfahren.",
+          "sets_flags": [
+            "kg_kodizill_done",
+            "kg_kodizill_offen"
+          ],
+          "complete_quests": [
+            "kg_kodizill"
+          ],
+          "gives_money": 24,
+          "honor": 5,
+          "choices": [
+            {
+              "text": "Weiter."
+            }
+          ]
+        },
+        "kg_kodizill_vergleich": {
+          "text": "Du lässt den Fonds unmittelbar an den Kohlenhändler auszahlen und die dreißig Abende quittieren. Edmund zahlt dir 38 Schilling für eine vertrauliche Regelung, Wren verzichtet schriftlich auf ihre Verfügung. Die Kinder erhalten Wärme, aber niemand liest öffentlich, wie beide den Wortlaut benutzt haben.",
+          "sets_flags": [
+            "kg_kodizill_done",
+            "kg_kodizill_vergleich"
+          ],
+          "complete_quests": [
+            "kg_kodizill"
+          ],
+          "gives_money": 38,
+          "honor": -2,
+          "choices": [
+            {
+              "text": "Weiter."
+            }
+          ]
         }
       }
     },
@@ -20426,6 +22084,30 @@
               ]
             },
             {
+              "text": "Ein Mann unter den Straßen",
+              "next": "kg_landgang_angebot",
+              "requires_flags": [
+                "case_08_closed"
+              ],
+              "hide_if_quests": [
+                "kg_landgang"
+              ]
+            },
+            {
+              "text": "Ein Mann unter den Straßen: weiterarbeiten.",
+              "next": "kg_landgang_stand",
+              "requires_quests_active": [
+                "kg_landgang"
+              ]
+            },
+            {
+              "text": "Ein Mann unter den Straßen: Was bleibt?",
+              "next": "kg_landgang_nachher",
+              "requires_flags": [
+                "kg_landgang_done"
+              ]
+            },
+            {
               "text": "Gute Fahrt."
             }
           ]
@@ -20451,6 +22133,109 @@
             {
               "text": "Danke.",
               "next": "start"
+            }
+          ]
+        },
+        "kg_landgang_angebot": {
+          "text": "Hale faltet sein Netz zusammen. „Für Edmund konnte ich sagen, wo er gewesen ist. Für meinen Kameraden Orrin kann ich es nicht, seit er wegen eines zugesagten Kanaljobs hinuntergestiegen ist.“",
+          "choices": [
+            {
+              "text": "Ich kümmere mich darum.",
+              "next": "kg_landgang_annehmen",
+              "hide_if_quests": [
+                "kg_landgang"
+              ]
+            },
+            {
+              "text": "Ein anderes Mal."
+            }
+          ]
+        },
+        "kg_landgang_annehmen": {
+          "text": "„Sein Arbeitgeber hat ihm einen Vorschuss gegeben und dafür sein Seefahrtsbuch behalten. Lies erst den Auftrag am Kanaleinstieg. Wenn Orrin noch unten ist, will ich ihn lebend wiedersehen.“",
+          "start_quests": [
+            "kg_landgang"
+          ],
+          "sets_flags": [
+            "kg_landgang_angenommen"
+          ],
+          "choices": [
+            {
+              "text": "Den nächsten Schritt besprechen.",
+              "next": "kg_landgang_stand"
+            }
+          ]
+        },
+        "kg_landgang_stand": {
+          "text": "„Sein Arbeitgeber hat ihm einen Vorschuss gegeben und dafür sein Seefahrtsbuch behalten. Lies erst den Auftrag am Kanaleinstieg. Wenn Orrin noch unten ist, will ich ihn lebend wiedersehen.“",
+          "choices": [
+            {
+              "text": "Den Arbeitszettel als Zwangsvertrag anzeigen.",
+              "next": "kg_landgang_anzeige",
+              "requires_quests_active": [
+                "kg_landgang"
+              ],
+              "requires_flags": [
+                "kg_landgang_gerettet"
+              ]
+            },
+            {
+              "text": "Den Vorschuss anonym aus der Heuerkasse begleichen lassen.",
+              "next": "kg_landgang_ausloesen",
+              "requires_quests_active": [
+                "kg_landgang"
+              ],
+              "requires_flags": [
+                "kg_landgang_gerettet"
+              ]
+            },
+            {
+              "text": "Ich gehe zu den Gaskanälen."
+            }
+          ]
+        },
+        "kg_landgang_nachher": {
+          "text": "Hale zieht eine neue Masche durchs Netz. „Ein Mann kann sich an Land leichter verfangen als auf See.“ Orrins Platz auf der Bank ist trocken.",
+          "choices": [
+            {
+              "text": "Weiter."
+            }
+          ]
+        },
+        "kg_landgang_anzeige": {
+          "text": "Hale begleitet Orrin ins Revier, und der Arbeitszettel kommt zu den Beweisen gegen den Vermittler. Orrin erhält sein Seefahrtsbuch zurück, muss aber für die Aussage noch einen Tag an Land bleiben. Hale zahlt dir 28 Schilling.",
+          "sets_flags": [
+            "kg_landgang_done",
+            "kg_landgang_anzeige"
+          ],
+          "complete_quests": [
+            "kg_landgang"
+          ],
+          "gives_money": 28,
+          "honor": 4,
+          "choices": [
+            {
+              "text": "Weiter."
+            }
+          ]
+        },
+        "kg_landgang_ausloesen": {
+          "text": "Hale bezahlt den Vorschuss aus der gemeinsamen Heuerkasse und holt Orrins Buch ab. Orrin kann mit der nächsten Tide fort, der Vermittler behält sein Geschäft. Für dich bleiben 12 Schilling und ein Verband.",
+          "sets_flags": [
+            "kg_landgang_done",
+            "kg_landgang_ausloesen"
+          ],
+          "complete_quests": [
+            "kg_landgang"
+          ],
+          "gives_money": 12,
+          "honor": 0,
+          "gives_items": {
+            "verband": 1
+          },
+          "choices": [
+            {
+              "text": "Weiter."
             }
           ]
         }
@@ -20542,6 +22327,16 @@
               ]
             },
             {
+              "text": "Wem gehört der Brenngeldfonds?",
+              "next": "kg_wren_anspruch",
+              "requires_quests_active": [
+                "kg_kodizill"
+              ],
+              "hide_if_flags": [
+                "kg_wren_befragt"
+              ]
+            },
+            {
               "text": "Gute Nacht."
             }
           ],
@@ -20574,6 +22369,20 @@
             {
               "text": "…",
               "next": "start"
+            }
+          ]
+        },
+        "kg_wren_anspruch": {
+          "text": "Wren faltet die Hände. „Der Nachtrag nennt meine Verwaltung, also nennt er mich. Ich bestimme, wer das Geld verwahrt, auch wenn andere über meinen Platz im Haus befinden.“ Du notierst die Behauptung wörtlich, ohne ihre früheren Taten damit zu entschuldigen.",
+          "sets_flags": [
+            "kg_wren_befragt"
+          ],
+          "gives_clues": [
+            "kg_wren_fonds"
+          ],
+          "choices": [
+            {
+              "text": "Weiter."
             }
           ]
         }
@@ -20875,6 +22684,493 @@
           "choices": [
             {
               "text": "…"
+            }
+          ]
+        }
+      }
+    },
+    "kg_schlot": {
+      "start": "kg_schornstein_ort",
+      "nodes": {
+        "kg_schornstein_ort": {
+          "text": "Aus der Putztür ruft eine heisere Stimme Namen wie bei einer Anwesenheitsliste. Der letzte gehört einem Jungen, der erst seit gestern bei Ben arbeitet.",
+          "choices": [
+            {
+              "text": "Drei Kerzen setzen und die Schicht beenden.",
+              "next": "kg_schornstein_ritual",
+              "requires_quests_active": [
+                "kg_schornstein"
+              ],
+              "requires_flags": [
+                "kg_kehrbuch_gelesen"
+              ],
+              "requires_items": [
+                "kg_kerzenbund"
+              ],
+              "hide_if_flags": [
+                "kg_schornstein_ruhig",
+                "won_kg_schlotgeist"
+              ]
+            },
+            {
+              "text": "Den Rußgeist austreiben.",
+              "next": "kg_schornstein_kampf",
+              "requires_quests_active": [
+                "kg_schornstein"
+              ],
+              "requires_flags": [
+                "kg_kehrbuch_gelesen"
+              ],
+              "hide_if_flags": [
+                "kg_schornstein_ruhig",
+                "won_kg_schlotgeist"
+              ]
+            },
+            {
+              "text": "Die Putztür schließen."
+            }
+          ]
+        },
+        "kg_schornstein_ritual": {
+          "text": "Du liest die Namen und sagst jedem Feierabend zu. Die drei Flammen neigen sich zur Tür, dann ruft niemand mehr. Unten in der Asche liegt ein sauberer Handabdruck.",
+          "takes_items": {
+            "kg_kerzenbund": 1
+          },
+          "sets_flags": [
+            "kg_schornstein_ruhig",
+            "kg_schornstein_friedlich"
+          ],
+          "choices": [
+            {
+              "text": "Weiter."
+            }
+          ]
+        },
+        "kg_schornstein_kampf": {
+          "text": "Du schlägst gegen das Rohr. Schwarze Finger schieben sich aus der Putztür und versuchen, deinen Namen zu formen.",
+          "combat": "kg_schlotgeist",
+          "choices": [
+            {
+              "text": "Weiter."
+            }
+          ]
+        }
+      }
+    },
+    "kutscher_tor": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Ein Kutscher mit Zylinder und Pferdedecke über den Knien tippt an die Krempe. „Abel Crouch. Wohin soll's gehen?“",
+          "choices": [
+            {
+              "text": "Der Fahrgast, der sitzen bleibt",
+              "next": "kg_letzte_fahrt_angebot",
+              "requires_flags": [
+                "case_06_closed"
+              ],
+              "hide_if_quests": [
+                "kg_letzte_fahrt"
+              ]
+            },
+            {
+              "text": "Der Fahrgast, der sitzen bleibt: weiterarbeiten.",
+              "next": "kg_letzte_fahrt_stand",
+              "requires_quests_active": [
+                "kg_letzte_fahrt"
+              ]
+            },
+            {
+              "text": "Der Fahrgast, der sitzen bleibt: Was bleibt?",
+              "next": "kg_letzte_fahrt_nachher",
+              "requires_flags": [
+                "kg_letzte_fahrt_done"
+              ]
+            },
+            {
+              "text": "Nirgendwohin, danke."
+            }
+          ]
+        },
+        "kg_letzte_fahrt_angebot": {
+          "text": "Abel lehnt an seiner Droschke. Die Deichsel ist leer. „Seit dem Ball nehme ich nur noch gewöhnliche Leute mit. Leider sitzt da seit drei Nächten einer, der weder zahlt noch aussteigt. Das Pferd kommt deswegen nicht mehr aus dem Stall, und es ist sonst nicht empfindlich.“",
+          "choices": [
+            {
+              "text": "Ich kümmere mich darum.",
+              "next": "kg_letzte_fahrt_annehmen",
+              "hide_if_quests": [
+                "kg_letzte_fahrt"
+              ]
+            },
+            {
+              "text": "Ein anderes Mal."
+            }
+          ]
+        },
+        "kg_letzte_fahrt_annehmen": {
+          "text": "„Sein alter Fahrschein liegt drüben auf der Bank. Sieh am Friedhof von St. Ebba nach dem Namen darauf, dann entscheiden wir, was Ankommen heißt.“",
+          "start_quests": [
+            "kg_letzte_fahrt"
+          ],
+          "sets_flags": [
+            "kg_letzte_fahrt_angenommen"
+          ],
+          "choices": [
+            {
+              "text": "Den nächsten Schritt besprechen.",
+              "next": "kg_letzte_fahrt_stand"
+            }
+          ]
+        },
+        "kg_letzte_fahrt_stand": {
+          "text": "„Sein alter Fahrschein liegt drüben auf der Bank. Sieh am Friedhof von St. Ebba nach dem Namen darauf, dann entscheiden wir, was Ankommen heißt.“",
+          "choices": [
+            {
+              "text": "Die letzte Fahrt nach St. Ebba vollenden.",
+              "next": "kg_letzte_fahrt_ankunft",
+              "requires_quests_active": [
+                "kg_letzte_fahrt"
+              ],
+              "requires_flags": [
+                "kg_fahrschein_gelesen",
+                "kg_bell_register_gelesen"
+              ]
+            },
+            {
+              "text": "Ihm am Nordtor sagen, dass beide längst begraben sind.",
+              "next": "kg_letzte_fahrt_wahrheit",
+              "requires_quests_active": [
+                "kg_letzte_fahrt"
+              ],
+              "requires_flags": [
+                "kg_fahrschein_gelesen",
+                "kg_bell_register_gelesen"
+              ]
+            },
+            {
+              "text": "Ich suche den Namen."
+            }
+          ]
+        },
+        "kg_letzte_fahrt_nachher": {
+          "text": "Abel lässt auf der Bank niemanden schlafen, ohne nach dem Ziel zu fragen. „Ist wohl Berufserfahrung“, sagt er. Das Pferd kommt wieder aus dem Stall, sogar ohne Zucker.",
+          "choices": [
+            {
+              "text": "Weiter."
+            }
+          ]
+        },
+        "kg_letzte_fahrt_ankunft": {
+          "text": "Für eine letzte Runde lässt sich das Pferd noch einmal einspannen, und du begleitest Abel nach St. Ebba. Am Tor öffnest du den Schlag und sagst: „Du bist da.“ Ein Paar nasser Fußspuren führt zum gemeinsamen Grab. Abel zahlt dir 20 Schilling und sieht nicht hin, bis sie getrocknet sind.",
+          "sets_flags": [
+            "kg_letzte_fahrt_done",
+            "kg_letzte_fahrt_ankunft"
+          ],
+          "complete_quests": [
+            "kg_letzte_fahrt"
+          ],
+          "gives_money": 20,
+          "honor": 3,
+          "choices": [
+            {
+              "text": "Weiter."
+            }
+          ]
+        },
+        "kg_letzte_fahrt_wahrheit": {
+          "text": "Du liest am Nordtor beide Namen und das Todesdatum vor. Der Mann verschwindet, doch bis zum Morgen bleibt der Sitz kalt. Abel gibt dir 26 Schilling, weil er keine weitere Fahrt verloren hat; das Pferd will trotzdem nicht gleich anziehen.",
+          "sets_flags": [
+            "kg_letzte_fahrt_done",
+            "kg_letzte_fahrt_wahrheit"
+          ],
+          "complete_quests": [
+            "kg_letzte_fahrt"
+          ],
+          "gives_money": 26,
+          "honor": 0,
+          "choices": [
+            {
+              "text": "Weiter."
+            }
+          ]
+        }
+      }
+    },
+    "wren_zelle": {
+      "start": "kg_wren_besuch_start",
+      "nodes": {
+        "kg_wren_besuch_start": {
+          "text": "Miss Wren sitzt aufrecht auf der Pritsche ihrer Zelle, als wäre es ihr Arbeitszimmer. Über das Verfahren will sie nicht sprechen, über den Brenngeldfonds schon. Ihre Festnahme bleibt von dieser Auskunft unberührt.",
+          "choices": [
+            {
+              "text": "Den Anspruch zu Protokoll nehmen.",
+              "next": "kg_wren_anspruch",
+              "requires_quests_active": [
+                "kg_kodizill"
+              ],
+              "hide_if_flags": [
+                "kg_wren_befragt"
+              ]
+            },
+            {
+              "text": "Das Gespräch beenden."
+            }
+          ]
+        },
+        "kg_wren_anspruch": {
+          "text": "Wren faltet die Hände. „Der Nachtrag nennt meine Verwaltung, also nennt er mich. Ich bestimme, wer das Geld verwahrt, auch wenn andere über meinen Platz im Haus befinden.“ Du notierst die Behauptung wörtlich, ohne ihre früheren Taten damit zu entschuldigen.",
+          "sets_flags": [
+            "kg_wren_befragt"
+          ],
+          "gives_clues": [
+            "kg_wren_fonds"
+          ],
+          "choices": [
+            {
+              "text": "Weiter."
+            }
+          ]
+        }
+      }
+    },
+    "aushang": {
+      "start": "brett",
+      "nodes": {
+        "brett": {
+          "text": "Dienstpläne, Fundmeldungen, eine Karikatur von Constable Price. Ein neuer Zettel hängt gerade nicht dabei.",
+          "texte": [
+            {
+              "any": [
+                {
+                  "requires_flags": [
+                    "case_01_closed"
+                  ],
+                  "hide_if_quests": [
+                    "lost_watch"
+                  ]
+                },
+                {
+                  "requires_flags": [
+                    "case_05_closed"
+                  ],
+                  "hide_if_quests": [
+                    "kg_nachtschicht"
+                  ]
+                },
+                {
+                  "requires_flags": [
+                    "case_05_closed"
+                  ],
+                  "hide_if_quests": [
+                    "kg_schornstein"
+                  ]
+                },
+                {
+                  "requires_flags": [
+                    "case_06_closed"
+                  ],
+                  "hide_if_quests": [
+                    "kg_totenbild"
+                  ]
+                },
+                {
+                  "requires_flags": [
+                    "case_06_closed"
+                  ],
+                  "hide_if_quests": [
+                    "kg_letzte_fahrt"
+                  ]
+                },
+                {
+                  "requires_flags": [
+                    "case_08_closed"
+                  ],
+                  "hide_if_quests": [
+                    "kg_landgang"
+                  ]
+                },
+                {
+                  "requires_flags": [
+                    "case_08_closed"
+                  ],
+                  "hide_if_quests": [
+                    "kg_kodizill"
+                  ],
+                  "hide_if_flags": [
+                    "edmund_arrested"
+                  ]
+                }
+              ],
+              "text": "Zwischen Fundmeldungen und Dienstplänen stecken Zettel, die kein Constable haben will. Wer sie abarbeitet, wird nicht befördert, aber meistens bezahlt."
+            }
+          ],
+          "choices": [
+            {
+              "text": "Die Uhr ohne Besitzer",
+              "next": "zettel_lost_watch",
+              "requires_flags": [
+                "case_01_closed"
+              ],
+              "hide_if_quests": [
+                "lost_watch"
+              ]
+            },
+            {
+              "text": "Das Fenster ohne Zimmer",
+              "next": "zettel_kg_nachtschicht",
+              "requires_flags": [
+                "case_05_closed"
+              ],
+              "hide_if_quests": [
+                "kg_nachtschicht"
+              ]
+            },
+            {
+              "text": "Feierabend im Schornstein",
+              "next": "zettel_kg_schornstein",
+              "requires_flags": [
+                "case_05_closed"
+              ],
+              "hide_if_quests": [
+                "kg_schornstein"
+              ]
+            },
+            {
+              "text": "Die offenen Augen",
+              "next": "zettel_kg_totenbild",
+              "requires_flags": [
+                "case_06_closed"
+              ],
+              "hide_if_quests": [
+                "kg_totenbild"
+              ]
+            },
+            {
+              "text": "Die letzte Fahrt",
+              "next": "zettel_kg_letzte_fahrt",
+              "requires_flags": [
+                "case_06_closed"
+              ],
+              "hide_if_quests": [
+                "kg_letzte_fahrt"
+              ]
+            },
+            {
+              "text": "Landgang ohne Rückkehr",
+              "next": "zettel_kg_landgang",
+              "requires_flags": [
+                "case_08_closed"
+              ],
+              "hide_if_quests": [
+                "kg_landgang"
+              ]
+            },
+            {
+              "text": "Licht für einen Schuldner",
+              "next": "zettel_kg_kodizill",
+              "requires_flags": [
+                "case_08_closed"
+              ],
+              "hide_if_quests": [
+                "kg_kodizill"
+              ],
+              "hide_if_flags": [
+                "edmund_arrested"
+              ]
+            },
+            {
+              "text": "Das war alles."
+            }
+          ]
+        },
+        "zettel_lost_watch": {
+          "text": "„Pfandhaus Halloway. Eine Taschenuhr, seit einem Jahr nicht ausgelöst, Gravur: Für E., von G. Wer den Besitzer kennt, soll sie mitnehmen.\n\nIch zahle nichts dafür. Sie geht nicht einmal, und trotzdem höre ich sie.“",
+          "choices": [
+            {
+              "text": "Den Zettel einstecken.",
+              "tracks": "lost_watch"
+            },
+            {
+              "text": "Wieder hinhängen.",
+              "next": "brett"
+            }
+          ]
+        },
+        "zettel_kg_nachtschicht": {
+          "text": "„Suche jemanden, der nachts keine Angst hat. Ich habe seit der Glocke welche. Zahle ordentlich.\n\nTam Pruett, Nachtwache in der Gießerei. Bitte nicht bei Tag, da schlafe ich, wenn es geht.“",
+          "choices": [
+            {
+              "text": "Den Zettel einstecken.",
+              "tracks": "kg_nachtschicht"
+            },
+            {
+              "text": "Wieder hinhängen.",
+              "next": "brett"
+            }
+          ]
+        },
+        "zettel_kg_schornstein": {
+          "text": "„Ein Schlot ruft meinen Lehrling beim Namen. Das tun Schlote sonst nicht.\n\nBen Sotheby, Kamine und Glück, am Kanalhafen. Bezahlung in bar, Ruß gibt es dazu.“",
+          "choices": [
+            {
+              "text": "Den Zettel einstecken.",
+              "tracks": "kg_schornstein"
+            },
+            {
+              "text": "Wieder hinhängen.",
+              "next": "brett"
+            }
+          ]
+        },
+        "zettel_kg_totenbild": {
+          "text": "„Ein Toter hat mich angesehen. Auf meiner Platte schläft er. Ich suche jemanden mit guten Augen, der daraus keine Geschichte macht.\n\nAda Whitlock, im Atelier.“",
+          "choices": [
+            {
+              "text": "Den Zettel einstecken.",
+              "tracks": "kg_totenbild"
+            },
+            {
+              "text": "Wieder hinhängen.",
+              "next": "brett"
+            }
+          ]
+        },
+        "zettel_kg_letzte_fahrt": {
+          "text": "„Fahrgast abzugeben. Sitzt seit drei Nächten in meiner Droschke, zahlt nicht, steigt nicht aus und macht das Polster nass.\n\nAbel Crouch, Droschkenstand am Nordtor.“",
+          "choices": [
+            {
+              "text": "Den Zettel einstecken.",
+              "tracks": "kg_letzte_fahrt"
+            },
+            {
+              "text": "Wieder hinhängen.",
+              "next": "brett"
+            }
+          ]
+        },
+        "zettel_kg_landgang": {
+          "text": "„Vermisst: Orrin, Matrose, breite Schultern, leises Mundwerk. Zuletzt gesehen am Einstieg zu den Gaskanälen. Er kann schwimmen, aber da unten hilft ihm das nicht.\n\nTobias Hale, Kanalhafen.“",
+          "choices": [
+            {
+              "text": "Den Zettel einstecken.",
+              "tracks": "kg_landgang"
+            },
+            {
+              "text": "Wieder hinhängen.",
+              "next": "brett"
+            }
+          ]
+        },
+        "zettel_kg_kodizill": {
+          "text": "„Ein Umschlag, zwei Ansprüche, kein Appetit. Für eine unauffällige Prüfung zahle ich anständig.\n\nEdmund Thorne, im Kontor. Nicht vor Mittag.“",
+          "choices": [
+            {
+              "text": "Den Zettel einstecken.",
+              "tracks": "kg_kodizill"
+            },
+            {
+              "text": "Wieder hinhängen.",
+              "next": "brett"
             }
           ]
         }

@@ -1,12 +1,19 @@
 import * as T from 'three';
-import {Cutter,PI,tau,sin,cos,abs,max,min,exp,clamp,mix,ramp,vec,shade,brass,gilt,bronze,iron,leather,cloth} from './cast-mesh.js';
+import {Cutter,PI,tau,sin,cos,abs,max,min,exp,clamp,mix,ramp,vec,shade,brass,gilt,bronze,iron,leather,cloth,bulb} from './cast-mesh.js';
 import {rnd} from './carve.js';
 
 // The gas ghost of the old main: gas that has crept into rags and found a hood.
 // Brass pipes and a gauge hang round its neck, where the face should be there is
 // a black hole. It looks along +Z, floats, and is about 2.1 m tall. Same
 // interface as createWarden().
-const GAS=cloth(0xc09330),PALE=cloth(0xdcbb58),DEEP=cloth(0x6b5522),MURK=cloth(0x37301a),VOID={...shade(0x020202,1,1,0,0),emit:-.001},LINING={...DEEP,emit:-.001};
+const VOID={...shade(0x020202,1,1,0,0),emit:-.001};
+// Two of the kind: the gas below the square, and the old shift in the soot of the
+// foundry chimney. The soot carries embers instead of light, wage slips between
+// its rags, a stove pipe round its neck, and six eyes under one hood.
+const looks={
+ gas:{cloths:[0xc09330,0xdcbb58,0x6b5522,0x37301a],metals:[brass,bronze,gilt],tank:0x6f5a33,wheel:0x8e2f25,lit:[.95,.62,.14],hot:[1,.34,.06],heat:0,puff:[.42,.3,.09,.8,.55,.16],glow:[0,0,0],name:'Gasgeist'},
+ soot:{cloths:[0x2b2624,0x4e4742,0x191615,0x0e0c0c],metals:[shade(0x4a4038,1,.62,.5,1),shade(0x39271d,1,.7,.4,1),shade(0x8a5a34,1,.5,.55,1)],tank:0x2e2824,wheel:0x5a2a1c,lit:[.2,.12,.08],hot:[1.5,.36,.05],heat:.85,puff:[.026,.022,.02,.085,.074,.068],glow:[1.9,.5,.07],name:'Rußgeist',soot:true}
+};
 // Negative light marks gas: from -.01 (dense) to -1 (nearly gone). The inside of
 // the hood carries -.001: it goes with the gas but never shines or tears.
 const gas=(c,k)=>({...c,emit:-clamp(k,.01,1)}),blend=(a,b,k)=>({...a,r:mix(a.r,b.r,k),g:mix(a.g,b.g,k),b:mix(a.b,b.b,k)});
@@ -14,7 +21,8 @@ const gas=(c,k)=>({...c,emit:-clamp(k,.01,1)}),blend=(a,b,k)=>({...a,r:mix(a.r,b
 // belongs, and the cloth between them follows.
 const SPINE=[.1,.42,.84,1.36,1.8],ARM=[.2,.54,.88,1.18],SHOULDER=1.47;
 
-function build(){
+function build(look){
+ const [GAS,PALE,DEEP,MURK]=look.cloths.map(c=>cloth(c)),[brass,bronze,gilt]=look.metals,LINING={...DEEP,emit:-.001};
  const c=new Cutter(),root=c.bones[0],random=rnd(4117),spine=SPINE.map((y,i)=>c.joint(root,0,y,0,'spine'+i));
  const arms=[1,-1].map(s=>({s,b:ARM.map((x,i)=>c.joint(root,s*x,SHOULDER,0,'arm'+i))})),pipes=c.joint(root,0,1.5,0,'pipes'),needle=c.joint(pipes,.17,1.33,.235,'needle');
  const tie=(i,list)=>{list=list.filter(l=>l[1]>.004).slice(0,4);const sum=list.reduce((n,l)=>n+l[1],0);for(let k=0;k<4;k++){c.skin[i*4+k]=list[k]?.[0].index??0;c.weights[i*4+k]=(list[k]?.[1]??0)/sum}};
@@ -32,6 +40,9 @@ function build(){
  // Loose rags that stream behind.
  for(let i=0;i<17;i++){const a0=(i+.5*random())/17*tau,top=1.32-.55*random(),end=.02+.4*random()**1.4,w=.055+.045*random(),out=.16+.26*random(),lean=(random()-.5)*1.1;
   sheet(8,2,(v,u)=>{const y=mix(top,end,v),e=2*u-1,h=w*(1-.95*v**1.5)*(1+.3*sin(v*11+i))/max(.12,prof(y,1)),a=a0+lean*v*v+e*h,k=1.12+.05*sin(v*8+i)-.07*e*e;return [prof(y,1)*k*sin(a)+out*v*v*sin(a0),y,prof(y,2)*k*cos(a)+out*v*v*cos(a0)-.05*v*v,1.05-.3*abs(e),mix(.05,.92,v)]},[GAS,PALE,DEEP,GAS,MURK][i%5],body,{flip:true})}
+ // What they were owed: slips from the pay desk, singed at the corners.
+ if(look.soot)for(let i=0;i<15;i++){const a0=random()*tau,y0=.5+.85*random(),h=.075+.035*random(),w=.03+.012*random(),k=1.2+.1*random(),tip=(random()-.5)*.8;
+  sheet(3,2,(v,u)=>{const e=2*u-1,y=y0-h*v+.2*tip*e*w,a=a0+e*w/max(.12,prof(y,1))+tip*v*.12;return [prof(y,1)*k*(1+.1*v*v)*sin(a),y,prof(y,2)*k*(1+.1*v*v)*cos(a)+.01*sin(v*3+i),1,.02+.3*ramp(.6,1,v)*abs(e)]},(v,u)=>blend(cloth(0xc9b78c),cloth(0x2a1c12),ramp(.55,1,v)*.8+.12*random()),body,{flip:true})}
  // Collar of rags on the shoulders.
  sheet(6,34,(v,u)=>{const a=u*tau,s=abs(sin(a)),p=.17*abs(sin(a*4.5+.6))**1.6+.05*sin(a*2+1),f=.6*cos(a*8+v*3)+.4*sin(a*13);return [mix(.1,.32,v**.75)*sin(a)*(1+.1*f*v),1.57-mix(.3,.17,s)*v**1.7-p*v*v-.02*max(0,cos(a)),mix(.105,.225,v**.8)*cos(a)*(1+.13*f*v),.84+.45*f*v-.25*v*(1-abs(sin(a*4.5+.6))),max(.02,ramp(.6,1.05,v)*.75)]},(v,u)=>blend(PALE,DEEP,.1+.35*v+.15*sin(u*50)),(x,y)=>{const w=ramp(.17,.33,abs(x))*.75;return [...body(x,y).map(([b,k])=>[b,k*(1-w)]),[arms[x>0?0:1].b[0],w]]},{closed:true,flip:true});
 
@@ -43,6 +54,8 @@ function build(){
  c.pipe(Array.from({length:21},(_,i)=>{const t=i/20,j=t<.5?Math.round(t*12):Math.round((1-t)*12),q=hood(j,t<.5?0:1);return [q[0],q[1],q[2]+.004,.0115]}),.011,PALE,5,false);
  // The hole. Nothing in it answers the light.
  c.ball(0,1.725,-.02,.115,.14,.112,VOID,14,9);
+ // Three men look out of the same hood, and each still burns a little.
+ if(look.soot)for(const [x,y,q] of [[.0,1.765,1],[-.03,1.7,.8],[.034,1.655,.7]])for(const e of [-1,1])c.ball(x+e*.021*q,y+e*x*.12,.088-.4*abs(x),.0085*q,.0062*q,.005,bulb(0xff7a26,3.4*q),7,5);
 
  // Sleeves that thin out into long fingers of gas.
  for(const {s,b} of arms){
@@ -59,7 +72,7 @@ function build(){
  for(const [x,y,z] of [[.205,1.53,.09],[-.15,1.5,.155],[-.19,1.57,-.07],[.19,1.57,-.07],[-.073,1.37,.225]]){const from=c.pos.length/3;c.ball(0,0,0,.034,.034,.034,bronze,9,6);for(const e of [-1,1])c.body([[e*.026-.006,.031,.031],[e*.026+.006,.031,.031]],gilt,8);
   for(let i=from;i<c.pos.length/3;i++){c.pos[i*3]+=x;c.pos[i*3+1]+=y;c.pos[i*3+2]+=z}}
  // A hand wheel on the main.
- c.pipe(Array.from({length:15},(_,i)=>{const a=i/14*tau;return [-.03+.043*sin(a),1.245+.043*cos(a),.275]}),.0065,shade(0x8e2f25,1,.45,.4,1),5,false);for(let k=0;k<3;k++){const a=k*PI/3;c.pipe([[-.03+.043*sin(a),1.245+.043*cos(a),.275],[-.03-.043*sin(a),1.245-.043*cos(a),.275]],.0045,iron,4,false)}c.pipe([[-.03,1.24,.235],[-.03,1.245,.285]],.009,brass,6);
+ c.pipe(Array.from({length:15},(_,i)=>{const a=i/14*tau;return [-.03+.043*sin(a),1.245+.043*cos(a),.275]}),.0065,shade(look.wheel,1,.45,.4,1),5,false);for(let k=0;k<3;k++){const a=k*PI/3;c.pipe([[-.03+.043*sin(a),1.245+.043*cos(a),.275],[-.03-.043*sin(a),1.245-.043*cos(a),.275]],.0045,iron,4,false)}c.pipe([[-.03,1.24,.235],[-.03,1.245,.285]],.009,brass,6);
  // Pressure gauge: brass case, pale dial, red sector.
  {const X=.17,Y=1.33,Z=.205,ring=(r0,z0,r1,z1,t,n=20)=>c.grid(1,n,(j,i,u)=>{const a=u*tau,r=j?r1:r0;return [X+r*sin(a),Y+r*cos(a),Z+(j?z1:z0)]},t,true,true);
   ring(.001,-.02,.06,-.02,bronze);c.grid(4,20,(j,i,u)=>{const a=u*tau,[r,z]=[[.06,-.02],[.068,-.01],[.068,.022],[.062,.03],[.052,.026]][j];return [X+r*sin(a),Y+r*cos(a),Z+z]},j=>j>2?gilt:brass,true,false);
@@ -68,20 +81,20 @@ function build(){
   c.pipe([[X,Y+.066,Z+.004],[X+.004,1.47,.17]],.012,brass,6);
   c.bind(needle);c.face([X-.005,Y-.01,Z+.024],[X+.005,Y-.01,Z+.024],[X,Y+.043,Z+.024],shade(0x7d1c14));c.ball(X,Y,Z+.024,.007,.007,.004,gilt,7,4)}
  // A small tank on the back feeds it all.
- c.bind(pipes);c.body([[1.14,.05,.05],[1.155,.072,.072],[1.4,.072,.072],[1.43,.05,.05],[1.445,.02,.02]].map(r=>[...r,-.245,.03]),(j)=>j%2?bronze:shade(0x6f5a33,1,.45,.5,1),12);for(const y of [1.2,1.36])c.band(.03,y,-.245,.075,.075,.016,gilt,12);c.pipe([[.03,1.44,-.245],[.03,1.52,-.24],[.02,1.56,-.17]],.015,brass,6);
+ c.bind(pipes);c.body([[1.14,.05,.05],[1.155,.072,.072],[1.4,.072,.072],[1.43,.05,.05],[1.445,.02,.02]].map(r=>[...r,-.245,.03]),(j)=>j%2?bronze:shade(look.tank,1,.45,.5,1),12);for(const y of [1.2,1.36])c.band(.03,y,-.245,.075,.075,.016,gilt,12);c.pipe([[.03,1.44,-.245],[.03,1.52,-.24],[.02,1.56,-.17]],.015,brass,6);
  for(const s of [-1,1])c.pipe([[s*.1,1.58,-.16],[s*.17,1.6,-.03],[s*.19,1.53,.1]],.014,leather(0x3a2519),5);
  return {mesh:c.finish(),spine,arms,pipes,needle,soft,bones:c.bones};
 }
 
 // Gas on cloth: moving holes with soft, dithered edges and light from inside.
-function gasMaterial(base,u){
- const m=base.clone();m.name='Gasgeist';m.side=T.DoubleSide;m.shadowSide=T.DoubleSide;
+function gasMaterial(base,u,name){
+ const m=base.clone();m.name=name;m.side=T.DoubleSide;m.shadowSide=T.DoubleSide;
  m.onBeforeCompile=s=>{
   base.onBeforeCompile(s);Object.assign(s.uniforms,u);
   s.vertexShader='uniform float drift,swell;varying vec3 vRest;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    vRest=position;float slack=max(0.,-tailoring.w);
    if(tailoring.w<-.005)transformed+=normal*(.014+.05*slack)*(sin(drift*2.6+position.y*9.+position.x*7.)+.6*sin(drift*4.1-position.y*15.+position.z*8.))+normal*swell*.05+vec3(.05,.0,.04)*slack*sin(drift*2.1+position.y*6.+position.z*5.);`);
-  s.fragmentShader='uniform float drift,anger,flash,swell;uniform vec2 gone;varying vec3 vRest;\nfloat wisp(vec3 p,float t){vec3 q=p+.13*sin(p.yzx*7.+t*vec3(.7,1.1,.9));return .5+.22*sin(q.x*13.+2.*sin(q.y*6.-t*1.6)+t)+.2*sin(q.y*17.-t*3.3+2.*sin(q.x*9.+q.z*8.))+.1*sin(q.z*29.+q.y*23.-t*4.);}\n'+s.fragmentShader
+  s.fragmentShader='uniform float drift,anger,flash,swell,heat;uniform vec2 gone;uniform vec3 lit,hot;varying vec3 vRest;\nfloat wisp(vec3 p,float t){vec3 q=p+.13*sin(p.yzx*7.+t*vec3(.7,1.1,.9));return .5+.22*sin(q.x*13.+2.*sin(q.y*6.-t*1.6)+t)+.2*sin(q.y*17.-t*3.3+2.*sin(q.x*9.+q.z*8.))+.1*sin(q.z*29.+q.y*23.-t*4.);}\n'+s.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
     float haze=0.,grit=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));
     if(vTrim.w<0.){
@@ -95,19 +108,19 @@ function gasMaterial(base,u){
    .replace('#include <opaque_fragment>',`
     if(vTrim.w<-.005){
      float edge=pow(max(0.,1.-abs(dot(normal,normalize(vViewPosition)))),1.6);
-     vec3 lit=mix(vec3(.95,.62,.14),vec3(1.,.34,.06),clamp(anger*.75,0.,1.));
-     outgoingLight+=lit*(.09+.34*edge+.3*haze)*(.62+.85*swell+.55*anger)*(gl_FrontFacing?1.:.35)+vec3(1.,.92,.7)*flash*(.25+edge);
+     vec3 ray=mix(lit,hot,clamp(anger*.75+heat*swell,0.,1.));
+     outgoingLight+=ray*(.09+.34*edge+.3*haze)*(.62+.85*swell+.55*anger)*(gl_FrontFacing?1.:.35)+vec3(1.,.92,.7)*flash*(.25+edge);
     }
     #include <opaque_fragment>`);
  };
  m.customProgramCacheKey=()=>'gasgeist';return m;
 }
 // Clouds: soft balls of gas that thin out as they grow.
-const puffMaterial=()=>new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
+const puffMaterial=look=>new T.ShaderMaterial({uniforms:{low:{value:vec(...look.puff.slice(0,3))},high:{value:vec(...look.puff.slice(3))},glow:{value:vec(...look.glow)}},transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
  vertexShader:`attribute vec4 look;varying vec4 v;void main(){v=look;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=clamp(look.x*projectionMatrix[1][1]*420./max(.7,-p.z),1.,150.);}`,
- fragmentShader:`varying vec4 v;void main(){vec2 q=gl_PointCoord*2.-1.;float c=cos(v.w),s=sin(v.w);q=mat2(c,s,-s,c)*q;
+ fragmentShader:`uniform vec3 low,high,glow;varying vec4 v;void main(){vec2 q=gl_PointCoord*2.-1.;float c=cos(v.w),s=sin(v.w);q=mat2(c,s,-s,c)*q;
   float d=length(q*vec2(1.,1.25))+.16*sin(q.x*5.+v.w*3.)*sin(q.y*6.-v.w);d=max(0.,1.-d);float a=d*d*(3.-2.*d)*v.y;if(a<.004)discard;
-  vec3 t=mix(vec3(.42,.3,.09),vec3(.8,.55,.16),d*(.6+.4*sin(q.x*4.+q.y*5.+v.w*2.)))*(1.+v.z*.55);gl_FragColor=vec4(t*a,a*(.75-.25*clamp(v.z,0.,1.)));}`});
+  vec3 t=mix(low,high,d*(.6+.4*sin(q.x*4.+q.y*5.+v.w*2.)))*(1.+v.z*.55)+glow*v.z*v.z*d*d;gl_FragColor=vec4(t*a,a*(.75-.25*clamp(v.z,0.,1.)));}`});
 
 // Poses. body: how high it floats, lean ahead (metres at the head), sideways,
 // twist, nod of the hood, stretch. Then both hands (left one first, the right
@@ -118,16 +131,20 @@ const BREATH=[P([.12,-.3,0,0,-.5,.1],[.66,1.5,-.12,.8,.5,-.3]),P([-.1,.5,0,0,.22
 const WHIP=[[P([.02,.0,-.08,-.75,.05,0],[.95,1.62,-.3,.7,.6,-.4],[-.35,1.2,.4,.2,-.3,.9]),P([-.06,.32,.06,.7,.12,.02],[-.18,1.22,1.75,-.45,-.1,.9],[-.6,1.1,-.1,-.6,-.4,-.4])]];
 {const m=q=>P([q.body[0],q.body[1],-q.body[2],-q.body[3],q.body[4],q.body[5]],[-q.r[0],q.r[1],q.r[2],-q.r[3],q.r[4],q.r[5]],[-q.l[0],q.l[1],q.l[2],-q.l[3],q.l[4],q.l[5]]);WHIP.push(WHIP[0].map(m))}
 const BURST=[P([.1,.12,0,0,.4,-.04],[.12,1.2,.42,-.75,.4,.3]),P([.02,-.12,0,0,-.3,.06],[1.05,1.62,.1,.9,.35,.1])];
+// Both hands go for the throat: wide and high first, then closed far in front.
+const GRASP=[P([.1,-.26,0,.12,-.35,.08],[.78,1.72,-.05,.45,.75,.2]),P([-.08,.58,0,-.06,.15,.02],[.13,1.42,1.32,-.5,.1,.85])];
 const STAGGER=P([-.3,.42,.1,.2,.75,-.12],[.3,.55,.5,.1,-1,.1]),DOWN=P([-.75,.35,0,.1,.6,-.3],[.5,.3,.35,.6,-.5,.4]),RISEN=P([.1,-.1,0,0,-.3,.1],[.85,1.55,.15,.8,.5,.2]);
 
-export function createGasghost(){
- const val=v=>({value:v}),u={drift:val(0),anger:val(0),flash:val(0),swell:val(0),gone:val(new T.Vector2(-9,9))};
- const {mesh,spine,arms,pipes,needle,soft}=build();mesh.material=gasMaterial(mesh.material,u);mesh.boundingSphere=new T.Sphere(vec(0,1.1,.4),3);
- const group=new T.Group();group.name='Gasgeist';group.add(mesh);
+// The moves of the old shift are drawn with the same pictures, under other names.
+const alias={choke:'grasp',soot:'breath',ember:'burst'};
+export function createGasghost(kind='gas'){
+ const looking=looks[kind],val=v=>({value:v}),u={lit:val(vec(...looking.lit)),hot:val(vec(...looking.hot)),heat:val(looking.heat),drift:val(0),anger:val(0),flash:val(0),swell:val(0),gone:val(new T.Vector2(-9,9))};
+ const {mesh,spine,arms,pipes,needle,soft}=build(looking);mesh.material=gasMaterial(mesh.material,u,looking.name);mesh.boundingSphere=new T.Sphere(vec(0,1.1,.4),3);
+ const group=new T.Group();group.name=looking.name;group.add(mesh);
  const total=mesh.geometry.index.count;
  const weapon=new T.Object3D(),weaponTip=new T.Object3D(),eye=new T.Object3D();group.add(weapon,weaponTip);eye.position.set(0,-.04,.14);spine[4].add(eye);
  const N=150,g=new T.BufferGeometry(),place=new T.BufferAttribute(new Float32Array(N*3),3).setUsage(T.DynamicDrawUsage),look=new T.BufferAttribute(new Float32Array(N*4),4).setUsage(T.DynamicDrawUsage);g.setAttribute('position',place);g.setAttribute('look',look);
- const cloud=new T.Points(g,puffMaterial());cloud.frustumCulled=false;cloud.renderOrder=3;group.add(cloud);
+ const cloud=new T.Points(g,puffMaterial(looking));cloud.frustumCulled=false;cloud.renderOrder=3;group.add(cloud);
  const random=rnd(9091),puffs=Array.from({length:N},()=>({t:1,life:1,p:vec(),v:vec(),r0:0,r1:0,a:0,heat:0,w:random()*tau,to:null}));let next=0,due=0;
  const puff=(x,y,z,vx,vy,vz,life,r0,r1,a,heat=0,to=null)=>{const b=puffs[next++%N];b.p.set(x,y,z);b.v.set(vx,vy,vz);Object.assign(b,{t:0,life,r0,r1,a,heat,to})};
 
@@ -139,9 +156,9 @@ export function createGasghost(){
   if(dt&&way.known&&Math.hypot(dx,dz)<1.5){const k=1-exp(-dt*7);way.ahead=mix(way.ahead,(dx*sin(yaw)+dz*cos(yaw))/dt,k);way.side=mix(way.side,(dx*cos(yaw)-dz*sin(yaw))/dt,k);way.turn=mix(way.turn,clamp(spun/dt,-5,5),k)}else way.ahead=way.side=way.turn=0;
   Object.assign(way,{known:true,x:r.x,z:r.z,yaw})}
  const act={kind:'',beat:0,from:null,hit:false,spent:false,last:0};let struck=0,blows=0,swell=0,anger=0,flash=0,size=1,blasted=true;
- const arts={breath:()=>BREATH,flicker:b=>WHIP[b%2],burst:()=>BURST};
+ const arts={grasp:()=>GRASP,breath:()=>BREATH,flicker:b=>WHIP[b%2],burst:()=>BURST};
  function update(dt,o={}){
-  const {kind='',wind=0,strike=0,beat=0,time=0,look:turn=0,hurt=0,rage=0,ash=0}=o;dt=clamp(dt,0,.1);feel(dt);
+  const {wind=0,strike=0,beat=0,time=0,look:turn=0,hurt=0,rage=0,ash=0}=o,kind=alias[o.kind]||o.kind||'';dt=clamp(dt,0,.1);feel(dt);
   if(kind!==act.kind||beat!==act.beat){Object.assign(act,{from:kind===act.kind&&beat>act.beat?cur.slice():null,kind,beat,hit:false,spent:false,last:kind===act.kind?strike:0});blasted=false}
   if(strike>act.last+.002&&strike>.02)act.hit=true;else if(act.hit&&strike<act.last-.002)act.spent=true;act.last=strike;
   const art=arts[kind]?.(beat),I=flat(IDLE),set=(a,b,k)=>{for(let i=0;i<M;i++)goal[i]=mix(a[i],b[i],k)},add=(b,k)=>{for(let i=0;i<M;i++)goal[i]=mix(goal[i],b[i],k)};

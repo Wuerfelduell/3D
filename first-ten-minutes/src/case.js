@@ -6,18 +6,20 @@ import {fourthStep} from './case4.js';
 import {fifthStep} from './case5.js';
 import {sixthStep} from './case6.js';
 import {seventhStep} from './case7.js';
+import {idleStep,isJob,sideStep,tracked} from './side.js';
 export {db};
 export function tr(lang,value){return lang==='en'?(translations[value]||value):value}
 export const choose=(lang,de,en)=>lang==='en'?en:de;
 // The seventh case closes two files, so there is room for one ending more than there are cases.
 export function newCase(){
- return {version:3,map:'revier',stage:'intro',location:[20.8,7.8],yaw:2.08,flags:['einstieg_fall'],clues:[],links:[],quests:Object.fromEntries(db.start.quests.map(q=>[q,'active'])),ending:null,...Object.fromEntries(Array.from({length:lastCase},(_,i)=>['ending'+(i+2),null])),falls:0,seen:{},hp:40,nerves:100,honor:15,items:{...db.start.items},seconds:0,finish:false};
+ return {version:3,map:'revier',stage:'intro',location:[20.8,7.8],yaw:2.08,flags:['einstieg_fall'],clues:[],links:[],quests:Object.fromEntries(db.start.quests.map(q=>[q,'active'])),ending:null,...Object.fromEntries(Array.from({length:lastCase},(_,i)=>['ending'+(i+2),null])),falls:0,seen:{},hp:40,nerves:100,honor:15,money:0,items:{...db.start.items},side:null,seconds:0,finish:false};
 }
 export function flag(s,key){if(!s.flags.includes(key))s.flags.push(key)}
 export const has=(s,key)=>s.clues.includes(key);
 export function sources(s,id){return s.clues.filter(k=>db.clues[k]?.fact===id)}
-// The notebook only shows the case you are working on.
-export const facts=s=>[...new Set(s.clues.map(k=>db.clues[k].fact))].filter(f=>partOf(f)===chapter(s)).sort((a,b)=>refuted(s,a)-refuted(s,b));
+// The notebook only shows the case you are working on, or the side job you follow.
+export const page=s=>tracked(s)||chapter(s);
+export const facts=s=>[...new Set(s.clues.map(k=>db.clues[k].fact))].filter(f=>partOf(f)===page(s)).sort((a,b)=>refuted(s,a)-refuted(s,b));
 export function refuted(s,id){const f=db.facts[id];return !!f.refuted_by?.some(k=>has(s,k))||!!f.refuted_if_likely?.some(k=>sources(s,k).length>=2)}
 export function evidence(s,id){
  if(!db.clues[id]||has(s,id))return false;
@@ -46,13 +48,14 @@ export function meets(s,v){
  all(v.requires_conclusions,x=>linked(s,x))&&all(v.requires_certain,x=>certain(s,x))&&
  all(v.requires_quests_active,x=>s.quests[x]==='active')&&none(v.hide_if_quests,x=>!!s.quests[x])&&
  all(v.requires_items,x=>s.items[x]>0)&&
+ (!v.any||v.any.some(o=>meets(s,o)))&&(!v.requires_money||(s.money||0)>=v.requires_money)&&Object.entries(v.below||{}).every(([k,n])=>(s.items[k]||0)<n)&&
  (!v.requires_honor||s.honor>=v.requires_honor);
 }
 // Shared by dialogue nodes, fights and the endings of the case.
 export function consequences(s,o){
  for(const k of o.gives_clues||[])evidence(s,k);
  for(const f of o.sets_flags||[])flag(s,f);
- for(const q of o.start_quests||[])s.quests[q]??='active';
+ for(const q of o.start_quests||[]){if(!s.quests[q]&&isJob(q))s.side=q;s.quests[q]??='active'}
  for(const q of o.complete_quests||[])if(s.quests[q]!=='done'){
   s.quests[q]='done';
   const reward=db.quests[q]?.reward;
@@ -60,6 +63,7 @@ export function consequences(s,o){
  }
  for(const [k,n] of Object.entries(o.gives_items||{}))s.items[k]=(s.items[k]||0)+n;
  for(const [k,n] of Object.entries(o.takes_items||{}))s.items[k]=Math.max(0,(s.items[k]||0)-n);
+ s.money=(s.money||0)+(o.gives_money||0)-(o.takes_money||0);
  if(o.heal==='full'){s.hp=40;s.nerves=100}
  s.honor=Math.max(0,s.honor+(o.honor||0));
 }
@@ -82,11 +86,11 @@ export function talk(s,id,requested,previous=[]){
   if(match)text=match.text;
  }
  previous.push(ref);
- // Rewards of a conversation are paid once, even if it can be repeated.
- const found=(node.gives_clues||[]).filter(k=>evidence(s,k));
- consequences(s,s.seen[ref]?{...node,honor:0,gives_items:null}:node);s.seen[ref]=true;
- const choices=(node.choices||[]).filter(o=>meets(s,o));
- return {id,key,ref,node,choices,found,text};
+ // Rewards of a conversation are paid once, even if it can be repeated. Goods are paid for every time.
+ const found=(node.gives_clues||[]).filter(k=>evidence(s,k)),{honor}=s,job=(node.complete_quests||[]).find(q=>isJob(q)&&s.quests[q]!=='done'),paid=s.seen[ref]&&!node.each?{...node,honor:0,gives_items:null,gives_money:0,takes_money:0}:node;
+ consequences(s,paid);s.seen[ref]=true;
+ const choices=(node.choices||[]).filter(o=>meets(s,o)),gain=job||paid.gives_money?{job,honor:s.honor-honor,money:paid.gives_money||0,items:{...paid.gives_items}}:null;
+ return {id,key,ref,node,choices,found,text,gain};
 }
 export function checkpoint(s){
  // A new conversation starts at a safe beat, never mid-swing or mid-choice.
@@ -103,12 +107,18 @@ export function loadCase(json){
   // Older saves were finished earlier. They go on with the next case: Marlowe opens the new file once more.
   if(!c.flags.includes('briefed_03'))c.flags=c.flags.filter(f=>f!=='closed_02_talk');
   if(c.finish&&!c.flags.includes('epilogue'+lastCase+'_seen'))c.finish=false;
+  c.money=Number.isFinite(c.money)?c.money:0;c.side=isJob(c.side)?c.side:null;
   return c;
  }catch{return}
 }
+// What to do now: the side job that is followed, otherwise the case. Nothing comes before the end of a case.
+export function nextStep(s,lang='de'){
+ const main=mainStep(s,lang);if(main.target==='finish')return main;
+ return sideStep(s,lang)||s.finish&&idleStep(s,lang)||main;
+}
 // The guided order. Every step can be done earlier or skipped, except where the
 // original case asks for proof.
-export function nextStep(s,lang='de'){
+export function mainStep(s,lang='de'){
  const t=(de,en)=>choose(lang,de,en),have=k=>has(s,k),done=k=>s.flags.includes(k),go=(target,text,hint)=>({target,text,hint});
  if(s.finish)return go(null,t('Erkunde Kettlegate','Explore Kettlegate'),t('Alle Fälle sind abgeschlossen.','All cases are closed.'));
  if(!done('briefed_01'))return go('marlowe',t('Sprich mit Marlowe','Talk to Marlowe'),t('Sie wartet im Büro hinten rechts.','Her desk is at the back on the right.'));

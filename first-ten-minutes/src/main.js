@@ -11,6 +11,7 @@ import {fourthCase} from './case4.js';
 import {fifthCase} from './case5.js';
 import {sixthCase} from './case6.js';
 import {seventhCase} from './case7.js';
+import {follow,isJob,listed,news,sideStart,talksSide,title,tracked} from './side.js';
 import {rivals} from './rivals.js';
 import {opening4} from './plans4.js';
 import {opening5} from './plans5.js';
@@ -33,8 +34,8 @@ const trim=(x,a,b)=>Math.max(a,Math.min(x,b));
 // Doors that open before your eyes the first time: the flag they set, seconds, sounds.
 const opening={crypt_door:{flag:'crypt_open',time:2.9,run:g=>g.extra.slab(2.1)},door7:{flag:'raid_open',time:2.5,run:g=>{g.audio.play('whistle');setTimeout(()=>g.audio.play('burst'),700)}},...opening4,...opening5,...opening6,...opening7};
 // The title page can start every case directly.
-const arrivalNotes=[...arrivalNotes4,...arrivalNotes5,...arrivalNotes6,...arrivalNotes7],scenes={...scenes4,...scenes5,...scenes6,...scenes7},talks={...talks4,...talks5,...talks6,...talks7};
-const starts={second:secondCase,third:thirdCase,fourth:fourthCase,fifth:fifthCase,sixth:sixthCase,seventh:seventhCase};
+const arrivalNotes=[...arrivalNotes4,...arrivalNotes5,...arrivalNotes6,...arrivalNotes7],scenes={...scenes4,...scenes5,...scenes6,...scenes7},talks={...talks4,...talks5,...talks6,...talks7,...talksSide};
+const starts={second:secondCase,third:thirdCase,fourth:fourthCase,fifth:fifthCase,sixth:sixthCase,seventh:seventhCase,side:sideStart};
 // Where each case mostly takes place.
 const homes=[,'ashgrove','ebba','docks','nordtor','giesserei',
  'ballsaal',
@@ -153,6 +154,8 @@ class Game{
   if(this.objective.target==='finish'){this.result();return}
   this.doorway();
   if(zone)this.area();
+  // Who wants to know hears it once, on the way into the station or after a case.
+  if(this.s.map==='revier'&&this.s.flags.includes('case_01_closed')&&news(this.s))this.popup(this.t('Am Aushang neben dem Archiv hängen neue Zettel. Dort suchen Leute Hilfe.','New notes hang on the board by the archive. People are looking for help.'),'note',6200);
  }
  // Doors stand as you left them. The raid ends with a seal on warehouse 7.
  doorway(){
@@ -182,6 +185,7 @@ class Game{
  reply(i){
   const c=this.convo,choice=c.choices[i];
   if(c.choices.length&&!choice)return;
+  if(choice?.tracks){this.free();this.trail(choice.tracks);return}
   if(choice?.next){this.node(c.id,choice.next);return}
   if(c.node.ending){this.ending(c.node.ending);return}
   // A talk that ends in a fight, other than Holt's lesson.
@@ -335,6 +339,14 @@ class Game{
    flag(this.s,'spiritHint');this.popup(this.t('Geistsicht kostet Nerven. Q beendet sie.','Spirit Sight drains composure. Press Q to release it.'),'eye',2880);
   }
  }
+ // Follows a side job, or the case again. Without a name: the next one in the round.
+ trail(id){
+  const s=this.s;
+  if(id===undefined){if(!follow(s)){this.popup(listed(s).length?this.t('Du hast keinen Nebenauftrag. Am Aushang im Revier hängen Zettel.','You have no side job. There are notes on the board at the station.'):this.t('Gerade braucht niemand sonst deine Hilfe.','Nobody else needs your help right now.'),'note',4200);return}}
+  else s.side=isJob(id)?id:null;
+  const job=tracked(s);this.pin=null;this.cursor=0;this.audio.play('paper');this.stage.route=null;this.save();this.render();
+  this.popup(job?this.t('Du folgst jetzt: ','Now following: ')+title(job,this.lang):this.t('Du folgst wieder dem Fall.','You are following the case again.'),'note',3400);
+ }
  journal(){
   this.pin=null;this.cursor=0;this.audio.play('paper');this.show('journal');
  }
@@ -370,7 +382,7 @@ class Game{
  }
  guidance(){
   let text=this.objective.hint;
-  if(this.mode==='journal'){
+  if(this.mode==='journal'&&!tracked(this.s)){
    const f=facts(this.s);
    if(!this.s.links.includes('unnatural_cold')&&f.includes('lullaby')&&f.includes('lamp_frozen'))text=this.t('Verbinde das Wiegenlied mit dem Frost.','Connect the lullaby with the frost.');
    else if(!this.s.links.includes('vey_sigil')&&f.includes('vey_key')&&f.includes('seal_at_bridge'))text=this.t('Verbinde das Siegel mit der Frage nach dem Silberschlüssel.','Connect the seal with the inquiry about the silver key.');
@@ -420,6 +432,8 @@ class Game{
   if(cmd==='vision')this.spirit();
   if(cmd==='hint')this.guidance();
   if(cmd==='journal')this.journal();
+  if(cmd==='follow')this.trail();
+  if(cmd.startsWith('follow-'))this.trail(cmd.slice(7));
   if(cmd==='depart')this.depart();
   if(cmd==='explore'){
    if(this.mode==='hound'&&this.rival==='warden')this.stage.set('crypt',this.stage.at.x,Math.max(this.stage.at.z,15.6),Math.PI);
@@ -451,6 +465,7 @@ class Game{
     if(enter)this.interactNearby();if(code==='KeyQ')this.spirit();if(code==='KeyG')this.go();
     if(code==='KeyJ'||code==='Tab'||code==='KeyV')this.journal();
     if(code==='KeyH')this.guidance();
+    if(code==='KeyN')this.trail();
     if(escape)this.pause(true);
     break;
    case 'talk':{
@@ -476,6 +491,7 @@ class Game{
    case 'journal':{
     const list=facts(this.s);if(escape||code==='KeyJ'||code==='Tab'){this.close();break}
     if(code==='KeyH')this.guidance();
+    if(code==='KeyN'){this.trail();break}
     if(!list.length)break;
     if(enter||code==='KeyV')this.fact(list[this.cursor]);
     else if(/^Digit[1-4]$/.test(code))this.fact(list[digit-1]);

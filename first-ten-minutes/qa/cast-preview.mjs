@@ -84,6 +84,8 @@ try{
    docksheads3:[[['miriam',2.3],['nate',-.3],['rook_bare',1.2]],'head'],
    choir1:[[['zealot_a',.6,'attack',.33],['zealot_a',.6,'attack',.58],['zealot_b',.6,'chorus',.33],['zealot_b',.6,'chorus',.58],['zealot_b',.6,'chorus',.58,{variant:2}]]],
    choir2:[[['zealot_a',.6,'delay',.3],['zealot_a',.6,'delay',.58],['zealot_b',.5,'ready',0],['zealot_b',.5,'down',1],['zealot_a',.5,'idle',0,{pose:'kneel'}]]],
+   side1:[[['orrin',.4],['orrin',2.8],['orrin',.7,'idle',0,{pose:'sit'}],['enoch',.3],['enoch',-1.2]]],
+   sideheads:[[['orrin',.35],['enoch',-.3],['orrin',1.4]],'head'],
    watch1:[[['rook_bare',.6,'attack',.33],['rook_bare',.6,'attack',.58],['rook_bare',.6,'feint',.2],['rook_bare',.6,'feint',.41],['rook_bare',.6,'feint',.58]]],
    watch2:[[['rook_bare',.6,'guard',1],['rook_bare',.6,'open',.4],['rook_bare',.6,'down',1],['rook_bare',.6,'idle',0,{pose:'sit'}],['zealot_b',.3,'idle',0,{pose:'sing'}]]],
    north1:[[['souffleur',.3],['diva',.35],['maskenmacher',-.1],['uhrmacherin',-.2]]],

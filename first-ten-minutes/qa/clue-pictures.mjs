@@ -6,6 +6,8 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 const source=`
 import * as T from 'three';
 import {Mold,Marks} from '../src/clue-craft.js';
+import {Find as Side} from '../src/clue-craft-side.js';
+import * as jobs from '../src/clue-models-side.js';
 import {print} from '../src/evidence.js';
 import {buildTraces} from '../src/evidence2.js';
 import {Relic,write,sign,pen,noise} from '../src/clue-craft2.js';
@@ -240,6 +242,16 @@ const specks=(now,n,at,size)=>{const map=canvas(64,64,c=>{c.clearRect(0,0,64,64)
 // Two pages that swell from the spine, over the leaves of an open book.
 const page3=(w,h,W,H,paint)=>{const m=sheet(w,h,W,H,paint,0),p=m.geometry.attributes.position,soft3=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};for(let i=0;i<p.count;i++){const x=p.getX(i)/(W/2),t=Math.abs(x);p.setY(i,.0095+(x<0?.0208:.026)*soft3(0,.22,t)-(x<0?.005:.009)*soft3(.3,1,t))}m.geometry.computeVertexNormals();return m};
 scenes.box_engraving=scenes.music_box;
+// --- The side jobs. Two clues can lie on the same paper, then only the view differs.
+const desk=(g,hue,W=1.4)=>g.wear('wood',1.1,()=>{for(let i=0;i<9;i++)g.beam(0,-.026,(i-4)*.17,W,.05,.167,new T.Color(hue).multiplyScalar(.8+(i*7%5)*.09),.4,{b:.004,edge:1.4})});
+const sides={
+ kg_verfuegung:jobs.deposit,
+ kg_retusche(g,now){g.beam(0,-.02,0,1.2,.04,.8,0xd8dcd6,.6);jobs.keepsake(g);glassware(now,jobs.lens,Side)},
+ kg_rechnung(g){desk(g,0x6a5a4a);jobs.estate(g)},
+ kg_kodizill_fonds(g){desk(g,0x5a3a26);jobs.addendum(g);jobs.nightlight(g)},
+ kg_kodizill_zweck(g){g.at(0,-1.03,0,0,()=>jobs.lectern(g))}
+};
+sides.kg_bestatter_vermerk=sides.kg_rechnung;sides.kg_wren_brief=sides.kg_kodizill_fonds;
 window.picture=(id,{light=[-1.2,2.2,1.1],model,codex,dir,crop=1,shift=[0,0,0],flat=false,exposure=1.25,centre,span})=>{
  if(now)scene.remove(now);now=new T.Group();scene.add(now);r.toneMappingExposure=exposure;
  if(id==='frosted_lamp'){const g=new Mold();const c=new Mold();lamp(c,[],0,0,true);c.make(old,now);frostGlass(now,0,0)}
@@ -250,6 +262,7 @@ window.picture=(id,{light=[-1.2,2.2,1.1],model,codex,dir,crop=1,shift=[0,0,0],fl
   const g=new Mold();g.box(0,-.05,0,4,.1,4,0x2c3b42);g.make(old,now);
   for(let i=0;i<5;i++){const s=i%2?1:-1,m=new T.Mesh(new T.PlaneGeometry(.224,.43),new T.MeshBasicMaterial({map:print(),color:0x5ce0ca,transparent:true,side:T.DoubleSide,opacity:.95}));m.rotation.x=-Math.PI/2;m.rotation.z=-.5+s*.12;m.scale.x=-s;const a=.5,u=s*.125,v=(1.6-i)*.36;m.position.set(u*Math.cos(a)-v*Math.sin(a),.004,u*Math.sin(a)+v*Math.cos(a));now.add(m)}
  }
+ else if(sides[id]){const g=new Side();sides[id](g,now);g.build(id,now)}
  else if(sevenths[id]){const g=new Trove();sevenths[id](g,now);g.build(id,now)}
  else if(sixths[id]){const g=new Plate();sixths[id](g,now);g.build(id,now)}
  else if(fifths[id]){const g=new Find();fifths[id](g,now);g.build(id,now)}
@@ -272,6 +285,13 @@ window.picture=(id,{light=[-1.2,2.2,1.1],model,codex,dir,crop=1,shift=[0,0,0],fl
 Promise.all([document.fonts.load('700 40px Cinzel'),document.fonts.load('24px Garamond')]).then(()=>window.ready=true);
 `;
 const views={
+ kg_verfuegung:{dir:[.1,1.5,1],flat:true,centre:[0,.29,.2],span:[.4,.05,.3],crop:.86,exposure:1.15},
+ kg_retusche:{dir:[.05,1.35,1],flat:true,centre:[.0,.03,.0],span:[.36,.05,.3],crop:.74,exposure:1.05},
+ kg_rechnung:{dir:[.06,1.6,1],flat:true,centre:[-.02,.01,-.04],span:[.42,.02,.26],crop:.76,exposure:1.1},
+ kg_bestatter_vermerk:{dir:[.06,1.8,1],flat:true,centre:[-.05,.01,.09],span:[.3,.02,.17],crop:.72,exposure:1.1},
+ kg_kodizill_fonds:{dir:[.06,1.25,1],flat:true,centre:[-.02,.03,-.03],span:[.44,.05,.28],crop:.78,exposure:1.2},
+ kg_wren_brief:{dir:[.05,1.9,1],flat:true,centre:[.075,.01,.1],span:[.24,.02,.15],crop:.72,exposure:1.15},
+ kg_kodizill_zweck:{dir:[.05,1.5,1],flat:true,centre:[.03,.05,0],span:[.5,.05,.34],crop:.8,exposure:1.15},
  frosted_lamp:{dir:[.5,-.08,1],flat:true,centre:[0,3.52,0],span:[.8,1,.7],exposure:1.5},
  wax_seal:{model:'seal',dir:[.15,1.5,1],crop:.72},
  dropped_pole:{model:'pole',dir:[.3,1.15,1],crop:.25,shift:[1.13,0,.03]},

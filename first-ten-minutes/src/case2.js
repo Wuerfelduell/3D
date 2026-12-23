@@ -5,6 +5,7 @@ import {arrivals4,doors4,side4} from './plans4.js';
 import {arrivals5,doors5,side5} from './plans5.js';
 import {arrivals6,doors6,side6} from './plans6.js';
 import {arrivals7,doors7,side7} from './plans7.js';
+import {sideFacts} from './plans-side.js';
 // Counts up by itself as soon as Marlowe has the next file.
 export const lastCase=[7,6,5,4].find(n=>db.dialogues.marlowe.nodes['brief_0'+n]);
 export const chapter=s=>{for(let n=lastCase;n>1;n--)if(s.flags.includes('briefed_0'+n))return n;return 1};
@@ -12,7 +13,7 @@ export const chapter=s=>{for(let n=lastCase;n>1;n--)if(s.flags.includes('briefed
 export const caseNumber=id=>+(/^case_0(\d)$/.exec(id)?.[1]||0);
 export const endingSlot=id=>caseNumber(id)>1?'ending'+caseNumber(id):'ending';
 // Which case a fact belongs to in the notebook.
-const late={barnaby_thief:3,barnaby_innocent:3,cell_eye:3,...side4,...side5,...side6,...side7};
+const late={barnaby_thief:3,barnaby_innocent:3,cell_eye:3,...side4,...side5,...side6,...side7,...sideFacts};
 export const partOf=fact=>caseNumber(db.facts[fact].case)||late[fact]||1;
 export const partOfLink=d=>caseNumber(d.case)||late[d.id]||1;
 // Where the city map can take you, and where you arrive: x, z, direction.

@@ -1,4 +1,11 @@
 // Small pictures of the evidence for the notebook, made by qa/clue-pictures.mjs.
+import kg_retusche from '../data/clues/kg_retusche.webp';
+import kg_rechnung from '../data/clues/kg_rechnung.webp';
+import kg_bestatter_vermerk from '../data/clues/kg_bestatter_vermerk.webp';
+import kg_verfuegung from '../data/clues/kg_verfuegung.webp';
+import kg_kodizill_fonds from '../data/clues/kg_kodizill_fonds.webp';
+import kg_wren_brief from '../data/clues/kg_wren_brief.webp';
+import kg_kodizill_zweck from '../data/clues/kg_kodizill_zweck.webp';
 import frosted_lamp from '../data/clues/frosted_lamp.webp';
 import wax_seal from '../data/clues/wax_seal.webp';
 import dropped_pole from '../data/clues/dropped_pole.webp';
@@ -73,7 +80,8 @@ import piper_home from '../data/clues/piper_home.webp';
 import clara_protest from '../data/clues/clara_protest.webp';
 import muddy_gowns from '../data/clues/muddy_gowns.webp';
 import thread_vision from '../data/clues/thread_vision.webp';
-export const pictures={frosted_lamp,wax_seal,dropped_pole,wall_scratches,footprints,wet_coat,gin_bottle,kit_coins,pawn_ledger,lamp_logbook,
+export const pictures={
+ kg_retusche,kg_rechnung,kg_bestatter_vermerk,kg_verfuegung,kg_kodizill_fonds,kg_wren_brief,kg_kodizill_zweck,frosted_lamp,wax_seal,dropped_pole,wall_scratches,footprints,wet_coat,gin_bottle,kit_coins,pawn_ledger,lamp_logbook,
  open_grave,moll_shovel,vey_payment,hymn_sheet,cold_draft,anselm_book,medallion,music_box,box_engraving,hester_diary,fire_report,church_plan,choir_members,
  cell_sigil,ash_boots,duty_roster,planted_note,pimm_ledger,rook_locker,fenwick_fibres,bell_missing,police_report_barnaby,halloway_candles,halloway_oil,
  police_mask,fenwick_throat,diva_singing,mirror_frost,prompter_box,diva_felix,trapdoor_marks,mott_plan,hettie_gears,tower_vial,starling_glass,rack_coat,police_finn,finn_mask,

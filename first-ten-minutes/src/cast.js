@@ -106,7 +106,7 @@ const temper={player:{slant:-.2},holt:{slant:-.5,smile:.25},marlowe:{slant:-.45,
  brannock:{slant:-.35,smile:-.2,stoop:1.4},oda_vey:{slant:1.1,up:.3,smile:-.35,stoop:1.6},lilian_echo:{slant:.45,up:.45,smile:.15},nachtwaechter:{slant:.4,up:.2,smile:.1,stoop:2.4},waescherin:{slant:.4,up:.2,smile:.1},kaminkehrer:{slant:.1,up:.6,smile:.7},kind_streuner:{slant:-.3,up:.2,smile:-.1,nerves:.4},kuenstler:{slant:.8,up:.2,smile:-.3,stoop:1.2},
  mews:{slant:.35,up:.1,smile:-.15,stoop:1.4,nerves:.5},ashcombe:{slant:.5,up:.35,smile:-.1,stoop:.4},fotografin:{slant:.5,up:.2,smile:-.15},student:{slant:.55,up:.35,smile:.1,stoop:1.2,nerves:.3},kutscher:{slant:-.35,smile:-.35,stoop:2.2},wahrsagerin:{slant:-.05,up:.3,smile:.15,stoop:2.8},offizier:{slant:-.5,smile:-.3},
  halloway:{slant:.75,up:.2,smile:-.5,nerves:1,stoop:1.6},elias:{slant:.8,smile:-.4,stoop:1.6},rook:{up:.2,smile:.2},pimm:{up:.4,smile:.4},barnaby:{slant:.4,stoop:1},pip:{up:.4,smile:.6}};
-Object.assign(temper,{molly:{slant:.55,up:.1,smile:-.35,stoop:.8},benji:{slant:.9,up:.35,smile:-.2,stoop:1,nerves:.4},gouvernante:{slant:.5,up:.3,smile:.85,stoop:.5},finch:{slant:.95,up:.4,smile:-.35,nerves:.7,stoop:2},erbe:{slant:.15,up:-.1,smile:-.3},matrose:{slant:-.35,up:.1,smile:-.1,stoop:1.6},sufragette:{slant:-.2,up:.4,smile:.25},rattenfaenger:{slant:.55,up:.3,smile:.3,stoop:2}});
+Object.assign(temper,{molly:{slant:.55,up:.1,smile:-.35,stoop:.8},benji:{slant:.9,up:.35,smile:-.2,stoop:1,nerves:.4},gouvernante:{slant:.5,up:.3,smile:.85,stoop:.5},finch:{slant:.95,up:.4,smile:-.35,nerves:.7,stoop:2},erbe:{slant:.15,up:-.1,smile:-.3},matrose:{slant:-.35,up:.1,smile:-.1,stoop:1.6},sufragette:{slant:-.2,up:.4,smile:.25},rattenfaenger:{slant:.55,up:.3,smile:.3,stoop:2},orrin:{slant:.7,up:.1,smile:-.2,stoop:2.2},enoch:{slant:1,up:.3,smile:-.35,stoop:2.2}});
 for(const m of Object.values(temper))m.stoop??=0;
 // Gestures while talking. A hand: side (0 both), place, finger direction, turn.
 const open=[.3,1.13,.33],talks={
@@ -189,6 +189,7 @@ const rests={
  wahrsagerin:{1:[[.03,1.13,.285],[-.9,.1,.1],1.35],[-1]:[[.0,1.1,.295],[-.9,.1,.1],1.35]},
  miriam:{1:[[.075,1.17,.235],[-.96,.14,-.06],1.45]},
  tobias:{[-1]:[[.17,1.33,.215],[-.42,.84,-.14],-.4]},
+ enoch:{1:[[.03,1.02,.265],[-.88,-.05,.2],1.25],[-1]:[[.02,.98,.275],[-.9,-.05,.2],1.2]},
  nate:{1:[[-.02,1.165,.215],[-.94,.22,-.12],1.45],[-1]:[[-.03,1.265,.205],[-.9,.36,-.12],1.45]},
  rook_bare:{1:[[.13,1.05,.265],[-.42,-.72,.42],.5]},
  zealot_a:{1:[[.0,1.06,.25],[-.85,.35,.1],1.3]},

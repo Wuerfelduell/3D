@@ -80,7 +80,7 @@ export function bars(g,x,y,z,n,col=tin,turn=0){
 }
 // Black heap of coal against a wall at z 0, wide along x.
 export function coalheap(g,w,d,h){
- g.sheet(16,6,(u,v)=>{const X=(u-.5)*w,k=sin(PI*u)**.6;return [X,h*k*(1-v)**1.3*(1+.18*sin(u*23+v*11)),d*v*(.75+.3*k)]},(u,v)=>tint(0x1b1d22,.7+.6*sin(u*61+v*37)**2),.3,{flip:true,ao:(u,v)=>.6+.4*(1-v)});
+ g.sheet(36,12,(u,v)=>{const X=(u-.5)*w,k=sin(PI*u)**.6;return [X,h*k*(1-v)**1.3*(1+.18*sin(u*23+v*11)),d*v*(.75+.3*k)]},(u,v)=>tint(0x1b1d22,.7+.6*sin(u*61+v*37)**2),.3,{flip:true,ao:(u,v)=>.6+.4*(1-v)});
  for(let i=0;i<46;i++){const u=g.r(),v=g.r(),k=sin(PI*u)**.6,s=.05+g.r()*.09;g.rotate((u-.5)*w,h*k*(1-v)**1.3+.02,d*v*(.75+.3*k),g.r()*3,g.r()*3,0,()=>g.box(0,0,0,s,s*.7,s*.8,tint(0x23262c,.6+g.r()*.9),.45))}
 }
 // Boards cut to the outline of a bell. Turned round a post they shape the clay.

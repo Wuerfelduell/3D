@@ -7,6 +7,7 @@ import four from './import4.mjs';
 import five from './import5.mjs';
 import six from './import6.mjs';
 import seven from './import7.mjs';
+import side from './import-side.mjs';
 const root=path.resolve(process.argv[2]||'../../nebelakten');
 process.chdir(fileURLToPath(new URL('..',import.meta.url)));
 const load=p=>fs.readFileSync(path.join(root,p),'utf8').replace(/^\uFEFF/,'');
@@ -26,7 +27,10 @@ const second=read('case_02');
 // So does case 3, with the side stories of its places: Barnaby and Nate Lowe.
 const third=read('case_03');
 // Every later case has a file of its own: import4.mjs and so on. See import5.mjs for what it may hold.
-const later=[four,five,six,seven].filter(x=>x.file);
+const later=[four,five,six,seven,side].filter(x=>x.file);
+// The side jobs come from a pack of their own, beside the big files.
+for(const x of later)x.load?.(read);
+const every=k=>Object.assign(read(k),...later.map(x=>x.more?.[k]));
 const files=[opening,second,third,...later.flatMap(x=>[x.file].flat().map(f=>x.story(read(f))))];
 const all=k=>Object.assign({},...files.map(f=>f[k]));
 const story={clues:all('clues'),facts:all('facts'),deductions:files.flatMap(f=>f.deductions),endings:all('endings')};
@@ -83,15 +87,15 @@ for(const [id,names] of Object.entries(include)){
  }
  dialogues[id]={start:filter(d.start),nodes};
 }
-const quests=pick(read('quests'),('arrival case_01 fog_hound pickpocket report_01 case_02 medallion case_03 barnaby_case cell_knock drowned '+later.map(x=>x.quests).join(' ')).trim());
+const quests=pick(every('quests'),('arrival case_01 fog_hound pickpocket report_01 case_02 medallion case_03 barnaby_case cell_knock drowned '+later.map(x=>x.quests).join(' ')).trim());
 // Evidence from later cases stays out of these dialogues.
 for(const d of Object.values(dialogues))for(const n of Object.values(d.nodes))
  if(n.gives_clues&&!(n.gives_clues=n.gives_clues.filter(k=>story.clues[k])).length)delete n.gives_clues;
-const encounters=pick(read('encounters'),('holt_training fog_hound ash_warden choir_zealots rook_fight '+later.map(x=>x.encounters).join(' ')).trim());
+const encounters=pick(every('encounters'),('holt_training fog_hound ash_warden choir_zealots rook_fight '+later.map(x=>x.encounters).join(' ')).trim());
 // Holt's lesson is the sparring here.
 encounters.choir_zealots.weak_if={requires_flags:['training_done']};
 for(const x of later)x.spoils?.(encounters);
-const items=pick(read('items'),('spazierstock verband tonikum bannsalz glocke '+later.map(x=>x.items).join(' ')).trim());
+const items=pick(every('items'),('spazierstock verband tonikum bannsalz glocke '+later.map(x=>x.items).join(' ')).trim());
 const maps={};
 const spots={revier:'exit rules medkit cot archive_a archive_b cell_sigil boots roster holt_desk locker',ashgrove:'exit lamp_bridge seal pole scratches bottle prints coat coins hound',
  ebba:'exit grave shovel jacket hymn draft book medallion crypt_door bell',crypt:'stairs box warden',
