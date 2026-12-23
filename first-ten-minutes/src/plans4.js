@@ -56,7 +56,7 @@ export const extra4={},moved4={},inside4={},facing4={};
 // City map: where you arrive, and where the pin sits in percent.
 export const arrivals4={nordtor:[5,12.6,PI/2],sternwarte:[11,16.6,PI]},spots4={nordtor:[44.4,17.8],sternwarte:[85.8,11.9]};
 export const doors4={theater_door:{map:'theater',at:[5.8,12.4,PI/2]},theater_out:{map:'nordtor',at:[15,9.3,0]},tower_door:{map:'uhrturm',at:[15,19.3,PI]},tower_out:{map:'nordtor',at:[34,9.3,0]},
- manhole:{map:'gaskanaele',at:[4.9,7,PI/2]},ladder:{map:'nordtor',at:[40.2,17.7,PI]},trapdoor_down:{map:'gaskanaele',at:[9.6,6.9,PI/2]},to_theater:{map:'theater',at:[18,11.2,.35]},
+ manhole:{map:'gaskanaele',at:[4.9,7,PI/2]},ladder:{map:'nordtor',at:[40.2,17.7,-1.5]},trapdoor_down:{map:'gaskanaele',at:[9.6,6.9,PI/2]},to_theater:{map:'theater',at:[18,11.2,.35]},
  to_tower:{map:'uhrturm',at:[22.8,19.1,-2.3]},cellar:{map:'gaskanaele',at:[39.3,7,-PI/2]}};
 // The trapdoor under the stage opens before your eyes the first time.
 export const opening4={trapdoor_down:{flag:'trap_open',time:2.3,run:g=>g.audio.play('trapdoor')}};
@@ -67,7 +67,7 @@ export const rivals4={
  felix:{encounter:'felix_fight',map:'uhrturm',at:[15.4,12.4,2.7],lost:{map:'uhrturm',at:[15,19.3,PI]},back:[15,16.6,PI]}
 };
 // Where the camera may stand in a fight.
-export const rooms4={gasgeist:{x0:14.8,x1:29.4,z0:4.6,z1:12.2},clockguard:{x0:4.6,x1:25.4,z0:4.7,z1:19},masked:{x0:9.6,x1:26.4,z0:4.1,z1:17.4},felix:{x0:4.6,x1:25.4,z0:4.7,z1:19}};
+export const rooms4={gasgeist:{x0:14.8,x1:29.4,z0:4.1,z1:12.4},clockguard:{x0:4.6,x1:25.4,z0:4.7,z1:19},masked:{x0:9.6,x1:26.4,z0:4.1,z1:17.4},felix:{x0:4.6,x1:25.4,z0:4.7,z1:19}};
 // Facts of the side story that belong to this case in the notebook.
 export const side4={finn_masks:4,crabb_masks:4};
 // The opponents and where they are fought. Names and rhythm of every attack
