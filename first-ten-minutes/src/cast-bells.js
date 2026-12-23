@@ -111,8 +111,8 @@ function lilian_echo(c,p,b,g){
 export function cape(c,p,b,wool,{low=4.9,lift=0,lined=true}={}){
  const dark=shade(wool,.45);c.bind(b.chest);
  const at=(j,u,o=0)=>{const h=j/8,a=.5-.12*h+u*(tau-1+.24*h),s=abs(sin(a)),w=(sin(a*10+1)+.6*sin(a*16))*.006*ramp(.3,1,h),q=over(p,.6+h*(low+.5*max(0,-cos(a))),a,.012+lift+.012*h+w+o);return [...q,(.94+w*28)*(j===0?.6:1),b.sides[sin(a)<0?0:1].arm.index,.5*ramp(.4,1,h)*s**3]};
- c.grid(8,34,(j,i,u)=>at(j,u),(j)=>j===8?shade(wool,.75):wool,false,true);if(lined)c.grid(4,20,(j,i,u)=>{const q=at(j*2,u,-.01);q[3]*=.6;return q},dark,false,false);
- c.pipe(Array.from({length:35},(_,i)=>{const q=at(8,i/34);return [q[0],q[1],q[2],.0048,1,q[4],q[5]]}),.0048,shade(wool,.6),4,false);
+ const n=p.spare?26:34;c.grid(p.spare?6:8,n,(j,i,u)=>at(p.spare?j*4/3:j,u),(j)=>j===(p.spare?6:8)?shade(wool,.75):wool,false,true);if(lined)c.grid(4,20,(j,i,u)=>{const q=at(j*2,u,-.01);q[3]*=.6;return q},dark,false,false);
+ c.pipe(Array.from({length:n+1},(_,i)=>{const q=at(8,i/n);return [q[0],q[1],q[2],.0048,1,q[4],q[5]]}),.0048,shade(wool,.6),p.spare?3:4,false);
  for(const e of [0,1])c.pipe(Array.from({length:9},(_,j)=>{const q=at(j,e);return [q[0],q[1],q[2],.0048,1,q[4],q[5]]}),.0048,shade(wool,.7),4,false);
 }
 // ---- Tam Pruett, night watchman -------------------------------------------------------------

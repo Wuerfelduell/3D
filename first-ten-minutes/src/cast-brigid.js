@@ -37,9 +37,9 @@ function gouvernante(c,p,b,g){
  for(let k=0;k<4;k++){const d=(k-1.5)*.065,l=.085+.03*(k*.618%1),q=on(d,.905,.024),e=on(d*1.5,.905-l,.026),m=k%2?brass:iron;c.pipe([q,e],.0036,m,5);c.ball(...q,.0095,.0115,.004,m,6,2);c.pipe([[e[0],e[1]+.004,e[2]],[e[0]+.017*cos(A),e[1]+.003,e[2]-.017*sin(A)]],.0055,m,4);c.pipe([[e[0],e[1]+.02,e[2]],[e[0]+.012*cos(A),e[1]+.02,e[2]-.012*sin(A)]],.0045,m,4)}
  {const q=on(-.24,.94,.026),e=on(-.26,.855,.03);c.pipe([q,e],.0016,thread,3);for(const [y,r,t] of [[.0,.013,umber],[-.022,.0105,shade(0x9a86c4,1,.5)],[-.044,.013,umber]])c.ball(e[0],e[1]+y,e[2],r,.011,r,t,6,3)}
  // The small black book from the portrait, carried against her.
- c.bind(b.book);const from=count(c);c.block(0,0,0,.112,.158,.026,cloth(0xcdbf9d));for(const s of [-1,1])c.block(0,0,s*.015,.12,.168,.005,shade(0x1d1a1f,1,.5,.05,1));c.pipe([[-.058,-.084,0],[-.058,.084,0]],.0175,shade(0x1d1a1f,1,.5,.05,1),7);c.pipe([[.01,-.084,.004],[.012,-.115,.006]],.004,cloth(0x7a5fa8),4);
+ if(b.book){c.bind(b.book);const from=count(c);c.block(0,0,0,.112,.158,.026,cloth(0xcdbf9d));for(const s of [-1,1])c.block(0,0,s*.015,.12,.168,.005,shade(0x1d1a1f,1,.5,.05,1));c.pipe([[-.058,-.084,0],[-.058,.084,0]],.0175,shade(0x1d1a1f,1,.5,.05,1),7);c.pipe([[.01,-.084,.004],[.012,-.115,.006]],.004,cloth(0x7a5fa8),4);
  place(c,from,[.205,.8,.045],[0,PI/2,PI/2+.1]);
- shears(c,b);web(c,b);
+ shears(c,b);web(c,b)}
 }
 // Long silver tailor's shears. Both halves turn about the rivet, see `snips` in cast.js.
 function shears(c,b){
