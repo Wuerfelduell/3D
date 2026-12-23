@@ -1,11 +1,11 @@
 import * as T from 'three';
 import {Trove,prints,walk} from './clue-craft7.js';
 import {glassware} from './clue-craft6.js';
-import {Contact} from './clue-craft2.js';
+import {Contact,noise} from './clue-craft2.js';
 import {lights} from './evidence2.js';
-import {rnd} from './carve.js';
+import {canvas,rnd} from './carve.js';
 import {shot} from './evidence3.js';
-import {desk,tumbler,letter,marble,marbleR,coal,teaTin,basket,puddle,protest,ratCage} from './clue-models7.js';
+import {desk,tumbler,letter,marble,marbleR,coal,teaTin,basket,protest,ratCage} from './clue-models7.js';
 // Physical traces of the seventh case and the close-ups that show them. The
 // positions belong to plans7.js and CASE7.md.
 const PI=Math.PI;
@@ -17,6 +17,12 @@ export const views={
  thorne_desk:shot([8.86,1.32,6.5],[8.8,.84,5.74],29,.36),thorne_letter:shot([12.3,1.98,8.1],[13.03,1.2,8.1],26),chute:shot([17.9,1.75,11.6],[18.7,.05,7.7],40,.32),marble:shot([15.98,.42,13.32],[16,.02,12.8],21),
  tea_tin:shot([5.03,1.68,4.05],[5,1.42,3.26],24),gowns:shot([24.9,1.35,10.0],[26.4,.24,9.62],36),benji_bed:shot([24.2,1.95,6.3],[25.2,.5,4.45],38),dream_threads:shot([25.6,2.2,12.6],[19.5,2.0,7.6],56,.2)
 };
+// What drips from the laundry: a wet patch with a soft, frayed edge that shines a little.
+export function wet(root,x,y,z,w,d){
+ const n=noise(717),map=canvas(128,128,c=>{const im=c.createImageData(128,128);for(let i=0;i<16384;i++){const u=(i%128)/64-1,v=(i>>7)/64-1,k=Math.hypot(u,v)+.5*(n(u*2.2+9,v*2.2+9)-.5)+.14*(n(u*8+9,v*8+9)-.5);im.data[i*4+1]=255*Math.max(0,Math.min(1,(.8-k)/.2))}for(let i=3;i<65536;i+=4)im.data[i]=255;c.putImageData(im,0,0)});
+ const m=new T.Mesh(new T.PlaneGeometry(w,d).rotateX(-PI/2),new T.MeshStandardMaterial({color:0x0a100e,alphaMap:map,transparent:true,opacity:.62,depthWrite:false,roughness:.16,metalness:0,envMapIntensity:.7,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+ m.position.set(x,y,z);m.name='wet';m.receiveShadow=true;root.add(m);return m;
+}
 function put(root,id,[x,y,z],angle,far,fn,shadow=true){
  const g=new Trove(),lod=new T.LOD();fn(g);lod.position.set(x,y,z);lod.rotation.y=angle;
  lod.addLevel(g.build(id,null,shadow),0);lod.addLevel(new T.Object3D(),far);lod.name=id;root.add(lod);return lod;
@@ -63,7 +69,7 @@ export function dreams(){
 }
 function brigid(world){
  const root=new T.Group(),p=places;world.root.add(root);
- put(root,'tea_tin',p.tea_tin,0,14,teaTin,false);const b=put(root,'gowns',p.gowns,-PI/2,40,basket);put(b,'puddle',[0,0,0],0,24,puddle,false);
+ put(root,'tea_tin',p.tea_tin,0,14,teaTin,false);put(root,'gowns',p.gowns,-PI/2,40,basket);wet(root,p.gowns[0]-.42,.012,p.gowns[2],.95,1.35);
  const m=new Contact();m.add(p.tea_tin[0]+.02,p.tea_tin[1]+.0012,p.tea_tin[2]+.01,.4,.2,0,.8);m.add(p.gowns[0],.012,p.gowns[2],.75,1.15,0,.85);
  // Five steps over a sheet that nobody has slept in, from the foot end to the pillow.
  const bed=new T.Group(),[x,y,z]=p.benji_bed,r=rnd(75);bed.position.set(x,y+.012,z);root.add(bed);prints(bed,[0,1,2,3,4,5].map(i=>{const s=i%2?1:-1;return [s*.085+(r()-.5)*.04+.05*Math.sin(i),0,.86-i*.2,PI+s*.12+(r()-.5)*.25,i%2===0,.95-i*.07]}),{length:.18,wet:0,name:'benji_bed'});m.build(root);

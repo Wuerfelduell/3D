@@ -19,6 +19,9 @@ import * as fifth from '../src/clue-models5.js';
 import {Plate,glassware} from '../src/clue-craft6.js';
 import * as sixth from '../src/clue-models6.js';
 import {coldSpots,floating} from '../src/evidence6.js';
+import {Trove,prints,walk} from '../src/clue-craft7.js';
+import * as seventh from '../src/clue-models7.js';
+import {threads,wet} from '../src/evidence7.js';
 import * as own from '../src/clue-models.js';
 import {appendProp} from '../props-codex/index.js';
 import {lamp} from '../src/iron.js';
@@ -220,6 +223,19 @@ const sixths={
  police_seer(g,now){report(g,now,[['Person:','Orsolya'],['Beruf:','Wahrsagerin'],['Ort:','Ball, Ashcombe'],['Verdacht:','Fall klar.']],96,c=>{c.strokeStyle='#9a2c1c';c.lineWidth=6;c.beginPath();c.ellipse(395,590,200,48,-.03,0,6.5);c.stroke();c.save();c.translate(625,930);c.rotate(-.1);c.strokeStyle='#2a2620';c.lineWidth=4;c.beginPath();c.arc(0,-26,58,0,7);c.moveTo(-46,36);c.lineTo(46,36);c.lineTo(62,62);c.lineTo(-62,62);c.closePath();c.stroke();c.lineWidth=3;c.beginPath();c.arc(-16,-42,26,3.3,4.6);c.stroke();c.restore()});pencil(g,.18,-.05,.3,0x1c1a18)},
  ashcombe_shadow:sixth.candleTable,orsolya_mews:sixth.cardTable
 };
+// --- Case 7 ---
+const sevenths={
+ finch_found(g){planks(g,0x4a2a1c);seventh.deadPen(g)},
+ water_glass(g,now){planks(g,0x4a2a1c);seventh.desk(g);const t=new T.Group();t.position.y=.0012;now.add(t);glassware(t,seventh.tumbler,Trove)},
+ chute_prints(g,now){earth(g,3,0,0,'grey',0xa09c96,0x5c5a58,.0012,6);const t=new T.Group();t.position.y=.006;now.add(t);prints(t,walk([[-.1,1.5],[.12,.7],[-.05,0],[.1,-.7],[0,-1.4]],.36,.07)).material.color.set(0xffffff)},
+ pfaendung_letter(g){planks(g,0x5a3420);seventh.letter(g)},
+ tea_tin(g){planks(g,0x5a3c26);seventh.teaTin(g)},
+ piper_home(g){planks(g,0x3c3a36);seventh.flute(g)},
+ clara_protest(g){planks(g,0x55524c);seventh.leaflets(g)},
+ muddy_gowns(g,now){g.wear('wood',1.1,()=>{for(let i=0;i<14;i++)g.beam(0,-.026,(i-7)*.17,4,.05,.167,new T.Color(0x5c4a3a).multiplyScalar(.8+(i*7%5)*.09),.3,{b:.004,edge:1.4})});wet(now,0,.003,.42,1.35,.95);seventh.basket(g)},
+ thread_vision(g,now){planks(g,0x2c2430);seventh.cots(g);
+  const line=(x,seed,to)=>({seed,points:[[x,.62,-.62],[x+.07,.95,-.6],[x-.06,1.3,-.5],[x+.03,1.62,-.35],...to]}),w=threads(now,[line(-.62,.2,[[-.2,1.86,-.1],[.6,1.95,.3],[1.8,2.05,.8]]),line(.62,.7,[[.9,1.8,-.1],[1.3,1.95,.3],[2.0,2.05,.8]])]);w.mesh.visible=true;w.u.force.value=1.5;w.u.time.value=1.3}
+};
 const specks=(now,n,at,size)=>{const map=canvas(64,64,c=>{c.clearRect(0,0,64,64);grown(c,32,32,31,'70,240,220',.9);grown(c,32,32,12,'240,255,250',1)});for(let i=0;i<n;i++){const s=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthTest:false,blending:T.AdditiveBlending}));s.position.set(...at(i));s.scale.setScalar(size*(.7+.5*Math.abs(Math.sin(i*5))));now.add(s)}};
 // Two pages that swell from the spine, over the leaves of an open book.
 const page3=(w,h,W,H,paint)=>{const m=sheet(w,h,W,H,paint,0),p=m.geometry.attributes.position,soft3=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};for(let i=0;i<p.count;i++){const x=p.getX(i)/(W/2),t=Math.abs(x);p.setY(i,.0095+(x<0?.0208:.026)*soft3(0,.22,t)-(x<0?.005:.009)*soft3(.3,1,t))}m.geometry.computeVertexNormals();return m};
@@ -234,6 +250,7 @@ window.picture=(id,{light=[-1.2,2.2,1.1],model,codex,dir,crop=1,shift=[0,0,0],fl
   const g=new Mold();g.box(0,-.05,0,4,.1,4,0x2c3b42);g.make(old,now);
   for(let i=0;i<5;i++){const s=i%2?1:-1,m=new T.Mesh(new T.PlaneGeometry(.224,.43),new T.MeshBasicMaterial({map:print(),color:0x5ce0ca,transparent:true,side:T.DoubleSide,opacity:.95}));m.rotation.x=-Math.PI/2;m.rotation.z=-.5+s*.12;m.scale.x=-s;const a=.5,u=s*.125,v=(1.6-i)*.36;m.position.set(u*Math.cos(a)-v*Math.sin(a),.004,u*Math.sin(a)+v*Math.cos(a));now.add(m)}
  }
+ else if(sevenths[id]){const g=new Trove();sevenths[id](g,now);g.build(id,now)}
  else if(sixths[id]){const g=new Plate();sixths[id](g,now);g.build(id,now)}
  else if(fifths[id]){const g=new Find();fifths[id](g,now);g.build(id,now)}
  else if(fourths[id]){const g=new Prop();fourths[id](g,now);g.build(id,now)}
@@ -319,7 +336,16 @@ const views={
  mirrors_scraped:{dir:[.3,.06,1],flat:true,centre:[0,1.42,0],span:[1.6,2.6,.1],crop:.88,exposure:2,light:[.3,1.1,2.4]},
  police_seer:{dir:[.08,2,1],flat:true,centre:[.02,.005,0],span:[.38,.02,.36],crop:.84,exposure:1.15},
  ashcombe_shadow:{dir:[.06,.3,1],flat:true,centre:[0,.15,0],span:[.5,.4,.2],crop:.76,exposure:1.0,light:[-.2,.6,2.2]},
- orsolya_mews:{dir:[.05,1.7,1],flat:true,centre:[.01,.01,0],span:[.42,.02,.28],crop:.74,exposure:1.25}
+ orsolya_mews:{dir:[.05,1.7,1],flat:true,centre:[.01,.01,0],span:[.42,.02,.28],crop:.74,exposure:1.25},
+ finch_found:{dir:[.08,1.25,1],flat:true,centre:[0,.02,0],span:[.44,.04,.3],crop:.76,exposure:1.25},
+ water_glass:{dir:[.2,.62,1],flat:true,centre:[-.02,.05,0],span:[.3,.13,.16],crop:.8,exposure:1.35,light:[-1.4,1.3,1.2]},
+ chute_prints:{dir:[.3,1.25,1],flat:true,centre:[.02,0,.08],span:[.9,.05,1.2],crop:.56,exposure:1.45,light:[-1.8,1.5,.5]},
+ pfaendung_letter:{dir:[.05,1.7,1],flat:true,centre:[0,.005,0],span:[.36,.02,.32],crop:.8,exposure:1.15},
+ tea_tin:{dir:[.12,.62,1],flat:true,centre:[0,.09,0],span:[.3,.2,.16],crop:.82,exposure:1.3},
+ piper_home:{dir:[.08,1.3,1],flat:true,centre:[0,.02,0],span:[.5,.05,.26],crop:.8,exposure:1.4},
+ clara_protest:{dir:[.06,1.7,1],flat:true,centre:[0,.005,-.01],span:[.46,.02,.27],crop:.82,exposure:1.15},
+ muddy_gowns:{dir:[.16,.6,1],flat:true,centre:[0,.24,.12],span:[1.1,.5,.7],crop:.74,exposure:1.15},
+ thread_vision:{dir:[.06,.3,1],flat:true,centre:[.3,1.12,-.2],span:[2.3,1.9,1.2],crop:.8,exposure:.75,light:[1.4,1.2,1.2]}
 };
 const only=process.argv[2]?.split(',');
 const {readFileSync}=await import('node:fs');

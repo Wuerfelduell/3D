@@ -76,7 +76,6 @@ export function basket(g){
  g.rotate(-.1,H+.058,B*1.2,-1.25,.08,0,()=>g.grid(8,5,(u,v)=>[(u-.5)*.2,.0+v*.2,.01*sin(u*9+v*5)],{cell:'linen',hue:0xf0ece0,finish:.1}));
  for(let i=0;i<30;i++){const a=r()*TAU,d=.05+r()*.32;g.ball(-.05+d*1.4*cos(a),.004,B+.16+d*.5*sin(a),.005+r()*.006,weed[i%3],.8,5,.0014)}
 }
-export function puddle(g){g.grid(26,3,(u,v)=>{const a=u*TAU,q=v*(.8+.3*cloud(sin(a)*2+4,cos(a)*2+4));return [-.03+.52*q*sin(a),.004+.003*(1-v),.46+.24*q*cos(a)]},{cell:'plain',hue:0x141a17,finish:1.25})}
 // --- The lane --------------------------------------------------------------------------------
 export function protest(g){
  // Leans against the wall behind it, written side towards +z.
@@ -102,7 +101,7 @@ export function flute(g){
  g.rotate(0,.024,0,0,.24,-PI/2,()=>{const w=0x9a6434;g.wear('wood',3,()=>g.turn(0,-.2,0,[[0,.0095],[.012,.0125],[.03,.0105],[.29,.0125],[.3,.016],[.312,.016],[.32,.0135],[.385,.0125],[.4,.008],[.4,0]],w,.65,16));for(let i=0;i<6;i++)g.ball(-.0108,-.13+i*.036,0,.0042,0x120c08,.1,8,.0042,.0042);g.beam(-.0115,.13,0,.004,.012,.009,0x120c08,.1,{b:.0005});for(const y of [-.176,.108])g.turn(0,y,0,[[0,.0135],[.002,.0145],[.008,.0145],[.01,.0135]],brass,2.7,14)});
  g.tube([[-.16,.03,.045],[-.2,.012,.08],[-.13,.01,.11],[-.05,.012,.09],[-.02,.012,.12]],.0024,{steps:18,sides:4,cell:'leather',hue:0x6a2a24,finish:.3});
 }
-export function leaflets(g){for(let i=0;i<3;i++)page(g,'leaflet',[.13,-.12,0][i],.001+i*.002,[-.03,-.025,.01][i],[-.3,.32,-.05][i],.17,.236,.012)}
+export function leaflets(g){for(let i=0;i<3;i++)page(g,'leaflet',[.15,-.15,0][i],[.001,.001,.017][i],[-.03,-.025,.012][i],[-.3,.32,-.05][i],.17,.236,[.012,.012,.004][i])}
 // Two iron beds from the foot, for the picture of the threads.
 export function cots(g){
  for(const x of [-.62,.62])g.at(x,0,0,0,()=>{g.beam(0,.42,0,.86,.13,1.8,0xe8e4d8,.05,{b:.03});g.grid(12,16,(u,v)=>{const a=(u-.5)*2;return [a*.47,.5-.14*ease(.8,1,abs(a))+.075*(1-a*a)+.008*sin(v*17+u*7),mix(.92,-.42,v)]},{cell:'wool',uv:(u,v)=>[u*2,v*3],hue:(u,v)=>v>.9?0xf0ece0:blend(0x44506a,0x5c6a86,cloud(u*5,v*9)),finish:.08});g.ball(0,.54,-.66,.3,0xf4f0e6,.08,14,.075,.17);g.ball(0,.6,-.62,.085,[0x5a3420,0x8a3a1e][+(x>0)],.2,12,.07,.09);
