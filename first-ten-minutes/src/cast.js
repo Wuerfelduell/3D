@@ -887,7 +887,7 @@ function rig(c,p,b,mesh,id){
   const k=jailed,wait=1.4*sin(t*.31+.5*s);let place,fingers,roll;
   if(p.dock==='souffleur'){place=[s*.035,height+.13+.012*s,.46];fingers=[-s*.75,-.1,.65];roll=.9}
   else if(p.dock==='mews'){place=[s*.115,height+.36+.02*sin(t*.4+s),.36];fingers=[-s*.3,.35,.75];roll=1.25+.45*wait}
-  else if(p.dock==='miriam'){place=[s<0?.12:-.11,s<0?1.12:1.17,s<0?.235:.215];fingers=[-s*.95,.12,-.08];roll=1.4}
+  else if(p.dock==='miriam'){place=[s<0?.15:-.13,s<0?1.2:1.13,s<0?.175:.205];fingers=[-s*.93,.2,-.2];roll=1.4}
   else{place=[s*.045,height+.1+.014*s,.29];fingers=[-s*.88,-.12,.42];roll=1.15}
   dest.lerp(f.set(place[0],place[1]+.004*sin(t*2.15),place[2]),k);armQ.slerp(aq.setFromUnitVectors(down,f.set(...fingers).normalize()).multiply(bq.setFromAxisAngle(down,s*roll)),k);
  }

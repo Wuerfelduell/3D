@@ -54,13 +54,16 @@ try{
  const shots={
 // Case 9.
    cells:[[['souffleur',.4,'idle',0,{pose:'cell'}],['mews',.4,'idle',0,{pose:'cell'}],['gouvernante_cell',.4,'idle',0,{pose:'cell'}],['miriam_cell',.2,'idle',0,{pose:'cell'}],['miriam_cell',.2,'idle',0,{pose:'cell',look:.4}]]],
+   starpost:[[['bram',.25],['starling',.3,'harvest',.44],['halbgott',.15,'ready',0]]],
    star1:[[['bram',.3],['bram',2.8],['halbgott',.3],['halbgott',2.8],['starling',.3,'ready',0]]],
    star2:[[['starling',.7,'attack',.46],['starling',.7,'attack',.58],['starling',.7,'attack',.46,{variant:1}],['starling',.7,'attack',.58,{variant:1}],['starling',.4,'down',1]]],
    star3:[[['starling',.7,'voices',.46],['starling',.7,'voices',.58],['starling',.7,'voices',.46,{variant:1}],['starling',.7,'voices',.58,{variant:3}],['starling',.4,'toll',.5]]],
    star4:[[['starling',.7,'song',.4],['starling',.7,'song',.58],['starling',.7,'harvest',.46],['starling',.7,'harvest',.6],['starling',.4,'mask',.76]]],
    star5:[[['halbgott',.4,'ready',0],['halbgott',.7,'attack',.46],['halbgott',.7,'attack',.58],['halbgott',.7,'burn',.6],['halbgott',.7,'burn',.6,{variant:2}]]],
    star6:[[['halbgott',.7,'voices',.46],['halbgott',.4,'toll',.5],['halbgott',.4,'toll',.6],['halbgott',.4,'hurt',.18],['halbgott',.4,'down',1]]],
+   starglass:[[['starling',.2,'harvest',.46],['starling',-.5,'ready',0],['starling',.5,'song',.4]],'torso'],
    starheads:[[['bram',.35],['halbgott',.35],['halbgott',-.5]],'head'],
+   starface:[[['starling',.35],['starling',-.6],['astronom',.35]],'head'],
    starheads2:[[['bram',2.4],['halbgott',2.6],['bram',-.9]],'head'],
    main:[[['player',.3],['player',3.04],['player',-1.42,'walk',0,{speed:.49,stride:-1.3}]]],
    close:[[['player',.44],['player',2.99],['player',-1.34]],'torso'],

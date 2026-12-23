@@ -55,13 +55,14 @@ export function starGear(c,p,b,g){
  ray(c,b.rays[0],god?cold:sun,false);ray(c,b.rays[1],god?cold:bulb(0xfff0cf,2.4),true);ray(c,b.rays[2],god?cold:bulb(0xfff0cf,2.4),true);
  if(god)return;
  const x=-.232,z=.015,Y=.6,R=.082;c.bind(b.hold);
- c.body([[.7,.007,.007],[.715,.0125,.0125],[.725,.0095,.0095],[.76,.0105,.0105],[.85,.0135,.0135],[.905,.0115,.0115],[.915,.016,.016],[.928,.013,.013],[.934,.004,.004]].map(r=>[...r,z,x]),j=>j<3||j>5?brass:umber,8);
+ c.body([[.676,.0065,.0065],[.715,.0125,.0125],[.725,.0095,.0095],[.76,.0105,.0105],[.85,.0135,.0135],[.905,.0115,.0115],[.915,.016,.016],[.928,.013,.013],[.934,.004,.004]].map(r=>[...r,z,x]),j=>j<3||j>5?brass:umber,8);
  for(let k=0;k<4;k++)c.band(x,.775+k*.032,z,.0132,.0132,.004,gilt,7);
  c.pipe(Array.from({length:19},(_,i)=>{const a=i/18*tau;return [x+R*sin(a),Y+R*cos(a),z,.0085]}),.0085,brass,6,false);
  for(const e of [-1,1])c.pipe(Array.from({length:14},(_,i)=>{const a=i/13*tau;return [x+(R-.009)*sin(a),Y+(R-.009)*cos(a),z+e*.006]}),.0026,gilt,3,false);
  for(let k=0;k<8;k++){const a=k*tau/8+.2;c.ball(x+(R+.009)*sin(a),Y+(R+.009)*cos(a),z,.0058,.0058,.005,gilt,4,2)}
- c.ball(x,Y,z,R-.006,R-.006,.011,shade(0x8a6f35,1,.12,.15,0,.22),12,4);
- for(const e of [-1,1]){const at=(a,r,d)=>[x+r*sin(a),Y+r*cos(a),z+e*d];for(let k=0;k<5;k++){const a=k*tau/5+.3,w=.36;c.face(at(a-w,.016,.013),at(a,k%2?.05:.038,.011),at(a+w,.016,.013),sun,e<0);c.face(at(a+w,.016,.013),at(0,0,.021),at(a-w,.016,.013),bulb(0xfff4d8,5),e<0)}}
+ // The light sits in the middle of the lens and thins out to deep amber at the rim.
+ for(const e of [-1,1])c.grid(3,14,(j,i,u)=>{const r=[R-.004,.052,.026,.001][j];return [x+r*sin(u*tau),Y+r*cos(u*tau),z+e*[.002,.008,.0105,.0115][j]]},j=>[shade(0x4a2f12,1,.12,.2,0,.15),shade(0xa8702a,1,.12,.1,0,.5),shade(0xffc76a,1,.12,0,0,1),bulb(0xfff0cc,2)][j],true,e<0);
+ for(const e of [-1,1]){const at=(a,r,d)=>[x+r*sin(a),Y+r*cos(a),z+e*d];for(let k=0;k<5;k++){const a=k*tau/5+.3,w=.36;c.face(at(a-w,.014,.0135),at(a,k%2?.056:.042,.0125),at(a+w,.014,.0135),sun,e>0);c.face(at(a+w,.014,.0135),at(0,0,.021),at(a-w,.014,.0135),bulb(0xfff4d8,5),e>0)}}
  // Five white jars on the belt: what he took. And the one he holds at his ear.
  const glass=shade(0xe8e4d4,1.05,.28,.02,0,.1),wax=shade(0x7d3a2c,1,.5);
  const jar=(X,y,Z,k,lid=true)=>{c.body([[-.05,.018,.018],[-.045,.029,.029],[.012,.031,.031],[.03,.019,.019],[.036,.019,.019],[.04,.0225,.0225]].map(([h,r,d])=>[y+h*k,r*k,d*k,Z,X]),glass,lid?6:8);if(lid)c.body([[.036,.0235,.0235],[.047,.0245,.0245],[.058,.013,.013],[.062,.004,.004]].map(([h,r,d])=>[y+h*k,r*k,d*k,Z,X]),wax,6,null,false)};
@@ -130,7 +131,7 @@ export const starWigs={
  halbgott(o){
   const {c,p,base,rnd,g}=o,tint=()=>rnd()<.3?.66+.2*rnd():.92+.3*rnd(),mid=vec(0,1.7,-.01);
   whorl(c,g,base,18,.006,.018);
-  for(let i=0;i<52;i++){const h=(i+.5)/52,a=i*2.39996,k=a%tau>PI?a%tau-tau:a%tau,front=1-ramp(.6,1.2,abs(k)),y=mix(1.665+.1*front,1.802,h),q=vec(...g.at(k,y,.003)),out=q.clone().sub(mid).normalize();out.y+=.32;out.normalize();
+  for(let i=0;i<52;i++){const h=(i+.5)/52,a=i*2.39996,k=a%tau>PI?a%tau-tau:a%tau,front=1-ramp(.6,1.2,abs(k)),y=mix(1.632+.133*front,1.802,h),q=vec(...g.at(k,y,.003)),out=q.clone().sub(mid).normalize();out.y+=.32;out.normalize();
    const l=.075+.075*rnd()+.015*h,side=vec(rnd()-.5,rnd()-.3,rnd()-.5).multiplyScalar(.05);
    strand(c,[q,q.clone().addScaledVector(out,l*.35),q.clone().addScaledVector(out,l*.72).add(side),q.clone().addScaledVector(out,l*1.05).addScaledVector(side,1.8)],.0105+.004*rnd(),.006,shade(base,tint()),4)}
   beard(o,p.beard,.038,.014,2);moustache(o,p.beard,.031,.01);
@@ -146,7 +147,7 @@ const fetch=s=>{const near=[s*.3,1.93,.02,s*.12,1,-.25,.4],far=[-s*.22,1.18,.42,
 const strew=(s,low)=>{const near=[s*.08,low?1.02:1.22,.8,-s*.05,low?-.45:-.05,1,.5],far=[-s*.42,1.22,-.02,-s*.4,-.2,.7,.7];return s<0?[near,far,[-.06,low?.32:.22,.42,-.12,.12,0]]:[far,near,[-.06,low?.32:.22,-.42,-.12,.12,0]]};
 const rain=[-1,1,-1,1,-1].map((s,n)=>[[0,...(n?strew(-s,n>2):[])],[.42,...fetch(s)],[.48,...fetch(s)],[.56,...strew(s,n>1)],[.7,...strew(s,n>1)],[1]]);
 const wide=[[-.5,1.86,.12,-.35,.93,.15,1.1],[.5,1.86,.12,.35,.93,.15,1.1],[.03,-.24,0,-.46,-.03,.06]],higher=[[-.36,1.99,.06,-.2,.98,.0,1.1],[.36,1.99,.06,.2,.98,.0,1.1],[.05,-.3,0,-.52,-.05,.08]],struck=[[-.3,.74,.64,-.05,-.7,.7,.7],[.3,.74,.64,.05,-.7,.7,.7],[-.15,.46,0,.24,.08,0]];
-const fall=[[0],[.24,[-.5,1.2,.3,-.5,.2,.8,1.1],[.5,1.2,.3,.5,.2,.8,1.1],[-.03,.1,0,.1,0,0]],[.44,...wide],[.505,...higher],[.565,...struck],[.74,...struck],[1]];
+const fall=[[0],[.24,[-.5,1.2,.3,-.5,.2,.8,1.1],[.5,1.2,.3,.5,.2,.8,1.1],[-.03,.1,0,.1,0,0]],[.44,...wide],[.505,...higher],[.536,[-.34,1.5,.68,-.1,.2,1,.9],[.34,1.5,.68,.1,.2,1,.9],[-.04,.08,0,-.14,.04,.02]],[.57,...struck],[.74,...struck],[1]];
 const reelOff=[[0],[.14,[-.3,.98,.36,-.1,-.4,.8,.4],[.1,1.44,.28,-.5,.8,.1,1.2,1],[-.1,.4,0,.28,0,0]],[.86,[-.3,.96,.36,-.1,-.4,.8,.4],[.1,1.42,.28,-.5,.8,.1,1.2,1],[-.12,.44,0,.32,0,0]],[1]];
 const knee=[[0],[.35,[-.4,1.24,.38,-.3,.3,.9,1],[.4,1.2,.36,.3,.2,.95,1],[0,-.08,.05,-.2,-.02,0]],[.75,[-.26,.42,.36,-.1,-.85,.5,.5],[.19,.72,.32,-.35,-.5,.75,.6],[-.02,.3,.08,.3,.02,0]],[1,[-.25,.34,.36,-.1,-.8,.55,.5],[.18,.69,.3,-.35,-.55,.7,.6],[-.05,.42,.1,.42,.02,0]]];
 export const lensing={
