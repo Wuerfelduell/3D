@@ -17,7 +17,7 @@ small,.caps,.label,.counter{font-size:.697rem;text-transform:uppercase;letter-sp
 .icon{width:1.25em;height:1.25em;display:inline-block;vertical-align:middle;flex-shrink:0}
 .crest{color:var(--gold);width:5.7rem;height:5.7rem;filter:drop-shadow(0 2px 6px #000b)}
 #world,#glass,#ui,#hud,#modal,#boot,#fight,#veil,.wash,.center{position:absolute;inset:0;width:100%;height:100%}
-#world{touch-action:none;display:block}
+#world{transform-origin:0 100%;touch-action:none;display:block}
 #world.dragging{cursor:grabbing}
 #glass,#ui,#hud,#veil,.wash{pointer-events:none}
 #ui button,#ui .interactive,#modal .interactive,#hud button,#tools button{pointer-events:auto}

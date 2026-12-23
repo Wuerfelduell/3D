@@ -61,6 +61,7 @@ function aoMap(world){
 }
 export function surfaces(renderer,noise){
  const cam=new T.PerspectiveCamera(),ref=new T.WebGLRenderTarget(600,340,{type:T.HalfFloatType});
+ let size=null;
  const tex=courses(1024,{rows:14,cols:8,seed:89824,wave:4,round:13,edge:9,joint:1.5,uneven:.32,rough:1.25,slope:100,lean:.3}),wood=boards(),vp=new T.Matrix4(),clock={value:0},heel={value:new T.Vector2()},foot={value:new T.Vector3(-99,-99,-10)};
  const forward=new T.Vector3(),look=new T.Vector3(),plane=new T.Plane(),clip=new T.Vector4(),q=new T.Vector4();
  function add(world){
@@ -189,9 +190,10 @@ export function surfaces(renderer,noise){
  }
  return {
   add,step(x,z,t){foot.value.set(x,z,t)},
-  resize(w,h){ref.setSize(Math.round(w),Math.round(h))},
+  // The old reflection stays in use until the next one is drawn.
+  resize(w,h){size=[Math.round(w),Math.round(h)]},
   update(scene,camera,world,t,p,refresh){
-   clock.value=t;heel.value.set(p.x,p.z);world.visitor=p;if(!refresh)return;
+   clock.value=t;heel.value.set(p.x,p.z);world.visitor=p;if(!refresh)return;if(size){ref.setSize(...size);size=null}
    world.surfaces.visible=false;
    camera.getWorldDirection(forward);cam.position.copy(camera.position);cam.position.y*=-1;
    forward.y*=-1;look.addVectors(cam.position,forward);
