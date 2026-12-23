@@ -6,6 +6,7 @@ import {readFileSync} from 'node:fs';
 import {db,talk,link,facts,checkpoint,loadCase,flag,nextStep,evidence,meets,consequences,nodeId,newCase} from '../src/case.js';
 import {places} from '../src/nav.js';
 import {destinations,doors} from '../src/case2.js';
+import {ninthCase} from '../src/case9.js';
 import {rivals} from '../src/rivals.js';
 import {jobs,listed,running,tracked,follow,sideStart,stage,news,earned} from '../src/side.js';
 import {play,kits} from './bots.mjs';
@@ -36,8 +37,12 @@ function along(s,id){
 }
 const outcomes={lost_watch:[['watch_returned']],kg_nachtschicht:[['kg_nachtschicht_bank'],['kg_nachtschicht_farbe']],kg_schornstein:[['kg_schornstein_friedlich'],['kg_schornstein_gewalt']],kg_totenbild:[['kg_totenbild_original'],['kg_totenbild_retusche']],
  kg_letzte_fahrt:[['kg_letzte_fahrt_ankunft'],['kg_letzte_fahrt_wahrheit']],kg_landgang:[['kg_landgang_anzeige'],['kg_landgang_ausloesen']],kg_kodizill:[['kg_kodizill_offen'],['kg_kodizill_vergleich']]};
-for(const id of names)test(id+': the guidance leads from the note on the board to every ending',()=>{
- const start=sideStart();assert(listed(start).includes(id),'is not on the board');start.side=id;
+// The jobs can wait: until Marlowe has sent you to the crater, or until the last case is over.
+const brief=s=>{for(const f of db.dialogues.marlowe.nodes.brief_09.sets_flags)flag(s,f);return s};
+const later=()=>Object.assign(brief(sideStart()),{map:'krater'});
+const last=()=>{const s=brief(ninthCase());for(const f of ['chapter_09','case_09_showdown','sternlicht_defeated','starling_phase1','starling_beaten','case_09_closed','travel_gueterbahnhof','gleis_talk','steckbrief_seen','epilogue9_seen'])flag(s,f);return Object.assign(s,{stage:'free',map:'gueterbahnhof',finish:true,quests:{...s.quests,case_09:'done'}})};
+for(const id of names)for(const [when,begin] of [['after case 7',sideStart],['during case 9',later],['after case 9',last]])test(id+', '+when+': the guidance leads from the note on the board to every ending',()=>{
+ const start=begin();assert(listed(start).includes(id),'is not on the board');start.side=id;
  let front=[start],done=[],seen=new Set(),steps=0;
  while(front.length){
   assert(++steps<60,'goes round in circles: '+nextStep(front[0]).text);const next=[];
@@ -53,6 +58,13 @@ for(const id of names)test(id+': the guidance leads from the note on the board t
   assert(s.money>=0&&s.honor>=start.honor-5,'money '+s.money+', standing '+s.honor);assert.equal(tracked(s),null);assert(!listed(s).includes(id),'is still on the board');assert.equal(stage(s,id),-1);
   const again=loadCase(JSON.stringify(checkpoint(s)));assert(same(again,s),'the save keeps it');assert(nextStep(again).text);
  }
+});
+test('The board comes first for those who chose the jobs, then the next file',()=>{
+ const s=sideStart();assert.equal(nextStep(s).target,'aushang');for(const id of names)s.quests[id]='done';assert.equal(nextStep(s).target,'marlowe');
+ const t=last();assert.equal(nextStep(t).to,'revier');t.map='revier';assert.equal(nextStep(t).target,'aushang');assert.notEqual(nextStep(later()).target,'aushang');
+});
+test('What the prisoners know about the star waits for case 9',()=>{
+ for(const id of ['zelle_felix','zelle_mews','zelle_wren','zelle_vey']){const s=sideStart();for(const f of ['felix','mews','wren','vey'])flag(s,f+'_arrested');assert(!talk(s,id).node.gives_clues,id);assert(talk(brief(s),id).node.gives_clues,id)}
 });
 test('Without Elias, Greta keeps the watch',()=>{
  const s=sideStart();s.flags=s.flags.filter(f=>f!=='elias_rescued');s.side='lost_watch';let front=[s];

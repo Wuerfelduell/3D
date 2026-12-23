@@ -36,7 +36,7 @@ export function paint(g){
   7:t('Ertrunken im Trockenen','Drowned on Dry Land'),8:t('Die Schlafwandler von St. Brigid','The Sleepwalkers of St. Brigid'),
   9:t('Der Sternsammler','The Star Collector')};
  const en=lang==='en',resume=t('Fortsetzen','Continue'),start=t('Neues Spiel','New game'),menu=t('Hauptmenü','Main menu'),more=t('Weiter','Continue'),close=t('Schließen','Close'),hint=t('Hinweis','Hint'),talk=t('Sprechen','Talk'),caseTitle=titles[part],notebook=t('Notizbuch','Notebook'),number=n=>t('Fall ','Case ')+roman[n-1],fall=number(part),objective=nextStep(s,lang),spirit=t('Geistsicht','Spirit Sight'),approach=t('Zum Ziel','Follow lead'),play=g.mode==='play',home=g.mode==='title';
- const sound=g.audio.enabled,job=tracked(s),heading=job?t('Nebenauftrag','Side job')+' &nbsp; · &nbsp; '+l(db.quests[job].title):fall+' &nbsp; · &nbsp; '+caseTitle;
+ const sound=g.audio.enabled,job=tracked(s),heading=job?t('Nebenauftrag','Side job')+' &nbsp; · &nbsp; '+l(db.quests[job].title):objective.jobs?t('Nebenaufträge','Side jobs'):fall+' &nbsp; · &nbsp; '+caseTitle;
  g.tools.innerHTML=home||play?
   (home?button('lang',(en?'<span>DE</span><i>/</i><b>EN</b>':'<b>DE</b><i>/</i><span>EN</span>'),'round lang','title="Deutsch / English" aria-label="Deutsch / English"'):'')+
   round('sound',sound?'volume':'mute',sound?t('Ton ausschalten','Mute'):t('Ton einschalten','Unmute'))+

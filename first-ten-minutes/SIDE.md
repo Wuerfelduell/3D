@@ -16,8 +16,8 @@ Seven side jobs (Nebenaufträge) of the original, played in places that were alr
 
 - The notice board at the station (`aushang`) lists every job whose time has come. Taking a note follows it. The people offer their job themselves, too, and a job that has begun is followed at once.
 - A job runs beside the case. `s.side` holds what the player follows; `tracked(s)` is that, or null once it is done. N and the tabs in the notebook switch between the case and the jobs. The end of a case always comes first.
-- New notes are mentioned once, in the station after a case. When every case is closed, the guidance leads to the board.
-- `side` on the title screen (the button with the note) starts the evening after case 7 with all seven notes on the board: `sideStart()` in `src/side.js`. It reads `lastCase`; whoever adds a case checks the flags there.
+- New notes are mentioned once, in the station after a case. When every case is closed, the guidance leads to the board. The jobs can be done before, during and after case 9.
+- `side` on the title screen (the button with the note) starts the evening after case 7 with all seven notes on the board: `sideStart()` in `src/side.js`. The guidance leads to the board first (`leisure`), and to Marlowe's next file when the jobs are done. It reads `lastCase`; whoever adds a case checks the flags there.
 - Money (`s.money`) comes from the jobs. Dr. Fenwick sells bandages, tonic and warding salt for it.
 
 ## Files
@@ -25,6 +25,7 @@ Seven side jobs (Nebenaufträge) of the original, played in places that were alr
 - `src/side.js`: rules, guidance, notes. `src/plans-side.js`: positions, blocks, both fights. `src/scene-side.js`: who stands where. `src/evidence-side.js`: things and close-ups. `src/clue-models-side.js`, `src/clue-craft-side.js`: models and their paper sheet. `src/cast-side.js`: Orrin and Enoch Bell. `src/fight-side.js`: how the fights look and sound.
 - The soot ghost and the second gas ghost share the body in `src/gasghost.js`. In the gas main the second one is the first one, moved: only one of the two is ever in the picture.
 - Things of a job stand in the scene from the start and only show or hide. The seven notes are one mesh; which of them hang there is a choice of its triangles.
+- Miss Wren is asked in the cells of case 9 (`zelle_wren`), which are open for this job before that case, too. What the prisoners know about the star is only said once case 9 has begun. `tools/import-side.mjs` changes both.
 - After a merge that touches the importer: `node tools/import.mjs <Nebelakten>` writes `data/case.json` and `data/en.json` again. Never merge those two by hand.
 
 ## Checks
