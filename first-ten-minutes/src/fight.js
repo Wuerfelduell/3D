@@ -217,7 +217,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   if(snap){yaw=facing;swing=0}else{swing=mix(swing,wrap(facing-yaw)*rate,1-Math.exp(-dt*16));yaw+=swing*dt}
   wide=mix(wide,!calm&&p.run?1.6:0,snap?1:1-Math.exp(-dt*6));
   near=mix(near,over==='won'?3.4:clamp(3.35+d*.13,3.55,4.6)+.7*beside,snap?1:1-Math.exp(-dt*3));
-  const side=lean*mix(warden?2.35:1.62+.85*beside,warden?1.7:1.05+.4*beside,clamp((d-2)/6,0,1)),high=foes[kind].high||(hound?2.42:warden?2.55:2.34);
+  const side=lean*mix(warden?2.35:2+.6*beside,warden?1.7:1.2+.35*beside,clamp((d-2)/6,0,1)),high=foes[kind].high||(hound?2.42:warden?2.55:2.34);
   at.set(p.x,1.5,p.z);
   let s,c,free;
   const place=b=>{
@@ -233,9 +233,10 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   }
   if(snap){bend=pick;veer=0}else{veer=mix(veer,(pick-bend)*2.8,1-Math.exp(-dt*9));bend+=veer*dt}
   const gap=place(bend);if(!hound)goal.y+=(1-free)*(warden?.35:.9);goal.y+=clamp((1.7-gap)*.55,0,.75);
-  const w=clamp(.5-d*.012,.34,.5);
+  // The closer the camera has to stand, the more it looks at the hero, so he never drops out of the picture.
+  const w=clamp(.5-d*.012,.34,.5)*clamp((gap-.2)/2.7,.3,1);
   look.set(mix(p.x,g.x,w)-c*.3*lean,(hound?.92:warden?1.12:1.06)+f.air*.25,mix(p.z,g.z,w)+s*.3*lean);
-  const k=snap?1:1-Math.exp(-dt*10);eye.lerp(goal,k);aim.lerp(look,snap?1:1-Math.exp(-dt*9));
+  const back=clamp((near-Math.hypot(eye.x-p.x,eye.z-p.z))*1.5,0,1),k=snap?1:1-Math.exp(-dt*(10+9*back));eye.lerp(goal,k);aim.lerp(look,snap?1:1-Math.exp(-dt*(9+7*back)));
   shake*=Math.exp(-dt*9);const j=calm?0:shake*.13;
   camera.position.set(eye.x+Math.sin(clock*91)*j,eye.y+Math.cos(clock*77)*j,eye.z+Math.sin(clock*63)*j);
   camera.lookAt(aim);camera.fov=52+wide;camera.updateProjectionMatrix();camera.updateMatrixWorld();snap=false;
