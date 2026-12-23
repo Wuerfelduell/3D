@@ -15,15 +15,16 @@ import {views as clues,buildTraces} from './evidence7.js';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 export const builders={kontor_thorne:buildKontor,waisenhaus:buildBrigid,traumkeller:buildDreamCellar};
 export const views={webstuhl8:shot([13.9,1.65,9.7],[12,1.75,4.7],50),...clues};
+// The words cover the right half, so whoever matters stands left of where the camera looks.
 export const endings={
- c7_heir:[[9.9,1.62,9.4],[6.0,1.32,11.6],44],c7_wren:[[15.0,1.75,9.6],[22.6,1.0,6.2],50],
- c8_perfect:[[17.9,1.5,9.9],[21.7,.95,12.5],42],c8_good:[[12.9,1.7,13.6],[12,1.9,4.8],52],
- c8_early:[[6.6,1.62,11.8],[9.5,1.35,7.6],44],c8_piper:[[30.6,1.62,25.2],[35.0,1.35,29.6],46]
+ c7_heir:[[9.9,1.62,9.4],[6.05,1.25,10.5],44],c7_wren:[[15.0,1.75,9.6],[22.6,1.0,6.2],50],
+ c8_perfect:[[18,1.35,11.9],[19.45,.72,14.53],42],c8_good:[[12.9,1.7,13.6],[12,1.9,4.8],52],
+ c8_early:[[6.6,1.62,11.8],[10,1.3,9.7],44],c8_piper:[[31.9,1.62,26.9],[35.2,1.3,30],46]
 };
 export const gates={
  drowned:[[16.4,1.6,12.2],[20.6,1.2,9.9],46],drownedwon:[[17.2,1.6,12.4],[20.8,.7,9.2],48],drownedlost:[[9.6,1.6,12],[15.6,1.4,10.2],50],
- weave:[[13.6,1.6,14.4],[12,1.5,10],48],weavewon:[[12.8,1.7,13.4],[12,2.1,5],52],weavelost:[[8.4,1.6,12],[3.4,1.3,12.2],48],
- wren:[[13.4,1.55,10.9],[11.9,1.4,7.3],42],wrenwon:[[13.7,1.6,11.2],[11.6,1.1,6.4],48],wrenlost:[[8.4,1.6,12],[3.4,1.3,12.2],48]
+ weave:[[13.6,1.6,14.4],[12.7,1.5,10],48],weavewon:[[12.8,1.7,13.4],[12,2.1,5],52],weavelost:[[8.4,1.6,12],[3.4,1.3,12.2],48],
+ wren:[[13.4,1.55,10.9],[12.96,1.35,7.3],42],wrenwon:[[13.7,1.6,11.2],[11.6,1.1,6.4],48],wrenlost:[[8.4,1.6,12],[3.4,1.3,12.2],48]
 };
 export const poses={erbe:'sit',nan_brigid:'sit'};
 const spent=[10.1,8.3,.9],sacks=[8.0,4.55,.5];
@@ -32,10 +33,10 @@ const add=(stage,w,id,at,yaw,shade=true)=>{const a=createActor(id);if(shade)stag
 const creature=(stage,w,make,[x,z],yaw)=>{const g=make();g.root.position.set(x,.006,z);g.root.rotation.y=yaw;w.root.add(g.root);g.update(0,{kind:'rise',wind:.4,time:0,speed:0,stride:0,look:0});return g};
 // Extra figures of the last pictures: ending -> place, who, where, turn, pose.
 const guests={
- c7_heir:['kontor_thorne',['edmund','erbe',[5.7,11.2],1.0],['constable','price_lamp',[6.6,12.0],.9]],
+ c7_heir:['kontor_thorne',['edmund','erbe',[5.7,11.2],1.0,'stand'],['constable','price_lamp',[6.6,12.0],.9]],
  c8_early:['waisenhaus',['matron','gouvernante',[9.4,8.2],.0],['officer','price_lamp',[10.3,8.5],-.5]],
- c8_perfect:['waisenhaus',['benji','benji',[21.05,12.9],-1.9,'sit']],
- c8_piper:['ashgrove',['jasper','rattenfaenger',[35.2,28.6],-1.4],['watch','price_lamp',[36.0,28.9],-1.7]]
+ c8_perfect:['waisenhaus',['benji','benji',[20.02,14.4],-1.75,'sit']],
+ c8_piper:['ashgrove',['jasper','rattenfaenger',[35.2,28.6],-1.4],['watch','price_lamp',[35.9,27.85],-1.5]]
 };
 // Once per place, after its people stand: more figures, things of this case.
 export function setup(stage,id,world){
@@ -83,7 +84,7 @@ export const extend=stage=>{stage.brigid=kind=>{
  const id=kinds[kind],w=stage.view.worlds,hide=(...ids)=>{for(const k of ids)if(stage.actors[k])stage.actors[k].root.visible=false};stage.seventh={id,t:0};stage.telling=false;
  for(const g of stage.guests||[])g.a.root.visible=g.end===id;
  if(kind==='heir')hide('erbe');if(kind==='gone')hide('rattenfaenger');if(kind==='arrest'||kind==='quiet'||kind==='awake')hide('gouvernante');
- if(kind==='awake'){const [x,z]=[20.3,12.7],a=stage.actors.molly;a.root.position.set(x,0,z);a.root.rotation.y=1.5}
+ if(kind==='awake'){const [x,z]=[20.3,13.35],a=stage.actors.molly;a.root.visible=true;a.root.position.set(x,0,z);a.root.rotation.y=-1.2}
  if(kind==='awake'||kind==='quiet')w.waisenhaus.awake?.(kind==='awake'?1:0);
  if(kind==='fire'){stage.sleeper.root.visible=true;stage.wren.root.visible=false}
  stage.cutting=stage.burning=false;
