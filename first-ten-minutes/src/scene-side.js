@@ -2,25 +2,36 @@
 // opponents. scene5.js explains what each export is for.
 import {createActor} from './cast.js';
 import {createGasghost} from './gasghost.js';
-import {extraSide,rivalsSide} from './plans-side.js';
-import {places,views as clues,buildTraces} from './evidence-side.js';
+import {extraSide,rivalsSide,crewSide} from './plans-side.js';
+import {places,views as clues,readPoster,buildTraces} from './evidence-side.js';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
-export const builders={},endings={},poses={};
+export const builders={},endings={},poses={schmuggler:'bound'};
 export const views={...clues};
 export const gates={
  schlotgeist:[[7.2,1.6,15.6],[3.1,1.3,13.7],44],schlotgeistwon:[[6.4,1.5,16.6],[2.6,.9,14.3],46],schlotgeistlost:[[7.4,1.5,18.4],[3,1.2,14.6],50],
- kanalgeist:[[26.4,1.65,7.5],[30.9,1.25,8.3],46],kanalgeistwon:[[32.3,1.6,7.9],[37.6,.95,6.3],46],kanalgeistlost:[[4.6,1.5,8.4],[12,1.4,7],50]
+ kanalgeist:[[26.4,1.65,7.5],[30.9,1.25,8.3],46],kanalgeistwon:[[32.3,1.6,7.9],[37.6,.95,6.3],46],kanalgeistlost:[[4.6,1.5,8.4],[12,1.4,7],50],
+ harker:[[58.5,1.6,9.5],[60.7,1.3,6.9],44],harkerwon:[[59.1,1.4,10.1],[60.15,.95,7.4],42],harkerlost:[[53.2,1.5,12.4],[60,1.9,8],48],
+ vale:[[12.6,1.6,11.4],[12.4,1.3,8.2],44],valewon:[[12.7,1.5,11.1],[12.5,.98,8.2],44],valelost:[[16.6,1.4,20.2],[13.4,1.3,8.4],46],
+ ashdown:[[33.7,1.62,11.7],[32.55,1.5,15.4],46],ashdownwon:[[33.7,1.5,12],[32.6,1.15,15.4],46],ashdownlost:[[17.2,1.4,12],[31,1.5,17.6],46]
 };
 // Orrin has dragged himself behind the stack of pipes, the wall in his back.
 const lies=[36.6,5.3,-.25];
 // Enoch Bell has the wet cushion on the box of the cab to himself. The seat is
 // higher than a chair, so he is lifted.
 const waits=[21.27,13.21,-1.29],seat=.7;
+// The three with a price on their heads: the place, the job, what each of them does
+// until you come, where they stand, and how far away they notice you.
+const outlaws={
+ harker:{map:'ashgrove',job:'kopfgeld_laternendieb',won:'won_kopfgeld_laternendieb',pose:'work',at:[60.02,7.14,PI],held:[59.35,7.5,.35]},
+ vale:{map:'nordtor',job:'kopfgeld_nachtkraemer',won:'won_kopfgeld_nachtkraemer',pose:'peddle',at:[...extraSide.nordtor.at.vale,.1],held:[...extraSide.nordtor.at.vale,.25]},
+ ashdown:{map:'docks',job:'kopfgeld_koenigin',won:'won_schmugglerkoenigin',pose:'watch',at:[...extraSide.docks.at.ashdown,PI],held:[...extraSide.docks.at.ashdown,PI+.35]}
+};
 const still={speed:0,stride:0,vision:0,look:0,talk:false,action:'idle',progress:.5,variant:0};
 const active=(s,k)=>s.quests[k]==='active',has=(s,k)=>s.flags.includes(k);
 const add=(stage,w,id,[x,z,yaw],shade=true)=>{const a=createActor(id);if(shade)stage.shade(a.root);a.root.position.set(x,0,z);a.root.rotation.y=yaw;a.root.visible=false;w.root.add(a.root);a.update(0,{...still,time:0});return a};
 // Once per place, after its people stand: more figures, things of this case.
 export function setup(stage,id,world){
+ if(id==='revier')stage.poster=readPoster;
  if(id==='giesserei'){
   const g=stage.shift=createGasghost('soot'),[x,z]=rivalsSide.schlotgeist.at;g.root.position.set(x-2,.006,z);g.root.rotation.y=PI/2;g.root.visible=false;world.root.add(g.root);g.update(0,{kind:'rise',wind:.4,time:0});stage.rivals.schlotgeist=[g];
  }else if(id==='gaskanaele'){
@@ -28,7 +39,12 @@ export function setup(stage,id,world){
   stage.rivals.kanalgeist=[stage.vapour];stage.orrin=add(stage,world,'orrin',lies);
  }else if(id==='nordtor'){
   stage.enoch=add(stage,world,'enoch',waits,false);stage.enoch.root.position.y=seat;stage.fare=0;
- }else return;
+ }
+ for(const [k,o] of Object.entries(outlaws))if(o.map===id)stage.rivals[k]=[add(stage,world,k,o.at)];
+ // One of her people is always on the barge. The one tied up on the quay steps in
+ // as the second when it comes to a fight: nobody looks for him then.
+ if(id==='docks'){const [x,z,y]=crewSide[1];stage.hand=add(stage,world,'schmuggler_b',[x,z,PI]);stage.hand.root.position.y=y}
+ if(!['giesserei','gaskanaele','nordtor','docks','ashgrove'].includes(id))return;
  stage.view.adopt(world.root);
 }
 export const traces=(id,world,material)=>buildTraces(world,material);
@@ -47,10 +63,32 @@ export function cast(stage,s){
   if(here){const [x,z]=extraSide.gaskanaele.at.kanalgeist,g=stage.vapour;g.root.visible=true;g.root.position.set(x,.006,z)}
   stage.orrin.root.visible=active(s,'kg_landgang');
  }
+ for(const [k,o] of Object.entries(outlaws)){
+  const v=w[o.map];if(!v?.ready)continue;
+  const here=active(s,o.job),held=here&&has(s,o.won),{root}=stage.rivals[k][0],[x,z,yaw]=held?o.held:o.at;
+  root.visible=here;root.position.set(x,0,z);root.rotation.y=yaw;block(v,k,here);if(k==='vale')block(v,'stall',here);
+  if(k==='ashdown'){stage.hand.root.visible=here;crew(stage,v,held)}
+ }
+}
+// The second of the crew: on the quay in his ropes, or on the barge.
+function crew(stage,w,aboard){
+ const a=w.npcs.find(a=>a.id==='schmuggler'),[x,z,y=0]=aboard?crewSide[0]:extraSide.docks.at.schmuggler;if(a.aboard===aboard)return;
+ a.aboard=aboard;a.x=x;a.z=z;a.pose=aboard?undefined:'bound';a.actor.root.position.set(x,y,z);a.actor.root.rotation.y=a.home=aboard?PI:0;if(aboard)a.actor.root.visible=true;
 }
 // Every frame, before drawing.
 export function frame(stage,dt,t,s,mode,focus,vision){
  const w=stage.active,step=stage.snap?0:dt,p=stage.at;
+ for(const [k,o] of Object.entries(outlaws))if(o.map===w.id&&stage.rivals[k][0].root.visible){
+  // Each goes on with the work until you speak up, then turns round to you, whose
+  // eyes the camera is.
+  const a=stage.rivals[k][0],held=has(s,o.won),met=mode==='hound'&&focus===k,{x,z}=a.root.position,eye=gates[k][0],to=met?Math.atan2(eye[0]-x,eye[2]-z):Math.atan2(p.x-x,p.z-z),base=(held?o.held:o.at)[2],turn=r=>Math.atan2(Math.sin(r),Math.cos(r));
+  a.root.rotation.y+=turn((met?to:base)-a.root.rotation.y)*(stage.snap?1:1-Math.exp(-dt*3.4));
+  const d=Math.hypot(p.x-x,p.z-z),off=turn(to-a.root.rotation.y);
+  a.update(step,{...still,time:t+x,pose:met?undefined:held?'caught':o.pose,action:met?'ready':'idle',look:d<5.5&&Math.abs(off)<1.7?clamp(off,-.8,.8):.03*Math.sin(t)});
+ }
+ if(w.id==='docks'){
+  if(stage.hand.root.visible){crew(stage,w,has(s,outlaws.ashdown.won)||['hound','won'].includes(mode)&&focus==='ashdown');stage.hand.update(step,{...still,time:t+3,look:.3*Math.sin(t*.3)})}
+ }
  if(w.id==='gaskanaele'){
   const a=stage.orrin;if(a.root.visible){const saved=has(s,'kg_landgang_gerettet');a.update(step,{...still,time:t,pose:saved?'sit':'kneel',look:saved?.2*Math.sin(t*.5):-.25+.12*Math.sin(t*2.3)})}
   // With the first ghost gone, the haze still hangs around the second. scene4.js
@@ -77,5 +115,12 @@ export function around(stage,kind,dt,t,s){
  if(!rivalsSide[kind])return;const {away}=stage.active.walk;away.add(kind);for(const r of stage.rivals[kind])r.root.visible=true;
  stage.active.traces?.(s,0,t,dt,null);
  if(kind==='kanalgeist')stage.orrin.update(dt,{...still,time:t,pose:'kneel',look:-.25+.12*Math.sin(t*2.3)});
+ if(kind==='ashdown'){
+  const w=stage.active,boys=[w.npcs.find(a=>a.id==='schmuggler').actor,stage.hand];crew(stage,w,true);
+  // What each of them is doing with his crate, from 0 to 1. fight-side.js counts it.
+  boys.forEach((a,i)=>{const q=w.toss?.[i]||0;a.root.visible=true;a.root.rotation.y=PI+(has(s,'kahn_los')&&!q?.9-.5*i:0);a.update(dt,{...still,time:t+i*1.7,action:q?'throw':'idle',progress:q||.5,look:.25*Math.sin(t*.5+i*2)})});return;
+ }
+ // Beyond the barrier nobody of the lane can be seen.
+ if(kind==='harker')return;
  for(const a of stage.active.npcs)if(a.actor.root.visible)a.actor.update(dt,{...still,time:t+a.x*.73,pose:a.pose});
 }

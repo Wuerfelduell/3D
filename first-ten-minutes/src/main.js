@@ -163,7 +163,7 @@ class Game{
   this.doorway();
   if(zone)this.area();
   // Who wants to know hears it once, on the way into the station or after a case.
-  if(this.s.map==='revier'&&this.s.flags.includes('case_01_closed')&&news(this.s))this.popup(this.t('Am Aushang neben dem Archiv hängen neue Zettel. Dort suchen Leute Hilfe.','New notes hang on the board by the archive. People are looking for help.'),'note',6200);
+  if(this.s.map==='revier'&&this.s.flags.includes('case_01_closed')){const word=news(this.s,this.lang);if(word)this.popup(word,'note',6200)}
  }
  // Doors stand as you left them. The raid ends with a seal on warehouse 7.
  doorway(){
@@ -354,7 +354,7 @@ class Game{
  // Follows a side job, or the case again. Without a name: the next one in the round.
  trail(id){
   const s=this.s;
-  if(id===undefined){if(!follow(s)){this.popup(listed(s).length?this.t('Du hast keinen Nebenauftrag. Am Aushang im Revier hängen Zettel.','You have no side job. There are notes on the board at the station.'):this.t('Gerade braucht niemand sonst deine Hilfe.','Nobody else needs your help right now.'),'note',4200);return}}
+  if(id===undefined){if(!follow(s)){this.popup(listed(s).length?this.t('Du hast keinen Nebenauftrag. Im Revier hängen Zettel und Steckbriefe.','You have no side job. There are notes and posters at the station.'):this.t('Gerade braucht niemand sonst deine Hilfe.','Nobody else needs your help right now.'),'note',4200);return}}
   else s.side=isJob(id)?id:null;
   const job=tracked(s);this.pin=null;this.cursor=0;this.audio.play('paper');this.stage.route=null;this.save();this.render();
   this.popup(job?this.t('Du folgst jetzt: ','Now following: ')+title(job,this.lang):this.t('Du folgst wieder dem Fall.','You are following the case again.'),'note',3400);

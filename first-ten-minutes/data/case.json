@@ -3831,6 +3831,112 @@
           }
         }
       ]
+    },
+    "kopfgeld_laternendieb": {
+      "title": "Kopfgeld: „Funzel“ Moe Harker",
+      "kind": "side",
+      "case": "side",
+      "summary": "Ein Laternendieb, der in der Ashgrove Lane die Gasstrümpfe stiehlt. Die Gassen sind seitdem dunkel, und in dunklen Gassen passiert mehr als Diebstahl.",
+      "steps": [
+        {
+          "text": "Stelle Moe Harker am Ostende der Ashgrove Lane",
+          "done": {
+            "requires_flags": [
+              "won_kopfgeld_laternendieb"
+            ]
+          }
+        },
+        {
+          "text": "Hol dir das Kopfgeld am Brett im Revier",
+          "done": {
+            "requires_flags": [
+              "kopfgeld_laternendieb_paid"
+            ]
+          }
+        }
+      ]
+    },
+    "kopfgeld_nachtkraemer": {
+      "title": "Kopfgeld: Dr. Quincy Vale",
+      "kind": "side",
+      "case": "side",
+      "summary": "Ein Krämer verkauft am Nordtor „Mut in Flaschen“. Drei Tote. Er ist schwer zu fassen, weil er nie zweimal am selben Platz steht.",
+      "steps": [
+        {
+          "text": "Stelle Dr. Vale am Nordtor",
+          "done": {
+            "requires_flags": [
+              "won_kopfgeld_nachtkraemer"
+            ]
+          }
+        },
+        {
+          "text": "Hol dir das Kopfgeld am Brett im Revier",
+          "done": {
+            "requires_flags": [
+              "kopfgeld_nachtkraemer_paid"
+            ]
+          }
+        }
+      ]
+    },
+    "kopfgeld_koenigin": {
+      "title": "Kopfgeld: Die Schmugglerkönigin",
+      "kind": "side",
+      "case": "side",
+      "summary": "Mag Ashdown, die Schmugglerkönigin, beherrscht die Kanäle. Marlowe hat das höchste Kopfgeld der Stadt auf sie ausgesetzt. Ihre Leute verraten sie nicht, aber vielleicht ihre Ware.",
+      "steps": [
+        {
+          "text": "Wenn du magst: Frag den gefesselten Schmuggler nach ihrem Fluchtweg",
+          "done": {
+            "any": [
+              {
+                "requires_flags": [
+                  "koenigin_route"
+                ]
+              },
+              {
+                "requires_flags": [
+                  "won_schmugglerkoenigin"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Mach ihr Ruderboot am östlichen Steg los",
+          "done": {
+            "any": [
+              {
+                "requires_flags": [
+                  "kahn_los"
+                ]
+              },
+              {
+                "requires_flags": [
+                  "won_schmugglerkoenigin"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "text": "Stelle die Schmugglerkönigin am Kanalhafen",
+          "done": {
+            "requires_flags": [
+              "won_schmugglerkoenigin"
+            ]
+          }
+        },
+        {
+          "text": "Hol dir das Kopfgeld am Brett im Revier",
+          "done": {
+            "requires_flags": [
+              "kopfgeld_koenigin_paid"
+            ]
+          }
+        }
+      ]
     }
   },
   "encounters": {
@@ -5166,6 +5272,163 @@
       "flee_text": "Du ziehst dich zurück. Du kannst den Ort später erneut aufsuchen.",
       "win_text": "Der Geist zerfällt. Du ziehst Orrin vom undichten Ventil zur Leiter und übergibst ihn Hale.",
       "occult": true
+    },
+    "kopfgeld_laternendieb": {
+      "name": "„Funzel“ Moe Harker",
+      "occult": false,
+      "hp": 40,
+      "fleeable": true,
+      "intro": "Moe Harker, der Mann vom Steckbrief, steht hinter der Absperrung unter der letzten Laterne und schraubt in aller Ruhe den Gasstrumpf ab. „Ach, der Neue von Marlowe. Willst du mich festnehmen? Dann komm rüber.“",
+      "attacks": [
+        {
+          "name": "Hakenstange",
+          "damage": 6,
+          "hits": [
+            900
+          ]
+        },
+        {
+          "name": "Stolperfalle",
+          "damage": 4,
+          "hits": [
+            600,
+            900
+          ]
+        },
+        {
+          "name": "Gaslicht zerschlagen",
+          "damage": 11,
+          "hits": [
+            1800
+          ],
+          "nerves": 4
+        },
+        {
+          "name": "Vom Mast",
+          "damage": 8,
+          "hits": [
+            1300
+          ]
+        }
+      ],
+      "win_text": "Harker hebt die Hände. „Schon gut, schon gut. Sag Marlowe, ich hab nur geklaut, nie gestochen.“",
+      "on_win": {
+        "sets_flags": [
+          "won_kopfgeld_laternendieb"
+        ],
+        "gives_items": {
+          "gasgluehstrumpf": 1
+        }
+      },
+      "lose_text": "Du kommst an der Absperrung wieder zu dir. Es ist dunkler als vorhin, und hinter dem Holz pfeift einer ein Lied."
+    },
+    "kopfgeld_nachtkraemer": {
+      "name": "Dr. Quincy Vale",
+      "occult": false,
+      "hp": 40,
+      "fleeable": true,
+      "intro": "Dr. Quincy Vale verkauft am Nordtor „Mut in Flaschen“. Drei Menschen sind daran gestorben. Er lächelt mit allen Zähnen. „Ein Gratismuster für den Herrn von der Polizei?“",
+      "attacks": [
+        {
+          "name": "Farbrauch",
+          "damage": 5,
+          "hits": [
+            700,
+            1000
+          ],
+          "nerves": 3
+        },
+        {
+          "name": "Giftfläschchen",
+          "damage": 8,
+          "hits": [
+            1100
+          ]
+        },
+        {
+          "name": "Mut in Flaschen",
+          "action": "heal",
+          "value": 6,
+          "text": "Er trinkt seine eigene Medizin. +6 Leben."
+        },
+        {
+          "name": "Ganze Kiste",
+          "damage": 12,
+          "hits": [
+            1900
+          ]
+        }
+      ],
+      "win_text": "Vale sinkt auf seine Kiste. Die Fläschchen klirren.",
+      "on_win": {
+        "sets_flags": [
+          "won_kopfgeld_nachtkraemer"
+        ],
+        "gives_items": {
+          "tonikum": 1
+        }
+      },
+      "lose_text": "Jemand hat dich auf die Bank gesetzt und dir ein Gratismuster in die Tasche gesteckt. Drüben verkauft Vale weiter."
+    },
+    "schmugglerkoenigin": {
+      "name": "Die Schmugglerkönigin",
+      "occult": false,
+      "boss": true,
+      "hp": 120,
+      "fleeable": false,
+      "intro": "Am Kai liegt ein Kahn voller Kisten, eine Laterne am Bug. Davor steht eine große Frau in Ölzeug, eine Narbe durch die Augenbraue, das Entermesser locker in der Hand.\n\n„Mag Ashdown. Marlowe hat einen hübschen Preis auf meinen Kopf gesetzt, hab ich gehört. Komm und hol ihn dir.“",
+      "attacks": [
+        {
+          "name": "Entermesser",
+          "damage": 8,
+          "hits": [
+            900,
+            1300
+          ]
+        },
+        {
+          "name": "Kistentritt",
+          "damage": 4,
+          "hits": [
+            600,
+            850,
+            1100,
+            1350
+          ]
+        },
+        {
+          "name": "Pfiff",
+          "action": "guard",
+          "value": 6,
+          "text": "Sie pfeift, und zwei Schmuggler klettern auf den Kahn. Panzer 6."
+        },
+        {
+          "name": "Flachmann",
+          "action": "heal",
+          "value": 4,
+          "text": "Sie nimmt einen Schluck und lacht. +4 Leben."
+        },
+        {
+          "name": "Breitseite",
+          "damage": 11,
+          "hits": [
+            2100
+          ]
+        }
+      ],
+      "weak_if": {
+        "requires_flags": [
+          "kahn_los"
+        ]
+      },
+      "weak_text": "Ihr Ruderboot treibt schon draußen. Ihre Leute haben es gesehen und hören nicht mehr auf ihren Pfiff.",
+      "win_text": "Mag Ashdown lässt das Entermesser fallen und hebt die Hände. Auf dem Kahn rührt sich niemand mehr. „Gut gekämpft, Ermittler. Sag Marlowe, ich will eine Zelle mit Fenster.“",
+      "on_win": {
+        "sets_flags": [
+          "won_schmugglerkoenigin"
+        ]
+      },
+      "lose_text": "Zwei Hafenarbeiter ziehen dich aus dem Kanal. Vom Kahn herüber klatscht jemand, langsam und höflich."
     }
   },
   "items": {
@@ -5325,6 +5588,45 @@
       "kind": "key",
       "weight": 0,
       "desc": "Ben hat sie für die kalte Putztür in der Gießerei bereitgelegt. Drei kleine Flammen für eine Schicht, die längst vorbei ist."
+    },
+    "gasgluehstrumpf": {
+      "weight": 0.5,
+      "name": "Gasglühstrumpf",
+      "kind": "trophy",
+      "rarity": "gewoehnlich",
+      "price": 5,
+      "desc": "Ein kleiner Glühstrumpf in einem Drahtkorb. Glimmt noch, wenn man pustet."
+    },
+    "fernrohr_messing": {
+      "weight": 4,
+      "name": "Messingfernrohr",
+      "kind": "trophy",
+      "rarity": "selten",
+      "price": 45,
+      "desc": "Ein Fernrohr aus der Beute der Schmuggler. Wer hindurchsieht, erkennt die Lampen am anderen Kanalufer."
+    },
+    "polizeimarke_gold": {
+      "name": "Goldene Polizeimarke",
+      "kind": "key",
+      "rarity": "selten",
+      "desc": "Von Marlowe persönlich überreicht. „Für besondere Verdienste um die Sicherheit von Kettlegate.“ Price ist neidisch."
+    },
+    "mantel_oelzeug": {
+      "weight": 6,
+      "name": "Ölzeugmantel",
+      "kind": "trophy",
+      "rarity": "selten",
+      "price": 40,
+      "desc": "Ein schwerer Mantel aus Ölzeug, wie ihn die Schmuggler tragen. Hält Regen ab und, sagt man, auch neugierige Blicke."
+    },
+    "entermesser": {
+      "weight": 5,
+      "name": "Entermesser der Königin",
+      "kind": "weapon",
+      "rarity": "selten",
+      "atk": 9,
+      "price": 60,
+      "desc": "Mag Ashdowns Entermesser mit Messingkorb. Kurz, schwer und erstaunlich gut gepflegt."
     }
   },
   "maps": {
@@ -5696,6 +5998,23 @@
           "tile": [
             9,
             12
+          ],
+          "visible_if": {
+            "requires_flags": [
+              "case_01_closed"
+            ]
+          }
+        },
+        {
+          "id": "kopfgeldbrett",
+          "dialogue": "kopfgeldbrett",
+          "talk": true,
+          "kind": "dialogue",
+          "title": "Steckbriefe",
+          "prompt": "Steckbriefe",
+          "tile": [
+            16,
+            2
           ],
           "visible_if": {
             "requires_flags": [
@@ -6501,6 +6820,25 @@
           "visible_if": {
             "requires_flags": [
               "briefed_08"
+            ]
+          }
+        },
+        {
+          "id": "harker",
+          "kind": "combat",
+          "encounter": "kopfgeld_laternendieb",
+          "prompt": "Moe Harker stellen",
+          "tile": [
+            0,
+            0
+          ],
+          "near": true,
+          "visible_if": {
+            "requires_quests_active": [
+              "kopfgeld_laternendieb"
+            ],
+            "hide_if_flags": [
+              "won_kopfgeld_laternendieb"
             ]
           }
         }
@@ -7732,6 +8070,51 @@
           "title": "Aushang am Poller",
           "text": "„Arbeiter gesucht für Nachtschicht, Lagerhaus 7. Guter Lohn in Silber. Fragen verboten.“\n\nJemand hat mit Bleistift darunter geschrieben: „Nate ist nicht zurückgekommen.“",
           "done_flag": "read_crane_note"
+        },
+        {
+          "id": "ashdown",
+          "kind": "combat",
+          "encounter": "schmugglerkoenigin",
+          "prompt": "Mag Ashdown stellen",
+          "tile": [
+            0,
+            0
+          ],
+          "near": true,
+          "visible_if": {
+            "requires_quests_active": [
+              "kopfgeld_koenigin"
+            ],
+            "hide_if_flags": [
+              "won_schmugglerkoenigin"
+            ]
+          }
+        },
+        {
+          "id": "kg_ruderboot",
+          "kind": "read",
+          "title": "Ruderboot der Königin",
+          "prompt": "Leine losmachen",
+          "text": "Ein Ruderboot, am Steg vertäut, die Riemen griffbereit, im Bug eine Reisetasche. Du löst den Knoten. Die Strömung tut den Rest, ohne Eile.\n\nAuf dem Kahn drüben hebt einer den Kopf, sieht dem Boot nach und sagt nichts.",
+          "done_flag": "kahn_los",
+          "effects": {},
+          "tile": [
+            0,
+            0
+          ],
+          "near": true,
+          "visible_if": {
+            "requires_quests_active": [
+              "kopfgeld_koenigin"
+            ],
+            "hide_if_flags": [
+              "won_schmugglerkoenigin",
+              "kahn_los"
+            ],
+            "requires_flags": [
+              "koenigin_route"
+            ]
+          }
         }
       ],
       "npcs": [
@@ -7822,6 +8205,23 @@
             ],
             "hide_if_flags": [
               "case_08_closed"
+            ]
+          }
+        },
+        {
+          "id": "schmuggler",
+          "figure": "schmuggler",
+          "tile": [
+            0,
+            0
+          ],
+          "facing": "down",
+          "visible_if": {
+            "requires_quests_active": [
+              "kopfgeld_koenigin"
+            ],
+            "hide_if_flags": [
+              "won_schmugglerkoenigin"
             ]
           }
         }
@@ -8375,6 +8775,25 @@
             ]
           },
           "near": true
+        },
+        {
+          "id": "vale",
+          "kind": "combat",
+          "encounter": "kopfgeld_nachtkraemer",
+          "prompt": "Dr. Vale stellen",
+          "tile": [
+            0,
+            0
+          ],
+          "near": true,
+          "visible_if": {
+            "requires_quests_active": [
+              "kopfgeld_nachtkraemer"
+            ],
+            "hide_if_flags": [
+              "won_kopfgeld_nachtkraemer"
+            ]
+          }
         }
       ],
       "npcs": [
@@ -16073,6 +16492,14 @@
         "hair": "#8a8a90",
         "legs": "#241f2c"
       }
+    },
+    "kopfgeldbrett": {
+      "name": "Steckbriefe",
+      "role": "Revier Kettlegate"
+    },
+    "schmuggler": {
+      "name": "Gefesselter Schmuggler",
+      "role": "Zwischen den Kisten"
     },
     "kg_schlot": {
       "name": "Kalte Putztür",
@@ -24477,6 +24904,262 @@
         },
         "wait": {
           "text": "Marlowe zieht den Kragen hoch. „Geh jetzt. Bevor ich es mir anders überlege.“",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ]
+        }
+      }
+    },
+    "kopfgeldbrett": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Ein Korkbrett unter dem Schild WANTED, voller Steckbriefe. Die meisten sind vergilbt und durchgestrichen. Was noch offen ist, trägt ein rotes Polizeisiegel.",
+          "choices": [
+            {
+              "text": "Steckbrief: „Funzel“ Moe Harker",
+              "next": "kopfgeld_laternendieb",
+              "requires_flags": [
+                "case_01_closed"
+              ],
+              "hide_if_flags": [
+                "kopfgeld_laternendieb_paid",
+                "won_kopfgeld_laternendieb"
+              ]
+            },
+            {
+              "text": "Kopfgeld kassieren: „Funzel“ Moe Harker",
+              "next": "kopfgeld_laternendieb_pay",
+              "requires_flags": [
+                "won_kopfgeld_laternendieb"
+              ],
+              "requires_quests_active": [
+                "kopfgeld_laternendieb"
+              ]
+            },
+            {
+              "text": "Steckbrief: Dr. Quincy Vale",
+              "next": "kopfgeld_nachtkraemer",
+              "requires_flags": [
+                "case_03_closed"
+              ],
+              "hide_if_flags": [
+                "kopfgeld_nachtkraemer_paid",
+                "won_kopfgeld_nachtkraemer"
+              ]
+            },
+            {
+              "text": "Kopfgeld kassieren: Dr. Quincy Vale",
+              "next": "kopfgeld_nachtkraemer_pay",
+              "requires_flags": [
+                "won_kopfgeld_nachtkraemer"
+              ],
+              "requires_quests_active": [
+                "kopfgeld_nachtkraemer"
+              ]
+            },
+            {
+              "text": "Steckbrief: Die Schmugglerkönigin",
+              "next": "kopfgeld_koenigin",
+              "requires_flags": [
+                "case_04_closed"
+              ],
+              "hide_if_flags": [
+                "kopfgeld_koenigin_paid",
+                "won_schmugglerkoenigin"
+              ]
+            },
+            {
+              "text": "Kopfgeld kassieren: Die Schmugglerkönigin",
+              "next": "kopfgeld_koenigin_pay",
+              "requires_flags": [
+                "won_schmugglerkoenigin"
+              ],
+              "requires_quests_active": [
+                "kopfgeld_koenigin"
+              ]
+            },
+            {
+              "text": "Weggehen."
+            }
+          ]
+        },
+        "kopfgeld_laternendieb": {
+          "text": "GESUCHT: „Funzel“ Moe Harker. Laternendieb, Ashgrove Lane. Stiehlt Gasstrümpfe und lässt die Gassen im Dunkeln. 25 Schilling.",
+          "choices": [
+            {
+              "text": "Steckbrief abnehmen.",
+              "next": "kopfgeld_laternendieb_take",
+              "hide_if_quests": [
+                "kopfgeld_laternendieb"
+              ]
+            },
+            {
+              "text": "Zurück.",
+              "next": "start"
+            }
+          ]
+        },
+        "kopfgeld_laternendieb_take": {
+          "text": "Du steckst den Steckbrief ein. Darunter steht in Marlowes Schrift: „Lebend. Price will ihn sehen.“",
+          "start_quests": [
+            "kopfgeld_laternendieb"
+          ],
+          "choices": [
+            {
+              "text": "Zurück zum Brett.",
+              "next": "start"
+            }
+          ]
+        },
+        "kopfgeld_laternendieb_pay": {
+          "text": "Dunn stempelt den Steckbrief und zählt dir 25 Schilling auf die Hand. „Die Laternen in der Ashgrove Lane brennen wieder, Sir. Meine Frau dankt dir.“",
+          "sets_flags": [
+            "kopfgeld_laternendieb_paid"
+          ],
+          "complete_quests": [
+            "kopfgeld_laternendieb"
+          ],
+          "gives_money": 25,
+          "honor": 2,
+          "honor_reason": "Kopfgeld: Laternendieb",
+          "choices": [
+            {
+              "text": "Zurück zum Brett.",
+              "next": "start"
+            }
+          ]
+        },
+        "kopfgeld_nachtkraemer": {
+          "text": "GESUCHT: Dr. Quincy Vale. Kein Doktor. Verkauft am Nordtor „Mut in Flaschen“, drei Tote. 45 Schilling und ein Fernrohr aus der Asservatenkammer.",
+          "choices": [
+            {
+              "text": "Steckbrief abnehmen.",
+              "next": "kopfgeld_nachtkraemer_take",
+              "hide_if_quests": [
+                "kopfgeld_nachtkraemer"
+              ]
+            },
+            {
+              "text": "Zurück.",
+              "next": "start"
+            }
+          ]
+        },
+        "kopfgeld_nachtkraemer_take": {
+          "text": "Du steckst den Steckbrief ein. Darunter steht in Marlowes Schrift: „Lebend. Price will ihn sehen.“",
+          "start_quests": [
+            "kopfgeld_nachtkraemer"
+          ],
+          "choices": [
+            {
+              "text": "Zurück zum Brett.",
+              "next": "start"
+            }
+          ]
+        },
+        "kopfgeld_nachtkraemer_pay": {
+          "text": "Marlowe kommt selbst herunter und legt ein Messingfernrohr auf den Tisch. „Aus Vales Kiste. Er hat damit nach Kunden Ausschau gehalten. Du siehst damit hoffentlich weiter.“",
+          "sets_flags": [
+            "kopfgeld_nachtkraemer_paid"
+          ],
+          "complete_quests": [
+            "kopfgeld_nachtkraemer"
+          ],
+          "gives_money": 45,
+          "gives_items": {
+            "fernrohr_messing": 1
+          },
+          "honor": 3,
+          "honor_reason": "Kopfgeld: Nachtkrämer",
+          "choices": [
+            {
+              "text": "Zurück zum Brett.",
+              "next": "start"
+            }
+          ]
+        },
+        "kopfgeld_koenigin": {
+          "text": "GESUCHT: Mag Ashdown, „die Schmugglerkönigin“. Schmuggel, Bestechung, versenkte Zollboote. Gefährlich. 120 Schilling.",
+          "choices": [
+            {
+              "text": "Steckbrief abnehmen.",
+              "next": "kopfgeld_koenigin_take",
+              "hide_if_quests": [
+                "kopfgeld_koenigin"
+              ]
+            },
+            {
+              "text": "Zurück.",
+              "next": "start"
+            }
+          ]
+        },
+        "kopfgeld_koenigin_take": {
+          "text": "Du steckst den Steckbrief ein. Darunter steht in Marlowes Schrift: „Lebend. Price will ihn sehen.“",
+          "start_quests": [
+            "kopfgeld_koenigin"
+          ],
+          "choices": [
+            {
+              "text": "Zurück zum Brett.",
+              "next": "start"
+            }
+          ]
+        },
+        "kopfgeld_koenigin_pay": {
+          "text": "Marlowe heftet dir eine goldene Marke an den Mantel, vor der ganzen Wachstube. „Für besondere Verdienste.“ Dazu 120 Schilling, ein Ölzeugmantel aus der Beute und das Entermesser der Königin. Price klatscht als Letzter.",
+          "sets_flags": [
+            "kopfgeld_koenigin_paid"
+          ],
+          "complete_quests": [
+            "kopfgeld_koenigin"
+          ],
+          "gives_money": 120,
+          "gives_items": {
+            "polizeimarke_gold": 1,
+            "mantel_oelzeug": 1,
+            "entermesser": 1
+          },
+          "honor": 6,
+          "honor_reason": "Kopfgeld: Schmugglerkönigin",
+          "choices": [
+            {
+              "text": "Zurück zum Brett.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "schmuggler": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Zwischen den Kisten sitzt ein Schmuggler, verschnürt wie seine Ware. „Tobias hat mich erwischt. Mit einem Knoten, den sie sonst für Klaviere nehmen.“ Er hält still. „Schon gut. Was willst du?“",
+          "choices": [
+            {
+              "text": "Wie kommt die Königin hier weg?",
+              "next": "route",
+              "requires_quests_active": [
+                "kopfgeld_koenigin"
+              ],
+              "hide_if_flags": [
+                "koenigin_route"
+              ]
+            },
+            {
+              "text": "Bleib sitzen."
+            }
+          ]
+        },
+        "route": {
+          "text": "„Nicht mit dem großen Kahn, der ist nur für die Zöllner. Sie hat immer ein Ruderboot am östlichen Steg. Wenn du das losmachst, sitzt sie fest, und ihre Leute wissen das.“ Er spuckt aus. „Sag ihr nicht, dass ich es war.“",
+          "sets_flags": [
+            "koenigin_route"
+          ],
           "choices": [
             {
               "text": "…"

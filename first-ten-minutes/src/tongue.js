@@ -11,6 +11,7 @@ Steine|stones|Kalk|lime|Holz|timber|Lehm|clay|Glas|glass|Dach|roof
 Erste Nacht|First night|Zweite Nacht|Second night|Wache|Officer|Posten|Post|Gegenz.|Signed|Brücke|Bridge|Revier|Station|Hafen|Docks|Archiv|Archive
 LIEFERSCHEIN|DELIVERY NOTE|Nach:|To:|BEZAHLT|PAID|40 Wachskerzen|40 wax candles|2 Kanister Lampenöl|2 cans of lamp oil|Lagerhaus 7|Warehouse 7|Kanalhafen|Canal Harbour
 Für M.|For M.|Für M. V.|For M. V.|Alles bereit.|All ready.|1. das Licht|1. the light|2. das Kind|2. the child|3. die Glocke|3. the bell
+„Funzel“|“Glim”|Kein Doktor|Not a doctor|Schmugglerkönigin|Smuggler Queen|BELOHNUNG|REWARD|GEFASST|CAUGHT|DR. VALES|DR. VALE’S|MUT IN FLASCHEN|COURAGE IN BOTTLES|Ein Schluck, und du traust dich|One sip and you will dare|MUT|DARE
 ARBEITER|WORKERS|GESUCHT|WANTED|für Nachtschicht,|for night shift,|Lagerhaus 7.|Warehouse 7.|Guter Lohn in Silber.|Good pay in silver.|Fragen verboten.|No questions.|Nate ist nicht|Nate did not|zurückgekommen.|come back.
 LUMEN-THEATER|LUMEN THEATRE|Heute|Tonight|Die Nachtigall|The Nightingale|von Kettlegate|of Kettlegate|mit Madame|with Madame|Vorstellung fällt|Performance cancelled|bis auf Weiteres aus.|until further notice.
 ERSTER AKT|ACT ONE|ZWEITER AKT|ACT TWO|GRAF|COUNT|CHOR|CHOIR|leiser|softer|Bühneneingang|Stage door

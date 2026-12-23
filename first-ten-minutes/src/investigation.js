@@ -330,7 +330,7 @@ export class Stage{
   let az=Math.atan2(hero.x-a.x,hero.z-a.z);
   if(id==='marlowe'||id==='holt'||id==='pimm')az=clamp(az,-1.05,1.05);
   if(id==='barnaby')az=PI*.5;
-  const seated=a.pose==='sit'||a.pose==='cell'&&id!=='zelle_vey';
+  const seated=a.pose==='sit'||a.pose==='bound'||a.pose==='cell'&&id!=='zelle_vey';
   if(seated)az=a.home+clamp(delta(a.home,az),-.85,.85);
   // Through the arch of a cell there is only the way straight in. The bars are left out of the picture.
   const cell=a.pose==='cell';if(cell)az=clamp(az,-.12,.12);
@@ -414,7 +414,7 @@ export class Stage{
    const [e,a,f]=endings[focusId]||endings.c1_half;eye.set(e[0]+drift,e[1],e[2]);aim.set(...a);fov=f;
   }else if(gate){
    const drift=calm?0:.12*sin(t*.3);
-   const [e,a,f]=gates[focusId+(w.id==='ebba'||w.id==='docks'||mode==='lost'?'lost':mode==='won'?'won':'')]||gates[focusId]||gates.hound;eye.set(e[0]+drift,e[1],e[2]);aim.set(...a);fov=f;hideHero=w.id!=='ashgrove'&&w.id!=='ebba'&&w.id!=='crypt';
+   const [e,a,f]=gates[focusId+(mode==='lost'||w.id==='ebba'?'lost':mode==='won'?'won':'')]||gates[focusId]||gates.hound;eye.set(e[0]+drift,e[1],e[2]);aim.set(...a);fov=f;hideHero=w.id!=='ashgrove'&&w.id!=='ebba'&&w.id!=='crypt';
    if(w.id==='crypt'){
     // Over the shoulder, from whichever side of the grave the hero came.
     const o=this.warden.root.position,d=hypot(o.x-p.x,o.z-p.z)||1,x=(o.x-p.x)/d,z=(o.z-p.z)/d;

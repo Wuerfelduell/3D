@@ -6,7 +6,7 @@ import {launch} from './browser.mjs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
-const args=process.argv.slice(2),en=args.includes('en'),quick=args.includes('quick'),second=args.includes('two'),only=args.find(a=>/^(kg_|lost_)/.test(a));
+const args=process.argv.slice(2),en=args.includes('en'),quick=args.includes('quick'),second=args.includes('two'),only=args.find(a=>/^(kg_|lost_|kopfgeld_)/.test(a)),bounty=k=>k.startsWith('kopfgeld_');
 const b=await launch(),p=await b.newPage({viewport:{width:1280,height:720}}),errors=[],began=Date.now(),log=(...a)=>console.log(Math.round((Date.now()-began)/1000)+'s',...a);
 p.setDefaultTimeout(120000);
 p.on('pageerror',e=>{errors.push(e.message);console.error(String(e.stack||e).slice(0,900))});
@@ -19,8 +19,8 @@ const install=()=>p.evaluate(()=>{
  const T=window.tour={send,
   run(sec,dt=1/60){for(let t=0;t<sec;t+=dt){if(g.busy)return;g.clock+=dt;g.tick(dt)}if(g.mode==='play')g.hudStep();g.foresee(1e12)},
   settle(){g.stage.snap=true;g.view.force();for(let i=0;i<3;i++){g.clock+=1/60;g.draw(1/60)}},
-  walk(){
-   const id=g.objective.target;if(!g.stage.assist(id))throw Error('no way to '+id+' in '+g.s.map);
+  walk(id=g.objective.target){
+   if(!g.stage.assist(id))throw Error('no way to '+id+' in '+g.s.map);
    for(let i=0;i<60*90&&g.stage.route;i++)T.run(1/60);if(g.stage.route)throw Error('stuck on the way to '+id+' at '+JSON.stringify([g.stage.at.x,g.stage.at.z,g.stage.route.pts]));T.run(.3);
   },
   // Rolls when a blow comes, strikes in the gaps, and shines the lantern into the cloud.
@@ -47,7 +47,7 @@ const snap=async name=>{if(quick||taken.has(name))return;taken.add(name);await c
 try{
  await calm();await snap('title');if(en){await p.locator('[data-act="lang"]:visible').first().click();await calm()}
  await p.locator('[data-act="side"]:visible').first().click();await calm();assert.equal((await st()).mode,'play');
- const all=await p.evaluate(()=>{const g=nebelakten;g.use(g.stage.point('aushang'));const o=g.convo.choices.map(c=>String(c.next||'').replace('zettel_','')).filter(k=>/^(kg_|lost_)/.test(k));g.free();return o}),jobs=only?[only]:all;
+ const all=await p.evaluate(()=>{const g=nebelakten;g.use(g.stage.point('aushang'));const o=g.convo.choices.map(c=>String(c.next||'').replace('zettel_','')).filter(k=>/^(kg_|lost_)/.test(k));g.free();g.use(g.stage.point('kopfgeldbrett'));o.push(...g.convo.choices.map(c=>String(c.next||'')).filter(k=>/^kopfgeld_/.test(k)));g.free();return o}),jobs=only?[only]:all;
  log(jobs.join(' '));assert(jobs.length>(only?0:6));
  for(const job of jobs){
   const before=await st(),said=new Set();let last='',same=0;
@@ -59,12 +59,12 @@ try{
    if(s.mode==='play'){
     said.clear();
     // With every case closed, the guidance itself leads back to the board.
-    if(s.side!==job){if(s.goal==='aushang')await snap('board');await p.evaluate(()=>tour.walk());await key('KeyE');continue}
+    if(s.side!==job){if(s.goal==='aushang')await snap('board');const wanted=bounty(job)&&s.map==='revier';await p.evaluate(k=>tour.walk(k),wanted?'kopfgeldbrett':undefined);if(wanted)await snap('posters');await key('KeyE');continue}
     if(s.goal==='book'){await key('KeyJ');await snap('journal-'+job);continue}
     assert(!s.quests[job]||s.quests[job]==='active');await p.evaluate(()=>tour.walk());await snap('at-'+s.goal+'-'+s.map);await key('KeyE');
    }else if(s.mode==='talk'){
     await snap('talk-'+s.ref.replace('/','-'));said.add(s.ref);
-    const list=await p.evaluate(()=>nebelakten.convo.choices.map(c=>c.tracks?'tracks:'+c.tracks:c.next&&typeof c.next==='string'?c.next:c.next?'special':null)),who=s.ref.split('/')[0],others=all.filter(k=>k!==job),own={test:k=>(job==='lost_watch'?/^watch|^tracks|^zettel_/:/^kg_|^tracks|^zettel_/).test(k)&&!others.some(o=>k.includes(o))};
+    const list=await p.evaluate(()=>nebelakten.convo.choices.map(c=>c.tracks?'tracks:'+c.tracks:c.next&&typeof c.next==='string'?c.next:c.next?'special':null)),who=s.ref.split('/')[0],others=all.filter(k=>k!==job),own={test:k=>bounty(job)?k.startsWith(job)||k==='route':(job==='lost_watch'?/^watch|^tracks|^zettel_/:/^kg_|^tracks|^zettel_/).test(k)&&!others.some(o=>k.includes(o))};
     const fits=list.map((k,i)=>[k,i]).filter(([k])=>k&&own.test(k)&&!said.has(who+'/'+k)),pick=fits[Math.min(second?1:0,fits.length-1)]?.[1]??list.findIndex(k=>!k);
     await key('Digit'+((pick<0?0:pick)+1));if((await st()).ref===s.ref&&(await st()).mode==='talk')await key('KeyE');
    }else if(s.mode==='journal'){

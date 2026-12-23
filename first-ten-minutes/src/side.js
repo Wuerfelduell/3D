@@ -11,6 +11,8 @@ const sees=(s,map,id)=>{const m=db.maps[map],o=[...m.npcs,...m.interactables].fi
 // hint in German, hint in English], or a function of the state.
 const wren=s=>sees(s,'waisenhaus','gouvernante')?['waisenhaus','gouvernante','Miss Wren ist in der Stube. Frag sie nach dem Brenngeldfonds.','Miss Wren is in the common room. Ask her about the fuel fund.']:
  ['zellen','zelle_wren','Miss Wren sitzt in der dritten Zelle des Gangs. Frag sie nach dem Brenngeldfonds.','Miss Wren is in the third cell along the corridor. Ask her about the fuel fund.'];
+const poster=['revier','kopfgeldbrett','Die Tafel WANTED hängt an der Nordwand des Reviers, weiter im Osten.','The WANTED board is on the north wall of the station, further to the east.'];
+const pay=['revier','kopfgeldbrett','Die Tafel WANTED hängt an der Nordwand des Reviers. Dort wird das Kopfgeld ausgezahlt.','The WANTED board is on the north wall of the station. That is where the bounty is paid.'];
 export const jobs={
  lost_watch:{from:['ashgrove','halloway','Der Pfandleiher steht vor seiner Tür am Südufer. Frag nach Dingen, die nie abgeholt wurden.','The pawnbroker stands at his door on the south bank. Ask about things that were never collected.'],steps:[
   ['ashgrove','greta','Greta kennt jeden in der Straße. Zeig ihr die Uhr.','Greta knows everyone in the lane. Show her the watch.'],
@@ -42,11 +44,21 @@ export const jobs={
   ['waisenhaus','kg_kodizill_kopie','Das Hausbuch liegt auf dem Pult an der Nordwand der Stube.','The house book lies on the lectern by the north wall of the common room.'],
   wren,
   [null,'book','Verbinde im Notizbuch den Hausfonds mit Wrens Auslegung.','In the notebook, connect the house fund with Wren’s reading of it.'],
-  ['kontor_thorne','erbe','Edmund wartet auf dein Ergebnis. Wer davon erfährt, entscheidest du.','Edmund is waiting for your findings. Who hears of them is up to you.']]}
+  ['kontor_thorne','erbe','Edmund wartet auf dein Ergebnis. Wer davon erfährt, entscheidest du.','Edmund is waiting for your findings. Who hears of them is up to you.']]},
+ // The bounties hang on a board of their own. Whoever takes a poster down has the job.
+ kopfgeld_laternendieb:{from:poster,steps:[
+  ['ashgrove','harker','Harker steht hinter der Absperrung am Ostende der Straße, unter der letzten Laterne.','Harker is beyond the barrier at the east end of the lane, under the last lamp.'],pay]},
+ kopfgeld_nachtkraemer:{from:poster,steps:[
+  ['nordtor','vale','Vales Stand ist nicht weit von der Litfaßsäule, links vor dem Theater.','Vale’s stand is not far from the advertising column, to the left of the theatre.'],pay]},
+ kopfgeld_koenigin:{from:poster,steps:[
+  ['docks','schmuggler','Er sitzt gefesselt zwischen den Kisten im Osten des Kais. Du kannst die Königin auch gleich stellen, dann hat sie ihre Leute im Rücken.','He sits tied up between the crates in the east of the quay. You can also face the queen right away, but then she has her people behind her.'],
+  ['docks','kg_ruderboot','Das Boot liegt neben dem östlichen Steg. Die Leine hängt am Poller.','The boat lies beside the eastern pier. The line is tied to the bollard.'],
+  ['docks','ashdown','Mag Ashdown steht vor ihrem Kahn, mitten am Kai.','Mag Ashdown stands in front of her barge, in the middle of the quay.'],pay]}
 };
-const list=Object.keys(jobs),notes=db.dialogues.aushang.nodes.brett.choices;
-// Notes that hang on the board now: the time has come, and nobody has taken the job.
-export const listed=s=>list.filter(k=>meets(s,notes.find(o=>o.next==='zettel_'+k)));
+const list=Object.keys(jobs),notes=db.dialogues.aushang.nodes.brett.choices,posters=db.dialogues.kopfgeldbrett.nodes.start.choices;
+export const isBounty=id=>jobs[id]?.from===poster;
+// Notes and posters that hang there now: the time has come, and nobody has taken the job.
+export const listed=s=>list.filter(k=>isBounty(k)?!s.quests[k]&&meets(s,posters.find(o=>o.next===k)):meets(s,notes.find(o=>o.next==='zettel_'+k)));
 export const running=s=>list.filter(k=>s.quests[k]==='active');
 // What the player follows instead of the case: a running job, or a note in the pocket.
 export const tracked=s=>s.side&&(s.quests[s.side]==='active'||listed(s).includes(s.side))?s.side:null;
@@ -66,14 +78,16 @@ export const stage=(s,id)=>db.quests[id].steps.findIndex(o=>!meets(s,o.done));
 export function sideStep(s,lang='de'){
  const id=tracked(s);if(!id)return null;
  const job=jobs[id],plan=(where,text)=>{const [map,target,de,en]=typeof where==='function'?where(s):where;return at(s,lang,map,target,text,choose(lang,de,en))};
- if(s.quests[id]!=='active'){const who=db.np[job.from[1]].name;return plan(job.from,choose(lang,'Sprich mit ','Talk to ')+tr(lang,who))}
+ if(s.quests[id]!=='active')return plan(job.from,isBounty(id)?choose(lang,'Nimm den Steckbrief ab','Take down the poster'):choose(lang,'Sprich mit ','Talk to ')+tr(lang,db.np[job.from[1]].name));
  const i=stage(s,id);return i<0?null:plan(job.steps[i],tr(lang,db.quests[id].steps[i].text));
 }
 // Whoever chose the jobs on the title screen is led to them first, until Marlowe's next file is open.
 export const leisure=s=>s.flags.includes('from_side')&&!s.flags.includes('briefed_0'+lastCase);
 // When every case is closed, the board is what is left to do.
 export function idleStep(s,lang='de'){
- if(listed(s).length)return {jobs:true,...at(s,lang,'revier','aushang',choose(lang,'Sieh auf den Aushang im Revier','Look at the notice board at the station'),choose(lang,'Die Tafel hängt an der Nordwand, neben dem Schrank SEALED. Dort suchen Leute Hilfe.','The board is by the north wall, beside the SEALED cabinet. People are looking for help there.'))};
+ const open=listed(s);
+ if(open.length&&open.every(isBounty))return {jobs:true,...at(s,lang,'revier','kopfgeldbrett',choose(lang,'Sieh dir die Steckbriefe im Revier an','Look at the wanted posters at the station'),choose(lang,poster[2],poster[3]))};
+ if(open.length)return {jobs:true,...at(s,lang,'revier','aushang',choose(lang,'Sieh auf den Aushang im Revier','Look at the notice board at the station'),choose(lang,'Die Tafel hängt an der Nordwand, neben dem Schrank SEALED. Dort suchen Leute Hilfe.','The board is by the north wall, beside the SEALED cabinet. People are looking for help there.'))};
  if(running(s).length)return {jobs:true,target:null,text:choose(lang,'Nimm einen Nebenauftrag wieder auf','Pick up a side job again'),hint:choose(lang,'Drück N, um einem Nebenauftrag zu folgen.','Press N to follow a side job.')};
  return null;
 }
@@ -91,18 +105,32 @@ export function earned(o,lang){
  for(const [k,n] of Object.entries(o.items||{}))out.push(tr(lang,db.items[k].name)+(n>1?' × '+n:''));
  return out.join(' · ');
 }
-// Notes nobody has mentioned yet. Said once, after a case or on the way into the station.
-export function news(s){
- const fresh=listed(s).filter(k=>!s.flags.includes('zettel_'+k));for(const k of fresh)s.flags.push('zettel_'+k);return fresh.length;
+// Notes and posters nobody has mentioned yet. Said once, after a case or on the way
+// into the station. What to say about them: nothing, if there is nothing new.
+export function news(s,lang='de'){
+ const fresh=listed(s).filter(k=>!s.flags.includes('zettel_'+k)),bounties=fresh.filter(isBounty).length,t=(a,b)=>choose(lang,a,b);for(const k of fresh)s.flags.push('zettel_'+k);
+ if(!fresh.length)return null;
+ if(!bounties)return t('Am Aushang neben dem Archiv hängen neue Zettel. Dort suchen Leute Hilfe.','New notes hang on the board by the archive. People are looking for help.');
+ if(bounties===fresh.length)return t('Unter WANTED hängt ein neuer Steckbrief. Auf Lebende steht Geld.','There is a new poster on the WANTED board. There is money for the living.');
+ return t('Am Aushang neben dem Archiv hängen neue Zettel, und unter WANTED hängt ein neuer Steckbrief.','New notes hang on the board by the archive, and there is a new poster on the WANTED board.');
 }
 // Before a fight: what the player should know, and what a win brings.
 export const notesSide={
  schlotgeist:(s,t)=>({place:t('Der alte Schlot der Gießerei','The foundry’s old chimney'),note:(s.items.bannsalz>0?t('Bannsalz reißt den Ruß auf.','Warding salt tears the soot open.'):t('Bannsalz würde den Ruß aufreißen. Dr. Fenwick im Revier verkauft welches.','Warding salt would tear the soot open. Dr. Fenwick at the station sells some.'))+(s.items.kg_kerzenbund>0?t(' Mit Bens Kerzen ginge es auch ohne Kampf.',' With Ben’s candles it could be done without a fight.'):'')}),
+ harker:(s,t)=>({gain:t('Gasglühstrumpf · Das Kopfgeld gibt es am Brett im Revier','Gas mantle · The bounty is paid at the board in the station'),
+  note:t('Greift er nach dem Glühstrumpf an seinem Gürtel, geh aus dem Licht. Danach steht er selbst im Dunkeln.','When he reaches for the mantle on his belt, get out of the light. After that he is in the dark himself.')}),
+ vale:(s,t)=>({gain:t('Tonikum · Das Kopfgeld gibt es am Brett im Revier','Tonic · The bounty is paid at the board in the station'),
+  note:t('Seine Fläschchen zerbrechen dort, wo du stehst. Bleib nicht im Rauch. Und trinkt er selbst, dann schlag zu.','His bottles break where you are standing. Do not stay in the smoke. And when he drinks himself, strike.')}),
+ // With her boat adrift, the encounter has its own words for it.
+ ashdown:(s,t)=>({gain:t('Das Kopfgeld gibt es am Brett im Revier','The bounty is paid at the board in the station'),
+  note:s.flags.includes('kahn_los')?null:t('Zwei ihrer Leute warten auf dem Kahn. Sie hören auf ihren Pfiff, solange sie glauben, dass sie hier wegkommt.','Two of her people are waiting on the barge. They answer her whistle for as long as they believe she can get away.')}),
  kanalgeist:(s,t)=>({note:t('Leuchte ihn mit Q an, wenn er Gas ansaugt. Dann brennt er, und du stehst besser nicht daneben.','Shine your lantern on it with Q while it draws in gas. It will burn, and you had better not stand beside it.')})
 };
 // What happens besides at a line of a talk, by who speaks and which line.
 export const talksSide={
  'aushang/brett':g=>g.audio.play('paper'),
+ 'kopfgeldbrett/start':g=>g.stage.poster('start'),
+ ...Object.fromEntries(Object.keys(jobs).filter(isBounty).flatMap(k=>[['','paper'],['_take','paper'],['_pay','clue']].map(([end,sound])=>['kopfgeldbrett/'+k+end,g=>{g.stage.poster(k);g.audio.play(sound)}]))),
  'kg_schlot/kg_schornstein_ritual':g=>g.audio.play('candles'),
  'fenwick/kauf_verband':g=>g.audio.play('clue'),'fenwick/kauf_tonikum':g=>g.audio.play('clue'),'fenwick/kauf_bannsalz':g=>g.audio.play('clue')
 };

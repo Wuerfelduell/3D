@@ -72,6 +72,9 @@ export const foes={
 // skin: seconds in which light blows glance off (guards: 'skin'). heals: share of health, unless hit.
 // nerves: the blow also costs composure, unless you cover your eyes. bleed: health that runs out over
 // three seconds afterwards; a bandage stops it, and it never kills. glass: he goes through a mirror.
+// lob {flight, radius, cloud?, from?}: something is thrown to where you stand at that moment and lands with
+// the blow. cloud {time, radius, drain}: it leaves smoke behind that costs composure, then health.
+// leap: comes from above. known: true, only against those who know (lore), false, only against others.
 // cool: seconds until the move comes again. below: only when health is under this share. phase: only then.
 export class Bout{
  // arena: {x,z,r} for a ring or {x0,z0,x1,z1} for a stretch of quay.
@@ -80,7 +83,7 @@ export class Bout{
   this.p={x:start[0],z:start[1],vx:0,vz:0,yaw:0,hp:MAX,stamina:MAX,nerve:MAX,state:'move',t:0,rest:0,speed:0,buffer:'',age:9,lamp:0};
   this.foes=Array.from({length:this.def.count||1},(_,i)=>({i,x:start[2+i*2],z:start[3+i*2],vx:0,vz:0,yaw:0,hp:this.def.hp,max:this.def.hp,poise:0,state:'stalk',t:0,wait:1.3+i,side:i?-1:1,phase:1,hit:0,struck:false,last:'',flinch:0,speed:0,air:0,hidden:false,guard:0,low:0,r0:this.def.radius}));
   // f is the one you face.
-  this.f=this.foes[0];this.calm=0;this.lure=0;this.glass=this.def.mirrors||0;this.rings=[];this.shared={at:-9,parry:false};
+  this.f=this.foes[0];this.calm=0;this.lure=0;this.glass=this.def.mirrors||0;this.rings=[];this.marks=[];this.clouds=[];this.shared={at:-9,parry:false};
   this.p.yaw=heading(this.p,this.f);
   for(const f of this.foes){f.yaw=heading(f,this.p);if(this.def.howls||this.def.count||this.def.intro){f.state='howl';f.intro=true}}
  }
@@ -239,6 +242,25 @@ export class Bout{
    if(!r.done&&was<=d&&r.r>d&&this.p.state!=='dead'){r.done=true;this.wound(r.move,r.foe,r)}
   }
   this.rings=this.rings.filter(r=>r.r<r.max);
+  // What is in the air comes down, whatever has happened to the thrower meanwhile.
+  for(const q of this.marks)if((q.t+=dt)>=q.flight)this.land(q);
+  this.marks=this.marks.filter(q=>q.t<q.flight);
+  const p=this.p;let inside=false;
+  for(const c of this.clouds){c.t+=dt;if(c.t<c.time&&flat(p,c)<c.radius)inside=true}
+  this.clouds=this.clouds.filter(c=>c.t<c.time);this.choking=inside&&p.state!=='dead'&&!this.over;
+  if(this.choking){
+   p.nerve=Math.max(0,p.nerve-this.def.smoke*dt);
+   if(p.nerve<=0){p.hp-=7*dt;if(p.hp<=0){p.hp=0;this.go(p,'dead');this.over='lost';this.event('lost')}}
+  }
+ }
+ // What is thrown flies to where you are now. Whoever keeps moving is not there when it lands.
+ lob(f,m,n){
+  const {x,z}=this.inside(this.p,.36),q={x,z,n,foe:f,move:m,radius:m.lob.radius,flight:m.lob.flight/this.paceOf(f),t:0};
+  this.marks.push(q);this.event('lob',q);
+ }
+ land(q){
+  const {move:m,foe:f}=q,by=m.lob.from?.[q.n];if(m.lob.cloud)this.clouds.push({x:q.x,z:q.z,t:0,...m.lob.cloud});this.event('land',q);
+  if(!this.over&&flat(this.p,q)<q.radius)this.wound(m,f,by?{x:by[0],z:by[1]}:f);
  }
  toll(f,m,done=false,late=0){
   const at=m.ring.bell?this.def.bell:[f.x,f.z],r={x:at[0],z:at[1],r:m.reach-late*m.ring.speed,speed:m.ring.speed,max:m.ring.max,move:m,foe:f,done};
@@ -319,7 +341,7 @@ export class Bout{
  }
  choose(d,angle,f=this.f){
   let total=0;
-  const list=Object.entries(this.def.moves).filter(([k,m])=>d>=m.range[0]&&d<=m.range[1]&&!(this.lesson>=0&&this.lesson<5&&k!=='swing')&&!(m.both&&!this.foes.every(o=>o===f||o.state==='stalk'&&flat(o,this.p)<5))&&!(m.cool&&this.time<(f.ready?.[k]||0))&&!(m.below&&f.hp>f.max*m.below)&&!(m.skin&&f.skin>0)&&!(m.phase&&m.phase!==f.phase)).map(([k,m])=>{
+  const list=Object.entries(this.def.moves).filter(([k,m])=>d>=m.range[0]&&d<=m.range[1]&&!(this.lesson>=0&&this.lesson<5&&k!=='swing')&&!(m.both&&!this.foes.every(o=>o===f||o.state==='stalk'&&flat(o,this.p)<5))&&!(m.cool&&this.time<(f.ready?.[k]||0))&&!(m.below&&f.hp>f.max*m.below)&&!(m.skin&&f.skin>0)&&!(m.phase&&m.phase!==f.phase)&&(m.known===undefined||m.known===!!this.lore)).map(([k,m])=>{
    let w=m.weight*(k===f.last?.3:1)*(f.phase===2&&k!=='snap'?1.5:1);if(Math.abs(angle)>.9&&m.arc<1)w*=.3;total+=w;return [k,w];
   });
   let r=this.random()*total;for(const [k,w] of list)if((r-=w)<=0)return k;return list[0]?.[0];
@@ -355,9 +377,10 @@ export class Bout{
    if(f.t<a-.2&&f.hit<m.hits.length)f.yaw=turn(f.yaw,to,(f.hit?1.7:m.vanish?4:def.turn||2.7)*dt);
    const lead=m.lead||.3,near=def.radius+.95;
    if(f.t>a-lead&&f.t<a&&d>near&&f.hit<m.hits.length){along(f.yaw,Math.min(m.lunge,d-near+.2)/lead*this.paceOf(f));snap=true}
-   if(f.state==='pounce'&&f.t>a-lead&&f.t<z)f.air=Math.sin((f.t-a+lead)/(z-a+lead)*Math.PI)*.85;
+   if(m.lob&&f.hit<m.hits.length&&f.t>=a-m.lob.flight&&f.thrown!==f.hit){f.thrown=f.hit;this.lob(f,m,f.hit)}
+   if((f.state==='pounce'||m.leap)&&f.t>a-lead&&f.t<z)f.air=Math.sin((f.t-a+lead)/(z-a+lead)*Math.PI)*.85;
    if(f.hit<m.hits.length&&f.t>=a){
-    if(!f.struck&&d<m.reach&&Math.abs(angle)<m.arc&&p.state!=='dead'&&!f.hidden&&this.wound(m,f))f.struck=true;
+    if(!m.lob&&!f.struck&&d<m.reach&&Math.abs(angle)<m.arc&&p.state!=='dead'&&!f.hidden&&this.wound(m,f))f.struck=true;
     if(m.ring&&f.rung!==f.hit){f.rung=f.hit;this.toll(f,m,f.struck);if(m.ring.again&&f.phase===2)this.toll(f,m,false,m.ring.again)}
     if(f.t>z){
      if(m.skin){f.skin=m.skin;this.event('skin',{foe:f})}
@@ -376,7 +399,7 @@ export class Bout{
     const k=this.choose(d,angle,f);
     if(k){
      const all=def.moves[k].both?this.alive:[f];
-     for(const o of all){o.last=k;o.moved=false;o.rung=-1;this.go(o,k);if(def.moves[k].cool)(o.ready??={})[k]=this.time+def.moves[k].cool}
+     for(const o of all){o.last=k;o.moved=false;o.rung=o.thrown=-1;this.go(o,k);if(def.moves[k].cool)(o.ready??={})[k]=this.time+def.moves[k].cool}
      this.event('windup',k,all);
     }
    }

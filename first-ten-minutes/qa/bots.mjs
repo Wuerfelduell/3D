@@ -14,11 +14,12 @@ export const kits={hound:{verband:3},warden:{verband:3,bannsalz:3},zealots:{verb
  abzug:{verband:4},negativ:{verband:4},slime:{verband:4},guest:{verband:4,tonikum:1},
   drowned:{verband:4},weave:{verband:4},wren:{verband:3,tonikum:1},
  sternlicht:{verband:4},starling:{verband:4,tonikum:1},halbgott:{verband:2,tonikum:2},
- schlotgeist:{verband:4,bannsalz:3},kanalgeist:{verband:4}};
+ schlotgeist:{verband:4,bannsalz:3},kanalgeist:{verband:4},
+ harker:{verband:3},vale:{verband:4},ashdown:{verband:4,tonikum:1}};
 export function play(kind,skill,{seed=1,lore=true,items={verband:3},limit=400,obey=false}={}){
  const r=rnd(seed),how=skills[skill],log=[];
  const b=new Bout({kind,...arenas[kind],items:{...items},lore,random:r,event:(k,v)=>log.push([k,v,b?.time])});
- const items_=b.items,human=['zealots','rook','masked','felix','guard','eater','angel','miriam','abzug','negativ','slime','guest','drowned','weave','wren','sternlicht','starling','halbgott'].includes(kind);let plan=null,seen='',wait=0,block=0,fled='',away=false;
+ const items_=b.items,human=['zealots','rook','masked','felix','guard','eater','angel','miriam','abzug','negativ','slime','guest','drowned','weave','wren','sternlicht','starling','halbgott','harker','vale','ashdown'].includes(kind);let plan=null,seen='',wait=0,block=0,fled='',away=false;
  while(!b.over&&b.time<limit){
   if(human){human_(b);continue}
   const {p,f}=b,d=flat(p,f),m=b.move,to=heading(p,f),dt=1/60;let x=0,z=0,run=false;wait-=dt;block-=dt;
@@ -63,7 +64,13 @@ export function play(kind,skill,{seed=1,lore=true,items={verband:3},limit=400,ob
    const gap=(flat(p,q)-q.r)/q.speed;if(!q.seen){q.seen=true;q.plan=r()<how.miss?null:.14+(r()-.5)*2*(how.jitter||0)}
    if(!q.done&&q.plan!=null&&gap>0&&gap<=q.plan){b.press('dodge');q.plan=null;x=Math.sin(heading(p,q));z=Math.cos(heading(p,q))}
   }
-  if(plan&&g.t>=plan.at&&m.damage&&(!m.ring||m.reach&&d<m.reach)&&flat(p,g)<m.reach+m.lunge+1){if(plan.parry)block=.4;else b.press('dodge');plan=null}
+  // Something comes flying: whoever saw it leaves the spot, or rolls at the last moment.
+  for(const q of b.marks){
+   const gone=flat(p,q),left=q.flight-q.t;q.plan??=r()<how.miss?'none':r()<.7?'walk':'roll';if(gone>q.radius+.15||q.plan==='none')continue;
+   const way=gone>.2?heading(q,p):to+(q.n%2?1.4:-1.4);x=Math.sin(way);z=Math.cos(way);run=true;if(left<.2&&q.plan!=='done'){b.press('dodge');q.plan='done'}
+  }
+  if(b.choking&&skill!=='masher'&&!(x||z)&&(b.smoke??=r()>how.miss)){const c=b.clouds.find(c=>flat(p,c)<c.radius);if(c&&d>1.9+b.def.radius){const way=flat(p,c)>.1?heading(c,p):to;x=Math.sin(way)+.8*Math.sin(to);z=Math.cos(way)+.8*Math.cos(to);run=true}}else if(!b.choking)b.smoke=undefined;
+  if(plan&&g.t>=plan.at&&m.damage&&!m.lob&&(!m.ring||m.reach&&d<m.reach)&&flat(p,g)<m.reach+m.lunge+1){if(plan.parry)block=.4;else b.press('dodge');plan=null}
   const weak=['stagger','open','blind'].includes(f.state),free=!coming||how.greed>r()*8&&(skill==='beginner'||m.hits[g.hit][0]-g.t>.62);
   // Whoever saw the ring keeps their hands free until it has passed.
   const ringing=skill!=='masher'&&(b.rings.some(q=>!q.done&&q.plan!=null&&(flat(p,q)-q.r)/q.speed>0&&(flat(p,q)-q.r)/q.speed<.95)||coming&&m.ring&&how.miss<.3&&g.t>m.hits[g.hit][0]-.7);

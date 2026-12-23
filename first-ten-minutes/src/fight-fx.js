@@ -218,5 +218,7 @@ export function lights(scene,player,foes,wake=[.71,.96,1.16],{noise=null,kind='h
  function dispose(){
   group.removeFromParent();const cache=new Set([plane]);group.traverse(o=>{if(o.geometry)cache.add(o.geometry);if(o.material)cache.add(o.material)});for(const item of cache)item.dispose();
  }
- return {update,burst,dispose};
+ // Coloured smoke that hangs where a bottle broke: n wisps within r of x, z.
+ const smoke=(x,z,r,rgb,n,a=.3)=>{for(let i=0;i<n;i++){const w=rand()*TAU,d=r*Math.sqrt(rand());puffs(u3.set(x+d*Math.cos(w),.2+rand()*.7,z+d*Math.sin(w)).clone(),1,.62,rgb,a,.28,.3,1.5)}};
+ return {update,burst,smoke,dispose};
 }

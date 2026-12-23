@@ -8,7 +8,7 @@ import {places} from '../src/nav.js';
 import {destinations,doors} from '../src/case2.js';
 import {ninthCase} from '../src/case9.js';
 import {rivals} from '../src/rivals.js';
-import {jobs,listed,running,tracked,follow,sideStart,stage,news,earned} from '../src/side.js';
+import {jobs,isBounty,listed,running,tracked,follow,sideStart,stage,news,earned} from '../src/side.js';
 import {play,kits} from './bots.mjs';
 import {Bout,arenas,foes} from '../src/fight-rules.js';
 import {roomsSide,standsSide,rivalsSide} from '../src/plans-side.js';
@@ -32,11 +32,13 @@ function along(s,id){
  const place=places(s.map).find(p=>p.id===next.target);assert(place,where+': nothing there');assert(meets(s,place.visible_if),where+': not to be seen');assert(meets(s,place.lock),where+': locked');
  if(doors[place.id]){s=copy(s);s.map=doors[place.id].map;return [s]}
  if(place.kind==='combat'){s=copy(s);consequences(s,db.encounters[rivals[place.id].encounter].on_win);return [s]}
- if(place.npc||place.talk)return answers(s,place.id).filter(o=>!same(o,s));
+ // Three posters hang on one board. Here only the one is taken down.
+ if(place.npc||place.talk)return answers(s,place.id).filter(o=>!same(o,s)&&!(isBounty(id)&&names.some(k=>k!==id&&o.quests[k]!==s.quests[k])));
  s=copy(s);if(place.clue)evidence(s,place.clue);if(place.done_flag)flag(s,place.done_flag);consequences(s,place.effects||{});return [s];
 }
 const outcomes={lost_watch:[['watch_returned']],kg_nachtschicht:[['kg_nachtschicht_bank'],['kg_nachtschicht_farbe']],kg_schornstein:[['kg_schornstein_friedlich'],['kg_schornstein_gewalt']],kg_totenbild:[['kg_totenbild_original'],['kg_totenbild_retusche']],
- kg_letzte_fahrt:[['kg_letzte_fahrt_ankunft'],['kg_letzte_fahrt_wahrheit']],kg_landgang:[['kg_landgang_anzeige'],['kg_landgang_ausloesen']],kg_kodizill:[['kg_kodizill_offen'],['kg_kodizill_vergleich']]};
+ kg_letzte_fahrt:[['kg_letzte_fahrt_ankunft'],['kg_letzte_fahrt_wahrheit']],kg_landgang:[['kg_landgang_anzeige'],['kg_landgang_ausloesen']],kg_kodizill:[['kg_kodizill_offen'],['kg_kodizill_vergleich']],
+ kopfgeld_laternendieb:[['won_kopfgeld_laternendieb','kopfgeld_laternendieb_paid']],kopfgeld_nachtkraemer:[['won_kopfgeld_nachtkraemer','kopfgeld_nachtkraemer_paid']],kopfgeld_koenigin:[['koenigin_route','kahn_los','kopfgeld_koenigin_paid']]};
 // The jobs can wait: until Marlowe has sent you to the crater, or until the last case is over.
 const brief=s=>{for(const f of db.dialogues.marlowe.nodes.brief_09.sets_flags)flag(s,f);return s};
 const later=()=>Object.assign(brief(sideStart()),{map:'krater'});
@@ -60,7 +62,9 @@ for(const id of names)for(const [when,begin] of [['after case 7',sideStart],['du
  }
 });
 test('The board comes first for those who chose the jobs, then the next file',()=>{
- const s=sideStart();assert.equal(nextStep(s).target,'aushang');for(const id of names)s.quests[id]='done';assert.equal(nextStep(s).target,'marlowe');
+ const s=sideStart();assert.equal(nextStep(s).target,'aushang');
+ // With all notes done there are still the posters.
+ for(const id of names)if(!isBounty(id))s.quests[id]='done';assert.equal(nextStep(s).target,'kopfgeldbrett');for(const id of names)s.quests[id]='done';assert.equal(nextStep(s).target,'marlowe');
  const t=last();assert.equal(nextStep(t).to,'revier');t.map='revier';assert.equal(nextStep(t).target,'aushang');assert.notEqual(nextStep(later()).target,'aushang');
 });
 test('What the prisoners know about the star waits for case 9',()=>{
@@ -72,14 +76,16 @@ test('Without Elias, Greta keeps the watch',()=>{
  assert.equal(front[0]?.quests.lost_watch,'done');assert(!front[0].items.taschenuhr);
 });
 test('All jobs run side by side, and the player chooses what to follow',()=>{
- let s=sideStart();assert.deepEqual(listed(s),names);assert.equal(news(s),names.length);assert.equal(news(s),0,'said only once');
+ let s=sideStart();assert.deepEqual(listed(s),names);assert.match(news(s),/Zettel.*Steckbrief/);assert.equal(news(s),null,'said only once');
+ {const o=sideStart();for(const id of names)if(!isBounty(id))flag(o,'zettel_'+id);assert.match(news(copy(o)),/^Unter WANTED/);assert.match(news(o,'en'),/poster/)}
  for(const id of names){s.side=id;for(let n=0;n<12&&s.quests[id]!=='active';n++)s=along(s,id).find(o=>o.quests[id]==='active')||along(s,id)[0]}
  assert.deepEqual(running(s),names);const round=new Set();for(let n=0;n<=names.length;n++){follow(s);round.add(tracked(s))}assert.equal(round.size,names.length+1,'every job and the case');
  s.side=null;assert.equal(tracked(s),null);assert(nextStep(s).text);
 });
 test('The jobs wait for their time and never get in the way of a case',()=>{
  const s=newCase();assert.deepEqual(listed(s),[]);assert.equal(tracked(s),null);
- flag(s,'case_01_closed');assert.deepEqual(listed(s),['lost_watch']);
+ flag(s,'case_01_closed');assert.deepEqual(listed(s),['lost_watch','kopfgeld_laternendieb']);
+ const early=copy(s);assert.match(news(early),/Zettel.*Steckbrief/);flag(early,'case_03_closed');assert.match(news(early),/^Unter WANTED/);
  flag(s,'case_05_closed');assert(listed(s).includes('kg_schornstein')&&!listed(s).includes('kg_landgang'));
  // A save from before there were jobs.
  const old=checkpoint(sideStart());delete old.side;delete old.money;const again=loadCase(JSON.stringify(old));assert(again.money>=0);assert.equal(tracked(again),null);assert(nextStep(again).text);
@@ -89,8 +95,10 @@ test('Everything the jobs say is there in English',()=>{
  for(const [o,de,en] of [[{job:1,honor:3,money:1},'Auftrag erledigt · Ansehen +3 · +1 Schilling','Job done · Standing +3 · +1 shilling'],[{job:1,honor:-2,money:12},'Auftrag erledigt · Ansehen −2 · +12 Schilling','Job done · Standing −2 · +12 shillings']]){assert.equal(earned(o,'de'),de);assert.equal(earned(o,'en'),en)}
 });
 // --- The fights ------------------------------------------------------------------------------
-const kinds=['schlotgeist','kanalgeist'],rate=(kind,skill,o={})=>{let n=0;for(let i=1;i<=100;i++)n+=play(kind,skill,{seed:i,items:kits[kind],...o}).won;return n/100};
+const kinds=['schlotgeist','kanalgeist','harker','vale','ashdown'],chance=(kind,skill,o={})=>{let n=0;for(let i=1;i<=100;i++)n+=play(kind,skill,{seed:i,items:kits[kind],...o}).won;return n/100};
 for(const kind of kinds)test(kind+' is honest: mashing loses, paying attention wins',()=>{
+ // The queen is meant for those who have cast off her boat. Without that she is harder.
+ const known=kind==='ashdown'?{lore:true}:{},rate=(k,skill)=>chance(k,skill,known);
  const masher=rate(kind,'masher'),beginner=rate(kind,'beginner'),normal=rate(kind,'normal'),good=rate(kind,'good');
  assert(masher<.4,'masher '+masher);assert(beginner>.5&&beginner<.88,'beginner '+beginner);assert(normal>.8,'normal '+normal);assert(good>.9,'good '+good);assert(beginner>masher+.2);
 });
@@ -108,5 +116,33 @@ test('The camera and every way back fit the place, and the words are there twice
   for(const [p,q] of [[a,b],[c,d]])assert(p>x0&&p<x1&&q>z0&&q<z1&&p>room.x0&&p<room.x1&&q>room.z0&&q<room.z1,kind);
   assert((rivalsSide[kind].lost||rivalsSide[kind]).at&&foes[kind]&&styles[kind]);
  }
- assert(standsSide.kanalgeist);
+ assert(standsSide.kanalgeist&&standsSide.vale&&standsSide.ashdown);
+});
+// A fight in which only one move is made, and the hero does what 'act' says.
+const once=(kind,move,act,o={})=>{
+ const seen=[],b=new Bout({kind,...arenas[kind],random:()=>.5,items:{},...o,event:(k,v)=>seen.push([k,v,b?.time])}),{p,f}=b;f.intro=false;f.phase=1;Object.assign(p,{x:arenas[kind].start[0],z:arenas[kind].start[1]});Object.assign(f,{x:p.x+3,z:p.z-3,yaw:-Math.PI*.75});b.go(f,move);f.thrown=f.rung=-1;
+ for(let i=0;i<60*7;i++){f.wait=9;b.tick(1/60,act?.(b)||{x:0,z:0})}return {b,seen,hurt:seen.filter(([k])=>k==='hurt').length,has:k=>seen.some(([e])=>e===k)};
+};
+test('What is thrown lands where you stood: whoever walks off is safe',()=>{
+ for(const [kind,move,n] of [['vale','bottle',1],['ashdown','whistle',2]]){
+  const {lob}=foes[kind].moves[move],stay=once(kind,move);assert(stay.hurt>=1,kind+' misses who stands still');assert.equal(stay.seen.filter(([k])=>k==='lob').length,n);
+  const [,mark,from]=stay.seen.find(([k])=>k==='lob'),to=stay.seen.find(([k,v])=>k==='land'&&v===mark)[2];assert(Math.abs(to-from-lob.flight)<.04,'the mark is there for as long as it flies');assert(lob.flight>.7);
+  const away=once(kind,move,b=>b.marks.length?{x:Math.sign(b.p.x-b.marks[0].x)||1,z:0,run:true}:null);assert.equal(away.hurt,0,kind+' hits who has left the mark');
+ }
+});
+test('Bad air costs composure for as long as you stay in it, and it clears',()=>{
+ const stay=once('vale','bottle'),nerve=[];once('vale','bottle',b=>{nerve.push([b.choking,b.p.nerve,b.clouds.length]);return b.clouds.length?{x:1,z:0,run:true}:null});
+ assert(stay.b.p.nerve<100||stay.has('hurt'));assert(nerve.some(([c])=>c));assert(!nerve.at(-1)[0]);assert.equal(nerve.at(-1)[2],0,'it never clears');
+});
+test('Whoever has cast off the boat hears a whistle that nobody answers',()=>{
+ const moves=lore=>{const seen=new Set();for(let seed=1;seed<12;seed++){const r=(n=>()=>(n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)(seed),b=new Bout({kind:'ashdown',...arenas.ashdown,random:r,items:{},lore,event:(k,v)=>{if(k==='windup')seen.add(v)}});for(let i=0;i<60*60&&!b.over;i++){b.p.hp=100;b.f.hp=b.f.max*.7;b.tick(1/60)}}return seen};
+ const boat=moves(true),none=moves(false);assert(none.has('whistle')&&!none.has('unheard'));assert(boat.has('unheard')&&!boat.has('whistle'));
+ assert.equal(once('ashdown','unheard',null,{lore:true}).has('open'),true,'she stands there and waits');
+});
+test('A drink can be knocked out of the hand, and otherwise it helps',()=>{
+ for(const [kind,move] of [['vale','brew'],['ashdown','flask']]){
+  const b=new Bout({kind,...arenas[kind],random:()=>.5,items:{},event(){}}),{f}=b;f.intro=false;f.hp=f.max*.5;b.go(f,move);for(let i=0;i<150;i++){f.wait=9;b.tick(1/60)}assert(f.hp>f.max*.5,kind);
+  let broke=0;const c=new Bout({kind,...arenas[kind],random:()=>.5,items:{},event:k=>{if(k==='maskbreak')broke++}}),{p}=c,o=c.f;o.intro=false;o.hp=o.max*.5;Object.assign(o,{x:p.x,z:p.z-1.4,yaw:0});p.yaw=Math.PI;c.go(o,move);
+  for(let i=0;i<150;i++){o.wait=9;if(i===45)c.press('light');c.tick(1/60)}assert(broke&&o.hp<o.max*.5,kind+' drinks on');
+ }
 });
