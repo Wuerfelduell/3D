@@ -4,6 +4,7 @@
 import {db,tr,choose,has,meets} from './case.js';
 import {partOf,partOfLink,lastCase} from './case2.js';
 import {way} from './case5.js';
+import {directions} from './ways.js';
 import {seventhCase} from './case7.js';
 const sees=(s,map,id)=>{const m=db.maps[map],o=[...m.npcs,...m.interactables].find(o=>o.id===id);return !!o&&meets(s,o.visible_if)};
 // Who gives a job, and for every step of its quest where to go: [place, target,
@@ -52,27 +53,13 @@ export const tracked=s=>s.side&&(s.quests[s.side]==='active'||listed(s).includes
 export const isJob=id=>Object.hasOwn(jobs,id);
 export const title=(id,lang)=>tr(lang,db.quests[id].title);
 export const coins=(n,lang)=>choose(lang,n+' Schilling',n===1?'1 shilling':n+' shillings');
-const ways={revier:['Kehr ins Revier zurück','Return to the station'],ashgrove:['Reise zur Ashgrove Lane','Travel to Ashgrove Lane'],ebba:['Reise zur Ruine von St. Ebba','Travel to the ruins of St. Ebba'],docks:['Reise zum Kanalhafen','Travel to the canal docks'],
- nordtor:['Reise zum Nordtor','Travel to the North Gate'],giesserei:['Reise zur Glockengießerei Brannock','Travel to Brannock’s bell foundry'],ballsaal:['Reise zur Villa Ashcombe','Travel to the Ashcombe villa'],atelier:['Reise zum Atelier Whitlock','Travel to the Whitlock studio'],
- kontor_thorne:['Reise zum Kontor Thorne','Travel to Thorne’s counting house']};
-const exits={revier:['Verlass das Revier durch die große Doppeltür.','Leave the station through the double doors.'],ashgrove:['Die Stadtkarte öffnest du am Westende der Straße.','Open the city map at the west end of the street.'],
- ebba:['Das Friedhofstor liegt im Süden. Dort öffnest du die Stadtkarte.','The graveyard gate is in the south. Open the city map there.'],docks:['Die Stadtkarte öffnest du am Westende des Kais.','Open the city map at the west end of the quay.'],
- nordtor:['Die Stadtkarte öffnest du am Westende des Platzes.','Open the city map at the west end of the square.'],giesserei:['Das Tor der Gießerei liegt im Süden.','The foundry gate is in the south.'],ballsaal:['Die Doppeltür liegt im Süden des Saals.','The double doors are at the south end of the hall.'],
- atelier:['Die Haustür liegt im Süden des Ateliers.','The street door is at the south end of the studio.'],kontor_thorne:['Die Haustür liegt im Süden des Kontors.','The front door is in the south of the office.']};
-const doorsSaid={manhole:['Steig in die alten Gaskanäle','Climb down into the old gas mains','Der offene Kanaldeckel liegt im Südosten des Platzes.','The open manhole is in the south-east of the square.'],ladder:['Steig wieder hinauf','Climb back up','Die Leiter ist am Westende des Kanals.','The ladder is at the west end of the main.'],
- brigid_door:['Betritt das Waisenhaus St. Brigid','Enter St. Brigid’s Orphanage','Die Tür liegt am Südufer, ein Stück westlich der Brücke. Eine kleine Lampe brennt darüber.','The door is on the south bank, a little west of the bridge. A small lamp burns above it.'],
- brigid_out:['Verlass das Waisenhaus','Leave the orphanage','Die Haustür liegt im Süden der Stube.','The front door is in the south of the common room.'],
- loom_up:['Steig wieder ins Waisenhaus hinauf','Climb back up to the orphanage','Die Treppe liegt im Südwesten des Kellers.','The stairs are in the south-west of the cellar.'],
- vey_out:['Verlass das Haus Vey','Leave the Vey house','Die Haustür liegt im Süden des Salons.','The front door is in the south of the parlour.'],up:['Steig wieder in die Gießerei hinauf','Climb back up to the foundry','Die Treppe liegt im Süden der Kammer.','The stairs are in the south of the chamber.'],
- out:['Verlass das Lagerhaus','Leave the warehouse','Das Tor zum Kai liegt im Süden.','The gate to the quay is in the south.'],stairs:['Steig wieder hinauf','Climb back up','Die Treppe liegt am Südende der Krypta.','The stairs are at the south end of the crypt.'],
- theater_out:['Verlass das Theater','Leave the theatre','Die Bühnentür liegt ganz im Westen.','The stage door is at the far west end.'],tower_out:['Verlass den Uhrturm','Leave the clock tower','Die Treppe liegt im Süden der Uhrkammer.','The stairs are at the south end of the clock room.'],
- cabinet_out:['Verlass das Spiegelkabinett','Leave the cabinet of mirrors','Der Ausgang liegt im Süden.','The way out is in the south.']};
 // A step in another place starts with the way there. Nothing, if there is no way.
 function at(s,lang,map,target,text,hint){
  if(!map||s.map===map)return {target,text,hint};
- const t=a=>choose(lang,a[0],a[1]),w=way(s,map);if(!w)return null;
- if(w.door){const d=doorsSaid[w.door.id];return {target:w.door.id,text:d?t(d):tr(lang,w.door.prompt),hint:d?t(d.slice(2)):choose(lang,'Dort geht es weiter.','That is the way on.')}}
- return {target:'exit',text:ways[w.to]?t(ways[w.to]):tr(lang,db.maps[w.to].name),hint:exits[s.map]?t(exits[s.map]):choose(lang,'Geh zum Ausgang. Dort öffnest du die Stadtkarte.','Go to the way out. Open the city map there.'),to:w.to};
+ const w=way(s,map);if(!w)return null;
+ const {ways,exits,through}=directions((de,en)=>choose(lang,de,en));
+ if(w.door){const [text,hint]=through[w.door.id]||[tr(lang,w.door.prompt),choose(lang,'Dort geht es weiter.','That is the way on.')];return {target:w.door.id,text,hint}}
+ return {target:'exit',text:ways[w.to]||tr(lang,db.maps[w.to].name),hint:exits[s.map]||choose(lang,'Geh zum Ausgang. Dort öffnest du die Stadtkarte.','Go to the way out. Open the city map there.'),to:w.to};
 }
 // How far a running job has come: the first step that is still open.
 export const stage=(s,id)=>db.quests[id].steps.findIndex(o=>!meets(s,o.done));

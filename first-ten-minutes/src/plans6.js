@@ -30,14 +30,14 @@ export const plans6={
 // The way into the cabinet, on the south side of the square at the north gate.
 export const extra6={nordtor:{at:{kabinett_door:[24,24.6]},reach:{kabinett_door:2.4},high:{kabinett_door:2.1}}},moved6={},inside6={},facing6={};
 // City map: where you arrive (x, z, direction), where the pin sits in percent.
-export const arrivals6={ballsaal:[17,15.4,PI],atelier:[7.2,11.7,PI]},spots6={ballsaal:[18.4,26],atelier:[49.2,63.6]};
-export const doors6={kabinett_door:{map:'spiegelkabinett',at:[15,20.4,PI]},cabinet_out:{map:'nordtor',at:[24,23,PI]}},opening6={};
+export const arrivals6={ballsaal:[17,15.4,PI],atelier:[7.2,11.7,PI]},spots6={ballsaal:[18.4,26],atelier:[71.5,61.5]};
+export const doors6={kabinett_door:{map:'spiegelkabinett',at:[15,20.4,PI]},cabinet_out:{map:'nordtor',at:[24,21.8,PI]}},opening6={};
 // Fights: encounter and place, the ground, where you stand afterwards, where the camera may stand.
 export const rivals6={
  abzug:{encounter:'schattenabzug',map:'ballsaal',at:[21.6,13.6,1.9],back:[20.4,14.4,1.9]},
  negativ:{encounter:'negativ_geist',map:'atelier',at:[18.6,9.6,1.7],back:[17.2,9.6,1.6]},
  slime:{encounter:'silberbad_schleim',map:'spiegelkabinett',at:[18.8,19.8,1.7],back:[17.2,20.4,1.7]},
- guest:{encounter:'dreizehnter_gast',map:'spiegelkabinett',at:[15,9.6,PI],lost:{map:'nordtor',at:[24,22.6,PI]},back:[15,8.6,PI]}
+ guest:{encounter:'dreizehnter_gast',map:'spiegelkabinett',at:[15,9.6,PI],lost:{map:'nordtor',at:[24,21.8,PI]},back:[15,8.6,PI]}
 };
 export const arenas6={
  abzug:{arena:{x0:19.4,z0:7.8,x1:31,z1:17.6},start:[21.4,13.6,26.4,12]},
@@ -45,7 +45,7 @@ export const arenas6={
  slime:{arena:{x0:14.4,z0:16.6,x1:25.8,z1:22.4},start:[17.8,19.6,22.8,19]},
  guest:{arena:{x0:6.2,z0:5,x1:23.8,z1:12.5},start:[15,11.6,15,6.9]}
 };
-export const rooms6={abzug:{x0:15,x1:31.4,z0:5.2,z1:18.8},negativ:{x0:15.8,x1:26.7,z0:3.6,z1:14.5},slime:{x0:9,x1:27.5,z0:13.2,z1:23.6},guest:{x0:3,x1:27,z0:3.8,z1:15.8}};
+export const rooms6={abzug:{x0:15,x1:31.4,z0:5.2,z1:18.8},negativ:{x0:16.7,x1:26.3,z0:3.6,z1:14.2},slime:{x0:9,x1:27.5,z0:13.2,z1:23.6},guest:{x0:3.8,x1:26.4,z0:3.8,z1:15.8}};
 export const foes6={
  // The shadow of an officer who is not there. It is thin, but its sabre is not.
  abzug:{people:true,intro:true,hp:930,radius:.4,poise:230,speed:2.2,near:2.5,rest:[.4,.9],dazzle:1.1,trail:[.14,.16,.3],moves:{

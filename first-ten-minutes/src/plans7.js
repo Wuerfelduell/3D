@@ -32,17 +32,17 @@ export const extra7={docks:{at:{matrose:[21.2,9.4],nan_brigid:[50.2,12.3]},face:
 // The same for the lane (moved), the station (inside), and where they look (facing).
 export const moved7={brigid_door:[30.58,31.3],sufragette:[33.5,29.6],rattenfaenger:[36.4,27.4]},inside7={},facing7={sufragette:'left',rattenfaenger:'left'};
 // City map: where you arrive (x, z, direction), where the pin sits in percent.
-export const arrivals7={kontor_thorne:[6,12.1,PI]},spots7={kontor_thorne:[48.54,62.96]};
+export const arrivals7={kontor_thorne:[6.2,10.6,PI]},spots7={kontor_thorne:[44,63]};
 // Doors straight from one place into the next, and those that open before your eyes.
 export const doors7={
- brigid_door:{map:'waisenhaus',at:[6.5,14.1,PI]},brigid_out:{map:'ashgrove',at:[30.6,29.8,PI]},
- cellar_door:{map:'traumkeller',at:[5.6,15,2.5]},loom_up:{map:'waisenhaus',at:[4.9,12.2,PI/2]}
+ brigid_door:{map:'waisenhaus',at:[6.5,12.8,PI]},brigid_out:{map:'ashgrove',at:[30.6,28.7,PI]},
+ cellar_door:{map:'traumkeller',at:[6.2,14.2,2.5]},loom_up:{map:'waisenhaus',at:[6.1,12.2,PI/2]}
 },opening7={};
 // Fights: encounter and place, the opponent's moves, the ground, where the camera may stand.
-const steps={map:'waisenhaus',at:[4.9,12.2,PI/2]};
+const steps={map:'waisenhaus',at:[6.1,12.2,PI/2]};
 export const rivals7={
  drowned:{encounter:'ertrunkener',map:'kontor_thorne',at:[16.2,10.8,PI/2],back:[12.6,10.8,PI/2]},
- weave:{encounter:'traumfaden',map:'traumkeller',at:[12,14,PI],lost:steps,back:[5.6,15,2.5],line:p=>p.z<13.4},
+ weave:{encounter:'traumfaden',map:'traumkeller',at:[12,14,PI],lost:steps,back:[6.2,14.2,2.5],line:p=>p.z<13.4},
  wren:{encounter:'miss_wren',map:'traumkeller',at:[12,9.4,PI],lost:steps,back:[12,14.4,PI]}
 };
 export const arenas7={
@@ -50,7 +50,7 @@ export const arenas7={
  weave:{arena:{x0:4.6,z0:7.2,x1:19.4,z1:15.6},start:[10.4,14.8,12,9.6]},
  wren:{arena:{x0:4.6,z0:7.2,x1:19.4,z1:15.6},start:[12,14.4,12,8.4]}
 };
-export const rooms7={drowned:{x0:14.7,x1:27.4,z0:5.6,z1:13.7},weave:{x0:3.6,x1:20.4,z0:6.2,z1:16.6},wren:{x0:3.6,x1:20.4,z0:6.2,z1:16.6}};
+export const rooms7={drowned:{x0:15.2,x1:27.4,z0:5.6,z1:13.3},weave:{x0:4.2,x1:19.9,z0:6.2,z1:16.3},wren:{x0:4.2,x1:19.9,z0:6.2,z1:16.3}};
 // First numbers, taken from case 5. The bots in qa/fight7.test.mjs decide the final ones.
 export const foes7={
  // The drowned banker: slow, heavy, full of water that leaves the floor dry.

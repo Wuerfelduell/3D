@@ -11,6 +11,7 @@ import {plans,choirStands,choirKneels,rookSits} from './plans.js';
 import {buildTraces,views} from './evidence2.js';
 import {buildTraces as buildTraces3,views as views3} from './evidence3.js';
 import {createWarden,createChoir} from './warden.js';
+import {createHound} from './hound.js';
 import {places,solids,Walk,delta,reach,nearby} from './nav.js';
 import {has,meets} from './case.js';
 import {buildEvidence} from './evidence.js';
@@ -37,11 +38,11 @@ const endings={c1_good:[[47.3,1.55,28.9],[48.2,1.18,32],44],c1_half:[[46.1,1.62,
  c2_perfect:[[37.3,1.62,36.2],[34.7,1.36,32.07],40],c2_good:[[37.3,1.62,36.2],[34.7,1.36,32.07],40],c2_runaway:[[33.5,1.5,24.6],[32.75,1.25,18.6],42],c2_anselm:[[31.2,1.75,16.6],[33.9,1.3,6],48],
  c3_perfect:[[20.1,1.5,10.4],[20.2,.98,4.9],42],c3_good:[[20.1,1.5,10.4],[20.2,.98,4.9],42],c3_holt:[[26.3,1.62,13.6],[28.75,1.36,11.5],40],...every('endings')};
 // Before and after a fight: the foe waits, or you come to again.
-const gates={hound:[[53.9,1.72,12.9],[62,1.3,10.2],48],warden:[[14.7,1.85,18.6],[12.7,1.35,10.4],50],wardenlost:[[31.1,1.72,14.9],[35.3,1.05,9.9],48],
+const gates={hound:[[57.9,1.05,12],[62.56,1.02,10.19],44],houndwon:[[53.9,1.72,12.9],[62,1.3,10.2],48],houndlost:[[53.9,1.72,12.9],[62,1.3,10.2],48],warden:[[14.7,1.85,18.6],[12.7,1.35,10.4],50],wardenlost:[[31.1,1.72,14.9],[35.3,1.05,9.9],48],
  zealots:[[17.4,1.75,17.6],[16.7,1.3,11.4],48],zealotswon:[[5,1.5,17.2],[7.76,1.2,13.03],52],rook:[[15.934,1.62,9.525],[13.234,1.36,5.925],42],rookwon:[[11.996,1.62,8.85],[8.996,.86,5.45],44],
  zealotslost:[[30.7,1.3,11.4],[27.7,1.5,9.9],46],rooklost:[[30.7,1.3,11.4],[27.7,1.5,9.9],46],...every('gates')};
 // Where the drowned docker rises at the end of the pier, and how you see him.
-const risen=[21.1,.1,26.7],pier=[[20.1,1.62,22.7],[20.0,1.05,26.9],42];
+const den=[60.4,.006,10.2],risen=[21.1,.1,26.7],pier=[[20.1,1.62,22.7],[20.0,1.05,26.9],42];
 
 
 const facings={down:0,up:PI,left:-PI/2,right:PI/2};
@@ -183,6 +184,7 @@ export class Stage{
    const here=a.id===keep||meets(s,a.visible_if);a.actor.root.visible=here;
    if(here)w.walk.away.delete(a.id);else w.walk.away.add(a.id);
   }
+  this.lair(s);
   const hall=this.view.worlds.warehouse;
   if(hall?.ready){
    const [down,beaten,over]=['zealots_defeated','rook_defeated','case_03_closed'].map(f=>s.flags.includes(f)),{away}=hall.walk,rook=this.actors.rook_final,a=hall.places.find(p=>p.id==='rook_final');
@@ -195,6 +197,21 @@ export class Stage{
   for(const x of later)x.cast(this,s,keep);
  }
  hide(id){this.actors[id].root.visible=false}
+ // Once Greta has spoken of the howling, the hound waits beyond the barrier.
+ lair(s){
+  const lane=this.view.worlds.ashgrove,out=s.quests.fog_hound==='active'&&!s.flags.includes('hound_defeated');
+  if(out&&lane?.places&&!this.beast){
+   const h=this.beast=createHound();h.root.position.set(...den);h.root.rotation.y=-1.42;h.root.visible=false;h.veil=1.2;lane.root.add(h.root);this.view.ahead(h.root);
+  }else if(!out&&this.beast){this.beast.root.removeFromParent();this.beast.dispose();this.beast=null}
+  // The fight brings its own.
+  if(this.beast)this.beast.root.visible=false;
+ }
+ // From afar only his eyes, and he peels out of the fog when you face him.
+ prowl(dt,t,mode,p){
+  const h=this.beast,met=mode==='hound',d=hypot(p.x-den[0],p.z-den[2]);h.root.visible=met||mode==='play'&&d<17;if(!h.root.visible){h.veil=1.2;return}
+  h.veil=this.snap&&!met?.86:smooth(h.veil,met?0:.86,met?1.5:3,dt);
+  h.update(this.snap?0:dt,{kind:met?'snap':'',wind:met?.42+.16*sin(t*.8):0,strike:0,speed:0,stride:0,time:t,look:clamp(delta(h.root.rotation.y,Math.atan2(p.x-den[0],p.z-den[2])),-.6,.6),hidden:h.veil,rage:0,hurt:0});
+ }
  // Miriam lifts her hand: every candle goes out, and in the dark she is gone.
  snuff(){this.out??=this.clock+1.4}
  // What Price finds when he comes in: Rook in irons, and the frame of the bell.
@@ -450,6 +467,7 @@ export class Stage{
   const saved=ending&&focusId==='c1_good';
   w.traces?.(s,this.vision,t,this.snap?0:dt,mode==='read'||mode==='talk'?focusId:null);
   if(w.id==='ashgrove'){
+   if(this.beast)this.prowl(dt,t,mode,p);
    this.traces(s,this.vision,t);this.elias.root.visible=saved;
    if(saved){this.elias.root.position.set(49.2,0,31.4);this.elias.root.rotation.y=-2.7;this.elias.update(this.snap?0:dt,{time:t,speed:0,stride:0,vision:0,look:.1*sin(t*.4),talk:false,action:'idle',progress:.5,variant:0})}
   }

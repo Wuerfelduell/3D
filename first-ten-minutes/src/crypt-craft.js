@@ -3,7 +3,8 @@
 // its colours: the vaults are lit from below, where the plan view of the
 // lightfield does not reach.
 import * as T from 'three';
-import {Carve,PI,TAU,rnd,clamp,color,tint,canvas} from './carve.js';
+import {Carve,PI,TAU,rnd,clamp,color,tint} from './carve.js';
+import {painted} from './tongue.js';
 const {sin,cos,sqrt,abs,min,max,hypot}=Math;
 export const stone=0x64808a,deep=0x5a7678,pale=0x8aa1a6,mossy=0x5a653c,wax=0xe4cf9e,bone=0xb3a884,copper=0x8a6450,verdigris=0x4f7a70,oldwood=0x5b4130,iron=0x232c31,brass=0xb98646;
 // Texture metres for one metre of wall. The courses of the shared map are 18 cm high.
@@ -327,7 +328,7 @@ export const cells={
 };
 export function drawings(){
  if(!globalThis.document)return null;
- return canvas(1024,1024,c=>{
+ return painted(1024,1024,c=>{
   const r=rnd(4207),pick=a=>a[floor(r()*a.length)],cell=(n,fn)=>{const [x,y,w,h]=cells[n];c.save();c.translate(x,y);c.beginPath();c.rect(0,0,w,h);c.clip();fn(w,h);c.restore()};
   // Letters cut into stone: a dark edge above, light caught below.
   const cut=(t,x,y,h,w,k=1)=>{c.font='600 '+h+'px Georgia, serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='rgba(190,205,196,'+.3*k+')';c.fillText(t,x+.8,y+1.4,w);c.fillStyle='rgba(16,24,26,'+.85*k+')';c.fillText(t,x,y,w)};

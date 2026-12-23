@@ -23,6 +23,8 @@ export default {
   for(const n of Object.values(raw.marlowe.nodes))if(end.test(n.text))n.text=n.text.replace(end,'');
   // The studio opens straight from the city map here.
   raw.ashcombe.nodes.list.sets_flags.push('travel_atelier');
+  // He stands at the door here, dressed as the figure is.
+  raw.kutscher.nodes.start.text=raw.kutscher.nodes.start.text.replace('Ein Kutscher mit Zylinder und Pferdedecke über den Knien tippt an die Krempe.','Ein Kutscher mit Melone und Umhang, die Peitsche in der Hand, tippt an die Krempe.');
  },
  quests:'case_06',encounters:'schattenabzug negativ_geist silberbad_schleim dreizehnter_gast',items:'silbernitrat schattenrest fotoplatte gaesteliste belichtungsmesser kamera_alt',
  spots:{ballsaal:'exit guests lamp abzug',atelier:'exit bath plates negativ plate',spiegelkabinett:'cabinet_out scraped slime guest shadows',nordtor:'kabinett_door'},
@@ -43,6 +45,7 @@ export default {
  },
  english:{
   'Atelier verlassen (Stadtkarte)':'Leave the studio (city map)',
+  'Ein Kutscher mit Melone und Umhang, die Peitsche in der Hand, tippt an die Krempe. „Abel Crouch. Wohin soll\'s gehen?“':'A cab driver in a bowler hat and a cape, whip in hand, touches the brim. “Abel Crouch. Where to?”',
   'Die Platte vom Ball gegen das Licht halten':'Hold the plate from the ball up to the light',
   'Lucan Mews hat in der Zelle keinen Schatten, nicht einmal seinen eigenen. Fenwick meint, er hatte nie einen. Er sei so geboren worden und habe sich nur genommen, was ihm fehlte.\n\nDas macht es nicht besser. Aber es erklärt etwas.':
    'Lucan Mews has no shadow in his cell, not even his own. Fenwick thinks he never had one. That he was born that way, and only took what he was missing.\n\nThat doesn’t make it better. But it explains something.',

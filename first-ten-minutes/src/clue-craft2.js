@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {PI,TAU,Carve,canvas,color,rnd,clamp} from './carve.js';
+import {PI,TAU,Carve,color,rnd,clamp} from './carve.js';
+import {painted,word} from './tongue.js';
 import {Mold,steady} from './clue-craft.js';
 // Surfaces for the clues of the second case. One painted sheet holds all the
 // lettering, paper, cloth, wood and metal, and one material wears it.
@@ -42,9 +43,11 @@ export const pen={
  0:[.8,[.4,1.6,.1,1.1,.12,.4,.38,0,.65,.5,.62,1.2,.4,1.6]],1:[.6,[.1,1.2,.35,1.6,.3,0]],2:[.8,[.1,1.3,.35,1.6,.6,1.2,.1,.05,.3,.1,.7,.05]],3:[.75,[.1,1.5,.4,1.6,.5,1.2,.25,.9,.55,.6,.4,.05,.05,.15]],
  4:[.8,[.4,1.6,.08,.6,.65,.62],[.45,1.1,.42,0]],5:[.8,[.6,1.6,.2,1.55,.15,.95,.5,.9,.55,.35,.3,0,.05,.15]],6:[.8,[.55,1.6,.15,.9,.12,.3,.35,0,.58,.4,.4,.75,.15,.5]],7:[.75,[.05,1.5,.6,1.6,.25,0]],
  8:[.8,[.5,1.4,.3,1.6,.15,1.25,.55,.5,.35,0,.1,.35,.5,1.1,.5,1.4]],9:[.8,[.55,1.2,.3,1.6,.12,1.1,.3,.8,.55,1.2,.45,0]],
+ Y:[.95,[.08,1.9,.4,1.15,.5,1],[.92,1.9,.5,1,.3,0]],"'":[.32,[.2,2,.12,1.55]],
  '.':[.4,[.12,.05,.15,.02]],',':[.45,[.17,.1,.05,-.35]],'-':[.6,[.1,.6,.5,.62]],' ':[.55]
 };
 export function write(c,text,x,y,size,ink,width=1.5){
+ text=word(text);
  const r=rnd(text.length*77+size);let at=0;c.save();c.translate(x,y);c.transform(1,-.03,-.3,1,0,0);c.strokeStyle=ink;c.lineCap=c.lineJoin='round';
  let last=null;
  const stroke=p=>{
@@ -68,7 +71,7 @@ export function write(c,text,x,y,size,ink,width=1.5){
  c.restore();return at*size;
 }
 function sheet(){
- return canvas(SHEET,SHEET,c=>{
+ return painted(SHEET,SHEET,c=>{
   const r=rnd(1846);
   const cell=(id,fn)=>{const [x,y,w,h]=cells[id];c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.translate(x,y);fn(w,h);c.restore()};
   const blots=(n,w,h,a,b,dark,light,k=.2)=>{for(let i=0;i<n;i++)soft(c,r()*w,r()*h,a+r()*b,a*.7+r()*b*.7,i%3?dark:light,.05+r()*k)};

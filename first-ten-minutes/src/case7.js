@@ -5,6 +5,7 @@ import {db,tr,choose,has,certain,meets} from './case.js';
 import {partOf,partOfLink} from './case2.js';
 import {way} from './case5.js';
 import {sixthCase} from './case6.js';
+import {directions} from './ways.js';
 // The evening after a well solved sixth case, for starting here directly.
 export function seventhCase(){
  const s=sixthCase();
@@ -17,13 +18,7 @@ export function seventhCase(){
 const over=s=>{const f=k=>s.flags.includes(k);return f('case_07_closed')&&f('case_08_closed')&&(f('wren_arrested')?f('epilogue78_seen'):f('epilogue7_seen')&&f('epilogue8_seen'))};
 export function seventhStep(s,lang='de'){
  const t=(de,en)=>choose(lang,de,en),have=k=>has(s,k),done=k=>s.flags.includes(k),linked=k=>s.links.includes(k),go=(target,text,hint,to)=>({target,text,hint,to});
- const ways={revier:t('Kehr ins Revier zurück','Return to the station'),ashgrove:t('Reise zur Ashgrove Lane','Travel to Ashgrove Lane'),docks:t('Reise zum Kanalhafen','Travel to the canal docks'),kontor_thorne:t('Reise zum Kontor Thorne','Travel to Thorne’s counting house')};
- const exits={revier:t('Verlass das Revier durch die große Doppeltür.','Leave the station through the double doors.'),ashgrove:t('Die Stadtkarte öffnest du am Westende der Straße.','Open the city map at the west end of the street.'),
-  docks:t('Die Stadtkarte öffnest du am Westende des Kais.','Open the city map at the west end of the quay.'),kontor_thorne:t('Die Haustür liegt im Süden des Kontors.','The front door is in the south of the office.')};
- const through={brigid_door:[t('Betritt das Waisenhaus St. Brigid','Enter St. Brigid’s Orphanage'),t('Die Tür liegt am Südufer, ein Stück westlich der Brücke. Eine kleine Lampe brennt darüber.','The door is on the south bank, a little west of the bridge. A small lamp burns above it.')],
-  brigid_out:[t('Verlass das Waisenhaus','Leave the orphanage'),t('Die Haustür liegt im Süden der Stube.','The front door is in the south of the common room.')],
-  cellar_door:[t('Steig in den Keller hinab','Go down into the cellar'),t('Die schwere Tür liegt an der Westwand der Stube.','The heavy door is in the west wall of the common room.')],
-  loom_up:[t('Steig wieder ins Waisenhaus hinauf','Climb back up to the orphanage'),t('Die Treppe liegt im Südwesten des Kellers.','The stairs are in the south-west of the cellar.')]};
+ const {ways,exits,through}=directions(t);
  // A step in another place starts with the way there.
  const at=(map,target,text,hint)=>{
   if(s.map===map)return go(target,text,hint);

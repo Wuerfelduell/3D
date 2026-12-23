@@ -1,4 +1,5 @@
-import {TAU,canvas,rnd} from './carve.js';
+import {TAU,rnd} from './carve.js';
+import {painted,word} from './tongue.js';
 import {Relic,reliefSkin,pen,write,sign} from './clue-craft2.js';
 // Surfaces for the clues of the third case: one painted sheet with the papers of
 // the station, boot leather, a choir robe, charred oak and sawn wood.
@@ -25,7 +26,7 @@ function soft(c,x,y,rx,ry,rgb,a){
 // Letters set down one at a time and upright, as with the wrong hand.
 export function stiff(c,text,x,y,size,ink,width){
  const r=rnd(text.length*31+7);
- for(const ch of text){c.save();c.translate(x,y+(r()-.5)*size*.22);c.rotate((r()-.5)*.16);c.transform(1,.03,.36,1,0,0);x+=write(c,ch,0,0,size*(.9+r()*.22),ink,width*(.85+r()*.4))+size*.12;c.restore()}
+ for(const ch of word(text)){c.save();c.translate(x,y+(r()-.5)*size*.22);c.rotate((r()-.5)*.16);c.transform(1,.03,.36,1,0,0);x+=write(c,ch,0,0,size*(.9+r()*.22),ink,width*(.85+r()*.4))+size*.12;c.restore()}
 }
 // Rag paper with foxing and damp edges.
 export function rag(c,w,h,base,r,k=1){
@@ -85,7 +86,7 @@ export function copiedSong(c,w,h,r){
  c.save();c.translate(208,302);c.lineWidth=2;c.beginPath();c.arc(0,0,19,0,TAU);c.stroke();c.fillStyle=blue;c.beginPath();c.arc(0,0,14,0,TAU);c.fill();c.restore();
 }
 function sheet(){
- return canvas(SHEET,SHEET,c=>{
+ return painted(SHEET,SHEET,c=>{
   const r=rnd(1847),cell=(id,fn)=>{const [x,y,w,h]=cells[id];c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.translate(x,y);fn(w,h);c.restore()};
   const blots=(n,w,h,a,b,dark,light,k=.2)=>half(n,i=>soft(c,r()*w,r()*h,a+r()*b,a*.7+r()*b*.7,i%3?dark:light,.05+r()*k));
   const specks=(n,w,h,dark,light,s=1.6)=>half(n,i=>{c.fillStyle='rgba('+(i%2?dark:light)+','+(.08+r()*.3)+')';c.fillRect(r()*w,r()*h,.6+r()*s,.6+r()*s)});

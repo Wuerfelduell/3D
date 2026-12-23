@@ -1,7 +1,8 @@
-import {TAU,canvas,rnd} from './carve.js';
+import {TAU,rnd} from './carve.js';
 import {pen,reliefSkin,write} from './clue-craft2.js';
 import {rag} from './clue-craft3.js';
 import {say,soft} from './clue-craft4.js';
+import {painted} from './tongue.js';
 import {Plate,painter,stuffs} from './clue-craft6.js';
 // Surfaces for the side jobs: seven notes for the board, papers that people have
 // kept quiet about, and the pale bricks of a room that was walled up.
@@ -92,7 +93,7 @@ function bricks(c,w,h){
  times(300,()=>{c.fillStyle='rgba('+(r()<.5?'40,26,20':'240,226,204')+','+r()*.25+')';c.fillRect(r()*w,r()*h,1+r()*2,1+r()*2)});
 }
 function sheet(){
- return canvas(SHEET,SHEET,c=>{
+ return painted(SHEET,SHEET,c=>{
   const r=rnd(1883),cell=painter(c,cells);c.fillStyle='#fff';c.fillRect(0,0,SHEET,SHEET);stuffs(cell,r,['wood','leaf','linen','tin','leather','brass','grey','plain']);
   notes.forEach((o,i)=>cell('note'+i,note(o,i)));for(const [id,fn] of Object.entries({will,addendum,claim,bill,portrait,house,sweep,register,ticket,slip,plan,bricks}))cell(id,fn);
   cell('blue',(c,w,h)=>{c.fillStyle='#2f4a7a';c.fillRect(0,0,w,h);times(300,()=>{c.fillStyle='rgba('+(r()<.5?'14,24,50':'120,150,200')+','+r()*.16+')';c.fillRect(r()*w,r()*h,2+r()*8,1)});c.strokeStyle='rgba(12,20,44,.8)';c.lineWidth=2;c.beginPath();c.moveTo(0,0);c.lineTo(w/2,h*.62);c.lineTo(w,0);c.stroke();c.strokeStyle='rgba(150,180,226,.5)';c.lineWidth=1;c.beginPath();c.moveTo(0,3);c.lineTo(w/2,h*.62+3);c.lineTo(w,3);c.stroke()});

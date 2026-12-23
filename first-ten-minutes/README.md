@@ -23,6 +23,8 @@ Case 6 “Der dreizehnte Gast” comes after that: on every plate from the Ashco
 
 Sound: see SOUND.md.
 
+Words painted into the world (letters, posters, books) follow the chosen language: draw them on a `painted()` sheet from `src/tongue.js` and add the pair German|English there. Where doors and ways out lie is written once, in `src/ways.js`; a new door needs a line there, or the hint only says that it goes on that way.
+
 ## Controls
 
 | Exploring | |
