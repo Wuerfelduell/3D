@@ -92,10 +92,10 @@ export function flag(g,x,z,s,r,c){
 // ---------------------------------------------------------------- dead pines
 // A pine that lost its needles: a straight mast, whorls of drooping, broken boughs, rags of
 // brown needles and beard moss. fine 0 is a shape for the distance.
-export function pine(g,x,y,z,h,seed,{fine=1,c=0x3a3430,lean=0,bald=.35}={}){
+export function pine(g,x,y,z,h,seed,{fine=1,twigs=g,c=0x3a3430,lean=0,bald=.35}={}){
  const r=rnd(seed*77+5),R=h*.017+.04,a0=r()*TAU,lx=lean*h+(r()-.5)*.03*h,lz=(r()-.5)*.04*h,top=t=>[x+lx*t*t+.05*sin(t*7+seed),y+h*t,z+lz*t*t+.05*cos(t*6+seed)],moss=[0x4b5744,0x5b5a3e,0x6a4f36];
  const steps=fine?8:4,pts=[];for(let i=0;i<=steps;i++)pts.push(top(i/steps));
- g.sway((a,b)=>[max(0,b-y-h*.4)*.008,seed+a*.2],()=>{
+ const wind=(a,b)=>[max(0,b-y-h*.4)*.008,seed+a*.2];g.sway(wind,()=>twigs.sway(wind,()=>{
   limb(g,pts,t=>R*(1-t*.9)*(1+1.1*max(0,1-t*9)),fine>.6?7:4,c,0,t=>.55+.5*min(1,t*3));
   const rows=fine>.6?floor(h*2.1):fine?floor(h*1.7):floor(h*1.2);
   for(let j=0;j<rows;j++){
@@ -106,13 +106,13 @@ export function pine(g,x,y,z,h,seed,{fine=1,c=0x3a3430,lean=0,bald=.35}={}){
     if(!fine){const k=.05+.05*r(),e=g.pos.length/3,cc=tint(c,.8+r()*.4);for(const p of [[b[0],b[1]+k,b[2]],[b[0],b[1]-k*2,b[2]],[end[0],end[1]-.05,end[2]]])g.vertex(...p,q,.3,-s,cc);g.indices.push(e,e+1,e+2,e,e+2,e+1);continue}
     limb(g,[b,m,end],[w,w*.65,.004],3,tint(c,.75+r()*.5));
     // Twigs hang down on both sides; some still carry needles.
-    for(let k=0,K=fine>.6?4:2;k<K;k++){const f=.3+.7*(k+r())/K,p=f<.5?b.map((v,o)=>mix(v,m[o],f*2)):m.map((v,o)=>mix(v,end[o],f*2-1)),d=k%2?1:-1,L=l*(.16+.2*r()),o=[p[0]+(q*d*.8+s*.35)*L,p[1]-L*(.35+r()*.5),p[2]+(-s*d*.8+q*.35)*L];
-     const live=r()>bald,cc=live?tint(moss[floor(r()*r()*3)],.45+r()*.5):tint(c,.8),W=live?.025+.05*r():.008,e=g.pos.length/3;
+    for(let k=0,K=fine>.6?3:2;k<K;k++){const f=.3+.7*(k+r())/K,p=f<.5?b.map((v,o)=>mix(v,m[o],f*2)):m.map((v,o)=>mix(v,end[o],f*2-1)),d=k%2?1:-1,L=l*(.16+.2*r()),o=[p[0]+(q*d*.8+s*.35)*L,p[1]-L*(.35+r()*.5),p[2]+(-s*d*.8+q*.35)*L];
+     const live=r()>bald,cc=live?tint(moss[floor(r()*r()*3)],.45+r()*.5):tint(c,.8),W=live?.018+.035*r():.008,g=twigs,e=g.pos.length/3;
      g.vertex(p[0],p[1]+.01,p[2],s*.4,.8,q*.4,cc);g.vertex((p[0]+o[0])/2+s*W,(p[1]+o[1])/2-W,(p[2]+o[2])/2+q*W,s*.4,.8,q*.4,cc,0,0,0,.7);g.vertex(...o,s*.4,.8,q*.4,cc,0,0,0,1.2);g.vertex((p[0]+o[0])/2-s*W,(p[1]+o[1])/2-W*.4,(p[2]+o[2])/2-q*W,s*.4,.8,q*.4,cc,0,0,0,1.1);
      g.indices.push(e,e+1,e+2,e,e+2,e+3,e,e+2,e+1,e,e+3,e+2)}
    }
   }
- });
+ }));
  if(fine>.6)for(let i=0;i<5;i++){const a=i*TAU/5+r(),l=.5+r()*.7,s=sin(a),q=cos(a);limb(g,[[x+s*R*.7,y+.3,z+q*R*.7],[x+s*R*2,y+.08,z+q*R*2],[x+s*(R+l),y-.08,z+q*(R+l)]],[R*.55,R*.35,.02],4,tint(c,.9))}
 }
 
