@@ -23,6 +23,16 @@ export function wet(root,x,y,z,w,d){
  const m=new T.Mesh(new T.PlaneGeometry(w,d).rotateX(-PI/2),new T.MeshStandardMaterial({color:0x0a100e,alphaMap:map,transparent:true,opacity:.62,depthWrite:false,roughness:.16,metalness:0,envMapIntensity:.7,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
  m.position.set(x,y,z);m.name='wet';m.receiveShadow=true;root.add(m);return m;
 }
+// Pale coal ash that has settled along the way of the bare feet, thick at the chute, thin at the arch.
+function ash(root,way){
+ const [x0,z0,x1,z1]=[14.5,4.2,22.4,12.4],N=192,n=noise(719),curve=new T.CatmullRomCurve3(way.map(([x,z])=>new T.Vector3(x,0,z)),false,'centripetal').getPoints(60);
+ const map=canvas(N,N,c=>{const im=c.createImageData(N,N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+  const x=x0+(x1-x0)*(i+.5)/N,z=z0+(z1-z0)*(j+.5)/N;let d=9;for(const p of curve)d=Math.min(d,Math.hypot(p.x-x,p.z-z));
+  const wide=.55+.75*Math.max(0,1-Math.hypot(x-20.2,z-5.6)/3.6),k=Math.max(0,Math.min(1,(1-d/wide)*1.7))*(.35+.9*n(x*1.7,z*1.7))*(.55+.9*n(x*9,z*9)),e=Math.min(1,(x-x0)*2.2,(x1-x)*2,(z-z0)*2);
+  im.data[(j*N+i)*4+1]=255*Math.max(0,Math.min(1,k*e));im.data[(j*N+i)*4+3]=255}c.putImageData(im,0,0)});
+ const m=new T.Mesh(new T.PlaneGeometry(x1-x0,z1-z0).rotateX(-PI/2),new T.MeshStandardMaterial({color:0x59544e,alphaMap:map,transparent:true,opacity:.85,depthWrite:false,roughness:1,metalness:0,envMapIntensity:.35,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+ m.position.set((x0+x1)/2,.0095,(z0+z1)/2);m.name='ash';m.receiveShadow=true;root.add(m);return m;
+}
 function put(root,id,[x,y,z],angle,far,fn,shadow=true){
  const g=new Trove(),lod=new T.LOD();fn(g);lod.position.set(x,y,z);lod.rotation.y=angle;
  lod.addLevel(g.build(id,null,shadow),0);lod.addLevel(new T.Object3D(),far);lod.name=id;root.add(lod);return lod;
@@ -31,12 +41,12 @@ function office(world){
  const root=new T.Group(),p=places;world.root.add(root);
  glassware(put(root,'thorne_desk',p.thorne_desk,0,18,desk).levels[0].object,tumbler,Trove);put(root,'thorne_letter',p.thorne_letter,-PI/2,16,letter,false);
  const m=new Contact();m.add(p.thorne_desk[0]-.48,p.thorne_desk[1]+.0012,p.thorne_desk[2]+.04,.66,.46,0,.7);m.add(...p.thorne_desk.map((v,i)=>i===1?v+.0014:v),.13,.13,0,.6);
- // Grey dust on the floor of the cellar, thickest below the chute.
- m.add(20.3,.008,5.3,3.6,2.8,0,-.8);const steps=walk(path);for(let i=3;i<steps.length;i+=3)if(steps[i][0]>14.5)m.add(steps[i][0],.0085+i*.00004,steps[i][2],1.9,1.5,i,-.62);
+ 
+ ash(root,path);const steps=walk(path);
  m.build(root);
  // Where the trail ends, two feet stand side by side, turned to the man in the chair.
  const [ex,ez]=path.at(-1);for(const s of [-1,1])steps.push([ex-.02+s*.062,0,ez-.26,PI+.18+s*.07,s>0,1]);
- const floor=new T.Group();floor.position.y=.013;root.add(floor);const trail=prints(floor,steps);
+ const floor=new T.Group();floor.position.y=.013;root.add(floor);const trail=prints(floor,steps,{wet:0});
  put(root,'coal',p.marble,0,26,coal);const ball=put(root,'marble',p.marble,0,20,marble),glint=lights(ball,3,26,`p=vec3(.007*sin(position.x*9.),${(marbleR*1.7).toFixed(4)},.008*cos(position.y*9.));a=pow(max(0.,sin(time*(1.1+position.z*.7)+position.x*20.)),10.);`,'float s=max(0.,1.-d*2.),c=max(0.,1.-abs(q.x)*abs(q.y)*260.)*s;gl_FragColor=vec4(vec3(.75,1.,.8)*(s*s*.5+c*c)*a*force,1.);',26);glint.u.force.value=1;
  return (state,vision,time,dt=0,reading=null)=>{
   trail.material.emissiveIntensity=vision*.55;glint.u.time.value=time;ball.visible=reading==='marble'||!state.flags.includes('murmel_found');

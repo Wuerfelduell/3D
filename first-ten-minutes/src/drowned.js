@@ -11,7 +11,7 @@ const SKIN=shade(0x8b9d8e,1,.34,0,4),LIVID=shade(0x5c6f78,1,.34,0,4),BRUISE=shad
 const HAIR=shade(0x1d252c,1,.34,.03,5),SHEEN=shade(0x39474f,1,.32,.03,5),WEED=shade(0x4d4826,1,.4,.02,5);
 const PAPER=shade(0xb9ab84,1,.5,0,0),INK=shade(0x4a5557,1,.6,0,0);
 // Negative light is lit by `castGlow`: the water glows a little from below.
-const POOL=shade(0x0f2b2c,1,.05,.35,0,-.12),RIM=shade(0x5f8f8a,1,.1,.2,0,-.35),FOAM=shade(0x9fc4ba,.9,.35,0,0,-.3),GREEN=shade(0x1b5f54,1,.1,.15,0,-.5),MIST=shade(0x8fa3a3,.9,.35,.03,0,-.16),DROP=shade(0x86b8ac,1,.08,.2,0,-.35);
+const POOL=shade(0x0f2b2c,1,.05,.35,0,-.12),RIM=shade(0x5f8f8a,1,.1,.2,0,-.35),FOAM=shade(0x9fc4ba,.9,.35,0,0,-.3),GREEN=shade(0x1b5f54,1,.1,.15,0,-.5),MIST=shade(0x8fa3a3,.9,.35,.03,0,-.16),DROP=shade(0x86b8ac,1,.08,.2,0,-.35),DEEPER=shade(0x2f5f5c,1,.08,.3,0,-.1),RIPPLE=shade(0x6d9c96,.9,.3,.1,0,-.12);
 const blend=(a,b,k)=>({...a,r:mix(a.r,b.r,k),g:mix(a.g,b.g,k),b:mix(a.b,b.b,k),emit:mix(a.emit,b.emit,k)});
 
 function build(){
@@ -100,9 +100,9 @@ function build(){
  const edge=a=>.74+.09*sin(a*3+.6)+.05*sin(a*5+2)+.03*sin(a*9);
  c.bind(pool);c.grid(4,34,(q,p,u)=>{const a=u*tau,r=[.001,.5,.88,.97,1][q]*edge(a);return [r*1.08*sin(a),[.012,.013,.014,.018,.004][q],-.04+r*cos(a)]},q=>q<2?POOL:q<3?blend(POOL,RIM,.35):RIM,true,true);
  for(let i=0;i<7;i++){const a=i*2.4,r=.35+.06*i;c.ball(r*sin(a),.014,-.04+r*cos(a),.045+.02*sin(i),.006,.03,FOAM,7,3)}
- rings.forEach((b,i)=>{c.bind(b);c.grid(2,30,(q,p,u)=>{const a=u*tau,r=[.94,.975,1][q];return [r*sin(a),[.016,.03,.016][q],r*cos(a)]},FOAM,true,true)});
+ rings.forEach((b,i)=>{c.bind(b);c.grid(2,30,(q,p,u)=>{const a=u*tau,r=[.94,.975,1][q];return [r*sin(a),[.016,.026,.016][q],r*cos(a)]},RIPPLE,true,true)});
  // The column behind him: three strands that wind round each other and curl at the top.
- for(let k=0;k<4;k++){from=c.pos.length/3;const turn=k/3*tau,thin=k===3;c.pipe(Array.from({length:16},(_,i)=>{const v=i/15,y=1.78*v**.9,at=min(3.999,y/1.52*4),q=Math.floor(at),f=at-q,A=spout[q],B=spout[min(4,q+1)],r=.075*(1-.6*v)+.13*exp(-v*9),a=turn+v*7.5,hook=ramp(.72,1,v);return [mix(A[0],B[0],f)+r*sin(a)+(thin?.09*v:0),y-.17*hook*hook*(k===1?1.6:1),mix(A[2],B[2],f)+r*cos(a)+.24*hook-(thin?.05:0),(thin?.028:.082)*(1-v)**.62*(1+.22*sin(v*17+k*2))+.09*exp(-v*13)*(thin?.3:1)+.002,.62+.38*v]}),.05,(q,p)=>blend(MIST,p%3?FOAM:GREEN,p%3?.08+.04*q*(k%2):.3*exp(-q*.35)),7);tie(c,from,(x,y)=>{const t=clamp(y/1.52)*4-.35,i=max(0,min(4,Math.floor(t))),f=clamp(t-i);return [[column[i],1-f],[column[min(4,i+1)],f]]})}
+ for(let k=0;k<4;k++){from=c.pos.length/3;const turn=k/3*tau,thin=k===3;c.pipe(Array.from({length:16},(_,i)=>{const v=i/15,y=1.78*v**.9,at=min(3.999,y/1.52*4),q=Math.floor(at),f=at-q,A=spout[q],B=spout[min(4,q+1)],r=.075*(1-.6*v)+.13*exp(-v*9),a=turn+v*7.5,hook=ramp(.72,1,v);return [mix(A[0],B[0],f)+r*sin(a)+(thin?.09*v:0),y-.17*hook*hook*(k===1?1.6:1),mix(A[2],B[2],f)+r*cos(a)+.24*hook-(thin?.05:0),(thin?.028:.082)*(1-v)**.62*(1+.22*sin(v*17+k*2))+.09*exp(-v*13)*(thin?.3:1)+.002,.62+.38*v]}),.05,(q,p)=>p===(q>>1)%7?blend(DEEPER,FOAM,.55):blend(DEEPER,p%2?GREEN:MIST,.15+.03*q),7);tie(c,from,(x,y)=>{const t=clamp(y/1.52)*4-.35,i=max(0,min(4,Math.floor(t))),f=clamp(t-i);return [[column[i],1-f],[column[min(4,i+1)],f]]})}
  // The wave that he pushes over the floor: it stands up, curls and is gone.
  const curl=[[-.5,.0],[-.3,.05],[-.12,.17],[-.01,.35],[.07,.54],[.18,.68],[.33,.74],[.47,.7],[.54,.6],[.53,.49],[.46,.43],[.38,.45],[.35,.52]];c.bind(wave);
  for(const side of [1,-1])c.grid(curl.length-1,18,(q,p,u)=>{const x=2*u-1,h=max(.04,1-x*x)**.6,[z,y]=curl[q],rag=q>6?.035*sin(p*2.7+q*1.9):.012*sin(p*1.9);return [x*(.74-.012*q),(y+rag)*h+.012,.5+(z+rag*.6)*mix(.7,1,h)-.22*x*x-side*.012,.62+.38*sin(p*1.7+q*.5)**2]},(q,p)=>{const streak=(p*3+q)%7===0;return side>0?(q>8||q===8&&p%2?FOAM:q>5&&(p*5+q*3)%4===0?blend(GREEN,FOAM,.7):streak?blend(GREEN,FOAM,.35):blend(GREEN,MIST,.12+.03*q)):q>9?FOAM:streak?blend(GREEN,FOAM,.3):blend(GREEN,POOL,.45)},false,side<0);
