@@ -86,6 +86,7 @@ const words={
  sell:['Verkaufst du mir etwas?','Will you sell me something?'],enough:['Das reicht mir.','That will do.'],
  name:['Aushang','Notice board'],role:['Revier Kettlegate','Kettlegate Station'],posters:['Steckbriefe','Wanted posters'],smuggler:['Gefesselter Schmuggler','Tied-up smuggler'],smugglerRole:['Zwischen den Kisten','Between the crates'],
  boat:['Ruderboot der Königin','The queen’s rowing boat'],cast:['Leine losmachen','Cast off the line'],boatText:['Ein Ruderboot, am Steg vertäut, die Riemen griffbereit, im Bug eine Reisetasche. Du löst den Knoten. Die Strömung tut den Rest, ohne Eile.\n\nAuf dem Kahn drüben hebt einer den Kopf, sieht dem Boot nach und sagt nichts.','A rowing boat, moored at the pier, oars at the ready, a travelling bag in the bow. You undo the knot. The current does the rest, in no hurry.\n\nOver on the barge someone lifts his head, watches the boat go and says nothing.'],
+ her:['Du steckst den Steckbrief ein. Darunter steht in Marlowes Schrift: „Lebend. Price will sie sehen.“','You pocket the poster. Below it, in Marlowe’s handwriting: “Alive. Price wants to see her.”'],
  adrift:['Mach ihr Ruderboot am östlichen Steg los','Cast off her rowing boat at the eastern pier'],
  door:['Kalte Putztür','Cold soot door'],doorRole:['Der alte Schlot der Gießerei','The foundry’s old chimney']
 };
@@ -144,6 +145,7 @@ export default {
  },
  talks(raw){
   raw.schmuggler=raw.schmuggler_verhoer;reword(raw.schmuggler);reword(raw.kopfgeldbrett);
+  raw.kopfgeldbrett.nodes.kopfgeld_koenigin_take.text=words.her[0];
   for(const n of Object.values(raw.kopfgeldbrett.nodes)){delete n.wanted;delete n.wanted_caught}
   // Once someone is caught, the board only offers the money.
   for(const c of raw.kopfgeldbrett.nodes.start.choices)if(bounties[c.next])flags(c,'hide_if_flags','won_'+bounties[c.next].foe);
