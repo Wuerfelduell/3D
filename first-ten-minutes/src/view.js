@@ -134,7 +134,7 @@ export function createView(canvasNode){
  scene.add(sun,sun.target,hemi,...points,palm,lampglow);
  const sunlight=new T.Vector3(35,21,6);
  const worlds={},capacity={high:1080,medium:810,low:570};
- let world,hero,base=moods.ashgrove,force=true,viewport='auto',panel=true,frame=0,lastHeight=0,lean=false;
+ let world,hero,changed=false,base=moods.ashgrove,force=true,viewport='auto',panel=true,frame=0,lastHeight=0,lean=false;
  const pace=new Pace(),ready=preparation(renderer,scene,camera,resolve,field.adopt);
  function add(w){
   if(!w.root)throw Error('World missing root');
@@ -171,7 +171,9 @@ export function createView(canvasNode){
   if(!world||world.room)return;field.adopt(scene);
   sky.material.uniforms.gloom.value=k*.9;tone(k?moods.hound:world.mood||moods[world.id]);force=true;
  }
- function resize(mode=viewport,isTitle=panel){
+ // gently: while playing. Shadows and reflections keep their turn instead of all
+ // being drawn anew in the very picture that also gets its new buffers.
+ function resize(mode=viewport,isTitle=panel,gently=false){
   viewport=mode;panel=isTitle;
   const ratio=innerWidth/innerHeight,step=steps[pace.at],max=capacity[mode]||(isTitle?902:step[0]);
   camera.aspect=ratio;camera.updateProjectionMatrix();
@@ -179,9 +181,11 @@ export function createView(canvasNode){
   const ms=mode==='high'||(isTitle&&mode!=='low');lean=mode==='low'||mode==='auto'&&step[1]>0;resolve.lean(lean&&!isTitle);
   renderer.setSize(w,h,false);resolve.resize(w,h,ms);
   let mul=lean?.35:ms?.596:.456;
-  ground.resize(w*mul,h*mul);force=true;lastHeight=h;pace.settle();
+  ground.resize(w*mul,h*mul);changed=false;if(!gently)force=true;lastHeight=h;pace.settle();
  }
  function draw(dt,time,focus,vision=0,localHero=hero,portrait=false,adapt=true){
+  // A new size empties the canvas, so it comes right before a picture, not after.
+  if(changed)resize(viewport,panel,true);
   const eye=camera.position;
   camera.updateMatrixWorld();camera.getWorldDirection(forward);
   const player=localHero?.root.position||focus;
@@ -233,7 +237,7 @@ export function createView(canvasNode){
   renderer.shadowMap.needsUpdate=force||frame%stride===0;
   resolve.draw(scene,camera,vision,time);
   frame++;force=false;
-  if(adapt&&!panel&&viewport==='auto'&&dt>0&&dt<.19&&pace.frame(dt,api.steady))resize();
+  if(adapt&&!panel&&viewport==='auto'&&dt>0&&dt<.19&&pace.frame(dt,api.steady))changed=true;
  }
  resize();
  const api={renderer,camera,material,scene,draw,resize,add,show,worlds,ground,
