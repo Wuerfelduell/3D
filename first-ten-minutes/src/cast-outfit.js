@@ -129,6 +129,18 @@ export function strap(c,g,path,color,o=.006,thick=.004,n=18){
  });
  c.grid(n,5,(j,i)=>rings[j][i],color,false,false);
 }
+// A strap that lies flat over the shoulder: from [x, height] on the chest over the top at x to [x, height] on the back.
+export function harness(c,g,s,front,top,back,color,w=.016,o=.012,thick=.004,n=16){
+ let lo=1.42,hi=1.56;for(let k=0;k<20;k++){const y=(lo+hi)/2;if(g.at(PI/2,y)[0]>top)lo=y;else hi=y}
+ const crest=lo-.0006,pts=Array.from({length:n+1},(_,j)=>{
+  const t=2*j/n-1,[x0,y0]=t<0?front:back,h=1-(1-abs(t))**1.7,y=mix(crest,y0,h),x=mix(top,x0,h**1.15),a=Math.asin(min(1,x/g.at(PI/2,y)[0]));
+  return vec(s*x,y,g.at(t<0?a:PI-a,y)[2])});
+ const rings=pts.map((q,j)=>{
+  const A=pts[min(n,j+1)].clone().sub(pts[max(0,j-1)]).normalize(),N=vec(0,-A.z,A.y).normalize();if(N.z*(j<n/2?1:-1)<0&&abs(N.z)>.5||N.y<-.3)N.negate();N.x=s*.35*Math.abs(N.y);N.normalize();
+  const X=vec().crossVectors(A,N).normalize();
+  return [[-1,-1.4],[-1,.6],[-.8,1],[.8,1],[1,.6],[1,-1.4]].map(([x,h])=>[...q.clone().addScaledVector(X,x*w).addScaledVector(N,o*(j>n/2?1+1.6*exp(-(((2*j/n-1.17)/.24)**2)):1)*(.8+.2*ramp(0,.45,abs(2*j/n-1)))+h*thick).toArray(),abs(x)===1?.72:1])});
+ c.grid(n,5,(j,i)=>rings[j][i],color,false,false);
+}
 export function button(c,g,a,y,r=.009,t=brass,o=.006){const q=g.at(a,y,o);c.ball(...q,r,r,r*.6,t,7,4)}
 
 // Neck: tendons, collar pit, and a dark shade under the jaw.

@@ -177,7 +177,7 @@ function rattenfaenger(c,p,b,g){
 
 export const kontor={finch,erbe,matrose,sufragette,rattenfaenger};
 // Closes the hollow between the neck and the back of the head, which opens up when a head hangs.
-function nape(c,p,b,g){
+export function nape(c,p,b,g){
  c.bind(b.head);const fore=p.crane||0,sink=p.sink||0,k=p.lady?.86:p.old?.95:1;
  c.grid(3,14,(j,i,u)=>{const a=mix(1.45,tau-1.45,u),t=j/3,e=ramp(0,.3,min(u,1-u)),n=[.05*k*sin(a),1.552-sink*.65,.05*k*cos(a)-.001+fore*.65],top=[.047*k*sin(a),1.6-sink,.049*k*cos(a)+.001+fore],q=g.at(a,1.622,-.003).map((v,m)=>m<3?mix(top[m],v,e):v);return [...n.map((v,m)=>mix(v,q[m],t**(m===1?1:.8))),mix(.8,.5,t),b.chest.index,.35*(1-t)]},flesh(p,.84),false,false);
 }

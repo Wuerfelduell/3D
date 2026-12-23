@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {PI,sin,cos,tau,abs,max,min,sqrt,exp,clamp,mix,ramp,vec,shade,brass,gilt,bronze,pewter,cloth,leather,tweed,bulb} from './cast-mesh.js';
 import {harbourWigs,headwear} from './cast-harbour.js';
+import {kontor,nape} from './cast-kontor.js';
+import {brigid} from './cast-brigid.js';
 import {heroCap,heroHair} from './cast-hero.js';
 
 // One sculpted skin per head. Brow, sockets, nose, lips and chin are pushed out
@@ -217,7 +219,7 @@ function eyes(c,p,b,f,g){
   if(f.shaggy)for(let i=0;i<8;i++){const t=i/7,q=mix(.011,.053,t),x=q*f.w*s,y=1.698+.0045*sin(PI*min(1,t*1.3))+f.slope*(t*4-1.6)*.8+.003*sin(i*2.3),l=.015+.006*abs(sin(i*4.1)),up=(.35+.65*sin(i*1.9+s))*l*.7;
    strand(c,[[x,y,.001],[x+s*l*.45,y+up*.6,.0055*f.shaggy+.001],[x+s*l,y+up*.7-.002*t,.008*f.shaggy]].map(([X,Y,o])=>vec(X,Y,g.front(X,min(Y,1.71))+o)),.0044,.0012,shade(hair,1.05+.18*sin(i*3)),3,(q)=>vec(q.x*.5,.1,1),t=>1-.86*t**1.6)}
   strand(c,path,.0036*f.thick,.0016*(.6+.4*f.thick),hair,7,(q)=>vec(q.x*.6,.0,1),t=>.55+.6*sin(PI*(t*.75+.15))-.35*t);c.bind(b.head);
-  if(f.lines>.5)for(const k of [0,1])c.pipe([[s*.0475*f.w,1.6805-k*.004,g.front(s*.0475*f.w,1.6805)],[s*.056*f.w,1.6812-k*.0075,g.front(s*.056*f.w,1.68)]],.0007,shade(lid,.62),4,false);
+  if(f.lines>.5)for(const k of [0,1])c.pipe([[s*.0475*f.w,1.6805-k*.004,g.front(s*.0475*f.w,1.6805)],[s*.056*f.w,1.6812-k*.0075,g.front(s*.056*f.w,1.68)]],.0014,shade(lid,.8),4,false);
  }
 }
 
@@ -367,8 +369,9 @@ function bonnet(c,p,g){
 }
 // Folds that only time makes: brow, eyes, mouth and throat, drawn as soft creases.
 function creases(c,p,b,f,g){
- const line=shade({...shade(p.skin,.83,.7,0,4)},.64);line.g*=.84;line.b*=.76;c.bind(b.head);
- const draw=(pts,r=.0008,bone=null)=>c.pipe(pts.map(([x,y,k=1])=>[x,y+g.shift(y),g.front(x,y)+.0001,r*k,1,...(bone?[bone.index,.6]:[])]),r,line,3,false);
+ // Broad and close to the skin's own colour, half sunk into it: hair-fine dark lines fall apart into dots on a small screen.
+ const line=shade({...shade(p.skin,.83,.7,0,4)},.79);line.g*=.91;line.b*=.87;c.bind(b.head);
+ const draw=(pts,r=.0008,bone=null)=>c.pipe(pts.map(([x,y,k=1])=>[x,y+g.shift(y),g.front(x,y)-.0011*k,r*k+.0011*k,1,...(bone?[bone.index,.6]:[])]),r,line,3,false);
  const w=f.w,n=f.age>.8?4:2;
  for(let k=0;k<n;k++){const y=1.7165+k*.0115,e=.034-.004*k;draw(Array.from({length:9},(_,i)=>{const t=i/4-1;return [t*e*w+.002*sin(k*2),y+.0022*cos(t*4+k)+.003*(1-t*t)*(k%2?.6:1),.25+.75*(1-t*t)]}),.00085*f.age)}
  for(const s of [-1,1]){
@@ -399,6 +402,8 @@ function hair(c,p,b,f,g){
  if(!bald||true)c.grid(7,30,(j,i,u)=>{const a=u*tau-PI,y=mix(line(a),under?1.77:p.crown?mix(1.7001,1.735,ramp(1.4,1.9,abs(a))):1.8079,j/7);return [...g.at(a,y,p.crown&&abs(a)<1.5?-.012:j?.0048:.0004),j?1:.8]},deep,true,false,(j,i)=>[i*.13,j*.05]);
  // Holt bows his head in the fight: close the hair over the crown, too.
  if(p.warden)c.grid(4,18,(j,i,u)=>{const k=1-j/4;return [...g.at(u*tau-PI,1.8079-.014*k*k,.0075),.84+.09*((i*5+j)%3)]},deep,true,false,(j,i)=>[i*.13,.4+j*.05]);
+ // And over the very top of everybody else who wears no hat: wherever the locks part, there is hair below and not skin.
+ else if(!p.crown&&!under&&!bald&&!p.bald)c.grid(3,16,(j,i,u)=>{const a=u*tau;return [...g.at(a,mix(1.783+.012*ramp(.2,1,cos(a)),1.8135,j/3),.0068),.85]},deep,true,false);
  const lock=(pts,w=.011,t=1,thick=.005,seg=6)=>strand(c,pts.map(([a,y,o])=>vec(...g.at(a,y,o))),w,thick,shade(base,t),seg);
  const tint=()=>.78+.42*rnd();
  // Short back and sides, combed down.
@@ -526,6 +531,7 @@ export function visage(c,p,b){
  if(['pimm','halloway','fenwick','souffleur','mews','student','finch'].includes(p.id))glasses(c,p,b,f,g);
  if(p.cap)flatcap(c,p);
  if(p.helmet)police(c,p);
+ if(!kontor[p.dock]&&!brigid[p.dock])nape(c,p,b,g);
  if(p.dock)headwear(c,p,b,f,g);
  if(p.kerchief||p.id==='greta')kerchief(c,p,g);
  if(f.age)creases(c,p,b,f,g);

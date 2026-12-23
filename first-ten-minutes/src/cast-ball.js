@@ -1,7 +1,7 @@
 // The people of case 6: the ball at the Ashcombes', the studio and the cabinet of
 // mirrors. Clothes, hats, hair and what they carry, after the original portraits.
 import {PI,sin,cos,tau,abs,max,min,exp,shade,brass,gilt,bronze,iron,pewter,cloth,leather,tweed,bulb,mix,ramp,vec} from './cast-mesh.js';
-import {strap,button,strip,over,wrist,place,count,soil,grain,sleeve,shawl,belt,muffler,epaulettes} from './cast-outfit.js';
+import {strap,harness,button,strip,over,wrist,place,count,soil,grain,sleeve,shawl,belt,muffler,epaulettes} from './cast-outfit.js';
 import {strand,whorl,plait} from './cast-heads.js';
 import {ruffle,shirtcollar,bibapron,harbourWigs} from './cast-harbour.js';
 import {neckcloth,nest} from './cast-north.js';
@@ -68,7 +68,9 @@ function fotografin(c,p,b,g){
  c.bind(b.chest);for(let k=0;k<4;k++)c.ball(...g.at(0,1.235+k*.045,.012),.0052,.0052,.003,gilt,6,3);
  for(const s of [-1,1]){strand(c,[vec(0,1.49,g.at(0,1.485,.02)[2]),vec(s*.02,1.499,.105),vec(s*.036,1.488,.1),vec(s*.018,1.478,.106)],.0095,.005,ink,6,()=>vec(0,.2,1));strip(c,[[0,1.486],[s*.012,1.445],[s*.017,1.4]].map(([x,y])=>vec(x,y,g.at(0,y,.022)[2])),.0085,ink)}c.ball(0,1.488,g.at(0,1.485,.024)[2],.008,.0075,.006,ink,7,4);
  // Straps over both shoulders carry the camera on her chest.
- for(const s of [-1,1]){strap(c,g,[[s*.34,1.19,.036],[s*.42,1.32,.033],[s*.56,1.44,.034],[s*1.15,1.497,.03]],nut,.0115,.0035,12);strap(c,g,[[s*1.15,1.497,.03],[s*2.2,1.44,.02],[s*2.75,1.25,.013],[-s*2.6,1.06,.016]],nut,.0115,.0035,12);const q=g.at(s*.5,1.36,.03);c.block(...q,.03,.02,.004,brass)}
+ for(const s of [-1,1]){harness(c,g,s,[.06,1.19],.1,[.03,1.08],nut,.0125,.021);c.block(s*.079,1.36,g.at(s*.5,1.36,.026)[2],.03,.018,.005,brass)}
+ // The jacket ends in a short skirt of its own over the gown.
+ c.bind(b.waist);for(const back of [false,true])c.grid(3,34,(j,i,u)=>{const e=.03+.055*j,a=e+u*(tau-2*e),y=[1.085,1.045,.975,.925][j],q=g.at(a,y,[.008,.017,.024,.031][j]+.003*sin(a*9)*j/3-(back?.003:0));q[1]-=.02*(j/3)*(1+cos(a))*.5;q.push(back?.5:[.75,1,1,1.1][j]);return q},j=>j>1?p.edge:p.outer,false,back);c.bind(b.chest);
  const Y=1.15,Z=g.at(0,Y,.0)[2]+.052,box=leather(0x33231d),n=count(c);
  c.block(0,0,0,.142,.104,.066,box);for(const x of [-1,1])for(const y of [-1,1])c.block(x*.064,y*.045,.0325,.017,.017,.004,brass);
  for(let k=0;k<4;k++)c.body([[-.031+.0015*k,.001,.001],[-.03+.0015*k,.03,.03]].map(([y,r,d])=>[y,r,d]),umber,4,null,false);
@@ -78,7 +80,7 @@ function fotografin(c,p,b,g){
  c.block(0,.061,-.004,.036,.018,.03,brass);c.pipe([[.05,.052,0],[.05,.064,0]],.0085,brass,8);c.pipe([[-.05,.052,0],[-.05,.061,0]],.006,pewter,8);
  place(c,n,[0,Y,Z],[.06,0,0]);
  // Yellow thumb of old developer on the skirt, a cloth in the belt.
- c.bind(b.waist);const q=g.at(-.75,1.0,.03);strip(c,[[q[0],q[1]+.05,q[2]],[q[0]-.012,q[1]-.05,q[2]+.035],[q[0]-.006,q[1]-.15,q[2]+.05]].map(v=>vec(...v)),.032,white,t=>.75+.3*sin(t*8));
+ c.bind(b.waist);const q=g.at(-.62,.985,.036);strip(c,[[q[0],q[1]+.05,q[2]],[q[0]-.012,q[1]-.05,q[2]+.035],[q[0]-.006,q[1]-.15,q[2]+.05]].map(v=>vec(...v)),.032,white,t=>.75+.3*sin(t*8));
  flashpan(c,b);
 }
 // ---- Owen Pike -------------------------------------------------------------------------------
