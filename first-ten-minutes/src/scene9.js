@@ -16,8 +16,8 @@ export const builders={kuppel:buildDome,zellen:buildCells,krater:buildCrater,gue
 export const views={sternspiegel9:shot([12.7,1.62,9.1],[11,1.85,5.2],50),nachtzug:shot([12.2,1.7,11.6],[15.6,1.8,6.4],52),...clues};
 // The words cover the right half, so whatever matters stands left of where the camera looks.
 export const endings={
- c9_perfect:[[14.6,1.75,25.2],[23.6,5.4,8.5],52],c9_good:[[13.2,1.7,27.4],[25.6,7.6,9],56],
- c9_early:[[12.3,1.65,15.8],[13.0,1.35,6],52],c9_vey:[[16.5,1.6,8.4],[19.9,1.15,4.4],46]
+ c9_perfect:[[13.2,1.7,27.4],[25.2,7.7,9],56],c9_good:[[13.2,1.7,27.4],[25.6,7.6,9],56],
+ c9_early:[[12.3,1.65,15.8],[13.0,1.35,6],52],c9_vey:[[16.2,1.6,8.8],[18.6,1.2,5.3],46]
 };
 export const gates={
  sternlicht:[[12.9,1.6,15.6],[11.9,1.45,10.6],46],sternlichtwon:[[12.6,1.65,14.8],[12.3,1.9,5.6],52],sternlichtlost:[[14.0,1.5,17.4],[12.4,2.4,6.5],54],
@@ -31,7 +31,7 @@ const add=(stage,w,id,at,yaw)=>{const a=createActor(id);stage.shade(a.root);a.ro
 // where the street, the gate and the water leave the sky open for whoever arrives. It comes
 // closer with every clue that has to do with it.
 const skies={ashgrove:[[218,49,50],25],nordtor:[[225,51,16],26],docks:[[218,51,69],27]},signs=['sternkarte9','bram9','ada_plate','price_letters','marlowe_letters'];
-const guests={c9_vey:['zellen',['price','price_lamp',[17.15,7.35],.85]]};
+const guests={c9_vey:['zellen',['price','price_lamp',[16.8,7.05],.45]]};
 // Once per place, after its people stand: more figures, things of this case.
 export function setup(stage,id,world){
  const at=k=>plans9[id].at[k];
@@ -61,7 +61,7 @@ export function cast(stage,s,keep){
   }
   if(!stage.ninth){v.empty(0);v.shatter(0);v.mirror(0);v.star(done('starling_phase1')?.95:.7);v.pool(done('sternlicht_defeated')?0:1);v.lights(done('starling_phase1')?0:5)}
  }
- if(w.krater?.ready&&!stage.ninth){const v=w.krater;v.daybreak(0);v.burst(0);v.night(done('case_09_showdown')?1:0);v.gaze=done('case_09_showdown')?-.2:-.05;stage.homeward.set(0);tone(stage,v)}
+ if(w.krater?.ready&&!stage.ninth){const v=w.krater;v.daybreak(0);v.burst(0);v.night(done('case_09_showdown')?1:0);v.gaze=done('case_09_showdown')?-.2:-.05;if(stage.active===v&&stage.snap)stage.pitch=v.gaze;stage.homeward.set(0);tone(stage,v)}
  if(w.zellen?.ready)w.zellen.open(-1);
  if(w.gueterbahnhof?.ready)block(w.gueterbahnhof,'ticket',done('c9_wrong'));
 }
@@ -73,7 +73,7 @@ const extend=stage=>{stage.stars=kind=>{
  const id=kinds[kind],w=stage.view.worlds;stage.ninth={id,t:0};stage.turning=stage.breaking=false;
  for(const g of stage.strangers||[])g.a.root.visible=g.end===id;
  if(kind==='empty'){const v=w.kuppel;v.empty(1);for(const g of [stage.starlight,stage.professor,stage.demigod])g.root.visible=false}
- if(kind==='dawn'){w.krater.night(.6);w.krater.daybreak(.35);tone(stage,w.krater)}
+ if(kind==='dawn'){w.krater.night(1);w.krater.daybreak(0);tone(stage,w.krater)}
  if(kind==='shards'){w.krater.night(1);w.krater.burst(.05);tone(stage,w.krater)}
 }};
 // Every frame, before drawing.
@@ -99,7 +99,7 @@ export function frame(stage,dt,t,s,mode,focus,vision){
   const x=stage.camera.position.x;for(const a of w.npcs)if(meets(s,a.visible_if))a.actor.root.visible=stage.snap||Math.abs(a.x-x)<5;
   const i=mode==='talk'?['zelle_felix','zelle_mews','zelle_wren','zelle_vey'].indexOf(focus):tale?.id==='c9_vey'?3:-1;if(i!==stage.barred){stage.barred=i;w.open(i)}}
  if(w.id==='krater'&&tale){
-  if(tale.id==='c9_perfect'){w.daybreak(clamp(.35+tale.t*.04));stage.homeward.set(clamp(tale.t*.11));tone(stage,w)}
+  if(tale.id==='c9_perfect'){w.daybreak(clamp((tale.t-1.2)*.1));stage.homeward.set(clamp((tale.t-.5)*.075));tone(stage,w)}
   if(tale.id==='c9_good'){w.burst(clamp(.05+tale.t*.09));tone(stage,w)}
  }
  if(w.id==='krater')stage.homeward.update(t);

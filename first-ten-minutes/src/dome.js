@@ -70,8 +70,8 @@ export function lightsHome(from=[22,7.6,8]){
  const dots=new Stone(6),N=26;for(let i=0;i<5*N;i++)spark(dots,0,0,0,1,0xffffff,.3);
  const g=dots.make(new T.MeshBasicMaterial(),null,false).geometry,base=g.attributes.position.array.slice(),per=base.length/(5*N),trail=add('Trails of the lights',g,{order:3});trail.frustumCulled=false;root.add(trail);
  {const c=g.attributes.color;for(let i=0;i<5*N;i++){const q=tint(stolen[i/N|0].c,.8);for(let j=0;j<per/3;j++){const n=i*per/3+j;c.setXYZ(n,c.getX(n)*q.r,c.getY(n)*q.g,c.getZ(n)*q.b)}}}
- const ends=[[-26,3,58],[-6,2,66],[8,1,70],[30,2,68],[58,3,60]],tops=[9,14,19,13,10],at=(i,k)=>{const [x,y,z]=ends[i],e=k**1.25;return [from[0]+(x-from[0])*e,from[1]+(y-from[1])*e+4*tops[i]*k*(1-k),from[2]+(z-from[2])*e]};let k=0;
- const place=t=>{const p=g.attributes.position;for(let i=0;i<5;i++){const a=clamp(k*1.35-i*.07),v=at(i,a);heads[i].visible=a>.002&&a<1;heads[i].position.set(...v);heads[i].scale.setScalar(1+.12*sin(t*4+i));for(let j=0;j<N;j++){const b=a-j*.012-.01,o=at(i,max(0,b)),s=b>0&&a<1?.2*(1-j/N)*(.7+.3*sin(t*5+j*1.7+i)):0,n=(i*N+j)*per;for(let q=0;q<per;q+=3){p.array[n+q]=o[0]+base[n+q]*s;p.array[n+q+1]=o[1]+base[n+q+1]*s;p.array[n+q+2]=o[2]+base[n+q+2]*s}}}p.needsUpdate=true};
+ const ends=[[-30,16,-34],[4,34,-70],[-16,13,10],[-22,30,-60],[3,9,34]],tops=[3,2.4,2.2,3.4,1.6],at=(i,k)=>{const [x,y,z]=ends[i],e=k**1.25;return [from[0]+(x-from[0])*e,from[1]+(y-from[1])*e+4*tops[i]*k*(1-k),from[2]+(z-from[2])*e]};let k=0;
+ const place=t=>{const p=g.attributes.position;for(let i=0;i<5;i++){const a=clamp(k*1.5-i*.125),v=at(i,a);heads[i].visible=a>.002&&a<1;heads[i].position.set(...v);heads[i].scale.setScalar(1+.12*sin(t*4+i));for(let j=0;j<N;j++){const b=a-j*.012-.01,o=at(i,max(0,b)),s=b>0&&a<1?.2*(1-j/N)*(.7+.3*sin(t*5+j*1.7+i)):0,n=(i*N+j)*per;for(let q=0;q<per;q+=3){p.array[n+q]=o[0]+base[n+q]*s;p.array[n+q+1]=o[1]+base[n+q+1]*s;p.array[n+q+2]=o[2]+base[n+q+2]*s}}}p.needsUpdate=true};
  root.visible=false;
  return {root,set(v){k=v;root.visible=v>.001;if(root.visible)place(0)},update(t){if(root.visible)place(t)}};
 }
@@ -123,8 +123,8 @@ export function buildDome(material){
   // 0: the mirror looks at whoever stands in the circle. 1: at the star.
   mirror(v){k.mirror=v;swing.rotation.x=-2.42*ease(clamp(v))},
   shatter(v){k.shatter=v;swing.children[1].visible=inside.visible=v<=0;bits.visible=v>0;if(v>0){fling(v);bits.material.opacity=1-.55*clamp(v*1.4-.4)}star.set({burst:v});shine.material.opacity=k.empty?0:(.45+.75*k.star)*(1-v)},
-  // By day, when he has gone: no telescope, no star.
-  empty(v){k.empty=v?1:0;parts.old.visible=!v;this.star(k.star);if(v){this.pool(0);this.lights(0);star.set({glow:0})}}
+  // By day, when he has gone: no telescope, no mirror, no star.
+  empty(v){k.empty=v?1:0;parts.old.visible=swing.visible=!v;this.star(k.star);if(v){this.pool(0);this.lights(0);star.set({glow:0})}}
  });
  basic(bells);w.star(.6);w.pool(1);w.lights(5);w.mirror(0);w.shatter(0);
  const before=w.update;
