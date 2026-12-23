@@ -59,17 +59,19 @@ export function cast(stage,s,keep){
   }
   if(!stage.ninth){v.empty(0);v.shatter(0);v.mirror(0);v.star(done('starling_phase1')?.95:.7);v.pool(done('sternlicht_defeated')?0:1);v.lights(done('starling_phase1')?0:5)}
  }
- if(w.krater?.ready&&!stage.ninth){const v=w.krater;v.dawn?.(0);v.burst?.(0);v.night?.(done('case_09_showdown')?1:0);stage.homeward.set(0)}
+ if(w.krater?.ready&&!stage.ninth){const v=w.krater;v.daybreak(0);v.burst(0);v.night(done('case_09_showdown')?1:0);stage.homeward.set(0);tone(stage,v)}
  if(w.zellen?.ready)w.zellen.open(-1);
 }
+// The hill changes its light with the hour. The view has to be told when it is on show.
+const tone=(stage,w)=>{if(stage.active===w)stage.view.mood(0)};
 const kinds={dawn:'c9_perfect',shards:'c9_good',empty:'c9_early',caught:'c9_vey'};
 // The last pictures. case9.js calls stage.stars(kind) after everybody has taken their place.
 const extend=stage=>{stage.stars=kind=>{
  const id=kinds[kind],w=stage.view.worlds;stage.ninth={id,t:0};stage.turning=stage.breaking=false;
  for(const g of stage.strangers||[])g.a.root.visible=g.end===id;
  if(kind==='empty'){const v=w.kuppel;v.empty(1);for(const g of [stage.starlight,stage.professor,stage.demigod])g.root.visible=false}
- if(kind==='dawn'){w.krater.night?.(0);w.krater.dawn?.(.35)}
- if(kind==='shards'){w.krater.night?.(1);w.krater.burst?.(.05)}
+ if(kind==='dawn'){w.krater.night(.6);w.krater.daybreak(.35);tone(stage,w.krater)}
+ if(kind==='shards'){w.krater.night(1);w.krater.burst(.05);tone(stage,w.krater)}
 }};
 // Every frame, before drawing.
 export function frame(stage,dt,t,s,mode,focus,vision){
@@ -94,8 +96,8 @@ export function frame(stage,dt,t,s,mode,focus,vision){
   const x=stage.camera.position.x;for(const a of w.npcs)if(meets(s,a.visible_if))a.actor.root.visible=stage.snap||Math.abs(a.x-x)<5;
 const i=mode==='talk'?['zelle_felix','zelle_mews','zelle_wren','zelle_vey'].indexOf(focus):tale?.id==='c9_vey'?3:-1;if(i!==stage.barred){stage.barred=i;w.open(i)}}
  if(w.id==='krater'&&tale){
-  if(tale.id==='c9_perfect'){w.dawn?.(clamp(.35+tale.t*.05));stage.homeward.set(clamp(tale.t*.11))}
-  if(tale.id==='c9_good')w.burst?.(clamp(.05+tale.t*.09));
+  if(tale.id==='c9_perfect'){w.daybreak(clamp(.35+tale.t*.04));stage.homeward.set(clamp(tale.t*.11));tone(stage,w)}
+  if(tale.id==='c9_good'){w.burst(clamp(.05+tale.t*.09));tone(stage,w)}
  }
  if(w.id==='krater')stage.homeward.update(t);
  // The night train comes when everything has been said.
