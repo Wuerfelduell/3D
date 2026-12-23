@@ -22,7 +22,7 @@ export const plans9={
  // The cells behind the station: a corridor from west to east, four cells on its north side.
  zellen:{
   bounds:[3.3,6.3,20.7,8.9],step:()=>'stone',
-  at:{cells_out:[3.5,7.6],zelle_felix:[5.4,4.5],zelle_mews:[9.8,4.5],zelle_wren:[14.2,4.5],zelle_vey:[18.6,4.4]},
+  at:{cells_out:[3.5,7.6],zelle_felix:[5.4,3.86],zelle_mews:[9.8,3.86],zelle_wren:[14.2,3.86],zelle_vey:[18.6,4.2]},
   reach:{cells_out:1.9,zelle_felix:3.5,zelle_mews:3.5,zelle_wren:3.5,zelle_vey:3.6},
   high:{cells_out:1.9,zelle_felix:1.5,zelle_mews:1.5,zelle_wren:1.5,zelle_vey:1.8},
   face:{zelle_felix:'down',zelle_mews:'down',zelle_wren:'down',zelle_vey:'down'}

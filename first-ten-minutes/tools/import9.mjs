@@ -29,7 +29,7 @@ const words={
  bye:'Marlowe sieht von ihren Akten auf und erschrickt nicht einmal. „Du dürftest gar nicht hier sein. Price hängt dein Gesicht an jede Laterne.“\n\nSie schiebt dir eine Tasse Tee hin. „Trink aus und geh durch den Hof. Und schreib mir aus Wexmoor. Ohne Absender.“'
 };
 const cell=(id,arrest,text,clue)=>({start:[{node:'start',hide_if_clues:[clue]},{node:'again'}],nodes:{start:{text,gives_clues:[clue],choices:[{text:'Zurück in den Gang.'}]},again:{text:words[id],choices:[{text:'Zurück in den Gang.'}]}}});
-const prisoners={zelle_felix:['souffleur','felix_arrested'],zelle_mews:['mews','mews_arrested'],zelle_wren:['gouvernante','wren_arrested'],zelle_vey:['miriam','vey_arrested']};
+const prisoners={zelle_felix:['souffleur','felix_arrested'],zelle_mews:['mews','mews_arrested'],zelle_wren:['gouvernante_cell','wren_arrested'],zelle_vey:['miriam_cell','vey_arrested']};
 // Everyone in this case says aloud what the notebook keeps.
 const spoken=[];
 const aloud=(node,clues)=>{const all=node.gives_clues.map(k=>clues[k].text),whole=[node.text,...all].join('\n\n');spoken.push([whole,[node.text,...all]]);node.text=whole};

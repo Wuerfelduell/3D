@@ -15,7 +15,7 @@ function sky(world){let k=.6;return {flare(n){k=Math.max(k,n)},step(dt,to){k=tow
 export const styles={
  // What dripped from the eyepiece. Its light is borrowed, and so is every voice.
  sternlicht(ctx){
-  const {bout,audio,world,say,burst,fx}=ctx,cry=voiceOf(ctx,'starlight','gasgeist'),s=song(ctx,{sparks:{half:.55,dur:.13,color:white,power:.6,rows:2},whip:{half:.42,dur:.15,color:teal,power:.8,rows:2},glare:{half:.62,dur:.24,color:white,rows:3,field:.6}}),hum=breath(s,{every:.62,color:teal,reach:5.4}),over=sky(world);
+  const {bout,audio,world,say,burst,fx}=ctx,cry=voiceOf(ctx,'starlight','gasghost'),s=song(ctx,{sparks:{half:.55,dur:.13,color:white,power:.6,rows:2},whip:{half:.42,dur:.15,color:teal,power:.8,rows:2},glare:{half:.62,dur:.24,color:white,rows:3,field:.6}}),hum=breath(s,{every:.62,color:teal,reach:5.4}),over=sky(world);
   const pose=creature(ctx);let told=0;
   return {
    event(id,v,list){
@@ -63,7 +63,7 @@ export const styles={
    event(id,v,list){
     switch(id){
      case 'windup':speak(cry,v,times(bout,v,list[0]));s.windup(v,list);if(v==='star'){over.flare(1.3);say('fall_')}else if(!told++)say(bout.lore?'call_':'parryall_');return true;
-     case 'name':{const {x,z}=bout.f;flash=.7;audio.play('starname');bodies[0].lights?.(5-v);world.lights?.(v);for(let i=0;i<4;i++)s.air.wave({x,z,r0:.3,r1:3+i*2,dur:.35+i*.14,fade:.3,color:i%2?teal:white});halt(.12);burst(.35);say(names[v-1]);return true}
+     case 'name':{const {x,z}=bout.f;flash=.7;audio.play('starname');bodies[0].lights?.(5-v);world.free?.([x,1.7,z]);for(let i=0;i<4;i++)s.air.wave({x,z,r0:.3,r1:3+i*2,dur:.35+i*.14,fade:.3,color:i%2?teal:white});halt(.12);burst(.35);say(names[v-1]);return true}
      case 'phase':over.flare(1.5);burst(.5);return false;
      case 'won':audio.play('starfade');return false;
     }

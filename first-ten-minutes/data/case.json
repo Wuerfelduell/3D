@@ -14416,7 +14416,7 @@
         },
         {
           "id": "zelle_wren",
-          "figure": "gouvernante",
+          "figure": "gouvernante_cell",
           "facing": "down",
           "visible_if": {
             "requires_flags": [
@@ -14426,7 +14426,7 @@
         },
         {
           "id": "zelle_vey",
-          "figure": "miriam",
+          "figure": "miriam_cell",
           "facing": "down",
           "visible_if": {
             "requires_flags": [
