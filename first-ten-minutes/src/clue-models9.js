@@ -42,7 +42,7 @@ export function slippers(g){
 export function letters(g){
  const head=(i,x,y,z,a)=>g.rotate(x,y,z,0,a,0,()=>{page(g,i%2?'lines':'draft',0,0,0,0,.15,.2,.006);g.grid(4,1,(u,v)=>[(u-.5)*.085-.018,.0022+.0012*sin((u*.57+.1)*6),-.1+.007+(1-v)*.031],{cell:'heads',uv:(u,v)=>[u,1-(i+.96-v*.92)/4],hue:0xfff6e2,finish:.03})});
  // They lie on his writing case, clear of the maps that cover the desk.
- const T=.055;g.wear('leather',3,()=>g.beam(0,T/2,0,.5,T,.275,0x2c3a44,.5,{b:.006,edge:1.5}));for(const x of [-1,1])for(const z of [-1,1])g.wear('brass',6,()=>g.beam(x*.238,T-.004,z*.126,.034,.012,.034,gold,2.74,{b:.002}));
+ const T=.072;g.wear('leather',3,()=>g.beam(0,T/2,0,.5,T,.275,0x2c3a44,.5,{b:.006,edge:1.5}));for(const x of [-1,1])for(const z of [-1,1])g.wear('brass',6,()=>g.beam(x*.238,T-.004,z*.126,.034,.012,.034,gold,2.74,{b:.002}));
  head(0,-.15,T,.012,.24);head(1,-.05,T+.0024,-.015,.09);head(2,.05,T+.0048,-.03,-.1);head(3,.145,T+.0072,-.022,-.28);
  inkpot(g,-.31,.09);quill(g,.12,T+.007,.1,.35,.95);
  for(let i=0;i<3;i++){const x=[-.29,.29,.0][i],z=[.17,.13,.19][i],q=[.026,.021,.018][i];g.grid(9,7,(u,v)=>{const a=u*TAU,b=(v-.5)*PI,n=1+.35*(crumb(u*7+i*3,v*6)-.5);return [x+q*n*cos(b)*sin(a),q*.86+q*n*sin(b)*.86,z+q*n*cos(b)*cos(a)]},{cell:'lines',uv:(u,v)=>[u*.6,v*.5],hue:0xf6ecd6,finish:.03})}
@@ -98,7 +98,7 @@ export function ticket(g){
 }
 // --- Only for the notebook ------------------------------------------------------------------------------
 export function barrel(g,x,z,s=1){
- g.at(x,0,z,.3,()=>{const R=.05*s,H=.13*s,q=v=>R*(1+.2*sin(v*PI));g.grid(18,7,(u,v)=>{const a=u*TAU,k=q(v)*(1+.02*(floor(u*18)%2));return [k*sin(a),H*v,k*cos(a)]},{cell:'wood',uv:(u,v)=>[u*4,v],hue:(u,v)=>tint(0x7a4a2a,.8+.35*(floor(u*18+.01)%3)/2),finish:.4});for(const v of [.1,.28,.72,.9])g.turn(0,H*v-.003*s,0,[[0,q(v)+.001],[.007*s,q(v)+.001]],0x4a4c50,2.5,18);g.turn(0,H*.95,0,[[0,R*.95],[.001,0]],0x5a3820,.3,18);g.turn(0,H*.52,0,[[0,0]],0x3a0a0a,1.2,5)});
+ g.at(x,0,z,.3,()=>{const R=.05*s,H=.13*s,q=v=>R*(1+.2*sin(v*PI));g.grid(18,7,(u,v)=>{const a=u*TAU,k=q(v)*(1+.02*(floor(u*18)%2));return [k*sin(a),H*v,k*cos(a)]},{cell:'wood',uv:(u,v)=>[u*4,v],hue:(u,v)=>tint(0x7a4a2a,.8+.35*(floor(u*18+.01)%3)/2),finish:.4});for(const v of [.1,.28,.72,.9])g.turn(0,H*v-.003*s,0,[[0,q(v)+.001],[.007*s,q(v)+.0015]],0x8a8e94,2.6,18);g.turn(0,H*.95,0,[[0,R*.95],[.001,0]],0x5a3820,.3,18);g.turn(0,H*.52,0,[[0,0]],0x3a0a0a,1.2,5)});
 }
 export function silver(g){
  g.grid(16,12,(u,v)=>[(u-.5)*.5,.002+.01*abs(sin(u*8+v*5))*ease(.15,.45,hypot(u-.5,v-.5)),(.5-v)*.36],{cell:'wool',uv:(u,v)=>[u*3,v*2],hue:(u,v)=>blend(0x1a1c2c,0x3a3e58,abs(sin(u*8+v*5))),finish:.1});
@@ -107,7 +107,9 @@ export function silver(g){
 // The outline of a man, laid on the silver: the shadow has more edge than the plate has corners.
 export function shadowIn(g){
  const p=(q)=>g.facet(q.map(([x,z])=>[x*cos(.2)+z*sin(.2),.0275,-x*sin(.2)+z*cos(.2)]),[0,-1,0],0x050509,.5);
- const o=(x,z,a,b,n=14)=>p(Array.from({length:n},(_,i)=>[x+a*cos(i*TAU/n),z+b*sin(i*TAU/n)]));o(.004,-.055,.014,.018);p([[-.03,-.032],[.038,-.032],[.034,.02],[.03,.075],[.012,.075],[.004,.03],[-.004,.075],[-.022,.075],[-.026,.02]]);p([[-.03,-.032],[-.02,-.028],[-.03,.024],[-.041,.022]]);p([[.038,-.032],[.028,-.028],[.038,.024],[.049,.022]]);
+ const o=(x,z,a,b,n=14)=>p(Array.from({length:n},(_,i)=>[x+a*cos(i*TAU/n),z+b*sin(i*TAU/n)]));o(.004,-.055,.014,.018);o(.004,-.064,.026,.0045);p([[-.011,-.082],[.019,-.082],[.021,-.064],[-.013,-.064]]);
+ p([[-.004,-.044],[.012,-.044],[.033,-.03],[.036,-.022],[.022,.012],[-.014,.012],[-.028,-.022],[-.025,-.03]]);p([[-.014,.01],[.022,.01],[.034,.05],[-.026,.05]]);p([[-.014,.048],[.0,.048],[-.004,.086],[-.013,.086]]);p([[.008,.048],[.022,.048],[.021,.086],[.012,.086]]);
+ p([[-.027,-.029],[-.018,-.02],[-.034,.026],[-.041,.022]]);p([[.035,-.029],[.026,-.02],[.042,.026],[.049,.022]]);
 }
 export function yarn(g){
  const r=rnd(941),R=.062;g.ball(0,R,0,R*.93,0x9aa6b8,2.5,14);for(let k=0;k<26;k++){const a=r()*PI,b=r()*TAU,q=R*(.97+r()*.05),ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b);g.tube(Array.from({length:17},(_,i)=>{const t=i*TAU/16,x=q*cos(t),y=q*sin(t);return [x*cb-y*ca*sb,R+y*sa,x*sb+y*ca*cb]}),.0026,{steps:18,sides:4,cell:'tin',hue:[0xe8eef8,0xc8d2e4,0xb8c0d8][k%3],finish:2.94})}
