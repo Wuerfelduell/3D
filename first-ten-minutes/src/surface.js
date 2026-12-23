@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {canvas,rnd,clamp} from './carve.js';
 import {courses} from './relief.js';
+import {light} from './resolve.js';
 // Floor boards: slope, brightness and recess depth in one texture, with
 // longitudinal grain, nail marks and staggered end joints.
 function boards(){
@@ -60,7 +61,7 @@ function aoMap(world){
  return [t,new T.Vector4(ox,oz,scale/w,scale/h)];
 }
 export function surfaces(renderer,noise){
- const cam=new T.PerspectiveCamera(),ref=new T.WebGLRenderTarget(600,340,{type:T.HalfFloatType});
+ const cam=new T.PerspectiveCamera(),ref=new T.WebGLRenderTarget(600,340,light);
  let size=null;
  const tex=courses(1024,{rows:14,cols:8,seed:89824,wave:4,round:13,edge:9,joint:1.5,uneven:.32,rough:1.25,slope:100,lean:.3}),wood=boards(),vp=new T.Matrix4(),clock={value:0},heel={value:new T.Vector2()},foot={value:new T.Vector3(-99,-99,-10)};
  const forward=new T.Vector3(),look=new T.Vector3(),plane=new T.Plane(),clip=new T.Vector4(),q=new T.Vector4();
