@@ -30,10 +30,23 @@ const shade={attack:[row([.2,.015,-.1,-.24,-.04,-.05,.012,-.09],[.38,.03,-.2,-.4
 // He gives way backwards, the knees hit the boards, then the head sinks.
 const kneel=[[0,...still],[.13,-.02,-.24,.14,-.32,-.12,0,.08],[.42,-.03,.1,.06,.12,-.02,0,.03],[.7,-.045,.3,0,.28,.03,0,0],[.79,.012,.2,0,.16,.03,0,0],[1,-.015,.27,0,.36,.03,0,0]];
 // The fencer has his own footwork in cast.js, here he only learns to reel and recoil.
-const styles={zealot_a:choir,chorwaechter:choir,zealot_b:choir,rook_bare:watch,holt,crabb:{},offizier:shade,fotografin:{}},out=[...still];
+const styles={zealot_a:choir,chorwaechter:choir,zealot_b:choir,rook_bare:watch,holt,crabb:{},souffleur:{},miriam_bell:{},offizier:shade,fotografin:{},mews:{}},out=[...still];
 export const trained=id=>Object.hasOwn(styles,id);
-// Whoever carries a flame needs the shader below. The two from case 6 bring their own, see shades.js.
-export const candlelit=id=>trained(id)&&!['holt','offizier','fotografin'].includes(id);
+// Whoever carries a flame or a blade needs the shader below. Felix and Miriam shine by themselves,
+// the shadow and the negative of case 6 have shades.js.
+export const candlelit=id=>trained(id)&&!['holt','souffleur','miriam_bell','offizier','fotografin'].includes(id);
+// Two people fight with both hands, see `fists` in cast.js for how to read this. Knocked
+// silly, one hand goes to the head and the other looks for something to hold on to.
+// Dazzled, one arm covers the eyes and the other feels its way.
+const brow=[-.13,1.6,.15,.55,.8,-.1,.4,1],reeling=(hold,free)=>[[0],[.07,hold,free[0],[-.03,.05,0,.1,-.02,0]],[.26,hold,free[1],[-.05,.02,0,.04,0,0]],[.45,hold,free[2],[-.03,.06,0,.12,0,0]],[.64,hold,free[3],[-.05,.02,0,.05,0,0]],[.84,free[4],free[5],[-.02,.07,0,-.12,0,0]],[1]];
+const swap=([x,y,z,a,b,c,roll,chest])=>[-x,y,z,-a,b,c,roll,chest];
+const rail=[[.52,1.32,.1,.75,.3,.5,1.25],[.58,1.0,.2,.6,-.5,.6,1.25],[.45,1.46,-.02,.7,.6,.2,1.25],[.54,1.08,.28,.5,-.25,.8,1.25]];
+const dim=[-.02,1.66,.25,.92,.36,.02,.5],feel=[[.3,1.22,.58,-.05,.5,.85,1.25],[.5,1.14,.46,.35,.35,.85,1.25],[.16,1.24,.62,-.25,.5,.85,1.25],[.38,1.12,.55,.1,.4,.9,1.25]];
+const groping=(cover,free)=>[[0],[.12,cover,free[0],[-.03,-.1,-.2,.1,-.03,0]],[.34,cover,free[1],[-.05,-.04,-.34,.12,0,0]],[.56,cover,free[2],[-.04,.02,-.1,.14,.03,0]],[.76,cover,free[3],[-.05,-.03,-.26,.1,.02,0]],[1]];
+export const dazed={
+ fists:{reel:[reeling(brow,[...rail,[-.2,1.34,.3,.2,.6,.75,.9],[.3,1.26,.32,.05,.2,1,1.25]])],blind:[groping(dim,feel)]},
+ batons:{reel:[reeling(rail[0],rail)].map(keys=>keys.map(([t,,free,body],i)=>!free?[t]:i===5?[t,[-.28,1.24,.36,.1,.5,.85,.4],[.3,1.2,.3,.1,.4,.9,.8],body]:[t,[...swap(free).slice(0,6),.4],[...swap(brow).slice(0,6),1.2,1],body])),
+  blind:[groping(dim,feel)].map(keys=>keys.map(([t,cover,free,body])=>free?[t,[...swap(free).slice(0,6),.4],[...swap(cover).slice(0,6),1.2],body]:[t]))}};
 // blow swings back after a hit, -1 to 1. side says from where it came.
 export function weigh(id,{action,variant=0,F=0,time=0,blow=0,side=1}){
  const own=styles[id],parts=own[action],keys=parts?parts[abs(variant)%parts.length]:action==='down'?kneel:null;

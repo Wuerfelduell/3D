@@ -134,8 +134,8 @@ function spectre(){
 
 // The same cloth, with parts that light up on demand: their emission is negative.
 function kindled(){
- const cloth=costume(),m=cloth.clone(),glow={value:0};m.name='Kettlegate · kindled';m.userData.glow=glow;m.defines={...m.defines,CAST_GLOW:1};
- m.onBeforeCompile=shader=>{cloth.onBeforeCompile(shader);shader.uniforms.castGlow=glow;shader.fragmentShader='uniform float castGlow;\n'+shader.fragmentShader};
+ const cloth=costume(),m=cloth.clone(),glow={value:0},flash={value:0};m.name='Kettlegate · kindled';Object.assign(m.userData,{glow,flash});m.defines={...m.defines,CAST_GLOW:1};
+ m.onBeforeCompile=shader=>{cloth.onBeforeCompile(shader);Object.assign(shader.uniforms,{castGlow:glow,castFlash:flash});shader.fragmentShader='uniform float castGlow,castFlash;\n'+shader.fragmentShader.replace('#include <opaque_fragment>','float struck=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);outgoingLight+=vec3(1.1,.7,.36)*castFlash*(.03+struck*struck*struck*.9);\n#include <opaque_fragment>')};
  return m;
 }
 

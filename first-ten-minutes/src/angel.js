@@ -132,9 +132,11 @@ export function createAngel(){
  return {...p,update(dt,o={}){
   const {kind='',wind=0,strike=0,hurt=0,rage=0,ash=0,time=0,skin=0,stride=0}=o,busy=!!moves[kind],pace=clamp((o.speed||0)/1.2),down=kind==='down';
   // Stone statues walk like this: on one edge of the bell, then on the other.
-  const rock=sin(stride*.62)*pace*(busy?.3:1),hang=busy||down||kind==='stagger'?0:1;
-  p.update(dt,o,{bob:hang*(.02*sin(time*1.3)+.03*abs(rock)),lean:.045,limp:kind==='stagger'||down?.3:1,shake:kind==='fall'&&strike<.1?.012*ramp(.7,1,wind):0},cur=>{
-   parts.hips.rotation.z+=.075*rock;parts.hips.rotation.y+=.13*rock;
+  const rock=sin(stride*.8)*pace*(busy?.3:1),reel=kind==='stagger'?wind:0,dizzy=time*3.1,hang=busy||down||kind==='stagger'?0:1;
+  p.update(dt,o,{bob:hang*(.02*sin(time*1.3)+.065*abs(rock))+.05*reel,lean:.045,limp:kind==='stagger'||down?.3:1,shake:kind==='fall'&&strike<.1?.012*ramp(.7,1,wind):0},cur=>{
+   parts.hips.rotation.z+=.125*rock;parts.hips.rotation.y+=.2*rock;parts.chest.rotation.z-=.07*rock;
+   // Knocked silly, the bell runs round on its rim like a coin, and she rows with her wings.
+   if(reel){parts.hips.rotation.x+=.1*reel*sin(dizzy);parts.hips.rotation.z+=.13*reel*cos(dizzy);parts.chest.rotation.z-=.12*reel*cos(dizzy-.7);parts.head.rotation.z+=.2*reel*cos(dizzy-1.3)}
    // Beaten, she breaks where the bell begins: the bell falls over, the angel falls out of it.
    if(down){
     const t=ramp(.22,1,wind)**1.6,roll=ramp(.35,1,wind)**2+.12*sin(PI*ramp(1,1.6,1+ash*2))*.5;
@@ -144,12 +146,12 @@ export function createAngel(){
    }
    const [a,b]=[cur[22],cur[23]],beat=.05*sin(time*1.7)*(1-b)+(kind==='fall'&&!p.act.hit?.22*sin(time*11)*ramp(.05,.4,wind)*(1-ramp(.75,.95,wind)):0),close=Math.max(b,.42*skin*(busy?0:1));
    for(const {s,bones} of wings){
-    const [A,B,C]=bones,fold=1-clamp(a,0,1.1);
-    A.rotation.set(0,s*(mix(.05,1.08,fold)*(1-close)-1.02*close),s*(mix(.34,-.3,fold)*(1-close)+beat-.12*close),'YXZ');B.rotation.set(0,s*(mix(-.05,.5,fold)*(1-close)-1.02*close),s*(mix(.1,-.42,fold)*(1-close)+beat*.8-.1*close),'YXZ');C.rotation.set(0,s*(mix(-.05,.45,fold)*(1-close)-1.0*close),s*(mix(-.12,-.5,fold)+beat*.9),'YXZ');
+    const [A,B,C]=bones,open=a+reel*(.3+.4*s*cos(dizzy-.5)),fold=1-clamp(open,0,1.1);
+    A.rotation.set(0,s*(mix(.05,1.08,fold)*(1-close)-1.02*close),s*(mix(.34,-.3,fold)*(1-close)+beat-.12*close)+.1*rock,'YXZ');B.rotation.set(0,s*(mix(-.05,.5,fold)*(1-close)-1.02*close),s*(mix(.1,-.42,fold)*(1-close)+beat*.8-.1*close),'YXZ');C.rotation.set(0,s*(mix(-.05,.45,fold)*(1-close)-1.0*close),s*(mix(-.12,-.5,fold)+beat*.9),'YXZ');
    }
    // Lying down, the wing below her folds out flat over the floor.
    if(down){const t=ramp(.22,.9,wind),[A,B,C]=wings[0].bones;A.rotation.set(0,mix(A.rotation.y,.82,t),mix(A.rotation.z,.12,t),'YXZ');B.rotation.set(0,mix(B.rotation.y,.1,t),mix(B.rotation.z,.3,t),'YXZ');C.rotation.set(0,mix(C.rotation.y,.1,t),mix(C.rotation.z,.2,t),'YXZ')}
-   halo.rotation.set(down?.5*wind:0,0,wheel);
+   halo.rotation.set(down?.5*wind:.22*reel*sin(time*7.3),.18*reel*sin(time*6.1),wheel);
   });
   if(kind==='echo'&&strike>.5&&rang<.5||hurt>.6&&rang<.5)rang=1;if(strike<.3)rang=min(rang,.4);rang*=dt?exp(-dt*2):1;
   spin=mix(spin,kind==='echo'?3.2:kind==='fall'?2.4*wind:.12+.5*rage,dt?1-exp(-dt*4):1);wheel+=spin*dt;
