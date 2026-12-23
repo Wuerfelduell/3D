@@ -64,7 +64,7 @@ export function cast(stage,s,keep){
  if(w.krater?.ready&&!stage.ninth){const v=w.krater;v.daybreak(0);v.burst(0);v.night(done('case_09_showdown')?1:0);
   // Whoever comes through the gate looks up at the star first.
   if(stage.active===v&&stage.snap&&stage.at.z>28)stage.pitch=done('case_09_showdown')?-.2:-.05;
- stage.homeward.set(0);tone(stage,v)}
+  stage.homeward.set(0);tone(stage,v)}
  if(w.zellen?.ready)w.zellen.open(-1);
  if(w.gueterbahnhof?.ready)block(w.gueterbahnhof,'ticket',done('c9_wrong'));
 }
