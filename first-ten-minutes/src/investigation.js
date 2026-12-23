@@ -312,7 +312,8 @@ export class Stage{
   let az=Math.atan2(hero.x-a.x,hero.z-a.z);
   if(id==='marlowe'||id==='holt'||id==='pimm')az=clamp(az,-1.05,1.05);
   if(id==='barnaby')az=PI*.5;
-  if(a.pose==='sit')az=a.home+clamp(delta(a.home,az),-.85,.85);
+  const seated=a.pose==='sit'||a.pose==='cell'&&id!=='zelle_vey';
+  if(seated)az=a.home+clamp(delta(a.home,az),-.85,.85);if(a.pose==='cell')az=clamp(az,-.4,.4);
   let best=-1e9,bestView,choice=az;
   for(let offset of [-.42,.42,-.22,.22,0,-.96,.96,-1.34,1.34]){
    const b=az+offset,d=2.44;
@@ -326,7 +327,7 @@ export class Stage{
    if(score>best){best=score;bestView=[a.x+ex*t,1.585,a.z+ez*t];choice=b}
   }
   // Interview composition reserves the right side for the text column.
-  const wide=innerWidth/innerHeight>1.16,small=(a.figure||id)==='kit',low=a.pose==='sit';this.talkFov=wide?31:53;
+  const wide=innerWidth/innerHeight>1.16,small=(a.figure||id)==='kit',low=seated;this.talkFov=wide?31:53;
   eye.set(...bestView);if(wide)eye.y=low?1.34:small?1.42:1.56;if(low)eye.y=min(eye.y,1.4);const side=wide?id==='price_docks'?.4:.262:0;
   this.gazeGoal.set(a.x+cos(choice)*side,!wide?(low?.86:1.021):low?1:small?1.16:1.38,a.z-sin(choice)*side);
   a.interview=choice;

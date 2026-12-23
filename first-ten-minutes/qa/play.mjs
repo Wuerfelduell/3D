@@ -79,7 +79,7 @@ const fight=async name=>{
 };
 try{
  await calm();await snap('title');if(en){await click('lang')}
- if(ninth)await click('ninth');else if(seventh)await click('seventh');else if(sixth)await click('sixth');else if(second||third||fourth||fifth)await click(fifth?'fifth':fourth?'fourth':third?'third':'second');else{await click('new');await snap('intro');await key('Escape')}
+ if(ninth){await click('ninth');if(!fallen)await p.evaluate(()=>{const s=nebelakten.s;s.flags=s.flags.filter(f=>f!=='vey_arrested')})}else if(seventh)await click('seventh');else if(sixth)await click('sixth');else if(second||third||fourth||fifth)await click(fifth?'fifth':fourth?'fourth':third?'third':'second');else{await click('new');await snap('intro');await key('Escape')}
  const been=new Set();let finished=false,asked='',last='',same=0;
  for(let n=0;n<(saga?2100:260*Math.max(1,Math.min(7,until)-3));n++){
   const s=await st(),sig=JSON.stringify(s);same=sig===last?same+1:0;last=sig;if(same>4)throw Error('stuck: '+sig);
@@ -101,7 +101,7 @@ try{
    if(s.ref==='marlowe/accuse78'){await key('Digit'+(night==='piper'?1:night==='early'?3:2));continue}
    if(s.ref==='marlowe/early78'){await key('Digit1');continue}
    if(s.ref==='webstuhl8/start'){await key('Digit'+(list.indexOf(night==='burn'?'burn':'perfect')+1));continue}
-   if(s.ref==='marlowe/accuse9'){await key('Digit'+[1,3,2,2][fallen]);continue}
+   if(s.ref==='marlowe/accuse9'){await key('Digit'+((fallen>1?list.indexOf('special'):list.indexOf(fallen?'early9':'vey9'))+1));continue}
    if(s.ref==='marlowe/early9'){await key('Digit1');continue}
    if(s.ref==='sternspiegel9/start'){await key('Digit'+((list.includes('briefe')?list.indexOf('briefe'):list.includes('warum')?list.indexOf('warum'):list.indexOf(fallen===2?'smash':'perfect'))+1));continue}
    if(s.ref==='marlowe/accuse5'){await key('Digit'+[1,3,2,2][toll]);continue}
@@ -110,7 +110,7 @@ try{
    if(s.ref==='vials/start'){await key('Digit'+(sentence===3?1:list.indexOf('smash')+1));continue}
    if(s.ref==='vey/start'){await key('Digit'+judged);continue}
    if(s.ref==='holt/training_ausgang'){await key('Digit'+(list.indexOf('training_go_fall')+1));continue}
-   let i=list.findIndex(k=>k&&k!=='caught'&&k!=='smash_unsure'&&!(who==='price'&&k!=='accuse'&&k!=='rook')&&k!=='training_go_fall'&&(k!=='accuse3'||/Maulwurf|mole/.test(goal))&&(k!=='accuse4'||/Stimmendieb|voice thief/.test(goal))&&(k!=='accuse7'||/ertrunken|drowned/.test(goal)||night==='heir'&&/geschieht|happening/.test(goal)&&!shut)&&(k!=='accuse78'||/geschieht|happening/.test(goal))&&(k!=='accuse6'||/dreizehnten Gast|thirteenth guest/.test(goal))&&(k!=='accuse9'||/dahinter|hinter allem|behind it all/.test(goal))&&(k!=='accuse5'||/Glocke hängt|bell hangs/.test(goal))&&(!been.has(who+'/'+k)||k==='start'&&!s.ref.endsWith('/start')));
+   let i=list.findIndex(k=>k&&k!=='caught'&&k!=='smash_unsure'&&!(who==='price'&&k!=='accuse'&&k!=='rook'&&k!=='star9')&&k!=='training_go_fall'&&(k!=='accuse3'||/Maulwurf|mole/.test(goal))&&(k!=='accuse4'||/Stimmendieb|voice thief/.test(goal))&&(k!=='accuse7'||/ertrunken|drowned/.test(goal)||night==='heir'&&/geschieht|happening/.test(goal)&&!shut)&&(k!=='accuse78'||/geschieht|happening/.test(goal))&&(k!=='accuse6'||/dreizehnten Gast|thirteenth guest/.test(goal))&&(k!=='accuse9'||/dahinter|hinter allem|behind it all/.test(goal))&&(k!=='accuse5'||/Glocke hängt|bell hangs/.test(goal))&&(!been.has(who+'/'+k)||k==='start'&&!s.ref.endsWith('/start')));
    if(i<0)i=Math.max(0,list.indexOf(null));
    await key('Digit'+(i+1));if((await st()).ref===s.ref&&(await st()).mode==='talk')await key('KeyE');
   }else if(s.mode==='open'){await p.evaluate(()=>tour.run(1.5));await snap('opening');await p.evaluate(()=>tour.run(2));await calm();await snap('arrive-'+await p.evaluate(()=>nebelakten.s.map))}

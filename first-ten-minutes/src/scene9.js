@@ -35,7 +35,7 @@ export function setup(stage,id,world){
  const at=k=>plans9[id].at[k];
  if(id==='kuppel'){
   const g=stage.starlight=createStarlight(),[x,z]=at('sternlicht');g.root.position.set(x,.006,z);world.root.add(g.root);g.update(0,{kind:'rise',wind:.4,time:0,speed:0,stride:0,look:0});stage.rivals.sternlicht=[g];
-  stage.professor=add(stage,world,'astronom',at('starling'),PI);stage.rivals.starling=[stage.professor];
+  stage.professor=add(stage,world,'starling',at('starling'),PI);stage.rivals.starling=[stage.professor];
   stage.demigod=add(stage,world,'halbgott',at('halbgott'),0);stage.rivals.halbgott=[stage.demigod];
  }else if(id==='zellen'){for(const a of world.npcs)a.actor.root.traverse(o=>{o.castShadow=false})
  }else if(id==='krater'){stage.homeward=lightsHome();world.root.add(stage.homeward.root)}

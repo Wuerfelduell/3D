@@ -15,7 +15,7 @@ function sky(world){let k=.6;return {flare(n){k=Math.max(k,n)},step(dt,to){k=tow
 export const styles={
  // What dripped from the eyepiece. Its light is borrowed, and so is every voice.
  sternlicht(ctx){
-  const {bout,audio,world,say,burst,fx}=ctx,cry=voiceOf(ctx,'starlight','gasgeist'),s=song(ctx,{sparks:{half:.55,dur:.13,color:white,power:.6,rows:2},whip:{half:.42,dur:.15,color:teal,power:.8,rows:2},glare:{half:.62,dur:.24,color:white,rows:3,field:.6}}),hum=breath(s,{every:.62,color:teal,reach:5.4}),over=sky(world);
+  const {bout,audio,world,say,burst,fx}=ctx,cry=voiceOf(ctx,'starlight','gasghost'),s=song(ctx,{sparks:{half:.55,dur:.13,color:white,power:.6,rows:2},whip:{half:.42,dur:.15,color:teal,power:.8,rows:2},glare:{half:.62,dur:.24,color:white,rows:3,field:.6}}),hum=breath(s,{every:.62,color:teal,reach:5.4}),over=sky(world);
   const pose=creature(ctx);let told=0;
   return {
    event(id,v,list){
