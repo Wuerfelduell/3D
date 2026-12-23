@@ -214,7 +214,7 @@ export class Stage{
   this.lost(false);
   const w=this.setup(id);
   this.view.show(w);this.view.scene.add(this.hero.root);this.hero.root.visible=true;
-  this.at.set(x,0,z);this.yaw=yaw;this.pitch=w.room?.18:.139;this.hero.root.rotation.y=yaw;
+  this.at.set(x,0,z);this.yaw=yaw;this.pitch=w.gaze??(w.room?.18:.139);this.hero.root.rotation.y=yaw;
   this.snap=snap;this.settle();this.route=this.peek=this.peeked=this.near=null;this.shot='';this.vision=0;
   if(!w.walk.valid(x,z)){
    for(let r=.08;r<2;r+=.12)for(let k=0;k<16;k++){
@@ -232,7 +232,7 @@ export class Stage{
  // Standing before someone, the view swings a little aside, so that he is not hidden behind the hero's back.
  aside(a,ease=3.6){
   const p=this.at,to=Math.atan2(a.x-p.x,a.z-p.z),range=this.active.room?3.364:3.766;let best=-9;
-  for(const turn of [.46,-.66]){
+  for(const turn of a.pose==='cell'?[.8,-.8]:[.46,-.66]){
    const b=to+turn,free=this.active.walk.ray(p.x,1.22,p.z,-sin(b)*range,.6,-cos(b)*range,null,.165),score=min(free,.85)-(turn<0?.12:0);
    if(score>best){best=score;this.peek=b}
   }
@@ -313,12 +313,14 @@ export class Stage{
   if(id==='marlowe'||id==='holt'||id==='pimm')az=clamp(az,-1.05,1.05);
   if(id==='barnaby')az=PI*.5;
   const seated=a.pose==='sit'||a.pose==='cell'&&id!=='zelle_vey';
-  if(seated)az=a.home+clamp(delta(a.home,az),-.85,.85);if(a.pose==='cell')az=clamp(az,-.4,.4);
+  if(seated)az=a.home+clamp(delta(a.home,az),-.85,.85);
+  // Through the arch of a cell there is only the way straight in. The bars are left out of the picture.
+  const cell=a.pose==='cell';if(cell)az=clamp(az,-.12,.12);
   let best=-1e9,bestView,choice=az;
-  for(let offset of [-.42,.42,-.22,.22,0,-.96,.96,-1.34,1.34]){
-   const b=az+offset,d=2.44;
+  for(let offset of cell?[-.3,.3]:[-.42,.42,-.22,.22,0,-.96,.96,-1.34,1.34]){
+   const b=az+offset,d=cell?2.6:2.44;
    const ex=sin(b)*d,ez=cos(b)*d;
-   let t=this.active.walk.ray(a.x,1.48,a.z,ex,.07,ez,id);
+   let t=cell?1:this.active.walk.ray(a.x,1.48,a.z,ex,.07,ez,id);
    const dot=sin(b)*(hero.x-a.x)+cos(b)*(hero.z-a.z);
    const h=Math.abs(cos(b)*(hero.x-a.x)-sin(b)*(hero.z-a.z));
    // A lamp on a desk is no wall, but it would fill the picture.

@@ -28,7 +28,7 @@ export const poses={zelle_felix:'cell',zelle_mews:'cell',zelle_wren:'cell',zelle
 const still={speed:0,stride:0,vision:0,look:0,talk:false,action:'idle',progress:.5,variant:0};
 const add=(stage,w,id,at,yaw)=>{const a=createActor(id);stage.shade(a.root);a.root.position.set(at[0],0,at[1]);a.root.rotation.y=yaw;w.root.add(a.root);a.update(0,{...still,time:0});return a};
 // The star as it stands over places that were there before: position, size.
-const skies={ashgrove:[[96,58,-26],13],nordtor:[[62,62,-84],14],docks:[[78,56,-88],14]};
+const skies={ashgrove:[[122,31,27],13],nordtor:[[124,31,25],14],docks:[[122,31,34],14]};
 const guests={c9_vey:['zellen',['price','price_lamp',[17.15,7.35],.85]]};
 // Once per place, after its people stand: more figures, things of this case.
 export function setup(stage,id,world){
@@ -59,7 +59,7 @@ export function cast(stage,s,keep){
   }
   if(!stage.ninth){v.empty(0);v.shatter(0);v.mirror(0);v.star(done('starling_phase1')?.95:.7);v.pool(done('sternlicht_defeated')?0:1);v.lights(done('starling_phase1')?0:5)}
  }
- if(w.krater?.ready&&!stage.ninth){const v=w.krater;v.daybreak(0);v.burst(0);v.night(done('case_09_showdown')?1:0);stage.homeward.set(0);tone(stage,v)}
+ if(w.krater?.ready&&!stage.ninth){const v=w.krater;v.daybreak(0);v.burst(0);v.night(done('case_09_showdown')?1:0);v.gaze=done('case_09_showdown')?-.12:undefined;stage.homeward.set(0);tone(stage,v)}
  if(w.zellen?.ready)w.zellen.open(-1);
 }
 // The hill changes its light with the hour. The view has to be told when it is on show.
