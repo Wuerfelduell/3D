@@ -99,12 +99,14 @@ export function createEater(){
  const {mesh,arms,legs,jaw,sheets,chains,parts}=build(),p=puppet({name:'Stimmenfresser',mesh,size:1.12,parts,arms,chains,idle:IDLE,moves,states,high:1.1,wide:2.9}),m=mesh.material,glow=m.userData.glow;
  let shine=.5,flash=0,chew=0,wild=0,orbit=0;p.eye.position.set(0,0,.25);
  return {...p,update(dt,o={}){
-  const {kind='',wind=0,strike=0,beat=0,hurt=0,rage=0,ash=0,time=0,hide=0,stride=0}=o,list=moves[kind],down=kind==='down',pace=clamp((o.speed||0)/1.6);
+  const {kind='',wind=0,strike=0,beat=0,hurt=0,rage=0,ash=0,time=0,hide=0,stride=0}=o,list=moves[kind],down=kind==='down',pace=clamp((o.speed||0)/1.6),reel=kind==='stagger'?wind:0;
   p.update(dt,o,{bob:.018*sin(time*1.9)*(down?0:1)+.03*abs(sin(stride*.8))*pace,lean:.07,limp:down||kind==='stagger'?.3:1,shake:kind==='swallow'&&strike<.1?.02*ramp(.6,1,wind):0,loose:hide<.4&&ash<.5},cur=>{
    // The upper half of the mouth lifts as the lower half drops.
-   const gap=max(0,cur[22]+(list||down?0:.09*sin(time*2.3)*sin(time*.71)+.1*rage));jaw.rotation.x=.62*gap;parts.head.rotation.x-=.3*gap;
+   const dip=.09*reel*max(0,sin(time*3.7));parts.hips.rotation.z+=.15*reel*sin(time*2.6);parts.hips.position.x+=.07*reel*sin(time*2.6+.5);parts.hips.position.y-=dip;parts.head.rotation.z+=.3*reel*sin(time*2.6-.9);
+   // His mouth snaps at nothing.
+   const gap=max(0,cur[22]*(1-.8*reel*max(0,sin(time*7.4))**3)+(list||down?0:.09*sin(time*2.3)*sin(time*.71)+.1*rage));jaw.rotation.x=.62*gap;parts.head.rotation.x-=.3*gap;
    // He creeps: the feet stay under him however low he bends.
-   const low=-cur[0]-.012;for(const {s,thigh,shin,foot} of legs){
+   const low=-cur[0]-.012+dip;for(const {s,thigh,shin,foot} of legs){
     const w=sin(stride*.8+(s>0?PI:0))*pace,lift=max(0,cos(stride*.8+(s>0?PI:0)))*pace,fold=clamp(low*2.2+.55*lift,-.12,1.5);
     thigh.rotation.set(-cur[3]*.9-fold*.95-.5*w,s*.12,-cur[5]+s*.1*fold,'YXZ');shin.rotation.set(1.75*fold+.12*w,0,0);foot.rotation.set(-.8*fold+.38*w,0,0);
    }

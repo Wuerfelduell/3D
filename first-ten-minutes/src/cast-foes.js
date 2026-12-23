@@ -11,7 +11,9 @@ const grow=(keys,k)=>keys.map(([t,...v])=>[t,...v.map(x=>x*k)]);
 // Two hands on something far too heavy: everything goes along with it.
 const heave=row([.18,-.03,-.06,-.12,-.03,-.03,0,-.05],[.36,-.055,-.13,-.27,-.06,-.07,0,-.1],[.45,-.065,-.16,-.34,-.08,-.085,0,-.12],[.56,-.05,.24,.24,-.12,.11,0,.05],[.7,-.1,.36,.46,.02,.12,0,.12],[.84,-.07,.2,.24,.03,.05,0,.06]);
 const fell=row([.2,0,-.12,-.05,-.12,-.03,.015,0],[.42,.015,-.24,-.08,-.24,-.07,.035,0],[.56,-.08,.38,.08,-.2,.13,0,0],[.7,-.17,.56,.1,-.06,.13,0,.03],[.85,-.09,.3,.05,.04,.05,0,0]);
-const choir={attack:[heave],chorus:[flip(heave),heave,fell],
+const choir={attack:[heave],
+ // One long note. It swells from side to side, lifts him onto his toes, and then he throws it.
+ song:[row([.1,0,-.05,-.12,-.06,0,0,-.05],[.21,.01,-.1,.13,-.1,-.01,.008,.06],[.33,.02,-.15,-.13,-.15,-.02,.02,-.06],[.48,.045,-.25,.05,-.25,-.05,.045,0],[.56,-.05,.2,0,-.1,.1,0,0],[.7,-.06,.23,0,-.04,.1,0,0],[.86,-.03,.1,0,0,.04,0,0])],chorus:[flip(heave),heave,fell],
  // Up early and held. The last stretch is the only warning, so it goes through the whole body.
  delay:[row([.13,.005,-.13,-.06,-.16,-.03,.012,0],[.34,.01,-.17,-.08,-.22,-.04,.018,0],[.45,.03,-.3,-.1,-.34,-.09,.045,0],[.565,-.1,.44,.1,-.24,.15,0,0],[.7,-.21,.64,.12,-.08,.15,0,.03],[.86,-.11,.34,.06,.04,.06,0,0])]};
 // Learned on the drill ground: short, upright, the weight on the front foot.
@@ -24,8 +26,22 @@ const holt={attack:[grow(heave,.8),grow(heave,.9)],
 // He gives way backwards, the knees hit the boards, then the head sinks.
 const kneel=[[0,...still],[.13,-.02,-.24,.14,-.32,-.12,0,.08],[.42,-.03,.1,.06,.12,-.02,0,.03],[.7,-.045,.3,0,.28,.03,0,0],[.79,.012,.2,0,.16,.03,0,0],[1,-.015,.27,0,.36,.03,0,0]];
 // The fencer has his own footwork in cast.js, here he only learns to reel and recoil.
-const styles={zealot_a:choir,chorwaechter:choir,zealot_b:choir,rook_bare:watch,holt,crabb:{}},out=[...still];
+const styles={zealot_a:choir,chorwaechter:choir,zealot_b:choir,rook_bare:watch,holt,crabb:{},souffleur:{},miriam_bell:{}},out=[...still];
 export const trained=id=>Object.hasOwn(styles,id);
+// Whoever carries a flame or a blade needs the shader below. Felix and Miriam shine by themselves.
+export const candlelit=id=>trained(id)&&!['holt','souffleur','miriam_bell'].includes(id);
+// Two people fight with both hands, see `fists` in cast.js for how to read this. Knocked
+// silly, one hand goes to the head and the other looks for something to hold on to.
+// Dazzled, one arm covers the eyes and the other feels its way.
+const brow=[-.13,1.6,.15,.55,.8,-.1,.4,1],reeling=(hold,free)=>[[0],[.07,hold,free[0],[-.03,.05,0,.1,-.02,0]],[.26,hold,free[1],[-.05,.02,0,.04,0,0]],[.45,hold,free[2],[-.03,.06,0,.12,0,0]],[.64,hold,free[3],[-.05,.02,0,.05,0,0]],[.84,free[4],free[5],[-.02,.07,0,-.12,0,0]],[1]];
+const swap=([x,y,z,a,b,c,roll,chest])=>[-x,y,z,-a,b,c,roll,chest];
+const rail=[[.52,1.32,.1,.75,.3,.5,1.25],[.58,1.0,.2,.6,-.5,.6,1.25],[.45,1.46,-.02,.7,.6,.2,1.25],[.54,1.08,.28,.5,-.25,.8,1.25]];
+const dim=[-.03,1.57,.27,.96,.2,.04,.5],feel=[[.3,1.22,.58,-.05,.5,.85,1.25],[.5,1.14,.46,.35,.35,.85,1.25],[.16,1.24,.62,-.25,.5,.85,1.25],[.38,1.12,.55,.1,.4,.9,1.25]];
+const groping=(cover,free)=>[[0],[.12,cover,free[0],[-.03,-.1,-.2,.1,-.03,0]],[.34,cover,free[1],[-.05,-.04,-.34,.12,0,0]],[.56,cover,free[2],[-.04,.02,-.1,.14,.03,0]],[.76,cover,free[3],[-.05,-.03,-.26,.1,.02,0]],[1]];
+export const dazed={
+ fists:{reel:[reeling(brow,[...rail,[-.2,1.34,.3,.2,.6,.75,.9],[.3,1.26,.32,.05,.2,1,1.25]])],blind:[groping(dim,feel)]},
+ batons:{reel:[reeling(rail[0],rail)].map(keys=>keys.map(([t,,free,body],i)=>!free?[t]:i===5?[t,[-.28,1.24,.36,.1,.5,.85,.4],[.3,1.2,.3,.1,.4,.9,.8],body]:[t,[...swap(free).slice(0,6),.4],[...swap(brow).slice(0,6),1.2,1],body])),
+  blind:[groping(dim,feel)].map(keys=>keys.map(([t,cover,free,body])=>free?[t,[...swap(free).slice(0,6),.4],[...swap(cover).slice(0,6),1.2],body]:[t]))}};
 // blow swings back after a hit, -1 to 1. side says from where it came.
 export function weigh(id,{action,variant=0,F=0,time=0,blow=0,side=1}){
  const own=styles[id],parts=own[action],keys=parts?parts[abs(variant)%parts.length]:action==='down'?kneel:null;

@@ -120,7 +120,7 @@ const IDLE=P([0,.04,0,0,.02,0],[-.4,.93,.16,-.03,-1,.1],[.42,.98,.24,.12,-.8,.55
 const TICK=[P([.02,-.12,-.1,-.85,.05,.12],[-.7,1.78,-.22,-.5,.75,-.5],[.3,1.25,.48,-.3,.2,.95]),P([-.07,.3,.08,.75,.02,-.1],[.12,1.18,.72,.42,-.12,.95],[.62,1.05,-.12,.5,-.6,-.4])];
 const RIGHT=[P([0,-.05,-.04,-.62,.02,.1],[-.72,1.42,-.12,-.85,.35,-.35],[.36,1.15,.44,-.2,.1,1]),P([-.05,.24,.04,.6,.02,-.1],[.08,1.22,.72,.5,-.05,.9],[.58,1.05,.0,.6,-.5,.0])],LEFT=RIGHT.map(mirror);
 const HOUR=[P([.03,-.1,0,0,-.42,0],[-.12,2.2,.06,.04,1,.02],[.12,2.2,.06,-.04,1,.02]),P([-.09,.06,0,0,.1,0],[-.92,1.16,.22,-1,-.1,.1],[.92,1.16,.22,1,-.1,.1])];
-const STUCK=P([-.06,.26,.12,.42,.3,.5],[-.46,.9,.42,.25,-.85,.5],[.5,1.62,.12,.55,.7,.3]),STAGGER=P([-.17,.5,.08,.2,.5,.2],[-.4,.82,.42,0,-1,.06],[.42,.86,.44,.1,-1,.1]),DOWN=P([-.12,.3,.2,.26,.62,.42],[-.4,.78,.24,-.04,-1,.05],[.34,.78,.36,.06,-1,.06]);
+const STUCK=P([-.06,.26,.12,.42,.3,.5],[-.46,.9,.42,.25,-.85,.5],[.5,1.62,.12,.55,.7,.3]),STAGGER=P([-.17,.5,.08,.2,.5,.2],[-.4,.82,.42,0,-1,.06],[.42,.86,.44,.1,-1,.1]),DOWN=P([-.47,.34,.1,.2,.62,.4],[-.46,.74,.3,-.35,-.62,.7],[.42,.76,.36,.3,-.55,.78]);
 const M=18;
 
 export function createClockwork(){
@@ -141,7 +141,7 @@ void main(){float r=length(v),a=atan(v.x,v.y),R=3.2;if(r>3.45)discard;
 
  const cur=IDLE.slice(),goal=IDLE.slice(),springs={},spring=(n,x,stiff,damp,dt)=>{const s=springs[n]??={x,v:0};if(!dt){s.x=x;s.v=0;return x}for(let n=Math.ceil(dt/.012),h=dt/n;n--;){s.v+=((x-s.x)*stiff-s.v*damp)*h;s.x+=s.v*h}return s.x};
  const act={kind:'',beat:0,from:null,hit:false,spent:false,last:0},way={known:false,x:0,z:0,yaw:0,side:0,ahead:0,turn:0,phase:0,v:0};
- let struck=0,blows=0,light=0,wound=0,train=0,spin=0,spinning=0,dialTurn=0,ringHit=0,fired=false;
+ let struck=0,blows=0,light=0,wild=0,wound=0,train=0,spin=0,spinning=0,dialTurn=0,ringHit=0,fired=false;
  const V=()=>vec(),o=V(),d=V(),u=V(),h=V(),k_=V(),dest=V(),pole=V(),dir=V(),down=vec(0,-1,0),Q=()=>new T.Quaternion(),pq=Q(),cq=Q(),hq=Q(),aq=Q(),bq=Q(),eq=Q(),E=new T.Euler();
  const local=(b,parent,world)=>b.quaternion.copy(parent).invert().multiply(world);
  function limb(parent,upper,lower,end,a,b,endQ){
@@ -165,8 +165,12 @@ void main(){float r=length(v),a=atan(v.x,v.y),R=3.2;if(r>3.45)discard;
    if(act.spent){set(IDLE,q,strike);rate=8;glow+=.3*strike}else{const k=kind==='quarter'?ramp(0,.8,wind):tick(clamp(wind/.86),kind==='hour'?6:3);set(act.from||IDLE,w,k);const coil=ramp(.86,1,wind)*(1-strike);goal[3]*=1+.12*coil;goal[0]-=.025*coil;if(act.hit)add(q,strike);rate=act.hit?48:act.from?18:24;glow+=(kind==='hour'?1.1:.45)*k+.5*strike;turning=1+(kind==='hour'?7:4)*k*(act.hit?0:1);shake=kind==='hour'&&!act.hit?.004*k:0}
    if(kind==='hour'&&act.hit&&!fired){fired=true;spinning=tau;spin=0;ringHit=1}
   }else if(kind==='stuck'){set(IDLE,STUCK,ramp(0,.6,wind));rate=26;turning=0;shake=.011*wind;glow=.28+.5*max(0,sin(time*37)*sin(time*13))*wind}
-  else if(kind==='stagger'){set(IDLE,STAGGER,ramp(0,.9,wind));goal[2]+=.05*sin(time*1.7)*wind;rate=9;turning=1-.85*wind;glow=.5-.36*wind}
-  else if(kind==='down'){set(IDLE,STAGGER,ramp(0,.5,wind));add(DOWN,ramp(.35,1,wind));goal[1]+=.05*ash;goal[4]+=.08*ash;rate=6;turning=1-ramp(0,.85,wind);glow=.5*(1-ramp(.3,1,wind))}
+  else if(kind==='stagger'){set(IDLE,STAGGER,ramp(0,.9,wind));
+   // The works skip: he drops from one side to the other, a tooth at a time.
+   const n=Math.floor(time*2.7),s=n%2?1:-1,q=time*2.7-n;goal[2]+=.15*s*wind;goal[3]+=.2*s*wind;goal[5]+=.3*s*wind;goal[0]-=.06*wind*(1-ramp(0,.6,q));goal[4]-=.16*wind*(n%3?0:1);rate=17;turning=1-.85*wind;glow=.5-.36*wind}
+  else if(kind==='down'){set(IDLE,STAGGER,ramp(0,.5,wind));
+   // The spring runs out. He goes down on one knee in three jerks, and the dial nods once more.
+   add(DOWN,tick(ramp(.3,1,wind),3));goal[1]+=.07*ramp(.05,.3,ash);goal[4]+=.2*ramp(.18,.42,ash);wound-=dt*9*ramp(.3,.5,wind)*(1-ramp(.1,.7,ash));rate=wind>.3?15:6;turning=1-ramp(0,.85,wind);glow=.5*(1-ramp(.3,1,wind))}
   else if(kind==='rise'){const k=tick(ramp(.25,.92,wind),6);set(DOWN,IDLE,k);if(wind>.7)goal[1]-=.1*sin(PI*ramp(.7,1,wind));rate=wind<.02?1e3:20;glow=.75*ramp(.08,.3,wind)+.5*sin(PI*ramp(.6,1,wind));turning=6*ramp(.05,.3,wind)*(1-ramp(.8,1,wind))+wind}
   else for(let i=0;i<M;i++)goal[i]=IDLE[i];
   const k=dt?1-exp(-dt*rate):1;for(let i=0;i<M;i++)cur[i]+=(goal[i]-cur[i])*k;
@@ -180,13 +184,13 @@ void main(){float r=length(v),a=atan(v.x,v.y),R=3.2;if(r>3.45)discard;
 
   const [y,lean,bank,twist,nod,tilt]=cur,walk=ramp(.15,.9,way.v),step=way.phase/1.02*tau,still=1-walk,live=turning>0?1:0,tremble=n=>shake*sin(time*(133+n*17)+n*2);
   const pace=abs(sin(step))*walk,bob=-.03*(1-pace)*walk+.004*sin(time*3)*live;
-  pelvis.position.set(tremble(1)+.02*cos(step)*walk,HIP+y+bob-.05*walk,-.25*lean*.25+tremble(2)-.05*J*.4);
-  pq.setFromEuler(E.set(lean*.35+.05*walk*clamp(way.ahead,-1,1)-.06*J,twist*.3+.09*sin(step)*walk,bank*.4-.05*J*side,'YXZ'));pelvis.quaternion.copy(pq);
-  cq.setFromEuler(E.set(lean*.95-.2*J+tremble(3)*2,twist+spin-.07*sin(step)*walk,bank+.03*sin(step)*walk+.12*J*side+tremble(4),'YXZ'));local(chest,pq,cq);
+  pelvis.position.set(tremble(1)+.02*cos(step)*walk,HIP+y+bob-.05*walk,-.25*lean*.25+tremble(2)-.07*J);
+  pq.setFromEuler(E.set(lean*.35+.05*walk*clamp(way.ahead,-1,1)-.06*J,twist*.3+.09*sin(step)*walk,bank*.4-.09*J*side,'YXZ'));pelvis.quaternion.copy(pq);
+  cq.setFromEuler(E.set(lean*.95-.32*J+tremble(3)*2,twist+spin-.07*sin(step)*walk,bank+.03*sin(step)*walk+.2*J*side+tremble(4),'YXZ'));local(chest,pq,cq);
   // The dial snaps from one thing to the next.
   const seen=Math.round(clamp(look,-1,1)*5)/5;hq.setFromEuler(E.set(nod+.25*lean+.3*J+.035*rattle,spring('gaze',seen*.85,420,26,dt)+spin,tilt+.05*(beatNow%2?1:-1)*still*live+.09*rattle,'YXZ'));local(head,cq,hq);
   const at12=kind==='hour'?tick(clamp(wind/.86),6):0;dialTurn=spring('dial',beatNow*.105*live,700,20,dt);
-  minute.rotation.z=-mix(3.3+dialTurn%tau,0,at12);hour.rotation.z=-mix(1.72,0,at12)+.02*rattle;if(kind==='stuck'||kind==='down')minute.rotation.z=-3.455+tremble(5)*6;
+  const reel=kind==='stagger'?wind:0;wild=(wild+dt*13*reel)%tau;minute.rotation.z=-mix(3.3+(dialTurn+wild)%tau,0,at12);hour.rotation.z=-mix(1.72,0,at12)+.02*rattle;if(kind==='stuck'||kind==='down')minute.rotation.z=-3.455+tremble(5)*6;
 
   // Arms.
   const c0=o.clone().copy(chest.position).applyQuaternion(pq).add(pelvis.position),free=art?.2:1;
@@ -195,16 +199,18 @@ void main(){float r=length(v),a=atan(v.x,v.y),R=3.2;if(r>3.45)discard;
    dest.z+=s_*.1*sin(step)*walk*free;dest.y+=tremble(6+n)*1.5;
    if(spin)for(const v of [dest,dir]){const x=v.x,z=v.z,a=spin;v.x=x*cos(a)+z*sin(a);v.z=-x*sin(a)+z*cos(a)}
    // Pendulum and pointer hang from their joints and swing on.
-   const loose=dir.y<-.5?1:.15;dir.x+=loose*((n?.05:.16)*swing*live*still-spring('px'+n,way.side*.12+way.turn*.04,60,4,dt)+.35*J*side);dir.z+=loose*(-spring('pz'+n,way.ahead*.13,60,4,dt)-.3*J+s_*.1*cos(step)*walk);dir.normalize();
+   const loose=dir.y<-.5?1:.15;dir.x+=loose*((n?.05:.16)*swing*live*still-spring('px'+n,way.side*.12+way.turn*.04,60,4,dt)+.45*J*side+reel*.42*sin(time*4.24+n*2.2));dir.z+=loose*(-spring('pz'+n,way.ahead*.13,60,4,dt)-.3*J+s_*.1*cos(step)*walk+reel*.25*sin(time*3.1+n));dir.normalize();
    o.set(s_*SX,SY-1.12,0).applyQuaternion(cq).add(c0);dest.y+=J*.03;
    pole.set(s_*.75,-.55,-.55);if(spin)pole.applyAxisAngle(vec(0,1,0),spin);if(dest.y>1.7)pole.lerp(vec(s_,.05,-.35),ramp(1.6,1.9,dest.y));
    eq.setFromUnitVectors(down,dir);limb(cq,arm.arm,arm.elbow,arm.end,UP,FORE,eq);
   });
   // Legs: a foot on the ground stays behind exactly as fast as the body goes on.
   const wx=way.v>.05?way.side/way.v:0,wz=way.v>.05?way.ahead/way.v:1,sign=way.ahead<-.2?-1:1;
-  legs.forEach((leg,n)=>{const s_=leg.s,A=.3,raw=way.phase/1.0+(n?.5:0),t=raw-Math.floor(raw);let f,l=0;if(t<.6)f=A*(1-2*t/.6);else{const q=ramp(0,1,(t-.6)/.4);f=mix(-A,A,q);l=.11*sin(PI*q)}
-   f*=sign;dest.set(s_*(.15+.03*still)+f*wx*walk,.055+l*walk,(s_*-.07)*still+f*wz*walk);o.set(s_*.105,-.05,0).applyQuaternion(pq).add(pelvis.position);pole.set(s_*.18,0,1);
-   eq.setFromEuler(E.set((l?-.25:.0)*walk*sin(PI*min(1,l*9)),s_*.16,0,'YXZ'));limb(pq,leg.thigh,leg.knee,leg.foot,THIGH,SHIN,eq)});
+  // Low down he is on his right knee, that foot behind him on its toes.
+  const kneel=ramp(.17,.46,-y);
+  legs.forEach((leg,n)=>{const s_=leg.s,back=kneel*(s_<0?1:0),A=.3,raw=way.phase/1.0+(n?.5:0),t=raw-Math.floor(raw);let f,l=0;if(t<.6)f=A*(1-2*t/.6);else{const q=ramp(0,1,(t-.6)/.4);f=mix(-A,A,q);l=.11*sin(PI*q)}
+   f*=sign;dest.set(s_*(.15+.03*still)+f*wx*walk,.055+l*walk,(s_*-.07)*still+f*wz*walk+kneel*(s_<0?-.46:.2));dest.y+=.06*back;o.set(s_*.105,-.05,0).applyQuaternion(pq).add(pelvis.position);pole.set(s_*.18,0,1);
+   eq.setFromEuler(E.set((l?-.25:.0)*walk*sin(PI*min(1,l*9))+1.15*back,s_*.16,0,'YXZ'));limb(pq,leg.thigh,leg.knee,leg.foot,THIGH,SHIN,eq)});
   // Skirts of the cloak.
   tails.forEach((b,n)=>{const s_=n===0?-1:n===1?1:0,out=spring('tx'+n,-way.side*.1-way.turn*.05*(s_||1)+(s_*.12)*(spinning>0?5:0)+.03*sin(time*1.3+n),46,5,dt),back=spring('tz'+n,way.ahead*.14+.03*sin(time*1.1+n*2)-.1*J-lean*.3,46,5,dt);
    b.rotation.set(clamp(back+(s_?.12*sin(step+(n?PI:0))*walk:.05*walk),-.7,.7),0,clamp(out,-.8,.8))});

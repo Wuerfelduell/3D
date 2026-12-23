@@ -6,7 +6,7 @@ import {trim} from './cast-trim.js';
 import {finishing,wicks} from './cast-harbour.js';
 import {phialAt} from './cast-north.js';
 import {createFooting,createHolds,roll} from './footing.js';
-import {trained,weigh,fighter} from './cast-foes.js';
+import {trained,candlelit,dazed,weigh,fighter} from './cast-foes.js';
 import {coatBones,createCoat} from './cast-coat.js';
 
 // The world owns heading and translation. Inside the mesh, distances and all
@@ -230,20 +230,21 @@ fists.ready=[fists.ready];fists.hurt=[fists.hurt];
 // she sinks into the bronze when she is beaten.
 const beat0=[[-.1,1.23,.8,.05,-.1,1,.4],[.44,1.12,-.02,.5,-.2,.6,1],[-.05,.2,.4,-.1,.14,0]],beat1=[[-.2,1.12,.8,-.06,.02,1,.4],[.42,1.3,.0,.5,.3,.5,1],[-.06,.22,.12,-.12,.14,0]];
 const voice0=[[-.4,1.3,.05,-.2,.7,.4,.4],[.06,1.3,.76,-.1,.75,.65,.2],[-.02,.14,-.42,-.08,.1,0]],voice1=[[-.06,1.26,.8,.08,-.1,1,.4],[.4,1.25,.06,.4,.5,.5,.6],[-.04,.16,.4,-.08,.12,0]],voice2=[[-.42,1.45,.04,-.3,.85,.1,.4],[.0,1.1,.74,-.2,.55,.8,.3],[-.06,.22,-.44,-.1,.12,0]],voice3=[[-.12,1.05,.74,.05,-.5,.85,.4],[.6,1.5,.12,.75,.55,.2,.5],[-.09,.3,.3,-.05,.14,0]];
-const rocking=[[.1,1.03,.3,.86,.3,.3,1.1],[.02,1.13,.3,-.9,.28,.2,1.5],[-.02,.1,0,.26,0,0]],raised=[[-.2,2.0,.14,.16,1,.0,.4],[.2,2.0,.14,-.16,1,.0,.3],[.03,-.2,0,-.4,-.02,.06]],fallen5=[[-.32,.98,.46,-.05,-.75,.65,.4],[.32,.98,.46,.05,-.75,.65,.3],[-.13,.42,0,.3,.06,0]];
+const rocking=s=>[[.1+.05*s,1.03-.025*s,.3,.86,.3,.3,1.1],[.02+.05*s,1.13+.025*s,.3,-.9,.28,.2,1.5],[-.02,.1,.3*s,.26,0,0]],raised=[[-.2,2.0,.14,.16,1,.0,.4],[.2,2.0,.14,-.16,1,.0,.3],[.03,-.2,0,-.4,-.02,.06]],fallen5=[[-.32,.98,.46,-.05,-.75,.65,.4],[.32,.98,.46,.05,-.75,.65,.3],[-.13,.42,0,.3,.06,0]];
 const batons={
  ready:[[[0,[-.24,1.2,.36,.12,.5,.85,.4],[.33,1.12,.32,.15,.25,1,.8],[0,.02,0,0,0,0]]]],
  hurt:[[[0,[-.34,1.1,.28,-.3,.1,.9,.4],[.1,1.38,.31,-.5,.8,.2,1.2],[-.03,-.06,-.2,.1,-.05,0]]]],
  attack:[[[0],[.33,[-.44,1.62,.05,-.12,.85,-.35,.4],[.24,1.24,.42,-.1,.5,.9,.8],[.01,-.06,-.42,-.06,-.04,.01]],[.48,[-.46,1.66,-.02,-.12,.75,-.5,.4],[.22,1.26,.43,-.1,.5,.9,.8],[.01,-.1,-.5,-.08,-.06,.015]],[.56,...beat0],[.7,...beat0],[1]],
   [[0,...beat0],[.34,[.06,1.5,.34,-.35,.8,.3,.4],[.45,1.15,.1,.4,.1,.8,.9],[0,-.04,.42,-.06,-.03,.01]],[.48,[.08,1.54,.32,-.45,.8,.15,.4],[.46,1.15,.06,.4,.1,.8,.9],[0,-.07,.5,-.08,-.05,.015]],[.56,...beat1],[.7,...beat1],[1]]],
  voices:[[[0],[.4,[-.3,1.24,.3,.0,.6,.7,.4],[.3,1.42,.14,-.2,1,.1,.6],[0,-.06,.34,-.06,-.04,0]],[.56,...voice0],[.7,...voice0],[1]],[[0,...voice0],[.4,[-.42,1.5,.02,-.1,.85,.1,.4],[.2,1.3,.4,.1,.7,.6,.4],[0,-.05,-.36,-.06,-.04,0]],[.56,...voice1],[.7,...voice1],[1]],[[0,...voice1],[.4,[-.32,1.32,.26,-.1,.8,.5,.4],[.34,1.3,.1,0,1,.2,.6],[0,-.05,.36,-.06,-.04,0]],[.56,...voice2],[.7,...voice2],[1]],[[0,...voice2],[.4,[-.24,1.82,.06,-.05,.9,-.3,.4],[.2,1.5,.36,-.1,.9,.3,.4],[.02,-.14,-.1,-.2,-.05,.03]],[.56,...voice3],[.7,...voice3],[1]]],
- song:[[[0],[.12,...rocking],[.88,...rocking],[1]]],
+ song:[[[0],[.12,...rocking(1)],[.27,...rocking(-1)],[.42,...rocking(1)],[.57,...rocking(-1)],[.72,...rocking(1)],[.88,...rocking(0)],[1]]],
  toll:[[[0],[.2,[-.52,1.28,.26,-.5,.35,.7,.4],[.52,1.28,.26,.5,.35,.7,.3],[-.02,.05,0,.05,0,0]],[.45,...raised],[.5,[-.19,2.04,.08,.12,1,-.1,.4],[.19,2.04,.08,-.12,1,-.1,.3],[.04,-.25,0,-.46,-.04,.07]],[.565,...fallen5],[.74,...fallen5],[1]]],
  mask:[[[0],[.26,[-.3,1.08,.26,.0,.3,1,.4],[.1,1.78,.23,-.42,.9,.05,1.5,.9],[-.01,.06,0,.1,0,0]],[.6,[-.3,1.06,.26,.0,.3,1,.4],[.07,1.5,.26,-.5,.8,.1,1.5,.9],[-.01,.02,-.1,-.06,0,0]],[.8,[-.3,1.1,.28,.0,.4,1,.4],[.36,1.34,.34,.3,.7,.6,.6],[0,-.06,-.12,-.12,0,0]],[1]]],
  open:[[[0],[.14,[-.3,.98,.36,-.1,-.4,.8,.4],[.1,1.44,.28,-.5,.8,.1,1.2,1],[-.1,.4,0,.28,0,0]],[.86,[-.3,.96,.36,-.1,-.4,.8,.4],[.1,1.42,.28,-.5,.8,.1,1.2,1],[-.12,.44,0,.32,0,0]],[1]]],
  down:fists.down
 };
 const bellpoem={...batons,down:[[[0],[.4,[-.3,1.0,.3,-.1,-.4,.8,.4],[.3,1.0,.34,.1,-.2,1,.9],[0,.2,0,.15,0,0]],[1,[-.27,.86,.36,-.1,-.6,.6,.4],[.25,.86,.38,-.1,-.6,.7,.5],[-.02,.62,.12,.45,.05,0]]]]};
+Object.assign(fists,dazed.fists);Object.assign(batons,dazed.batons);Object.assign(bellpoem,dazed.batons);
 const scoreOf=p=>p.duet==='conductor'?p.bell?bellpoem:batons:fists;
 for(const set of [fists,batons,bellpoem])for(const parts of Object.values(set))for(const keys of parts)for(const k of keys)if(!k[1])k.splice(1,3,...set.ready[0][0].slice(1));
 const played=[Array(8),Array(8),Array(6)];
@@ -256,7 +257,7 @@ function perform(fists,action,variant,F){
 const lowered=[-.42,.98,.24,-.5,.3,.8],ward=[-.2,1.315,.41,.96,.2,.12],spent=[-.34,.79,.34,-.12,-.98,.16],beaten={rapier:[-.36,.6,.33,-.62,-.5,.6],1:[-.3,.63,.37,-.05,-1,.1],2:[-.34,.5,.33,-.2,-.5,.84]};
 const sample=(values,other,t)=>{for(let i=0;i<6;i++)values[i]=mix(values[i],other[i],t)};
 function rig(c,p,b,mesh,id){
- const foe=trained(id),spark=foe&&id!=='holt'?fighter(mesh,b.flames[0]):null;
+ const foe=trained(id),spark=candlelit(id)?fighter(mesh,b.flames[0]):foe&&mesh.material.userData.flash?{flash:mesh.material.userData.flash,glow:{value:0}}:null;
  const phase=(Object.keys(sets).indexOf(id)+1)*1.972,arts=moves[id],hold=carries[id]||rest,resting=rests[id]||{};
  const xform=new T.Group();
  xform.name='Kettlegate · '+p.id;
@@ -463,7 +464,7 @@ function rig(c,p,b,mesh,id){
    const stress=voice*sin(t*4.1)*(.6+.4*sin(t*1.7));
 
    let height=.942+bounce-.034*walkMix-.024*run-.069*stance-.205*dodge-.052*hurtW-.109*examining-.41*knock-.4*tuck-low-.035*load-.03*drive-.03*jolt-.013*pulse-.012*abs(leg)-.03*gasp-mass*(.045*drive+.022*load)-(p.hero?.04*parry+.05*dodge+.03*hurtW+.03*healing:0);
-   const own=strokes&&ahead[id]?going(ahead[id][action][abs(variant)%art.length],F):null,whole=part?part[2]:foe?weigh(id,{action,variant,F,time:t,blow,side:hitSide}):null,bodily=whole?whole.map((v,i)=>v*stance+(own?.[i]||0)):own||[0,0,0,0,0,0],toes=bodily[5],aside=bodily[6]||0;height+=toes;
+   const own=strokes&&ahead[id]?going(ahead[id][action][abs(variant)%art.length],F):null,weight=foe?weigh(id,{action:part&&action==='down'?'':action,variant,F,time:t,blow,side:hitSide}):null,whole=part?weight?weight.map((v,i)=>v+(part[2][i]||0)):part[2]:weight,bodily=whole?whole.map((v,i)=>v*(action==='song'?1:stance)+(own?.[i]||0)):own||[0,0,0,0,0,0],toes=bodily[5],rim=p.bell?.085*sin(stride)*ramp(.1,.8,way.v)*(1-knees):0,aside=(bodily[6]||0)-.7*rim;height+=toes+.45*abs(rim);
    if(sat)height=mix(height,(p.lady?.5:.46)/p.stature+.105,sat);if(knees)height=mix(height,p.bell?.7:single?.56:.52,knees);height+=bodily[0];
    const lift=cos(stride)*walkMix;
 
@@ -706,7 +707,7 @@ function rig(c,p,b,mesh,id){
        else if(twohanded&&!singing){f.set(values[0],values[1],values[2]).addScaledVector(q,-.105);const k=gripped=mix(gripped,(1-ramp(.5,.66,f.distanceTo(o)))*ramp(0,.2,G)*(1-ramp(.85,1,F)),follow(16));dest.lerp(f,k);armQ.slerp(aq.setFromUnitVectors(down,q),k)}
      }
      // The arm goes up before the eyes when the lantern flares.
-     if(shaded&&!activeHand){dest.lerp(f.set(-.02,1.665,.27),shaded);armQ.slerp(aq.setFromUnitVectors(down,f.set(-.92,.36,.02).normalize()).multiply(bq.setFromAxisAngle(down,1.3)),shaded)}
+     if(shaded&&!activeHand&&!part){dest.lerp(f.set(-.02,1.665,.27),shaded);armQ.slerp(aq.setFromUnitVectors(down,f.set(-.92,.36,.02).normalize()).multiply(bq.setFromAxisAngle(down,1.3)),shaded)}
      // On a seat or on the knees the hands go with the body.
      if(laid&&!p.wrapped&&!p.scribe&&!p.duet&&!p.slouch){
        const S=sat>knelt,k=laid;
@@ -773,7 +774,7 @@ function rig(c,p,b,mesh,id){
    if(b.cap)headgear();
    if(b.mask)unmask(action,F);
    if(b.phial)prompter(action,F);else if(b.book)b.book.scale.setScalar(max(.001,1-ramp(.02,.4,stance)));
-   if(b.bell)toll(delta,bodily,hurtW,knees);
+   if(b.bell)toll(delta,bodily,hurtW,knees,action==='reel'?ramp(0,.1,F)*(1-ramp(.8,1,F)):0,rim);
    if(renewed)flipDrift=Math.atan2(sin(flipShown-flip),cos(flipShown-flip));
    flip+=flipDrift*fade;
    flipShown=flip;lastKey=key;lastProgress=progress;
@@ -854,9 +855,11 @@ function rig(c,p,b,mesh,id){
   b.mask.position.lerpVectors(capAt,capTo,k);b.mask.position.z+=.16*sin(PI*k);b.mask.quaternion.copy(capQ).slerp(capToQ,k);b.mask.scale.copy(b.head.scale);
  }
  // The bell stands by itself. It leans after her when she glides and swings with her blows.
- function toll(dt,bodily,pain,sunk){
-  const x=spring('bellX',clamp(-way.ahead*.075-.16*bodily[1]+.05*pain+.012*sin(flameTime*1.1),-.24,.24),38,3.2,dt),z=spring('bellZ',clamp(way.side*.075+.1*bodily[2],-.22,.22)+.012*sin(flameTime*.9),38,3.2,dt);
-  b.bell.position.set(b.waist.position.x*(1-sunk),1+.42*Math.hypot(sin(x),sin(z)),b.waist.position.z*(1-sunk)+.02);b.bell.rotation.set(x,.12*b.waist.rotation.y,z,'YXZ');
+ // It is too heavy to be carried: it walks on its rim, one edge after the other. Knocked
+ // silly, it turns on that edge like a coin that is about to fall over.
+ function toll(dt,bodily,pain,sunk,dizzy,rim){
+  const x=spring('bellX',clamp(-way.ahead*.075-.16*bodily[1]+.05*pain+.012*sin(flameTime*1.1),-.24,.24),38,3.2,dt)+.13*dizzy*sin(flameTime*3.3),z=spring('bellZ',clamp(way.side*.075+.1*bodily[2],-.22,.22)+.012*sin(flameTime*.9),38,3.2,dt)+.6*rim+.13*dizzy*cos(flameTime*3.3);
+  b.bell.position.set(b.waist.position.x*(1-sunk),1+.42*Math.hypot(sin(x),sin(z)),b.waist.position.z*(1-sunk)+.02);b.bell.rotation.set(x,.12*b.waist.rotation.y+1.9*rim,z,'YXZ');
  }
  // Book and phial take turns. When he goes down the phial drops and rolls away.
  const inHand=vec(),handQ=Q();
