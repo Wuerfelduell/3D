@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {PI,sin,cos,tau,abs,max,min,sqrt,exp,clamp,mix,ramp,vec,shade,brass,gilt,bronze,pewter,cloth,leather,tweed,bulb} from './cast-mesh.js';
+import {slim,PI,sin,cos,tau,abs,max,min,sqrt,exp,clamp,mix,ramp,vec,shade,brass,gilt,bronze,pewter,cloth,leather,tweed,bulb} from './cast-mesh.js';
 import {harbourWigs,headwear} from './cast-harbour.js';
 import {kontor,nape} from './cast-kontor.js';
 import {heroCap,heroHair} from './cast-hero.js';
@@ -157,7 +157,7 @@ function head(c,p,b,f,g){
  c.weld=false;
  // Dark of the mouth and a hint of teeth, seen only while it speaks.
  c.grid(2,8,(j,i,u)=>{const x=(u-.5)*.044*f.mouth;return [x,MOUTH+g.shift(MOUTH)+.001+f.corner*(x/.02)**2-j*.0055,g.front(x,MOUTH)-.0045-.002*j,1,b.jaw.index,j/2]},j=>j?shade(0x2a1214):shade(0x6b5a50,.8),false,true);
- c.grid(1,8,(j,i,u)=>{const x=(u-.5)*.043*f.mouth*(1-.12*j);return [x,MOUTH+g.shift(MOUTH)-.0008+f.corner*(x/.02)**2+j*.0016,g.front(x,MOUTH)+.0007,1,b.smile.index,.85*G((abs(x)-.021*f.mouth)/.0095)]},shade(0x4a2320),false,false);
+ c.grid(1,8,(j,i,u)=>{const x=(u-.5)*.043*f.mouth*(1-.12*j);return slim([x,MOUTH+g.shift(MOUTH)-.0008+f.corner*(x/.02)**2+j*.0016,g.front(x,MOUTH)+.0007,1,b.smile.index,.85*G((abs(x)-.021*f.mouth)/.0095)],0,j?.0008:-.0008,0,.0008)},shade(0x4a2320),false,false);
  // Ears: a shell with a raised rim and a lobe.
  for(const s of [-1,1]){
   const X=g.wide(1.665)*s,k=f.ear;
@@ -207,7 +207,7 @@ function eyes(c,p,b,f,g){
   if(f.shaggy)for(let i=0;i<8;i++){const t=i/7,q=mix(.011,.053,t),x=q*f.w*s,y=1.698+.0045*sin(PI*min(1,t*1.3))+f.slope*(t*4-1.6)*.8+.003*sin(i*2.3),l=.015+.006*abs(sin(i*4.1)),up=(.35+.65*sin(i*1.9+s))*l*.7;
    strand(c,[[x,y,.001],[x+s*l*.45,y+up*.6,.0055*f.shaggy+.001],[x+s*l,y+up*.7-.002*t,.008*f.shaggy]].map(([X,Y,o])=>vec(X,Y,g.front(X,min(Y,1.71))+o)),.0044,.0012,shade(hair,1.05+.18*sin(i*3)),3,(q)=>vec(q.x*.5,.1,1),t=>1-.86*t**1.6)}
   strand(c,path,.0036*f.thick,.0016*(.6+.4*f.thick),hair,7,(q)=>vec(q.x*.6,.0,1),t=>.55+.6*sin(PI*(t*.75+.15))-.35*t);c.bind(b.head);
-  if(f.lines>.5)for(const k of [0,1])c.pipe([[s*.0475*f.w,1.6805-k*.004,g.front(s*.0475*f.w,1.6805)],[s*.056*f.w,1.6812-k*.0075,g.front(s*.056*f.w,1.68)]],.0014,shade(lid,.8),4,false);
+  if(f.lines>.5)for(const k of [0,1])c.pipe([[s*.0475*f.w,1.6805-k*.004,g.front(s*.0475*f.w,1.6805)],[s*.056*f.w,1.6812-k*.0075,g.front(s*.056*f.w,1.68)]],.0014,shade(lid,.8),4,false,true);
  }
 }
 
@@ -221,7 +221,7 @@ export function strand(c,path,w,thick,color,seg=6,normal=null,profile=t=>.62+.5*
   if(normal)N.copy(normal(q));else N.copy(q).sub(centre);
   N.addScaledVector(A,-N.dot(A)).normalize();X.crossVectors(A,N);
   const k=max(.04,profile(t));
-  rings.push([[-1,-.3],[-.38,.72],[.38,.76],[1,-.3]].map(([x,y])=>[q.x+X.x*x*w*k+N.x*y*thick*k,q.y+X.y*x*w*k+N.y*y*thick*k,q.z+X.z*x*w*k+N.z*y*thick*k,(abs(x)>.9?.8:1.03)*mix(.86,1.06,sin(PI*t))]));
+  rings.push([[-1,-.3],[-.38,.72],[.38,.76],[1,-.3]].map(([x,y])=>{const [a,b,d]=['x','y','z'].map(e=>X[e]*x*w*k+N[e]*y*thick*k);return slim([q.x+a,q.y+b,q.z+d,(abs(x)>.9?.8:1.03)*mix(.86,1.06,sin(PI*t))],a,b,d,w*k)}));
  }
  c.grid(seg,3,(j,i)=>rings[j][i],color,false,false,(j,i)=>[v+i*.333*w*14,v*.37+j/seg*.24]);
 }
@@ -359,7 +359,7 @@ function bonnet(c,p,g){
 function creases(c,p,b,f,g){
  // Broad and close to the skin's own colour, half sunk into it: hair-fine dark lines fall apart into dots on a small screen.
  const line=shade({...shade(p.skin,.83,.7,0,4)},.79);line.g*=.91;line.b*=.87;c.bind(b.head);
- const draw=(pts,r=.0008,bone=null)=>c.pipe(pts.map(([x,y,k=1])=>[x,y+g.shift(y),g.front(x,y)-.0011*k,r*k+.0011*k,1,...(bone?[bone.index,.6]:[])]),r,line,3,false);
+ const draw=(pts,r=.0008,bone=null)=>c.pipe(pts.map(([x,y,k=1])=>[x,y+g.shift(y),g.front(x,y)-.0011*k,r*k+.0011*k,1,...(bone?[bone.index,.6]:[])]),r,line,3,false,true);
  const w=f.w,n=f.age>.8?4:2;
  for(let k=0;k<n;k++){const y=1.7165+k*.0115,e=.034-.004*k;draw(Array.from({length:9},(_,i)=>{const t=i/4-1;return [t*e*w+.002*sin(k*2),y+.0022*cos(t*4+k)+.003*(1-t*t)*(k%2?.6:1),.25+.75*(1-t*t)]}),.00085*f.age)}
  for(const s of [-1,1]){
@@ -387,7 +387,7 @@ function hair(c,p,b,f,g){
   if(f.bare)return k<.8?f.bare-.004*k:k<1.35?mix(f.bare-.003,1.71,ramp(.8,1.35,k)):k<1.7?mix(1.71,1.69,ramp(1.35,1.7,k)):mix(1.69,1.612,ramp(1.78,2.3,k));
   if(bald)return k<.7?1.795:k<1.3?mix(1.795,1.69,ramp(.7,1.3,k)):k<1.6?1.69:mix(1.69,1.622,ramp(1.75,2.2,k));
   return k<.75?1.742:k<1.12?mix(1.742,1.705,ramp(.75,1.12,k)):k<1.5?mix(1.705,p.lady?1.69:1.668,ramp(1.12,1.4,k)):k<1.78?1.7:mix(1.7,1.612,ramp(1.78,2.3,k))};
- if(!bald||true)c.grid(7,30,(j,i,u)=>{const a=u*tau-PI,y=mix(line(a),under?1.77:p.crown?mix(1.7001,1.735,ramp(1.4,1.9,abs(a))):1.8079,j/7);return [...g.at(a,y,p.crown&&abs(a)<1.5?-.012:j?.0048:.0004),j?1:.8]},deep,true,false,(j,i)=>[i*.13,j*.05]);
+ if(!bald||true)c.grid(7,30,(j,i,u)=>{const a=u*tau-PI,y=mix(line(a),under?1.77:p.crown?mix(1.7001,1.735,ramp(1.4,1.9,abs(a))):1.8079,j/7);return [...g.at(a,y,p.crown&&abs(a)<1.5?-.012:abs(a)>1.6&&j<2?.0014*j-.002*(1-j):j?.0048:.0004),j?1:.8]},deep,true,false,(j,i)=>[i*.13,j*.05]);
  // Holt bows his head in the fight: close the hair over the crown, too.
  if(p.warden)c.grid(4,18,(j,i,u)=>{const k=1-j/4;return [...g.at(u*tau-PI,1.8079-.014*k*k,.0075),.84+.09*((i*5+j)%3)]},deep,true,false,(j,i)=>[i*.13,.4+j*.05]);
  // And over the very top of everybody else who wears no hat: wherever the locks part, there is hair below and not skin.
@@ -404,7 +404,7 @@ function hair(c,p,b,f,g){
   // A restless fringe under the peak and longer locks before the ears.
   for(let i=0;i<9;i++){const a=-.8+i*.2,d=.022+.018*rnd();lock([[a-.12,1.748,.009],[a-.02,1.73,.015],[a+.1,1.73-d*.6,.011],[a+.18+.1*rnd(),1.722-d,.004]],.0095,tint(),.005,5)}
   for(const s of [-1,1])for(let i=0;i<4;i++)lock([[s*(1.02+i*.12),1.735,.01],[s*(1.06+i*.12),1.705,.013],[s*(1.0+i*.13),1.672-.008*i,.01],[s*(.98+i*.17),1.652-.006*rnd(),.012]],.0095,tint(),.005,5);
-  for(let i=0;i<9;i++){const a=PI+(i-4)*.24;lock([[a,1.67,.01],[a+.03,1.638,.013],[a+.09*(rnd()-.4),1.604,.012],[a+.2*(rnd()-.5),1.572-.014*rnd(),.014]],.011,tint(),.005,5)}
+  for(let i=0;i<9;i++){const a=PI+(i-4)*.21;lock([[a,1.67,.01],[a+.03,1.638,.013],[a+.09*(rnd()-.4),1.604,.012],[a+.2*(rnd()-.5),1.572-.014*rnd(),.014]],.011,tint(),.005,5)}
  }else if(p.kid){
   // Curls that push out from under the cap.
   for(let i=0;i<30;i++){const a=mix(.62,tau-.62,i/29),k=a>PI?a-tau:a,l=.018+.024*rnd()+(abs(k)>1.7?.03:0),y=1.727+.01*rnd(),d=(rnd()-.5)*.3;
@@ -417,7 +417,7 @@ function hair(c,p,b,f,g){
   // Loose waves escape the kerchief at both temples and the neck.
   for(const s of [-1,1])for(let i=0;i<7;i++){const a=.42+i*.13,l=.02+i*.012;
    lock([[s*(a-.3),1.765,.012],[s*a,1.742-i*.003,.017],[s*(a+.14),1.722-l*.5,.019],[s*(a+.06+.1*rnd()),1.7-l*.8,.014],[s*(a+.2*rnd()),1.695-l*1.25,.014]],.0115,tint(),.006,7)}
-  for(let i=0;i<9;i++){const a=PI+(i-4)*.3;lock([[a,1.66,.012],[a+.06,1.625,.017],[a-.05,1.592,.012],[a+.05,1.565-.02*rnd(),.018]],.013,tint(),.006,6)}
+  for(let i=0;i<9;i++){const a=PI+(i-4)*.24;lock([[a,1.66,.012],[a+.06,1.625,.017],[a-.05,1.592,.012],[a+.05,1.565-.02*rnd(),.018]],.013,tint(),.006,6)}
  }else if(p.id==='marlowe'||p.id==='pimm'){
   const part=-.42;
   // Swept from a side parting over the ear into a knot at the back.
@@ -437,7 +437,8 @@ function hair(c,p,b,f,g){
   if(bald)for(let i=0;i<7;i++){const a=-.75+i*.25;lock([[a,1.788,.001],[a*1.4,1.8,.007],[a*2.4,1.8,.008],[PI-(PI-abs(a)*2.9)*.4*(a<0?-1:1),1.765,.009]],.012,tint(),.004,6)}
   for(const s of [-1,1])for(let i=0;i<8;i++){const h=i/7,y=mix(1.692,1.768,h),q=(p.warden?.016:.006)+(p.warden?.008:.003)*rnd();
    lock([[s*(1.16-.18*h),y-.006,.003],[s*1.45,y+.006*rnd(),q],[s*1.95,y+.012*(rnd()-.4),q],[s*2.5,y-.02*rnd(),q*.9],[s*(2.75+.25*rnd()),y-.034+.034*rnd(),q*1.5]],p.warden?.0135:.0115,tint(),p.warden?.008:.0045,7)}
-  for(let i=0;i<13;i++){const a=PI+(i-6)*.21;lock([[a,1.74-.02*(i%2),.013],[a+.04,1.7,.017],[a,1.655,.013],[a+.1*(rnd()-.5),1.612-.012*rnd(),.014]],.0145,tint(),.007,6)}
+  // Not further round than this: from the front one looks into their open side, a row of dots by the jaw.
+  for(let i=0;i<13;i++){const a=PI+(i-6)*.165;lock([[a,1.74-.02*(i%2),.013],[a+.04,1.7,.017],[a,1.655,.013],[a+.1*(rnd()-.5),1.612-.012*rnd(),.014]],.0145,tint(),.007,6)}
   if(p.warden)for(const s of [-1,1])for(let i=0;i<4;i++)lock([[s*(1.27-.05*i),1.7-.014*i,.003],[s*(1.22-.06*i),1.676-.014*i,.007],[s*(1.17-.06*i),1.658-.014*i,.002]],.0085,tint(),.005,4);
  }
  // Moustaches: Holt's silver one, Price's walrus.
