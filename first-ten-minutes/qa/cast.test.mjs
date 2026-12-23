@@ -8,7 +8,7 @@ const ids=['player','holt','marlowe','pimm','greta','pip','rook','barnaby','ivy'
  'souffleur','diva','maskenmacher','uhrmacherin','turmwaechter','gaswerker','astronom','crabb','lehrling','miriam_bell','chorwaechter','brannock','oda_vey','lilian_echo','nachtwaechter','waescherin','kaminkehrer','kind_streuner','kuenstler',
  'mews','ashcombe','fotografin','student','kutscher','wahrsagerin','offizier',
  'finch','erbe','matrose','sufragette','rattenfaenger',
-  'gouvernante'];
+  'gouvernante','benji'];
 const choir=['zealot_a','zealot_b'],armed=[...choir,'rook_bare','crabb','chorwaechter'];
 const strikes={zealot_a:['attack','chorus','delay'],zealot_b:['attack','chorus','delay'],rook_bare:['attack','feint'],crabb:['attack','finale'],chorwaechter:['attack','delay']};
 const full=['idle','talk','walk','run','ready','heavy','parry','attack','lunge','hurt','heal','down','dodge','inspect','victory'];

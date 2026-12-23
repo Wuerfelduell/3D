@@ -1,7 +1,7 @@
 // The people of case 7 in St. Brigid's orphanage: Miss Wren and two of her
 // children. Clothes, hair and what they carry, after the original portraits.
 import {PI,sin,cos,tau,abs,max,min,exp,shade,brass,gilt,iron,pewter,cloth,leather,mix,ramp,vec} from './cast-mesh.js';
-import {strap,strip,wrist,place,count,sleeve,flesh} from './cast-outfit.js';
+import {strap,strip,wrist,place,count,sleeve,flesh,hand,soil,grain} from './cast-outfit.js';
 import {harbourWigs} from './cast-harbour.js';
 
 const umber=leather(0x3a2519),ink=cloth(0x17161b),steel=shade(0xc3cbd0,1,.24,.9,1),thread=shade(0xcbb8f0,1,.45,0,0,.75);
@@ -65,11 +65,57 @@ function web(c,b){
  });
 }
 
-export const brigid={gouvernante};
+// ---- Benji ------------------------------------------------------------------------------
+// One long shirt for the night, too wide at the neck, and bare feet black with coal.
+function benji(c,p,b,g){
+ const linen=cloth(p.coat),skin=flesh(p,.86),soot=shade(0x141316,1,.9,0,4),[R,L]=b.sides;
+ // Shoulders and collarbones.
+ c.bind(b.chest);
+ c.grid(6,26,(j,i,u)=>{const a=u*tau,y=mix(1.4,1.553,j/6),q=g.at(a,y,-.003-.012*ramp(1.505,1.553,y)),d=abs(q[0]),bone=max(0,cos(a))*(.005*exp(-(((y-1.478-.09*d)/.0075)**2))*ramp(.012,.03,d)*(1-ramp(.1,.14,d)));q[2]+=bone;q.push(1+bone*26-.08*ramp(1.5,1.55,y));return q},skin);
+ const neck=a=>mix(1.488,cos(a)>0?1.415:1.468,abs(cos(a))**1.5);
+ // Below the hips the shirt belongs to the legs, half to each in the middle.
+ const rows=[[.4,.212,.178],[.414,.214,.18],[.48,.21,.174],[.56,.206,.166],[.64,.202,.158],[.73,.199,.152],[.82,.197,.147],[.91,.194,.142],[1.0,.188,.138],[1.09,.182,.136],[1.18,.184,.139]],m=rows.length+5;
+ const at=(j,a,o=0)=>{
+  const s=sin(a),k=cos(a);let x,y,z,w;
+  if(j<rows.length){const [Y,rx,rz]=rows[j],f=1-j/rows.length;w=(sin(a*7+.3*j)+.6*sin(a*12-j*.4)+.5*sin(a*3+1))*.5;y=Y+(.012*sin(a*4+1)+.006*w)*f;const q=.02+.06*f;x=(rx*(1+q*w)+o)*s;z=(rz*(1+q*1.2*w)+o)*k;w*=.15+.12*f}
+  else{const t=(j-rows.length+1)/6;y=mix(1.18,neck(a),t);const q=g.at(a,y,.012+.007*sin(PI*t)+o+.003*sin(a*17)*(1-.3*t));w=.1*sin(a*17+t);x=q[0];z=q[2]}
+  const e=ramp(-.075,.075,x),d=ramp(.93,.74,y),n=ramp(.55,.46,y),t=1+w-(j===0?.3:0);
+  if(y<.62)return [x,y,z,t,L.thigh.index,e*(1-n),R.knee.index,(1-e)*n,L.knee.index,e*n,R.thigh.index];
+  return y<1.0?[x,y,z,t,L.thigh.index,e*d,R.thigh.index,(1-e)*d]:[x,y,z,t,b.chest.index,ramp(1.02,1.16,y)]};
+ const from=count(c);
+ c.bind(b.waist);c.grid(m,34,(j,i,u)=>at(j,u*tau),linen);c.grid(2,20,(j,i,u)=>{const q=at(j?0:2-j,u*tau,-.022);q[1]=mix(.62,.412,j/2);q[3]=.42;if(j===0)q.splice(4,7,L.thigh.index,ramp(-.075,.075,q[0]),R.thigh.index,1-ramp(-.075,.075,q[0]));return q},linen,true,true);
+ // The neck is a hem with a drawstring, one button is left.
+ c.bind(b.chest);c.pipe(Array.from({length:31},(_,i)=>{const q=at(m,i/30*tau,.001);return [q[0],q[1],q[2],.0052,1.05]}),.0052,linen,4,false);
+ c.pipe([neck(0)+.0,neck(0)-.05,neck(0)-.11].map((y,i)=>g.at(.02*i,y,.022)),.0024,shade(linen,.5),4,false);c.ball(...g.at(.035,neck(0)-.03,.024),.0075,.0075,.004,shade(0xcfc3a6,1.1,.5),7,3);
+ // Wide sleeves to below the elbow, then thin arms.
+ for(const l of b.sides){const s=l.s,x=s*.232;c.bind(l.arm);
+  const S=[[1.497,.001,.001],[1.493,.034,.038],[1.476,.054,.058],[1.445,.064,.07],[1.39,.068,.076],[1.32,.066,.072],[1.25,.064,.068],[1.18,.063,.066],[1.12,.064,.066],[1.06,.067,.069],[1.0,.07,.073],[.985,.071,.074]];
+  const cut=(j,a,o=0)=>{const [y,rx,rz]=S[j],w=(sin(a*5+j*.6)+.6*sin(a*9+s-j*.4))*(j<2?0:.0032);return [x-(j<5?s*(5-j)*.0078:0)+(rx*.92+w+o)*sin(a),y+(j>9?.006*sin(a*3+s):0),(rz*.92+w+o)*cos(a),1+w*34-(j===11?.25:0),b.chest.index,j<6?[.95,.85,.68,.48,.27,.1][j]:0,l.elbow.index,1-ramp(1.09,1.2,y)]};
+  c.grid(11,16,(j,i,u)=>cut(j,u*tau),linen,true,true);c.grid(2,12,(j,i,u)=>{const q=cut(11-j,u*tau,-.008);q[3]=.5;return q},linen);
+  const arm=[[1.16,.034,.036],[1.09,.0345,.035],[1.04,.034,.034],[.98,.03,.0295],[.92,.0245,.0245],[.88,.0205,.0225],[.85,.019,.022]];
+  c.grid(6,10,(j,i,u)=>{const a=u*tau,[y,rx,rz]=arm[j];return [x+rx*sin(a),y,rz*cos(a)+(y<.9?.012:.004)*ramp(1.05,.85,y),1,l.elbow.index,1-ramp(1.09,1.19,y)]},skin,true,true);hand(c,p,l,s,x);
+  // Knees and shins under the hem.
+  c.bind(l.knee);const X=s*.096;c.body([[.31,.046,.051,-.013,X],[.38,.044,.049,-.01,X],[.45,.043,.046,.0,X],[.5,.046,.05,.004,X],[.55,.047,.05,.002,X]],skin,10,null,false);
+ }
+ // He has been through the coal hole: hem, sleeves, hands and shins have kept some of it.
+ soil(c,from,(x,y,z)=>{const n=grain(x*1.7,y*1.4,z*1.7),low=ramp(.75,.4,y);return [y<1.0||abs(x)>.16?.8*ramp(.72-.3*low,.86-.25*low,n):.3*ramp(.7,.9,n),soot]});
+}
+// Feet are sewn before the clothes, so the coal comes last.
+const sooty=c=>soil(c,0,(x,y,z)=>y<.34?[.93*ramp(.3,.05,y)+.5*ramp(.6,.8,grain(x*2,y,z*2))*ramp(.34,.2,y),shade(0x141316,1,.9,0,4)]:[0,cloth(0)]);
+
+export const brigid={gouvernante,benji};
 export function brigidwear(c,p,b,f,g){
- if(p.dock==='gouvernante'){c.bind(b.head);c.ball(0,1.61,-.034,.04,.024,.024,flesh(p,.5),10,6)}
+ if(p.dock==='benji'){sooty(c);soil(c,0,(x,y,z)=>z>.02&&y>1.6?[.8*max(...[[.05,1.652,.021,.013],[-.043,1.742,.024,.01],[-.058,1.66,.012,.016],[.012,1.6,.014,.008]].map(([a,h,w,t])=>exp(-(((x-a)/w)**2)-(((y-h)/t)**2)))),shade(0x1c191a,1,.9,0,4)]:[0,cloth(0)])}
+ c.bind(b.head);if(p.kid)c.ball(0,1.6,-.021,.036,.045,.024,flesh(p,.6),10,6);else c.ball(0,1.61,-.034,.04,.024,.024,flesh(p,.5),10,6);
 }
 export const brigidWigs={
+ // It has never seen a comb: a thatch that stands off in every direction.
+ benji(o){
+  harbourWigs('student')(o);const {rnd,tint,lock}=o;
+  for(let i=0;i<26;i++){const a=mix(1.05,tau-1.05,i/25),k=a>PI?a-tau:a,y=1.7+.07*rnd(),l=.05+.05*rnd(),d=.5*(rnd()-.5);lock([[k,y,.012],[k+d*.3,y+.004,.034],[k+d*.7,y-l*.35,.05+.012*rnd()],[k+d,y-l,.044+.022*rnd()]],.0165,tint(),.008,5)}
+  for(let i=0;i<10;i++){const a=PI+(i-4.5)*.2,l=.035+.03*rnd();lock([[a,1.635,.008],[a+.1*(rnd()-.5),1.61,.018],[a+.3*(rnd()-.5),1.625-l,.012],[a+.4*(rnd()-.5),1.608-l,.018]],.0145,tint()*.9,.007,5)}
+  for(let i=0;i<9;i++){const a=mix(-.75,.75,i/8),d=.3*(rnd()-.3);lock([[a-.1,1.775,.02],[a,1.768,.034],[a+d*.6,1.745,.034],[a+d,1.712-.012*rnd(),.024]],.0125,tint(),.0065,6)}
+ },
  gouvernante(o){
   harbourWigs('miriam')(o);const {rnd,tint,lock}=o;
   for(const s of [-1,1])for(let i=0;i<2;i++){const a=1.02+.13*i,l=.045+.02*i;lock([[s*a,1.742-.01*i,.008],[s*(a+.08),1.728-l*.4,.02],[s*(a-.02),1.722-l,.013],[s*(a+.06),1.716-l*1.3,.017]],.0062,tint(),.004,7)}

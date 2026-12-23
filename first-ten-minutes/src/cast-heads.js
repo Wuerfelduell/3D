@@ -67,7 +67,8 @@ const people={
  matrose:{w:1.06,jaw:1.12,long:.001,nose:1.36,wing:1.35,hump:.55,cheek:1.3,gaunt:.5,brow:1.8,slope:-.0008,thick:1.7,lines:1,open:.68,iris:0x5f8496,lips:.8,corner:-.0006,blush:1.5,stubble:.4,age:.95,cols:34,bend:-.0016,shaggy:.6},
  sufragette:{long:-.004,w:.95,jaw:.9,nose:.86,wing:.86,brow:.45,slope:.001,thick:.95,open:1,iris:0x5c4630,lips:1.05,eye:1.14,corner:.0003,blush:.95,gaunt:.2,cheek:1.2,cols:36,chin:.95},
  rattenfaenger:{w:.91,jaw:.89,long:.007,nose:1.26,wing:1.0,hump:.6,cheek:1.6,gaunt:1.9,brow:1.05,slope:-.0022,thick:1.2,lines:.75,open:.94,iris:0x7f8c54,lips:.72,eye:1.06,corner:.0008,blush:.6,stubble:.9,ear:1.12,age:.35,cols:34,bend:.0014},
- gouvernante:{long:-.001,w:.95,jaw:.885,nose:.9,wing:.84,hump:.1,cheek:1.2,gaunt:.4,brow:.4,slope:-.0018,thick:.75,lines:.08,open:.97,iris:0x5b6f86,lips:.98,eye:1.12,corner:.0014,blush:.95,age:.1,soft:1.08,cols:30,bare:1.77,chin:.86}
+ gouvernante:{long:-.001,w:.95,jaw:.885,nose:.9,wing:.84,hump:.1,cheek:1.2,gaunt:.4,brow:.4,slope:-.0018,thick:.75,lines:.08,open:.97,iris:0x5b6f86,lips:.98,eye:1.12,corner:.0014,blush:.95,age:.1,soft:1.08,cols:30,bare:1.77,chin:.86},
+ benji:{long:-.015,w:1.03,jaw:.82,nose:.58,wing:.84,brow:.2,slope:-.0032,thick:1.05,open:1.12,iris:0x3f3226,lips:.85,mouth:.86,eye:1.27,blush:.75,gaunt:.15,cheek:.9,chin:.66,ear:1.2,corner:-.0006,cols:32}
 };
 // Smooth through every row: a kink here would show as a crease in the cheek.
 const table=rows=>{

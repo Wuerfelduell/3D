@@ -120,6 +120,8 @@ try{
    mews2:[[['mews',.6,'voices',.42],['mews',.6,'voices',.58],['mews',.6,'voices',.58,{variant:1}],['mews',.4,'mask',.52],['mews',.4,'mask',.76]]],
    mews3:[[['mews',.6,'ready',0],['mews',.6,'delay',.44],['mews',.6,'delay',.6],['mews',.4,'down',1],['mews',.4,'idle',0,{pose:'kneel'}]]],
    offizier1:[[['offizier',.6,'attack',.34],['offizier',.6,'attack',.58],['offizier',.6,'attack',.58,{variant:1}],['offizier',.6,'delay',.44],['offizier',.6,'delay',.6]]],
+   benji1:[[['benji',.3],['benji',2.7],['benji',.4,'idle',0,{pose:'sit'}],['benji',.2,'idle',0,{pose:'sleep'}],['benji',3.3,'idle',0,{pose:'sleep'}]]],
+   benjiheads:[[['benji',.3],['benji',-.8],['benji',2.6]],'head'],
    wren1:[[['gouvernante',.3],['gouvernante',-.5],['gouvernante',2.7],['gouvernante',.5,'idle',0,{pose:'weave'}],['gouvernante',.3,'ready',0,{web:1}]]],
    wren2:[[['gouvernante',.7,'attack',.46],['gouvernante',.7,'attack',.58],['gouvernante',.7,'attack',.46,{variant:1}],['gouvernante',.7,'attack',.58,{variant:1}],['gouvernante',.4,'song',.5]]],
    wren3:[[['gouvernante',.7,'voices',.42],['gouvernante',.7,'voices',.57],['gouvernante',.7,'voices',.57,{variant:1}],['gouvernante',.7,'voices',.57,{variant:2}],['gouvernante',.4,'mask',.56]]],
