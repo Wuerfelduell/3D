@@ -8,14 +8,15 @@
 // node qa/play.mjs fifth [rust|veil|shatter] [quick]     case 5 from the title
 // node qa/play.mjs sixth [seer|early|smash] [quick]     case 6 from the title
 // node qa/play.mjs seventh [heir|piper|early|burn] [quick]   case 7 from the title
-// node qa/play.mjs saga [quick]                          all five cases
+// node qa/play.mjs fifth to7 [quick]                     from case 5 on through to the end of case 7
+// node qa/play.mjs saga [quick]                          all seven cases
 // PAGE=qa/preview.html plays another page than the built one.
 // Pictures go to qa/.
 import {launch} from './browser.mjs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
-const args=process.argv.slice(2),seventh=args.includes('seventh'),sixth=args.includes('sixth'),guest=args.includes('seer')?0:args.includes('early')?1:args.includes('smash')?2:3,night=['heir','piper','early','burn'].find(k=>args.includes(k))||'cut',en=args.includes('en'),quick=args.includes('quick'),finale=args.includes('drowned')?0:args.includes('half')?1:2,second=args.includes('second'),third=args.includes('third'),fourth=args.includes('fourth'),fifth=args.includes('fifth'),saga=args.includes('saga'),both=args.includes('both')||saga,until=seventh?7:sixth?6:fifth||saga?5:fourth?4:third?3:both||second?2:1,judged=args.includes('holt')?0:args.includes('bell')?1:2,toll=args.includes('rust')?0:args.includes('veil')?1:args.includes('shatter')?2:3,sentence=args.includes('mask')?0:args.includes('early')?1:args.includes('smash')?2:3,verdict=args.includes('runaway')?0:args.includes('anselm')?1:args.includes('good')?2:3;
+const args=process.argv.slice(2),seventh=args.includes('seventh'),to=+(args.find(a=>/^to\d$/.test(a))||'').slice(2),sixth=args.includes('sixth'),guest=args.includes('seer')?0:args.includes('early')?1:args.includes('smash')?2:3,night=['heir','piper','early','burn'].find(k=>args.includes(k))||'cut',en=args.includes('en'),quick=args.includes('quick'),finale=args.includes('drowned')?0:args.includes('half')?1:2,second=args.includes('second'),third=args.includes('third'),fourth=args.includes('fourth'),fifth=args.includes('fifth'),saga=args.includes('saga'),both=args.includes('both')||saga,until=to||(seventh||saga?7:sixth?6:fifth?5:fourth?4:third?3:both||second?2:1),judged=args.includes('holt')?0:args.includes('bell')?1:2,toll=args.includes('rust')?0:args.includes('veil')?1:args.includes('shatter')?2:3,sentence=args.includes('mask')?0:args.includes('early')?1:args.includes('smash')?2:3,verdict=args.includes('runaway')?0:args.includes('anselm')?1:args.includes('good')?2:3;
 const b=await launch(),p=await b.newPage({viewport:{width:1280,height:720}}),errors=[],began=Date.now(),log=(...a)=>console.log(Math.round((Date.now()-began)/1000)+'s',...a);
 p.setDefaultTimeout(120000);
 p.on('pageerror',e=>{errors.push(e.message);console.error(String(e.stack||e).slice(0,900))});
@@ -79,7 +80,7 @@ try{
  await calm();await snap('title');if(en){await click('lang')}
  if(seventh)await click('seventh');else if(sixth)await click('sixth');else if(second||third||fourth||fifth)await click(fifth?'fifth':fourth?'fourth':third?'third':'second');else{await click('new');await snap('intro');await key('Escape')}
  const been=new Set();let finished=false,asked='',last='',same=0;
- for(let n=0;n<(saga?1100:260);n++){
+ for(let n=0;n<(saga?1700:260*Math.max(1,until-3));n++){
   const s=await st(),sig=JSON.stringify(s);same=sig===last?same+1:0;last=sig;if(same>4)throw Error('stuck: '+sig);
   if(s.mode==='talk'){
    if(!been.has('shot'+s.ref)&&(s.ref.endsWith('start')||/brief|erz|training_ausgang|report|accuse|caught|epilogue|end_|fight/.test(s.ref))){been.add('shot'+s.ref);await snap('talk-'+s.ref.replace('/','-'))}
@@ -128,8 +129,8 @@ try{
    if(third||saga)assert.equal(await p.evaluate(()=>nebelakten.s.ending3),['c3_holt','c3_good','c3_perfect'][judged]);
    if(fourth||saga)assert.equal(await p.evaluate(()=>nebelakten.s.ending4),['c4_mask','c4_early','c4_good','c4_perfect'][sentence]);
    if(fifth||saga)assert.equal(await p.evaluate(()=>nebelakten.s.ending5),['c5_rust','c5_early','c5_good','c5_perfect'][toll]);
-   if(sixth)assert.equal(await p.evaluate(()=>nebelakten.s.ending6),['c6_seer','c6_early','c6_good','c6_perfect'][guest]);
-   if(seventh)assert.deepEqual(await p.evaluate(()=>[nebelakten.s.ending7,nebelakten.s.ending8]),{heir:['c7_heir','c8_perfect'],piper:['c7_wren','c8_piper'],early:[null,'c8_early'],burn:[null,'c8_good'],cut:[null,'c8_perfect']}[night]);
+   if((sixth||fifth||saga)&&until>5)assert.equal(await p.evaluate(()=>nebelakten.s.ending6),['c6_seer','c6_early','c6_good','c6_perfect'][guest]);
+   if(until>6)assert.deepEqual(await p.evaluate(()=>[nebelakten.s.ending7,nebelakten.s.ending8]),{heir:['c7_heir','c8_perfect'],piper:['c7_wren','c8_piper'],early:[null,'c8_early'],burn:[null,'c8_good'],cut:[null,'c8_perfect']}[night]);
    await key('KeyE');assert.equal((await st()).mode,'play');
    await p.evaluate(()=>nebelakten.save());await p.reload();await p.waitForFunction(()=>document.querySelector('#boot').hidden);await install();
    await click('continue');assert.equal((await st()).clues,s.clues);log('saved and loaded');finished=true;break;

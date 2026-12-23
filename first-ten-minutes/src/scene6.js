@@ -22,12 +22,14 @@ export const endings={
 export const gates={
  abzug:[[22.7,1.65,15],[26.23,1.15,13.04],44],abzugwon:[[24.2,1.55,15.4],[22,.55,18.9],42],abzuglost:[[17.2,1.5,16.6],[20.8,1.2,14.2],48],
  negativ:[[18.9,1.6,10.6],[22.47,1.25,9.21],44],negativwon:[[19.9,1.55,8.2],[16.9,1.15,9.8],44],negativlost:[[19.9,1.5,11.4],[16.9,1.1,9.5],48],
- slime:[[18.7,1.75,21.3],[22.36,.75,19.93],44],slimewon:[[18.9,1.75,21.7],[22.68,.25,20.01],46],slimelost:[[19.6,1.5,22.4],[16.9,1.1,20.2],48],
+ slime:[[17.9,1.7,21.6],[22.36,.75,19.93],44],slimewon:[[18.9,1.75,21.7],[22.68,.25,20.01],46],slimelost:[[19.6,1.5,22.4],[16.9,1.1,20.2],48],
  guest:[[13.3,1.6,10.6],[15.71,1.35,7.26],42],guestwon:[[15.4,1.5,10.3],[13.72,.95,6.16],44],guestlost:[[21.4,1.6,19.8],[24.3,1.6,23.6],50]
 };
 export const poses={mews:'sit',ashcombe:'sit'};
 // Where Lucan sinks down between his mirrors.
 const spent=[12.7,6.5,1.1];
+// Beaten, the shadow of the officer lies below a chair at the south wall and waits for him.
+const below=[22.7,17.9,.2];
 const still={speed:0,stride:0,vision:0,look:0,talk:false,action:'idle',progress:.5,variant:0};
 const add=(stage,w,a,at,yaw,shade=true)=>{if(shade)stage.shade(a.root);a.root.position.set(at[0],0,at[1]);a.root.rotation.y=yaw;w.root.add(a.root);a.update(0,{...still,time:0});return a};
 // Once per place, after its people stand: more figures, things of this case.
@@ -53,7 +55,7 @@ const put=({root},x,z,yaw)=>{root.position.set(x,root.position.y,z);root.rotatio
 // Who is where right now, after every change of the story. keep: whoever is talking.
 export function cast(stage,s,keep){
  const w=stage.view.worlds,done=k=>s.flags.includes(k),stands=(world,id)=>meets(s,point(world,id).visible_if),closed=done('case_06_closed');
- if(w.ballsaal?.ready){const here=stage.dark.root.visible=stands(w.ballsaal,'abzug'),[x,z]=plans6.ballsaal.at.abzug;block(w.ballsaal,'abzug',here);if(here)put(stage.dark,x,z,stage.dark.root.rotation.y)}
+ if(w.ballsaal?.ready){const here=stands(w.ballsaal,'abzug'),[x,z]=plans6.ballsaal.at.abzug,rests=stage.waits=done('schattenabzug_defeated')&&!closed;stage.dark.root.visible=here||rests;block(w.ballsaal,'abzug',here);if(here)put(stage.dark,x,z,stage.dark.root.rotation.y);if(rests)put(stage.dark,...below)}
  if(w.atelier?.ready){const here=stage.white.root.visible=stands(w.atelier,'negativ'),[x,z]=plans6.atelier.at.negativ;block(w.atelier,'negativ',here);if(here)put(stage.white,x,z,stage.white.root.rotation.y)}
  if(w.spiegelkabinett?.ready){
   const v=w.spiegelkabinett,g=stage.slime,here=stands(v,'slime'),[x,z]=plans6.spiegelkabinett.at.slime;stage.drained=done('silberbad_schleim_defeated');g.root.visible=here||stage.drained;block(v,'slime',here);if(here)g.root.position.set(x,.006,z);
@@ -76,7 +78,7 @@ export function frame(stage,dt,t,s,mode,focus,vision){
  const face=(g,to,rate)=>{g.root.rotation.y+=turn(g.root.rotation.y,to)*(1-Math.exp(-step*rate))};
  if(w.id==='ballsaal'&&stage.dark.root.visible){
   // It lies on the boards like any other shadow, until somebody comes near who has one himself.
-  const a=stage.dark,{k,to}=seen(a,6.5,3.6),up=gate?1:k;stage.risen=stage.snap?up:stage.risen+(up-stage.risen)*(1-Math.exp(-step*(gate?5:2.4)));
+  const a=stage.dark,{k,to}=stage.waits?{k:0}:seen(a,6.5,3.6),up=stage.waits?0:gate?1:k;stage.risen=stage.snap?up:stage.risen+(up-stage.risen)*(1-Math.exp(-step*(gate?5:2.4)));
   if(k>0)face(a,to,2.2);a.sink?.(1-stage.risen);a.update(step,{...still,time:t,action:gate?'ready':'idle'});
  }
  if(w.id==='atelier'&&stage.white.root.visible){

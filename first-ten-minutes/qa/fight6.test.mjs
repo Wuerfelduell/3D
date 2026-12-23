@@ -45,7 +45,7 @@ test('The flash eats composure, unless you cover your eyes',()=>{
  }
 });
 test('Silver burns until it is bandaged, and never kills by itself',()=>{
- const burn=(heal,hp=100)=>{const [b,log]=bout('slime');face(b,2);b.p.hp=hp;b.go(b.f,'acid');while(!said(log,'acid')&&b.time<9)b.tick(1/60);assert.equal(said(log,'acid'),1);const at=b.p.hp,rest=sec=>{for(let i=0;i<sec*60;i++){b.f.wait=99;b.tick(1/60)}};if(heal){while(b.p.state!=='move')rest(1/60);b.press('item');rest(1.2)}const from=b.p.hp;rest(3.2);return {b,at,from}};
+ const burn=(heal,hp=100)=>{const [b,log]=bout('slime');face(b,2);b.p.hp=hp;b.go(b.f,'acid');while(!said(log,'acid')&&b.time<9)b.tick(1/60);assert.equal(said(log,'acid'),1);const at=b.p.hp,rest=sec=>{for(let i=0;i<sec*60;i++){b.f.wait=99;b.tick(1/60)}};if(heal){while(b.p.state!=='move')rest(1/60);b.press('heal');rest(1.2)}const from=b.p.hp;rest(3.2);return {b,at,from}};
  const open=burn(false);assert(Math.abs(open.at-open.b.p.hp-foes.slime.moves.acid.bleed)<.5,'burnt '+(open.at-open.b.p.hp));
  const bound=burn(true);assert(bound.b.p.hp>=bound.from-.01,'a bandage stops it');
  const weak=burn(false,foes.slime.moves.acid.damage+3);assert(weak.b.p.hp>=1&&weak.b.over!=='lost','it does not kill');

@@ -30,8 +30,8 @@ export const plans6={
 // The way into the cabinet, on the south side of the square at the north gate.
 export const extra6={nordtor:{at:{kabinett_door:[24,24.6]},reach:{kabinett_door:2.4},high:{kabinett_door:2.1}}},moved6={},inside6={},facing6={};
 // City map: where you arrive (x, z, direction), where the pin sits in percent.
-export const arrivals6={ballsaal:[17,17.4,PI],atelier:[7.2,13.1,PI]},spots6={ballsaal:[18.4,26],atelier:[49.2,63.6]};
-export const doors6={kabinett_door:{map:'spiegelkabinett',at:[15,22.1,PI]},cabinet_out:{map:'nordtor',at:[24,23,PI]}},opening6={};
+export const arrivals6={ballsaal:[17,15.4,PI],atelier:[7.2,11.7,PI]},spots6={ballsaal:[18.4,26],atelier:[49.2,63.6]};
+export const doors6={kabinett_door:{map:'spiegelkabinett',at:[15,20.4,PI]},cabinet_out:{map:'nordtor',at:[24,23,PI]}},opening6={};
 // Fights: encounter and place, the ground, where you stand afterwards, where the camera may stand.
 export const rivals6={
  abzug:{encounter:'schattenabzug',map:'ballsaal',at:[21.6,13.6,1.9],back:[20.4,14.4,1.9]},
