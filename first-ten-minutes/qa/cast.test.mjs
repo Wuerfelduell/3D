@@ -8,7 +8,8 @@ const ids=['player','holt','marlowe','pimm','greta','pip','rook','barnaby','ivy'
  'souffleur','diva','maskenmacher','uhrmacherin','turmwaechter','gaswerker','astronom','crabb','lehrling','miriam_bell','chorwaechter','brannock','oda_vey','lilian_echo','nachtwaechter','waescherin','kaminkehrer','kind_streuner','kuenstler',
  'mews','ashcombe','fotografin','student','kutscher','wahrsagerin','offizier',
  'finch','erbe','matrose','sufragette','rattenfaenger',
-  'gouvernante','benji','molly'];
+  'gouvernante','benji','molly',
+ 'bram','starling','halbgott','gouvernante_cell','miriam_cell'];
 const choir=['zealot_a','zealot_b'],armed=[...choir,'rook_bare','crabb','chorwaechter'];
 const strikes={zealot_a:['attack','chorus','delay'],zealot_b:['attack','chorus','delay'],rook_bare:['attack','feint'],crabb:['attack','finale'],chorwaechter:['attack','delay']};
 const full=['idle','talk','walk','run','ready','heavy','parry','attack','lunge','hurt','heal','down','dodge','inspect','victory'];
@@ -77,7 +78,16 @@ for(const id of ids)test('Articulated actor · '+id,()=>{
   pose('toll',.48);assert.ok(hands.every(h=>h.getWorldPosition(vec()).y>1.6),'both arms up');
   for(const action of ['attack','voices','toll','song','mask','open','down'])for(let k=0;k<=12;k++)pose(action,k/12,k%4);
  }
- for(const lasting of ['sit','kneel','sing']){
+ // Starling throws from above, holds the glass out and lifts both arms to the star.
+ if(id==='starling'||id==='halbgott'){
+  const hands=mesh.skeleton.bones.filter(b=>b.name==='fist'),at=(b,a,q,v)=>{pose(a,q,v);return b.getWorldPosition(vec())};
+  for(const [n,action,variant] of [[0,'attack',0],[0,'voices',0],[1,'voices',1],[0,'voices',2],[1,'voices',3],[0,'voices',4],...(id==='halbgott'?[[1,'attack',1],[0,'burn',0],[1,'burn',1],[0,'burn',2],[1,'burn',2]]:[[0,'attack',1]])])assert.ok(at(hands[n],action,.58,variant).z-at(hands[n],action,.46,variant).z>.25,action+variant);
+  for(const n of [0,1])assert.ok(at(hands[n],'toll',.49).y>1.6,'both arms up');
+  assert.ok(at(hands[0],'harvest',.4).z>.55,'glass held out');
+  actor.lights?.(3);actor.shadow?.(1);
+  for(const action of ['attack','voices','burn','song','harvest','mask','toll','open','reel','blind','down'])for(let k=0;k<=12;k++)pose(action,k/12,k%5);
+ }
+ for(const lasting of ['sit','kneel','sing','cell']){
   actor.update(0,{time:2,pose:lasting});actor.root.updateMatrixWorld(true);mesh.skeleton.update();
   assert.ok(mesh.skeleton.boneMatrices.every(Number.isFinite),lasting+' produced a non-finite joint');
  }
