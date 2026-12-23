@@ -92,7 +92,8 @@ Object.assign(sets,{
 // Case 7, St. Brigid's, see cast-brigid.js. duet 'shears': long shears, threads and both hands.
 Object.assign(sets,{
  gouvernante:{dock:'gouvernante',cut:'dress',plain:true,coat:0x4d3550,accent:0x5d4462,pants:0x453048,hair:0x45383a,skin:0xe6c3a0,lips:0x9c5a50,scarf:0xd9d3c4,stature:.955,lady:true,sides:24,duet:'shears',yields:2,crane:.006,sink:.006,nod:.04},
- benji:{dock:'benji',cut:'night',coat:0x9c957c,accent:0x857c66,pants:0x857c66,hair:0x47302a,skin:0xdfb08a,stature:.655,bulk:1.08,kid:true,young:1.3,crane:.008,sink:.03,nod:.05}
+ benji:{dock:'benji',cut:'night',coat:0x9c957c,accent:0x857c66,pants:0x857c66,hair:0x47302a,skin:0xdfb08a,stature:.655,bulk:1.08,kid:true,young:1.3,crane:.008,sink:.03,nod:.05},
+ molly:{dock:'molly',cut:'dress',plain:true,coat:0x4f573d,accent:0x5f6749,pants:0x4a5139,apron:0x83835e,hair:0x742f27,skin:0xdcae88,lips:0xa4604e,stature:.705,bulk:1.1,lady:true,kid:true,young:1.24,sides:24,grip:0,crane:.006,sink:.024,nod:.04}
 });
 
 export const flesh=(p,k)=>{const q=shade(p.skin,k,.62,0,4);return {...q,g:q.g*.9,b:q.b*.78}};

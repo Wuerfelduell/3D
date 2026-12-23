@@ -1,7 +1,8 @@
 // The people of case 7 in St. Brigid's orphanage: Miss Wren and two of her
 // children. Clothes, hair and what they carry, after the original portraits.
-import {PI,sin,cos,tau,abs,max,min,exp,shade,brass,gilt,iron,pewter,cloth,leather,mix,ramp,vec} from './cast-mesh.js';
+import {PI,sin,cos,tau,abs,max,min,exp,shade,brass,gilt,iron,pewter,cloth,leather,tweed,mix,ramp,vec} from './cast-mesh.js';
 import {strap,strip,wrist,place,count,sleeve,flesh,hand,soil,grain} from './cast-outfit.js';
+import {strand,whorl,plait} from './cast-heads.js';
 import {harbourWigs} from './cast-harbour.js';
 
 const umber=leather(0x3a2519),ink=cloth(0x17161b),steel=shade(0xc3cbd0,1,.24,.9,1),thread=shade(0xcbb8f0,1,.45,0,0,.75);
@@ -103,12 +104,64 @@ function benji(c,p,b,g){
 // Feet are sewn before the clothes, so the coal comes last.
 const sooty=c=>soil(c,0,(x,y,z)=>y<.34?[.93*ramp(.3,.05,y)+.5*ramp(.6,.8,grain(x*2,y,z*2))*ramp(.34,.2,y),shade(0x141316,1,.9,0,4)]:[0,cloth(0)]);
 
-export const brigid={gouvernante,benji};
+// ---- Molly -----------------------------------------------------------------------------
+// The dress of the house, let down twice, an apron over it and somebody to hold on to.
+function molly(c,p,b,g){
+ arms(c,p,b,[-1,1]);const bib=cloth(p.apron),white=cloth(0xd6cfba),seam=shade(bib,.6);
+ // The bib of the apron and its straps.
+ c.bind(b.chest);c.grid(6,12,(j,i,u)=>{const y=mix(1.04,1.35,j/6),a=(2*u-1)*mix(.62,.5,j/6),q=g.at(a,y,.011+.002*sin(a*9+y*20));q.push(1-.2*(abs(2*u-1)>.9)-.25*(j===6));return q},bib,false,false);
+ c.pipe(Array.from({length:9},(_,i)=>g.at((i/8-.5)*1.0,1.35,.013)),.0038,seam,4);
+ for(const s of [-1,1]){strap(c,g,[[s*.48,1.33,.013],[s*.6,1.43,.013],[s*1.2,1.497,.012]],bib,.0135,.003,10);strap(c,g,[[s*1.2,1.497,.012],[s*2.3,1.42,.01],[s*2.95,1.1,.01]],bib,.0135,.003,10);c.ball(...g.at(s*.47,1.325,.017),.0075,.0075,.004,shade(0x3a2c22,1.2,.4),7,3)}
+ // The band, and a bow at the back.
+ c.bind(b.waist);c.grid(2,24,(j,i,u)=>{const q=g.at(u*tau,[1.032,1.05,1.068][j],[.011,.014,.011][j]);q.push([.75,1,.8][j]);return q},bib);
+ {const z=g.at(PI,1.05,.02)[2];for(const s of [-1,1]){c.pipe([[0,1.05,z,.008],[s*.045,1.078,z-.02,.017],[s*.075,1.05,z-.022,.018],[s*.04,1.035,z-.016,.014],[0,1.048,z,.007]],.012,bib,5);strip(c,[vec(s*.008,1.045,z-.004),vec(s*.03,.96,z-.045),vec(s*.036,.86,z-.07)],.019,shade(bib,.9))}c.ball(0,1.05,z-.008,.014,.013,.011,seam,7,4)}
+ // A flat white collar, and a patch where the sleeve wore through.
+ c.bind(b.chest);
+ for(const s of [-1,1])c.grid(3,12,(j,i,u)=>{const a=s*(.06+u*(PI-.06)),e=ramp(0,.14,min(u,1-u)),q=g.at(a,[1.532,1.52,1.492,1.467][j]-.012*max(0,cos(a))+(j>1?.018*(1-e):0),[.007,.013,.016,.013][j]);q.push([.7,1.05,1,.88][j]);return q},white,false,s>0);
+ c.ball(...g.at(0,1.498,.018),.0085,.0085,.005,shade(0x6b3a2c,1.1,.4),7,4);
+ {const x=-.232,A=-1.15,on=(u,v,o)=>{const a=A+(u-.5)*1.25,y=1.3+(v-.5)*.09+.006*(u-.5);return [x+(.0565+o)*sin(a),y,(.0635+o)*cos(a)]};c.bind(b.sides[0].arm);
+  c.grid(3,5,(j,i,u)=>[...on(u,j/3,.0065),i===0||i===5||j%3===0?.75:1],tweed(0x6e4632),false,false);
+  for(let k=0;k<7;k++)for(const v of [0,1])c.pipe([on((k+.5)/7,v-.06,.008),on((k+.5)/7+.01,v+.06,.008)],.0018,white,3,false)}
+ doll(c,b,g);
+}
+// Rags, wool and two buttons that do not match.
+function doll(c,b,g){
+ c.bind(b.chest);const from=count(c),skin=cloth(0xc9ae88),frock=cloth(0x5d7486),wool=tweed(0x8a4a2c);
+ c.body([[-.09,.052,.036],[-.086,.054,.038],[-.03,.036,.026],[.02,.026,.021],[.034,.017,.015],[.04,.013,.013]].map(r=>[...r,0,0]),j=>j<2?shade(frock,.7):frock,12);
+ c.ball(0,.083,.002,.042,.044,.036,skin,12,8);
+ for(const s of [-1,1]){c.pipe([[s*.022,.022,0,.012],[s*.056,-.006,.012,.0115],[s*.066,-.046,.018,.011],[s*.066,-.058,.018,.006]],.011,j=>j<1?frock:skin,6);c.pipe([[s*.022,-.08,0,.0135],[s*.026,-.125,.012,.013],[s*.03,-.165,.012,.0135],[s*.03,-.178,.02,.008]],.013,j=>j<2?skin:umber,6);
+  for(let i=0;i<3;i++)c.pipe([[s*.004,.124-.004*i,.014-.016*i,.009],[s*.036,.108,.014-.018*i,.0095],[s*.049,.068,.008-.014*i,.009],[s*.052+.004*i,.03,.008-.012*i,.005]],.008,shade(wool,.85+.12*i),5)}
+ c.ball(-.014,.088,.036,.0075,.0075,.003,shade(0x1c1b20,1,.25),7,3);c.ball(.015,.089,.036,.006,.006,.003,shade(0x7a2f2a,1.2,.3),7,3);
+ c.pipe([[-.013,.066,.034],[0,.061,.037],[.013,.067,.034]],.0018,shade(0x7a2f2a,.9),3);
+ c.quad([-.012,-.05,.036],[.016,-.054,.036],[.018,-.024,.03],[-.01,-.022,.03],cloth(0xa8874c));
+ place(c,from,[.085,1.215,g.at(.4,1.2,.045)[2]],[-.12,.3,-.28]);
+}
+
+export const brigid={gouvernante,benji,molly};
 export function brigidwear(c,p,b,f,g){
- if(p.dock==='benji'){sooty(c);soil(c,0,(x,y,z)=>z>.02&&y>1.6?[.8*max(...[[.05,1.652,.021,.013],[-.043,1.742,.024,.01],[-.058,1.66,.012,.016],[.012,1.6,.014,.008]].map(([a,h,w,t])=>exp(-(((x-a)/w)**2)-(((y-h)/t)**2)))),shade(0x1c191a,1,.9,0,4)]:[0,cloth(0)])}
+ // Tired: shadows under both eyes.
+ if(p.dock==='molly')soil(c,0,(x,y,z)=>z>.04&&y>1.62?[.85*exp(-(((abs(x)-.034)/.017)**2)-(((y-1.6695)/.006)**2)),shade(0x4a2c36,1,.8,0,4)]:[0,cloth(0)]);
+ if(p.dock==='benji'){sooty(c);soil(c,0,(x,y,z)=>z>.02&&y>1.6?[.55*max(...[[.05,1.652,.021,.013],[-.043,1.742,.024,.01],[-.058,1.66,.012,.016],[.012,1.6,.014,.008]].map(([a,h,w,t])=>exp(-(((x-a)/w)**2)-(((y-h)/t)**2)))),shade(0x1c191a,1,.9,0,4)]:[0,cloth(0)])}
  c.bind(b.head);if(p.kid)c.ball(0,1.6,-.021,.036,.045,.024,flesh(p,.6),10,6);else c.ball(0,1.61,-.034,.04,.024,.024,flesh(p,.5),10,6);
 }
 export const brigidWigs={
+ // Parted in the middle, drawn down to two plaits that hang over the collar.
+ molly({c,b,g,base,rnd,tint,lock}){
+  whorl(c,g,shade(base,.8),18,.004,.012);
+  for(const s of [-1,1]){
+   for(let r=0;r<2;r++)for(let i=0;i<17;i++){const h=i/16,v=.005*r,d=.03*(rnd()-.5);lock([[s*(.02+.5*h),mix(1.77,1.806,ramp(0,.35,h)),.006],[s*(mix(.42,2.9,h)+d),mix(1.772,1.804,h),.022-v],[s*(mix(.86,3.12,h)+d),mix(1.737,1.765,h),.028-v],[s*mix(1.2,3.1,h),mix(1.697,1.69,h),.026-v],[s*mix(1.5,2.75,h),mix(1.66,1.635,h),.022-v],[s*mix(1.72,2.1,h),mix(1.63,1.618,h),.02]],.0145,tint()*(r?.8:1.05),.0075,7)}
+   for(let i=0;i<6;i++)lock([[s*(2.0+.22*i),1.66,.004],[s*(1.98+.2*i),1.628,.012],[s*(1.86+.13*i),1.607,.016]],.0145,tint()*.85,.0075,5);
+   // Short hair that slips out: at the parting, the temples and the ears.
+   for(let i=0;i<4;i++){const a=.1+.2*i,d=.12*rnd();lock([[s*a,1.768-.004*i,.014],[s*(a+.1),1.75,.026],[s*(a+.2+d),1.728-.004*i,.021],[s*(a+.24+d),1.71-.008*i,.013]],.0062,tint()*1.1,.004,6)}
+   for(let i=0;i<4;i++){const a=1.12+.14*i,l=.05+.03*rnd();lock([[s*a,1.71-.01*i,.018],[s*(a-.05),1.69-l*.4,.03],[s*(a+.06),1.68-l,.026],[s*(a+.02),1.67-l*1.25,.034]],.006,tint()*1.1,.004,6)}
+   const from=count(c);
+   const run=[[s*.086,1.636,-.012],[s*.103,1.59,.01],[s*.112,1.53,.055],[s*.109,1.46,.105],[s*.1,1.39,.14],[s*.095,1.325,.156]];c.pipe(run.map((q,i)=>[...q,.0155-.0012*i]),.014,shade(base,.62),5);
+   plait(c,run,.0205,n=>shade(base,.8+.34*(n%3)/2),17);
+   c.ball(s*.095,1.318,.157,.0165,.0095,.0165,cloth(0x33454e),8,4);
+   for(let i=0;i<5;i++)strand(c,[vec(s*.095,1.312,.157),vec(s*(.083+.006*i),1.285,.16+.003*(i%2)),vec(s*(.08+.008*i),1.252-.006*(i%3),.155)],.0085,.006,shade(base,tint()),4);
+   for(let i=from;i<count(c);i++){const w=1-ramp(1.5,1.62,c.pos[i*3+1]);c.skin.splice(i*4,4,b.head.index,b.chest.index,0,0);c.weights.splice(i*4,4,1-w,w,0,0)}
+  }
+ },
  // It has never seen a comb: a thatch that stands off in every direction.
  benji(o){
   harbourWigs('student')(o);const {rnd,tint,lock}=o;

@@ -104,7 +104,7 @@ const temper={player:{slant:-.2},holt:{slant:-.5,smile:.25},marlowe:{slant:-.45,
  brannock:{slant:-.35,smile:-.2,stoop:1.4},oda_vey:{slant:1.1,up:.3,smile:-.35,stoop:1.6},lilian_echo:{slant:.45,up:.45,smile:.15},nachtwaechter:{slant:.4,up:.2,smile:.1,stoop:2.4},waescherin:{slant:.4,up:.2,smile:.1},kaminkehrer:{slant:.1,up:.6,smile:.7},kind_streuner:{slant:-.3,up:.2,smile:-.1,nerves:.4},kuenstler:{slant:.8,up:.2,smile:-.3,stoop:1.2},
  mews:{slant:.35,up:.1,smile:-.15,stoop:1.4,nerves:.5},ashcombe:{slant:.5,up:.35,smile:-.1,stoop:.4},fotografin:{slant:.5,up:.2,smile:-.15},student:{slant:.55,up:.35,smile:.1,stoop:1.2,nerves:.3},kutscher:{slant:-.35,smile:-.35,stoop:2.2},wahrsagerin:{slant:-.05,up:.3,smile:.15,stoop:2.8},offizier:{slant:-.5,smile:-.3},
  halloway:{slant:.75,up:.2,smile:-.5,nerves:1,stoop:1.6},elias:{slant:.8,smile:-.4,stoop:1.6},rook:{up:.2,smile:.2},pimm:{up:.4,smile:.4},barnaby:{slant:.4,stoop:1},pip:{up:.4,smile:.6}};
-Object.assign(temper,{benji:{slant:.9,up:.35,smile:-.2,stoop:1,nerves:.4},gouvernante:{slant:.5,up:.3,smile:.85,stoop:.5},finch:{slant:.95,up:.4,smile:-.35,nerves:.7,stoop:2},erbe:{slant:.15,up:-.1,smile:-.3},matrose:{slant:-.35,up:.1,smile:-.1,stoop:1.6},sufragette:{slant:-.2,up:.4,smile:.25},rattenfaenger:{slant:.55,up:.3,smile:.3,stoop:2}});
+Object.assign(temper,{molly:{slant:.55,up:.1,smile:-.35,stoop:.8},benji:{slant:.9,up:.35,smile:-.2,stoop:1,nerves:.4},gouvernante:{slant:.5,up:.3,smile:.85,stoop:.5},finch:{slant:.95,up:.4,smile:-.35,nerves:.7,stoop:2},erbe:{slant:.15,up:-.1,smile:-.3},matrose:{slant:-.35,up:.1,smile:-.1,stoop:1.6},sufragette:{slant:-.2,up:.4,smile:.25},rattenfaenger:{slant:.55,up:.3,smile:.3,stoop:2}});
 for(const m of Object.values(temper))m.stoop??=0;
 // Gestures while talking. A hand: side (0 both), place, finger direction, turn.
 const open=[.3,1.13,.33],talks={
@@ -155,6 +155,7 @@ const open=[.3,1.13,.33],talks={
  gaswerker:[{hands:[[1,[.3,1.14,.34],[.25,.1,1],1.2]],up:.6,s:1},{hands:[[-1,[.2,1.02,.36],[-.1,-.7,.7],0]],slant:-.6,s:-1},{hands:[[-1,[.1,1.4,.27],[-.65,.65,-.05],.9]],slant:.4,tilt:.05,s:-1}],
  astronom:[{hands:[[-1,[.24,1.62,.34],[.0,.95,.3],0]],up:1,s:-1},{hands:[[0,[.3,1.2,.32],[.35,.4,.9],1.2]],up:.6,slant:.3},{hands:[[1,[.09,1.5,.24],[-.5,.8,-.1],0]],slant:-.5,tilt:-.06,s:1}],
  // St. Brigid's. Miss Wren never raises her voice.
+ molly:[{hands:[[-1,[.3,1.12,.33],[.25,.12,1],1.2]],up:.5,s:-1},{hands:[[-1,[.035,1.535,.215],[-.2,.95,-.1],.4]],slant:.3,tilt:.07,s:-1},{hands:[[-1,[.38,1.2,.32],[.55,.2,.8],.3]],up:.6,slant:.4,tilt:-.06,s:-1}],
  benji:[{hands:[[-1,[.1,1.62,.17],[-.6,.75,-.3],.4]],slant:.5,tilt:.08,s:-1},{hands:[[0,[.26,1.08,.3],[.25,.15,1],1.2]],up:.7,slant:.3},{hands:[[1,[.12,1.36,.25],[-.7,.6,0],1.2]],tilt:-.08,s:1}],
  gouvernante:[{hands:[[-1,[.28,1.14,.34],[.2,.2,1],1.2]],up:.5,smile:.3,s:-1},{hands:[[-1,[.09,1.3,.25],[-.75,.6,-.02],1.2]],slant:.5,tilt:.08,s:-1},{hands:[[-1,[.2,1.02,.36],[.05,-.35,.95],.1]],up:.3,smile:.4,tilt:-.06,s:-1}],
  // Case 7. Edmund does not get up for anyone, Jasper shows what he plays.
@@ -193,6 +194,7 @@ const rests={
  turmwaechter:{1:[[.3,.8,.12],[-.02,-1,.2],.1],[-1]:[[.3,.8,.1],[-.02,-1,.2],.1]},
  gaswerker:{1:[[.215,1.0,.175],[-.6,-.75,.15],.7],[-1]:[[.215,1.0,.175],[-.6,-.75,.15],.7]},
  astronom:{1:[[.15,1.21,.24],[-.8,.4,.0],1.3]},
+ molly:{1:[[.105,1.145,.275],[-.85,.3,.02],1.35],[-1]:[[.02,1.06,.285],[-.88,.12,.06],1.3]},
  benji:{1:[[.2,1.02,.2],[-.7,-.5,.1],.8]},
  gouvernante:{1:[[.075,1.17,.235],[-.96,.14,-.06],1.45],[-1]:[[.075,1.0,.27],[-.9,-.12,.2],1.25]},
  finch:{1:[[.075,1.15,.245],[-.96,.14,-.06],1.45],[-1]:[[.03,1.21,.27],[-.75,.55,.05],.9]},
@@ -922,9 +924,7 @@ function rig(c,p,b,mesh,id){
  update(0);
  return {root:xform,update,get step(){return (way.falls+footing.landed+.5)*PI},lantern,weapon,weaponTip,...(b.cap?{cap(k){capped=clamp(k)}}:{}),...(b.mask?{mask(k){masked=clamp(k)}}:{}),...(b.webs?{web(k){webbed=clamp(k)}}:{}),...(p.duet===true||p.bell?{glow(k){kindle=clamp(k);mesh.material.userData.glow.value=kindle}}:{}),...(p.ghost?{fade(k){mesh.material.userData.fade.value=clamp(k);mesh.visible=k>.004}}:{}),dispose(){mesh.skeleton.dispose();mesh.geometry.dispose()}};
 }
-const standIn={molly:'kit'};
 export function createActor(id='player',whole=false){
- if(!Object.hasOwn(sets,id)&&standIn[id])id=standIn[id];
  if(!Object.hasOwn(sets,id))throw new Error('Unsupported actor: '+id);
  const p={...sets[id],id:sets[id].as||id,hero:id==='player'};
  const c=new Cutter(),b=makeBones(c,p);
