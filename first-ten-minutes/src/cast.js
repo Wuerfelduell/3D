@@ -333,11 +333,12 @@ function rig(c,p,b,mesh,id){
  const grips=[Q(),Q(),Q()],elbowOut=vec(.8,-.8,.3),palm=Q(),wrists=[Q(),Q()],freeAt=vec(),footing=createFooting(2),homes=[{x:0,z:0,yaw:0},{x:0,z:0,yaw:0}],soles=b.sides.map(()=>({x:0,y:0,z:0,pitch:0,yaw:0,lift:0,flatX:0,flatZ:0})),holds=createHolds(2);
  const [SX,SZ]=[mesh.scale.x,mesh.scale.z];
  const packAt=b.pack.position.clone();
- let walking=0,strode=false,loose=0,lastFall=0;
- // A change of action starts from the pose on screen and lets go of it quickly.
- const legs=new Set(b.sides.flatMap(l=>[l.thigh,l.knee,l.foot])),joints=[b.waist,b.chest,...c.bones.filter(o=>![c.bones[0],b.waist,b.chest,b.cap,b.mask,b.phial,b.lens,b.book,b.bell,b.clapper,...b.flames,...b.coat?.nodes||[],b.wrap,...b.scarf].includes(o))],shown=joints.map(b=>({q:b.quaternion.clone(),p:b.position.clone()})),drift=joints.map(()=>({q:Q(),p:vec()}));
+ let walking=0,strode=false,loose=0,lastFall=0,dip=0;const shift=vec();
+ // A change of action starts from the pose on screen, keeps the swing the joints
+ // had and lets go of both quickly.
+ const legs=new Set(b.sides.flatMap(l=>[l.thigh,l.knee,l.foot])),joints=[b.waist,b.chest,...c.bones.filter(o=>![c.bones[0],b.waist,b.chest,b.cap,b.mask,b.phial,b.lens,b.book,b.bell,b.clapper,...b.flames,...b.coat?.nodes||[],b.wrap,...b.scarf].includes(o))],shown=joints.map(b=>({q:b.quaternion.clone(),p:b.position.clone(),lastQ:Q(),lastP:vec()})),drift=joints.map(()=>({q:Q(),p:vec(),spin:vec(),v:vec()}));
  const still=Q(),turnQ=Q();
- let lastFlash=0,lastKey='',lastProgress=0,age=9,span=.2,flipShown=0,flipDrift=0,hits=0,talkAge=0;
+ let lastFlash=0,lastDelta=0,lastKey='',lastProgress=0,age=9,span=.2,flipShown=0,flipDrift=0,hits=0,talkAge=0;
  const hash=n=>{const v=sin(n*127.1+phase*31.7)*43758.5453;return v-Math.floor(v)};
  function update(dt=1/60,state={}){
    // Who has not learned to reel or to shade the eyes just flinches.
@@ -356,12 +357,21 @@ function rig(c,p,b,mesh,id){
    const fresh=key!==lastKey||!free&&progress<lastProgress-.3;
    // Hand over from the last pose. A blow is free of it well before it lands.
    const renewed=delta&&fresh&&lastKey;
-   if(!delta)age=9;else if(renewed){age=0;span=hit?.14:action==='hurt'?.08:action==='roll'||action==='dodge'?.09:action==='parry'?.1:lastKey==='roll'?.16:.24}
-   const fade=age<span?1-ramp(0,span,age):0;age+=delta;
+   if(!delta)age=9;else if(renewed){age=delta;span=hit?.14:action==='hurt'?.08:action==='roll'||action==='dodge'?.09:action==='parry'?.1:lastKey==='roll'?.16:.24}
+   const u=age/span,fade=u<1?1-ramp(0,1,u):0,swing=u<1?span*u*(1-u)**2:0,past=lastDelta;age+=delta;lastDelta=delta;
    const settle=(i,o)=>{
-    if(renewed){drift[i].q.copy(shown[i].q).multiply(turnQ.copy(o.quaternion).invert());drift[i].p.copy(shown[i].p).sub(o.position)}
-    if(fade){turnQ.copy(still).slerp(drift[i].q,fade);o.quaternion.premultiply(turnQ);o.position.addScaledVector(drift[i].p,fade)}
-    shown[i].q.copy(o.quaternion);shown[i].p.copy(o.position);
+    const m=drift[i],now=shown[i];
+    if(renewed){
+     m.q.copy(now.q).multiply(turnQ.copy(o.quaternion).invert());m.p.copy(now.p).sub(o.position);
+     turnQ.copy(now.q).multiply(still.copy(now.lastQ).invert());still.identity();const w=turnQ.w<0?-1:1,n=Math.hypot(turnQ.x,turnQ.y,turnQ.z);
+     m.spin.set(turnQ.x,turnQ.y,turnQ.z).multiplyScalar(n>1e-5&&past?w*2*Math.atan2(n,abs(turnQ.w))/n/past:0).clampLength(0,9);
+     m.v.subVectors(now.p,now.lastP).multiplyScalar(past?1/past:0).clampLength(0,2);
+    }
+    if(fade){
+     turnQ.copy(still).slerp(m.q,fade);o.quaternion.premultiply(turnQ);o.position.addScaledVector(m.p,fade).addScaledVector(m.v,swing);
+     const a=m.spin.length()*swing;if(a>1e-4)o.quaternion.premultiply(turnQ.setFromAxisAngle(axis.copy(m.spin).normalize(),a));
+    }
+    now.lastQ.copy(now.q);now.lastP.copy(now.p);now.q.copy(o.quaternion);now.p.copy(o.position);
    };
    // A forward roll turns the whole tucked figure about its middle.
    let flip=action==='roll'?tau*ramp(.06,.84,clamp(progress)):0;const middle=.52*p.stature;
@@ -497,8 +507,10 @@ function rig(c,p,b,mesh,id){
     if(knees&&!(s>0&&single))q.y=mix(q.y,.09,knees*loose);
     if(!tuck&&!knees&&!sat)reachable=min(reachable,q.y+3*lift+sqrt(max(.1,.822**2-(x-s*.096)**2-z*z))+.019);
    });
-   midX=p.bell?0:clamp(midX*.55,-.1,.1);midZ=p.bell?0:clamp(midZ*.55,-.14,.14);
-   if(!knock&&!tuck&&!p.bell)height=min(height,reachable);
+   midX=shift.x=mix(shift.x,p.bell?0:clamp(midX*.55,-.1,.1),follow(18));midZ=shift.z=mix(shift.z,p.bell?0:clamp(midZ*.55,-.14,.14),follow(18));
+   // A wide step pulls the hips down. They follow quickly and rise again slowly.
+   const deep=!knock&&!tuck&&!p.bell?max(0,height-reachable):0;
+   dip=delta?mix(dip,deep,follow(deep>dip?34:11)):deep;height-=dip;
    b.waist.position.set((p.armed?.007:.019)*sway*(1-walkMix)+.017*lift*(1-.5*run)+.117*dodge*side+.018*load+.03*leg+midX,height+.05*hop,.011+.022*walkMix+.014*pulse+midZ+.09*lunge-.222*knock-.05*load+.07*drive-.045*jolt+mass*(.055*drive-.04*load)+(p.hero?.03*parry-.05*hurtW:0));
    if(sat||knees){b.waist.position.z+=-.02*sat-.03*knees}
    const slack=p.slouch?sat:0;b.waist.position.z+=.16*slack;
@@ -722,7 +734,7 @@ function rig(c,p,b,mesh,id){
      }
      f.set(s*mix(mix(.289,.95,bent),1.25,over),mix(-.73,-.3,over),mix(mix(-1,-.45,bent),.15,over)).lerp(p.duet?axis.set(s*1.15,-.65,-.3):elbowOut,p.duet?stance:s>0&&p.tool==='rapier'?stance:s>0&&twohanded?gripped:0);if(p.slouch&&s>0)f.lerp(axis.set(.42,-1,.12),sat);
      if(p.hero&&healing)f.lerp(g.set(s*.85,-.75,.3),healing);
-     limbs(cq,l.arm,l.elbow,l.hand,dest,f,armQ,p.tool||p.duet||p.longarm||p.hero&&s<0?grips[s<0?1:2]:null,delta?1-Math.exp(-delta*7):1);
+     limbs(cq,l.arm,l.elbow,l.hand,dest,f,armQ,p.tool||p.duet||p.longarm||p.hero&&s<0?grips[s<0?1:2]:null,delta?1-Math.exp(-delta*7):1,p.hero?hit?0:1:p.duet||p.tool?0:1-ramp(0,.3,stance));
      if(p.hero&&s>0){fore[0].copy(h).multiplyScalar(-l.elbow.position.y).add(o);fore[1].copy(dest)}
      if(activeHand)b.flames.forEach(torch=>upright(torch,armQ));
      if(activeHand&&b.clapper)rel(b.clapper,armQ,spin(rq,1.5*lean.x+.05*sin(t*2.3),0,1.5*lean.z+.06*sin(t*1.9)));
