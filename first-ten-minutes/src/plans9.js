@@ -98,6 +98,6 @@ export const foes9={
 };
 // Opponents who stand there before the fight: place, half width, height. And things of this case in older places.
 export const stands9={sternlicht:['kuppel',.5,2],starling:['kuppel',.35,1.8],halbgott:['kuppel',.35,1.8]};
-export const things9={gueterbahnhof:[[14.82,12.85,15.6,13.6,.8]]};
+export const things9={gueterbahnhof:[[14.82,12.85,15.6,13.6,.8,'ticket']]};
 // Facts of side stories that belong to this case in the notebook.
 export const side9={};

@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCase,db,talk,link,facts,checkpoint,loadCase,sources,flag,nextStep,evidence,meets,certain,consequences,conclude,nodeId} from '../src/case.js';
 import {Walk,places,solids} from '../src/nav.js';
-import {secondCase,destinations,doors,arrivals,lastCase} from '../src/case2.js';
+import {secondCase,destinations,doors,arrivals,lastCase,following} from '../src/case2.js';
 import {thirdCase} from '../src/case3.js';
 import {fifthCase} from '../src/case5.js';
 import {sixthCase} from '../src/case6.js';
 import {seventhCase} from '../src/case7.js';
+import {ninthCase} from '../src/case9.js';
 import {fourthCase} from '../src/case4.js';
 import {rivals} from '../src/rivals.js';
 
@@ -24,7 +25,7 @@ function guided(s,finale,part=1){
  const steps=[];
  for(let n=0;n<90;n++){
   const next=nextStep(s);steps.push(next.target);
-  if(next.target==='finish'){if(part===lastCase)s.finish=true;else flag(s,'chapter_0'+(part+1));return steps}
+  if(next.target==='finish'){if(part===lastCase)s.finish=true;else flag(s,'chapter_0'+following(part));return steps}
   if(next.target==='exit'){const to=next.to||(s.map==='revier'?'ashgrove':'revier');assert(destinations(s).includes(to),'no way to '+to);s.map=to;continue}
   if(next.target==='book'){
    const f=facts(s),before=s.links.length;
@@ -67,6 +68,13 @@ function guided(s,finale,part=1){
    if(n.node.ending)conclude(s,n.node.ending);else assert(s.flags.includes('case_78_showdown'),n.key);continue;
   }
   if(next.target==='webstuhl8'){const o=talk(s,'webstuhl8').choices.find(o=>o.next===(finale>3?'perfect':'burn'));assert(o,'the threads cannot be cut');conclude(s,talk(s,'webstuhl8',o.next).node.ending);continue}
+  // The collector himself, the raid that comes too soon, or the wrong name.
+  if(next.target==='marlowe'&&part===9&&/hinter allem/.test(next.text)){
+   const c=talk(s,'marlowe','accuse9');let n=talk(s,'marlowe',nodeId(s,c.choices.find(o=>['vey9','early9'][finale]===o.next||finale>1&&Array.isArray(o.next)).next));
+   if(n.key==='early9')n=talk(s,'marlowe',n.choices[0].next);
+   if(n.node.ending)conclude(s,n.node.ending);else assert(s.flags.includes('case_09_showdown'),n.key);continue;
+  }
+  if(next.target==='sternspiegel9'){const o=talk(s,'sternspiegel9').choices.find(o=>o.next===(finale>2?'perfect':'smash'));assert(o,'the mirror cannot be turned');conclude(s,talk(s,'sternspiegel9',o.next).node.ending);continue}
   if(next.target==='marlowe'&&part===4&&/Stimmendieb/.test(next.text)){
    const o=talk(s,'marlowe','accuse4').choices[[0,2,1,1][finale]],c=talk(s,'marlowe',nodeId(s,o.next)),end=c.node.ending;
    if(finale===1)conclude(s,talk(s,'marlowe',c.choices[0].next).node.ending);else if(end)conclude(s,end);else assert(s.flags.includes('case_04_showdown'),c.key);continue;
@@ -79,7 +87,7 @@ function guided(s,finale,part=1){
    const end=talk(s,'price',node).node.ending;assert(end,node);conclude(s,end);continue;
   }
   let c=talk(s,next.target);const been=new Set([c.key]);
-  if(c.key==='hub'){for(const o of c.choices)if(['cell','bell','barnaby'].includes(o.next))talk(s,'marlowe',o.next);continue}
+  if(c.key==='hub'){for(const o of c.choices)if(['cell','bell','barnaby','letters9'].includes(o.next))talk(s,'marlowe',o.next);continue}
   for(;;){const o=c.choices.find(o=>{const k=nodeId(s,o.next);return k&&k!=='accuse'&&k!=='hub'&&k!=='smash_unsure'&&(!been.has(k)||k==='start')&&k!=='caught'&&(k!=='start'||c.key!=='start')});if(!o||been.size>14)break;c=talk(s,next.target,nodeId(s,o.next));been.add(c.key)}
  }
  throw Error('The guidance never ends: '+steps.join(' '));
@@ -181,6 +189,28 @@ test('The Rust Brothers fall out of suspicion once Brannock’s book is read, an
  assert.equal(nodeId(s,talk(s,'marlowe','accuse5').choices[1].next),'unsure5');
  for(const k of ['tam_night','emil_fog','brannock_lady','nan_face'])evidence(s,k);assert.equal(nodeId(s,talk(s,'marlowe','accuse5').choices[1].next),'showdown5');
 });
+test('The ninth case leads to all four endings, and the guidance finds two sources for everything',()=>{
+ for(const [finale,id] of ['c9_vey','c9_early','c9_good','c9_perfect'].entries()){
+  // Whoever let Miriam Vey go can still accuse her.
+  const s=ninthCase();if(!finale)s.flags=s.flags.filter(f=>f!=='vey_arrested');
+  assert.equal(nextStep(s).target,'marlowe');const c=talk(s,'marlowe');assert.equal(c.key,'brief_09');assert.equal(nextStep(s).target,'finish');flag(s,'chapter_09');
+  const steps=guided(s,finale,9);assert.equal(s.ending9,id);assert.equal(s.quests.case_09,'done');assert(steps.length<75,steps.length+' '+steps.join(' '));
+  for(const k of ['d9_stern','d9_ernte'])assert(certain(s,k),k+' not certain');
+  assert(s.flags.includes('epilogue9_seen'));assert.equal(talk(s,'marlowe').key,'farewell9');
+  assert.deepEqual(loadCase(JSON.stringify(checkpoint(s))),s);
+ }
+});
+test('The ninth case follows from every ending of the seventh',()=>{
+ for(const from of [0,1,2,3,4])for(const finale of [1,3]){
+  const s=seventhCase();talk(s,'marlowe');flag(s,'chapter_07');guided(s,from,7);
+  const steps=guided(s,finale,9);assert.equal(s.ending9,finale>1?'c9_perfect':'c9_early');assert(steps.length<80,steps.join(' '));
+ }
+});
+test('Marlowe wants two sources for the harvest and for the night of the new moon',()=>{
+ const s=ninthCase(),name=()=>nodeId(s,talk(s,'marlowe','accuse9').choices.find(o=>Array.isArray(o.next)).next);talk(s,'marlowe');
+ for(const k of ['ledger9','ezra_lights','ezra_star','bram9'])evidence(s,k);assert.equal(link(s,'harvest','sky_lights').id,'d9_ernte');assert.equal(link(s,'star_near','star_night').id,'d9_stern');assert.equal(name(),'unsure9');
+ for(const k of ['felix9','ada_plate','sternkarte9','police_star'])evidence(s,k);assert.equal(name(),'showdown9');
+});
 test('The fourth case follows, from every ending of the third',()=>{
  const begin=k=>{const s=newCase();guided(s,2);guided(s,3,2);guided(s,k,3);return s};
  for(const from of [0,1,2,'button'])for(const [finale,id] of [[0,'c4_mask'],[1,'c4_early'],[2,'c4_good'],[3,'c4_perfect']]){
@@ -217,14 +247,15 @@ test('An old save from the end of the third case goes on with the fourth',()=>{
  const old=loadCase(JSON.stringify(s));assert.equal(old.finish,false);assert.equal(nextStep(old).target,'marlowe');assert.equal(old['ending'+lastCase],null);
  assert.equal(talk(old,'marlowe').key,'brief_04');assert.equal(nextStep(old).target,'finish');
 });
-test('Every place of the second to the sixth case can be reached on foot',async()=>{
+test('Every place of the second to the ninth case can be reached on foot',async()=>{
  const {default:THREE}=await import('three').then(m=>({default:m}));const material=new THREE.MeshPhongMaterial();material.userData.clock={value:0};
  // Signs are painted on a canvas, which only a browser has.
  globalThis.document??={createElement:()=>({getContext:()=>new Proxy({},{get:(o,k)=>k in o?o[k]:()=>({addColorStop(){},data:[],width:9}),set:(o,k,v)=>(o[k]=v,true)})})};
  for(const [id,file,name] of [['ebba','../src/ebba.js','buildEbba'],['crypt','../src/crypt.js','buildCrypt'],['docks','../src/docks.js','buildDocks'],['warehouse','../src/warehouse.js','buildWarehouse'],
   ['nordtor','../src/nordtor.js','buildNordtor'],['theater','../src/theater.js','buildTheater'],['uhrturm','../src/clocktower.js','buildClocktower'],['gaskanaele','../src/gasworks.js','buildGasworks'],['sternwarte','../src/observatory.js','buildObservatory'],
   ['giesserei','../src/foundry.js','buildFoundry'],['haus_vey','../src/house-vey.js','buildHouse'],['resonanzkammer','../src/vault.js','buildVault'],
-  ['ballsaal','../src/ballroom.js','buildBallroom'],['atelier','../src/studio.js','buildStudio'],['spiegelkabinett','../src/mirrors.js','buildMirrors']]){
+  ['ballsaal','../src/ballroom.js','buildBallroom'],['atelier','../src/studio.js','buildStudio'],['spiegelkabinett','../src/mirrors.js','buildMirrors'],
+  ['krater','../src/crater.js','buildCrater'],['kuppel','../src/dome.js','buildDome'],['zellen','../src/cells.js','buildCells'],['gueterbahnhof','../src/goodsyard.js','buildGoodsYard']]){
   const {[name]:make}=await import(file),{plans}=await import('../src/plans.js'),w=make(material),walk=new Walk(solids(id,w.blocks),!!w.room,plans[id].bounds);
   const starts=[...(arrivals[id]?[arrivals[id]]:[]),...Object.values(doors).filter(d=>d.map===id).map(d=>d.at)];
   for(const [x,z] of starts){assert(walk.valid(x,z),id+' start');for(const a of places(id)){const r=walk.route({x,z},a);assert(r,a.id+' unreachable');for(const q of r)assert(walk.valid(q.x,q.z))}}
