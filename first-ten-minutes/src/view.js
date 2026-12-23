@@ -181,11 +181,12 @@ export function createView(canvasNode){
   const lines=max=>Math.round(Math.min(innerHeight*devicePixelRatio,max,Math.sqrt(max*max*1.86/ratio))),h=lines(max),w=Math.round(h*ratio);
   // A canvas of a new size makes the browser wait for the graphics chip. On
   // "Automatic" it keeps the largest size, the picture fills its lower left
-  // corner, and the page stretches that corner over the window.
+  // corner, and the page stretches that corner over the window, less one row of pixels, so
+  // that the empty canvas beside it never blends in.
   const H=mode==='auto'?Math.max(h,lines(steps[0][0])):h,W=mode==='auto'?Math.round(H*ratio):w;
   const ms=mode==='high'||(isTitle&&mode!=='low');lean=mode==='low'||mode==='auto'&&step[1]>0;resolve.lean(lean&&!isTitle);
   if(canvasNode.width!==W||canvasNode.height!==H)renderer.setSize(W,H,false);
-  renderer.setViewport(0,0,w,h);canvasNode.style.transform=W===w&&H===h?'':`scale(${W/w},${H/h})`;resolve.resize(w,h,ms);
+  renderer.setViewport(0,0,w,h);canvasNode.style.transform=W===w&&H===h?'':`scale(${W/(w-1)},${H/(h-1)})`;resolve.resize(w,h,ms);
   let mul=lean?.35:ms?.596:.456;
   fine.value=(ms?.7:1.36)/h;ground.resize(w*mul,h*mul);changed=false;if(!gently)force=true;lastHeight=h;pace.settle();
  }
