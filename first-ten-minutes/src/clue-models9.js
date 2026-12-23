@@ -14,11 +14,11 @@ function lensCase(g,W,D,beds){
  for(const x of [-1,1])for(const z of [-1,1])g.wear('brass',6,()=>g.beam(x*(W/2-.016),H-.012,z*(D/2-.004),.04,.028,.012,gold,2.72,{b:.002}));g.wear('brass',6,()=>g.beam(0,H-.026,D/2+.002,.034,.04,.006,gold,2.74,{b:.0015}));
  // The bed is one cloth: it dips where the lenses lay.
  const dip=(x,z)=>{let y=0,rim=0;for(const [a,b,q] of beds){const d=hypot(x-a,z-b)/q;y=max(y,ease(1.04,.8,d));rim=max(rim,ease(.3,0,abs(d-1.02)))}return [y,rim]};
- g.grid(54,24,(u,v)=>{const x=(u-.5)*(W-t*2),z=(.5-v)*(D-t*2),[y]=dip(x,z);return [x,H-.022-.046*y,z]},{cell:'wool',uv:(u,v)=>[u*5,v*3],hue:(u,v)=>{const [y,k]=dip((u-.5)*(W-t*2),(.5-v)*(D-t*2));return blend(blend(red,darkRed,y*.85),0xb83a44,k*.5)},finish:.14});
- for(const [a,b,q] of beds){g.ring(a,H-.0205,b,q*1.04,.0032,gold,2.8,26);g.grid(1,1,(u,v)=>[a+(u-.5)*q*.7,H-.0195,b+q*1.17+(.5-v)*.011],{cell:'brass',hue:0xe0c080,finish:2.75})}
+ g.grid(34,14,(u,v)=>{const x=(u-.5)*(W-t*2),z=(.5-v)*(D-t*2),[y]=dip(x,z);return [x,H-.022-.046*y,z]},{cell:'wool',uv:(u,v)=>[u*5,v*3],hue:(u,v)=>{const [y,k]=dip((u-.5)*(W-t*2),(.5-v)*(D-t*2));return blend(blend(red,darkRed,y*.85),0xb83a44,k*.5)},finish:.14});
+ for(const [a,b,q] of beds){g.rotate(a,H-.0205,b,PI/2,0,0,()=>g.ring(0,0,0,q*1.03,.0036,gold,2.8,18));g.grid(1,1,(u,v)=>[a+(u-.5)*q*.7,H-.0195,b+q*1.17+(.5-v)*.011],{cell:'brass',hue:0xe0c080,finish:2.75})}
  // The lid stands open at the back, lined with the same velvet.
  g.rotate(0,H,-D/2+.004,-.3,0,0,()=>{g.wear('wood',2.4,()=>{g.beam(0,D/2,-.012,W,D,.014,walnut,.6,{b:.003});for(const s of [-1,1]){g.beam(s*(W/2-t/2),D/2,.014,t,D,.04,walnut,.7,{b:.003,edge:1.5});g.beam(0,D/2+s*(D/2-t/2),.014,W-t*2,t,.04,walnut,.7,{b:.003,edge:1.5})}});
-  g.grid(18,10,(u,v)=>{const p=sin(u*PI*6)*sin(v*PI*3);return [(u-.5)*(W-t*2),t+v*(D-t*2),.002+.007*p*p]},{cell:'wool',uv:(u,v)=>[u*4,v*3],hue:(u,v)=>blend(darkRed,red,.35+.65*abs(sin(u*PI*6)*sin(v*PI*3))),finish:.18})});
+  g.grid(18,6,(u,v)=>{const p=sin(u*PI*6)*sin(v*PI*3);return [(u-.5)*(W-t*2),t+v*(D-t*2),.002+.007*p*p]},{cell:'wool',uv:(u,v)=>[u*4,v*3],hue:(u,v)=>blend(darkRed,red,.35+.65*abs(sin(u*PI*6)*sin(v*PI*3))),finish:.18})});
  for(const s of [-1,1])g.rod([s*(W/2-.03),H-.01,-.0],[s*(W/2-.03),H+.105,-D/2-.016],.0022,brass,2.7,5);
 }
 export function lenses(g){
@@ -33,7 +33,7 @@ export function slippers(g){
   g.grid(18,1,(u,v)=>{const z=mix(-.14,.138,u);return [out(z)*(v*2-1)+s*.004*sin(z*14),.012,z]},{turned:true,cell:'leather',hue:0x2a1a12,finish:.3});
   for(const q of [-1,1])g.grid(18,2,(u,v)=>{const z=mix(-.14,.138,u);return [q*out(z)*(1+.03*v)+s*.004*sin(z*14),v*(.014+(z<-.06?.02*ease(-.06,-.13,z):0)),z]},{turned:q<0,cell:'leather',uv:(u,v)=>[u*2,v*.3],hue:0x4a2c1a,finish:.35});
   // The upper covers only the front, red plush with a worn seam and a small star.
-  g.grid(16,12,(u,v)=>{const z=mix(-.022,.137,v),a=u*PI,w=out(z)*1.04,h=.02+.046*cos((v-.1)*1.35)*ease(1,.86,v)+.004*(1-v);return [w*cos(a)+s*.004*sin(z*14),.012+h*sin(a)**.8,z]},{turned:true,cell:'wool',uv:(u,v)=>[u*2,v*2],hue:(u,v)=>blend(0x7a3a20,0xb8683a,.35+.5*sin(u*PI)-.3*crumb(u*9,v*9)),finish:.16});
+  g.grid(12,9,(u,v)=>{const z=mix(-.022,.137,v),a=u*PI,w=out(z)*1.04,h=.02+.046*cos((v-.1)*1.35)*ease(1,.86,v)+.004*(1-v);return [w*cos(a)+s*.004*sin(z*14),.012+h*sin(a)**.8,z]},{turned:true,cell:'wool',uv:(u,v)=>[u*2,v*2],hue:(u,v)=>blend(0x7a3a20,0xb8683a,.35+.5*sin(u*PI)-.3*crumb(u*9,v*9)),finish:.16});
   g.tube(Array.from({length:11},(_,i)=>{const a=i*PI/10,w=out(-.022)*1.05;return [w*cos(a)+s*.004*sin(-.3),.014+.066*sin(a)**.8,-.022]}),.0042,{steps:14,sides:5,cell:'wool',hue:0xd8a060,finish:.2});
   for(let i=0;i<4;i++)g.rotate(s*.002,.079,.025,-.3,i*PI/4,0,()=>g.beam(0,0,0,i%2?.014:.026,.0012,.0024,gold,2.7,{b:.0003}));
   g.grid(8,5,(u,v)=>[(u-.5)*.06,.0135+.004*abs(u-.5),mix(-.128,-.02,v)],{turned:true,cell:'linen',hue:0x7a6448,finish:.05})});
