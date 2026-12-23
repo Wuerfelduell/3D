@@ -175,7 +175,7 @@ class Game{
   if(this.convo.key==='end_perfect')this.audio.play('sootbell');
   if(id==='rook_final'&&this.convo.key==='beaten')this.rook.beaten();
   talks[this.convo.ref]?.(this);
-  this.stage.cast(this.s,id);
+  this.stage.cast(this.s,id);this.stage.speak(id,this.l(this.convo.text));
   if(this.convo.node.combat==='holt_training'){this.s.stage='training';this.save()}
   this.show('talk',id);
  }

@@ -281,6 +281,17 @@ export class Stage{
   }
   return arrival;
  }
+ // What someone says now, as phrases with their length in seconds, so that
+ // mouth, hands and pauses keep to the words. Told parts in between don't count.
+ speak(id,text){
+  const quotes=text.match(/[„»“"][^„»“”«"]+[“”«"]/g),words=quotes?quotes.join(' '):text,phrases=[];
+  for(const part of words.split(/(?<=[.!?…][“”«"]?)\s+/)){
+   const time=max(.5,part.length/15)+.5,last=phrases.at(-1),asks=/\?[“”«"]?$/.test(part);
+   if(last&&last.time<2.1){last.time+=time;last.asks=asks}
+   else for(let n=Math.ceil(time/5.6),i=n;i--;)phrases.push({time:time/n,asks:asks&&!i});
+  }
+  this.line={id,age:0,phrases,lasts:phrases.reduce((n,q)=>n+q.time,0)};
+ }
  // Select a clear side of the speaker before cutting in, then hold the axis.
  dialogueShot(id){
   const a=this.point(id);if(!a)return;
@@ -397,10 +408,20 @@ export class Stage{
   h.root.visible=!hideHero;
   for(const a of w.npcs){
    const actor=a.actor,rot=actor.root.rotation;
-   const speaking=talking&&a.id===focusId;
-   const dy=a.static||a.pose?a.home:speaking?a.interview:reach(p,a)<3.15&&a.id!=='barnaby'?Math.atan2(p.x-a.x,p.z-a.z):a.home;
-   rot.y+=delta(rot.y,dy)*(this.snap||speaking&&change?1:1-Math.exp(-dt*4.25));
-   actor.update(this.snap?0:dt,{time:t+a.x*.73,speed:0,stride:0,vision:0,look:speaking||a.static||a.pose?.02*Math.sin(t):!talking&&reach(p,a)<4.4?clamp(delta(rot.y,Math.atan2(p.x-a.x,p.z-a.z)),-.9,.9):0,talk:speaking,action:speaking?'talk':mode==='hound'&&(a.id==='rook_final'||a.id===focusId)?'ready':'idle',pose:a.pose,progress:.5,variant:0});
+   const speaking=talking&&a.id===focusId,cut=this.snap||!!(speaking&&change),far=reach(p,a),to=Math.atan2(p.x-a.x,p.z-a.z);
+   // Eyes and head follow the detective first. The body turns when the neck no
+   // longer reaches, and goes back to its work once he has left.
+   const near=far<3.15&&a.id!=='barnaby',seen=far<(a.seen?5.2:4.4),greet=near&&!(a.greeted>t-45)&&!a.pose&&!cut&&!speaking;a.seen=seen;
+   if(near||speaking)a.greeted=t;
+   if(near)a.left=t;
+   const dy=a.pose?a.home:speaking?a.interview:near?to:seen||t-(a.left??-9)<1.6?rot.y:a.home,d=delta(rot.y,dy);
+   if(cut){rot.y+=d;a.spin=0;a.turns=false}
+   else{
+    if(abs(d)>(near&&!speaking?.62:.05))a.turns=true;else if(abs(d)<.03)a.turns=false;
+    a.spin=smooth(a.spin||0,a.turns?clamp(d*3,-2.5,2.5):0,10,dt);rot.y+=a.spin*dt;
+   }
+   const line=speaking&&this.line?.id===a.id?this.line:null;if(line)line.age=this.snap?line.lasts:line.age+dt;
+   actor.update(this.snap?0:dt,{time:t+a.x*.73,speed:0,stride:0,vision:0,look:speaking||!seen||abs(delta(rot.y,to))>1.9?.02*Math.sin(t):(a.pose?.6:1)*clamp(delta(rot.y,to),-.9,.9),talk:speaking,said:line,greet,cut,action:speaking?'talk':mode==='hound'&&(a.id==='rook_final'||a.id===focusId)?'ready':'idle',pose:a.pose,progress:.5,variant:0});
   }
   if(this.awake&&w.id==='ebba'){
    const h=this.awake,ivy=this.actors.ivy.root,here=h.root.visible=ending&&(focusId==='c2_good'||focusId==='c2_perfect');
