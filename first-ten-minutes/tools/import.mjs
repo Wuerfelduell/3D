@@ -27,7 +27,7 @@ const second=read('case_02');
 const third=read('case_03');
 // Every later case has a file of its own: import4.mjs and so on. See import5.mjs for what it may hold.
 const later=[four,five,six,seven].filter(x=>x.file);
-const files=[opening,second,third,...later.map(x=>x.story(read(x.file)))];
+const files=[opening,second,third,...later.flatMap(x=>[x.file].flat().map(f=>x.story(read(f))))];
 const all=k=>Object.assign({},...files.map(f=>f[k]));
 const story={clues:all('clues'),facts:all('facts'),deductions:files.flatMap(f=>f.deductions),endings:all('endings')};
 const include={

@@ -32,7 +32,7 @@ export const extra7={docks:{at:{matrose:[21.2,9.4],nan_brigid:[50.2,12.3]},face:
 // The same for the lane (moved), the station (inside), and where they look (facing).
 export const moved7={brigid_door:[30.58,31.3],sufragette:[33.5,29.6],rattenfaenger:[36.4,27.4]},inside7={},facing7={sufragette:'left',rattenfaenger:'left'};
 // City map: where you arrive (x, z, direction), where the pin sits in percent.
-export const arrivals7={kontor_thorne:[6,12.1,PI]},spots7={kontor_thorne:[48,60]};
+export const arrivals7={kontor_thorne:[6,12.1,PI]},spots7={kontor_thorne:[48.54,62.96]};
 // Doors straight from one place into the next, and those that open before your eyes.
 export const doors7={
  brigid_door:{map:'waisenhaus',at:[6.5,14.1,PI]},brigid_out:{map:'ashgrove',at:[30.6,29.8,PI]},
@@ -54,24 +54,24 @@ export const rooms7={drowned:{x0:14.7,x1:27.4,z0:5.6,z1:13.7},weave:{x0:3.6,x1:2
 // First numbers, taken from case 5. The bots in qa/fight7.test.mjs decide the final ones.
 export const foes7={
  // The drowned banker: slow, heavy, full of water that leaves the floor dry.
- drowned:{intro:true,hp:900,radius:.5,poise:240,speed:1.6,near:2.5,rest:[.45,1],dazzle:.7,trail:[.25,.7,.6],fall:3.4,moves:{
+ drowned:{intro:true,hp:930,radius:.5,poise:240,speed:1.6,near:2.5,rest:[.45,1],dazzle:.7,trail:[.25,.7,.6],fall:3.4,moves:{
   surge:{damage:22,hits:[[1.1,1.24]],end:2.1,reach:2.4,arc:1,lunge:1.4,range:[0,6],weight:3,ring:{speed:5.5,max:6}},
-  gurgle:{damage:12,hits:[[.8,.9],[1.2,1.3],[1.6,1.72]],end:2.5,reach:2.5,arc:1,lunge:1,range:[0,3.6],weight:2.6},
+  gurgle:{damage:13,hits:[[.8,.9],[1.2,1.3],[1.6,1.72]],end:2.5,reach:2.5,arc:1,lunge:1,range:[0,3.6],weight:2.6},
   drag:{damage:38,hits:[[1.9,2.06]],end:2.9,reach:2.45,arc:.75,lunge:3.2,range:[0,9],weight:1.8,lead:.36,heavy:true,vanish:[.3,.95],cool:7}
  }},
  // A shape of dream threads that breathes like a sleeping child.
- weave:{intro:true,hp:860,radius:.6,poise:250,speed:2,near:2.7,rest:[.45,1],howls:true,dazzle:.6,trail:[.65,.5,.95],high:2.3,fall:3.4,moves:{
-  spin:{damage:10,hits:[[.8,.9],[1.15,1.25],[1.5,1.6],[1.85,1.96]],end:2.7,reach:2.6,arc:1,lunge:.9,range:[0,3.8],weight:2.6},
+ weave:{intro:true,hp:940,radius:.6,poise:250,speed:2,near:2.7,rest:[.45,1],howls:true,dazzle:.6,trail:[.65,.5,.95],high:2.3,fall:3.4,moves:{
+  spin:{damage:8,hits:[[.8,.9],[1.2,1.3],[1.6,1.7],[2,2.12]],end:3.1,reach:2.6,arc:1,lunge:.9,range:[0,3.8],weight:2.6},
   lullaby:{damage:20,hits:[[2.7,2.86]],end:3.6,reach:4.6,arc:4,lunge:0,range:[0,6],weight:2,song:{from:.6,radius:5.8,drain:24},cool:10},
-  tear:{damage:27,hits:[[1.3,1.46]],end:2.2,reach:2.6,arc:1,lunge:2.6,range:[0,5],weight:2.6},
-  nightmare:{damage:40,hits:[[2,2.18]],end:3.1,reach:2.8,arc:1.1,lunge:4,range:[0,8],weight:2,lead:.4,heavy:true}
+  tear:{damage:24,hits:[[1.36,1.5]],end:2.2,reach:2.6,arc:1,lunge:2.6,range:[0,5],weight:2.6},
+  nightmare:{damage:36,hits:[[2,2.18]],end:3.1,reach:2.8,arc:1.1,lunge:4,range:[0,8],weight:2,lead:.4,heavy:true}
  }},
  // Miss Wren. She was never strong. The threads are.
  wren:{people:true,hp:980,radius:.4,poise:170,speed:2.1,near:2.5,rest:[.5,1.1],howls:true,dazzle:.45,fork:true,guards:'skin',trail:[.75,.6,1],fall:4.2,moves:{
   shears:{damage:16,hits:[[.8,.94],[1.3,1.46]],end:2.05,reach:2.4,arc:1,lunge:1.9,range:[0,4.2],weight:2.6,pose:'attack'},
   threads:{damage:9,hits:[[.7,.8],[1.05,1.15],[1.4,1.5],[1.75,1.86]],end:2.6,reach:2.7,arc:1,lunge:.9,range:[0,4],weight:2.4,pose:'voices'},
-  lullaby:{damage:18,hits:[[2.9,3.05]],end:3.8,reach:5,arc:4,lunge:0,range:[0,7],weight:2,pose:'song',song:{from:.6,radius:7,drain:24},cool:12},
-  canal:{damage:26,hits:[[2.1,2.22]],end:3.1,reach:0,arc:0,lunge:0,range:[0,12],weight:2,pose:'toll',heavy:true,ring:{speed:7,max:13},cool:8},
+  lullaby:{damage:19,hits:[[2.9,3.05]],end:3.8,reach:5,arc:4,lunge:0,range:[0,7],weight:2,pose:'song',song:{from:.6,radius:7,drain:24},cool:12},
+  canal:{damage:28,hits:[[2.1,2.22]],end:3.1,reach:0,arc:0,lunge:0,range:[0,12],weight:2,pose:'toll',heavy:true,ring:{speed:7,max:13},cool:8},
   shield:{damage:0,hits:[[1.1,1.2]],end:1.7,reach:0,arc:0,lunge:0,range:[0,9],weight:2.4,pose:'mask',skin:8,below:.85,cool:15}
  }}
 };

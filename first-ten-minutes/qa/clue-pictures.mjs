@@ -16,6 +16,9 @@ import {Prop,say,three} from '../src/clue-craft4.js';
 import * as fourth from '../src/clue-models4.js';
 import {Find,anchor} from '../src/clue-craft5.js';
 import * as fifth from '../src/clue-models5.js';
+import {Plate,glassware} from '../src/clue-craft6.js';
+import * as sixth from '../src/clue-models6.js';
+import {coldSpots,floating} from '../src/evidence6.js';
 import * as own from '../src/clue-models.js';
 import {appendProp} from '../props-codex/index.js';
 import {lamp} from '../src/iron.js';
@@ -210,6 +213,13 @@ const fifths={
  ben_slag(g){planks(g,0x3c2c26);fifth.slag(g)},martha_robes(g){planks(g,0x5c4630);fifth.foldedRobes(g)},emil_fog:fifth.easel,hettie_flaw(g){planks(g);fifth.tuningFork(g)},
  police_rost(g,now){report(g,now,[['Wer:','Rostbrüder'],['Ort:','Gießerei'],['Waren:','Zinn, Fässer'],['Verdacht:','Ritual?']].map(([a,t])=>[a,t.replace('ß','ss')]),87,c=>{anchor(c,610,900,92,'#2a2620',.075);c.strokeStyle='#9a2c1c';c.lineWidth=6;c.beginPath();c.ellipse(320,590,130,48,-.03,0,6.5);c.stroke()});fifth.coin(g,.165,0,.05,.4);pencil(g,.18,-.05,.3,0x1c1a18)}
 };
+const sixths={
+ list_seen(g,now){planks(g,0x5a2c22);sixth.guests(g);glassware(now,sixth.goblets)},
+ no_shadows(g,now){g.grid(8,8,(u,v)=>[(u-.5)*12,-.004,(.5-v)*12],{cell:'tiles',uv:(u,v)=>[u*8,v*8],hue:0x6a4a3c,finish:.5});const c=coldSpots(now,[0,0,0]);c.mesh.visible=true;c.u.force.value=1.05;c.u.time.value=1},
+ plate_vision(g){planks(g,0x33201c);sixth.ballPlate(g)},silver_bath(g,now){planks(g,0x3a2420);sixth.bath(g);floating(now).away.value=.6},mirrors_scraped:sixth.mirror,
+ police_seer(g,now){report(g,now,[['Person:','Orsolya'],['Beruf:','Wahrsagerin'],['Ort:','Ball, Ashcombe'],['Verdacht:','Fall klar.']],96,c=>{c.strokeStyle='#9a2c1c';c.lineWidth=6;c.beginPath();c.ellipse(395,590,200,48,-.03,0,6.5);c.stroke();c.save();c.translate(625,930);c.rotate(-.1);c.strokeStyle='#2a2620';c.lineWidth=4;c.beginPath();c.arc(0,-26,58,0,7);c.moveTo(-46,36);c.lineTo(46,36);c.lineTo(62,62);c.lineTo(-62,62);c.closePath();c.stroke();c.lineWidth=3;c.beginPath();c.arc(-16,-42,26,3.3,4.6);c.stroke();c.restore()});pencil(g,.18,-.05,.3,0x1c1a18)},
+ ashcombe_shadow:sixth.candleTable,orsolya_mews:sixth.cardTable
+};
 const specks=(now,n,at,size)=>{const map=canvas(64,64,c=>{c.clearRect(0,0,64,64);grown(c,32,32,31,'70,240,220',.9);grown(c,32,32,12,'240,255,250',1)});for(let i=0;i<n;i++){const s=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthTest:false,blending:T.AdditiveBlending}));s.position.set(...at(i));s.scale.setScalar(size*(.7+.5*Math.abs(Math.sin(i*5))));now.add(s)}};
 // Two pages that swell from the spine, over the leaves of an open book.
 const page3=(w,h,W,H,paint)=>{const m=sheet(w,h,W,H,paint,0),p=m.geometry.attributes.position,soft3=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};for(let i=0;i<p.count;i++){const x=p.getX(i)/(W/2),t=Math.abs(x);p.setY(i,.0095+(x<0?.0208:.026)*soft3(0,.22,t)-(x<0?.005:.009)*soft3(.3,1,t))}m.geometry.computeVertexNormals();return m};
@@ -224,6 +234,7 @@ window.picture=(id,{light=[-1.2,2.2,1.1],model,codex,dir,crop=1,shift=[0,0,0],fl
   const g=new Mold();g.box(0,-.05,0,4,.1,4,0x2c3b42);g.make(old,now);
   for(let i=0;i<5;i++){const s=i%2?1:-1,m=new T.Mesh(new T.PlaneGeometry(.224,.43),new T.MeshBasicMaterial({map:print(),color:0x5ce0ca,transparent:true,side:T.DoubleSide,opacity:.95}));m.rotation.x=-Math.PI/2;m.rotation.z=-.5+s*.12;m.scale.x=-s;const a=.5,u=s*.125,v=(1.6-i)*.36;m.position.set(u*Math.cos(a)-v*Math.sin(a),.004,u*Math.sin(a)+v*Math.cos(a));now.add(m)}
  }
+ else if(sixths[id]){const g=new Plate();sixths[id](g,now);g.build(id,now)}
  else if(fifths[id]){const g=new Find();fifths[id](g,now);g.build(id,now)}
  else if(fourths[id]){const g=new Prop();fourths[id](g,now);g.build(id,now)}
  else if(traces[id]){const g=new Trace();traces[id](g,now);g.build(id,now)}
@@ -300,7 +311,15 @@ const views={
  martha_robes:{dir:[.34,.75,1],flat:true,centre:[0,.1,0],span:[.42,.24,.28],crop:.82,exposure:1.1},
  emil_fog:{dir:[.16,.05,1],flat:true,centre:[.02,1.2,.05],span:[.86,.68,.1],crop:.82,exposure:1.4,light:[-.6,.9,2.4]},
  hettie_flaw:{dir:[.1,1.2,1],flat:true,centre:[.01,.02,0],span:[.32,.03,.2],crop:.72,exposure:1.4},
- police_rost:{dir:[.08,2,1],flat:true,centre:[.02,.005,0],span:[.38,.02,.36],crop:.84,exposure:1.15}
+ police_rost:{dir:[.08,2,1],flat:true,centre:[.02,.005,0],span:[.38,.02,.36],crop:.84,exposure:1.15},
+ list_seen:{dir:[.05,1.15,1],flat:true,centre:[.05,.03,0],span:[1.02,.1,.4],crop:.86,exposure:1.25},
+ no_shadows:{dir:[.1,1.05,1],flat:true,centre:[0,0,.2],span:[6.6,.1,5],crop:.66,exposure:.75},
+ plate_vision:{dir:[.04,1.3,1],flat:true,centre:[0,.05,.05],span:[.58,.05,.36],crop:.8,exposure:1.1},
+ silver_bath:{dir:[.14,1.05,1],flat:true,centre:[.05,.05,0],span:[.66,.1,.46],crop:.76,exposure:1.2},
+ mirrors_scraped:{dir:[.3,.06,1],flat:true,centre:[0,1.42,0],span:[1.6,2.6,.1],crop:.88,exposure:2,light:[.3,1.1,2.4]},
+ police_seer:{dir:[.08,2,1],flat:true,centre:[.02,.005,0],span:[.38,.02,.36],crop:.84,exposure:1.15},
+ ashcombe_shadow:{dir:[.06,.3,1],flat:true,centre:[0,.15,0],span:[.5,.4,.2],crop:.76,exposure:1.0,light:[-.2,.6,2.2]},
+ orsolya_mews:{dir:[.05,1.7,1],flat:true,centre:[.01,.01,0],span:[.42,.02,.28],crop:.74,exposure:1.25}
 };
 const only=process.argv[2]?.split(',');
 const {readFileSync}=await import('node:fs');

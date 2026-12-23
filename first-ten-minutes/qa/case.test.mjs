@@ -6,6 +6,7 @@ import {secondCase,destinations,doors,arrivals,lastCase} from '../src/case2.js';
 import {thirdCase} from '../src/case3.js';
 import {fifthCase} from '../src/case5.js';
 import {sixthCase} from '../src/case6.js';
+import {seventhCase} from '../src/case7.js';
 import {fourthCase} from '../src/case4.js';
 import {rivals} from '../src/rivals.js';
 
@@ -58,6 +59,14 @@ function guided(s,finale,part=1){
    if(n.node.ending)conclude(s,n.node.ending);else assert(s.flags.includes('case_06_showdown'),n.key);continue;
   }
   if(next.target==='kabinett6'){const o=talk(s,'kabinett6').choices.find(o=>o.next===(finale>2?'perfect':'smash'));assert(o,'the shadows cannot be returned');conclude(s,talk(s,'kabinett6',o.next).node.ending);continue}
+  // Two files, one evening: the nephew, the rat catcher, Miss Wren too early, the fire, or every thread by itself.
+  if(next.target==='marlowe'&&part===7&&/geschieht|ertrunken/.test(next.text)){
+   const seven=s.flags.includes('case_07_closed'),say=(at,k)=>talk(s,'marlowe',nodeId(s,talk(s,'marlowe',at).choices[k].next));
+   let n=/ertrunken/.test(next.text)?say('accuse7',1):!finale&&!seven?say('accuse7',0):say('accuse78',finale<2?0:finale===2?2:1);
+   if(n.key==='wren7')n=talk(s,'marlowe',n.choices.at(-1).next);if(n.key==='early78')n=talk(s,'marlowe',n.choices[0].next);
+   if(n.node.ending)conclude(s,n.node.ending);else assert(s.flags.includes('case_78_showdown'),n.key);continue;
+  }
+  if(next.target==='webstuhl8'){const o=talk(s,'webstuhl8').choices.find(o=>o.next===(finale>3?'perfect':'burn'));assert(o,'the threads cannot be cut');conclude(s,talk(s,'webstuhl8',o.next).node.ending);continue}
   if(next.target==='marlowe'&&part===4&&/Stimmendieb/.test(next.text)){
    const o=talk(s,'marlowe','accuse4').choices[[0,2,1,1][finale]],c=talk(s,'marlowe',nodeId(s,o.next)),end=c.node.ending;
    if(finale===1)conclude(s,talk(s,'marlowe',c.choices[0].next).node.ending);else if(end)conclude(s,end);else assert(s.flags.includes('case_04_showdown'),c.key);continue;
@@ -148,6 +157,22 @@ test('The fortune teller falls out of suspicion once the plates prove tampered, 
  for(const k of ['mirrors_scraped','list_seen'])evidence(s,k);assert.equal(link(s,'plates_tampered','mirror_source').id,'shadow_bath');assert.equal(link(s,'mews_absent','shadows_lost').id,'thirteenth');
  assert.equal(nodeId(s,talk(s,'marlowe','accuse6').choices[1].next),'unsure6');
  for(const k of ['abel_drive','orsolya_mews','owen_shadow'])evidence(s,k);assert.equal(nodeId(s,talk(s,'marlowe','accuse6').choices[1].next),'showdown6');
+});
+test('The seventh case leads to all its endings, and the guidance finds two sources for everything',()=>{
+ for(const [finale,seven,eight] of [[0,'c7_heir','c8_piper'],[1,'c7_wren','c8_piper'],[2,null,'c8_early'],[3,null,'c8_good'],[4,null,'c8_perfect']]){
+  const s=seventhCase();assert.equal(nextStep(s).target,'marlowe');const c=talk(s,'marlowe');assert.equal(c.key,'brief_07');assert.equal(nextStep(s).target,'finish');flag(s,'chapter_07');
+  assert.equal(facts(s).length,2);const steps=guided(s,finale,7);
+  assert.equal(s.ending7,seven);assert.equal(s.ending8,eight);assert.equal(s.quests.case_07,'done');assert.equal(s.quests.case_08,'done');assert(steps.length<75,steps.length+' '+steps.join(' '));
+  for(const k of ['d7_child','d8_thread','link_motive'])assert(certain(s,k),k+' not certain');
+  assert.equal(s.flags.includes('wren_arrested'),finale>0);assert.equal(s.flags.includes('benji_found'),finale===4);assert.equal(talk(s,'marlowe').key,'hub');
+  assert.deepEqual(loadCase(JSON.stringify(checkpoint(s))),s);
+ }
+});
+test('The seventh case follows from every ending of the sixth',()=>{
+ for(const from of [0,1,2,3])for(const finale of [0,4]){
+  const s=sixthCase();talk(s,'marlowe');flag(s,'chapter_06');guided(s,from,6);
+  const steps=guided(s,finale,7);assert.equal(s.ending8,finale?'c8_perfect':'c8_piper');assert(steps.length<80,steps.join(' '));
+ }
 });
 test('The Rust Brothers fall out of suspicion once Brannock’s book is read, and Marlowe wants two sources for the bell',()=>{
  const s=fifthCase();talk(s,'marlowe');evidence(s,'giessform_seen');assert.equal(link(structuredClone(s),'rost_bell','bell_cast').id,'rust_guilty');

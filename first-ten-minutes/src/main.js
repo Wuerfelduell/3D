@@ -5,7 +5,7 @@ import {createFight} from './fight.js';
 import {Sound} from './audio.js';
 import {paint,keys} from './menu.js';
 import {choose,db,tr,talk,flag,evidence,facts,link,nextStep,newCase,conclude,consequences,meets,loadCase,checkpoint} from './case.js';
-import {arrivals,destinations,doors,secondCase,lastCase} from './case2.js';
+import {arrivals,chapter,destinations,doors,secondCase,lastCase} from './case2.js';
 import {thirdCase} from './case3.js';
 import {fourthCase} from './case4.js';
 import {fifthCase} from './case5.js';
@@ -38,6 +38,7 @@ const starts={second:secondCase,third:thirdCase,fourth:fourthCase,fifth:fifthCas
 // Where each case mostly takes place.
 const homes=[,'ashgrove','ebba','docks','nordtor','giesserei',
  'ballsaal',
+ 'kontor_thorne',
 ];
 // Volume steps of the settings: full, half, quiet, off.
 const louder=v=>({1:.5,.5:.25,.25:0})[v]??1;
@@ -229,7 +230,7 @@ class Game{
    if(a.id==='locker')this.reading.title=this.t('Rooks Spind','Rook’s locker');
    if(a.id==='door7'&&s.flags.includes('rook_arrested'))this.reading.text=this.t('Ein Siegel der Polizei klebt über dem Schloss. Drinnen ist es still.','A police seal covers the lock. Inside, all is silent.');this.audio.play('deny');
   }else if(a.clue){
-   if(evidence(s,a.clue))this.audio.play('clue');else this.audio.play('paper');
+   if(evidence(s,a.clue)){consequences(s,a.effects||{});this.audio.play('clue')}else this.audio.play('paper');
    if(a.hidden)this.vision=true;
   }else{
    if(a.kind==='rest'){s.nerves=100;s.hp=40}
@@ -289,9 +290,8 @@ class Game{
   if(this.mode==='title'||this.mode==='confirm')next.push(this.saved?.map||this.s.map);
   else{
    next.push(this.course,...(world.places||[]).filter(a=>doors[a.id]).map(a=>doors[a.id].map));
-   next.push(...destinations(this.s));
    // The report on one case ends with the way to the next.
-   if(this.s.stage==='report')next.unshift(homes[chapter(this.s)+1]);
+   if(this.s.stage==='report'){const n=chapter(this.s);next.unshift(homes[n+this.s.flags.includes('case_0'+n+'_closed')])}
    else if(this.s.map==='revier'&&!this.s.flags.includes('training_done'))next.unshift('yard');
   }
   const id=next.find(m=>m&&this.stage.knows(m)&&!this.view.worlds[m]?.warm);if(!id)return;
@@ -651,7 +651,8 @@ class Game{
     }
     this.audio.hear(this.mode,this.stage);this.audio.step(dt,this.view.world.id,this.vision,this.paused);
     if(!this.busy)this.draw(this.paused?0:dt);
-    this.foresee(now);
+    // Only a head start: if it fails, the game goes on and loads as it arrives.
+    if(!this.blind)try{this.foresee(now)}catch(e){this.blind=true;console.error(e)}
    }
    requestAnimationFrame(this.loop);
   }catch(e){failure(e)}

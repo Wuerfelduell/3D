@@ -8,6 +8,8 @@ import tune_theater from '../sound/tune_theater.ogg';
 import tune_night from '../sound/tune_night.ogg';
 import tune_foundry from '../sound/tune_foundry.ogg';
 import tune_stars from '../sound/tune_stars.ogg';
+import tune_thorne from '../sound/tune_thorne.ogg';
+import tune_brigid from '../sound/tune_brigid.ogg';
 import tune_angel from '../sound/tune_angel.ogg';
 import tune_crypt from '../sound/tune_crypt.ogg';
 import tune_fight from '../sound/tune_fight.ogg';
@@ -137,6 +139,8 @@ export const sounds={
  tune_night:[tune_night,-28.0,20.53,[0.25,20.28142]],
  tune_foundry:[tune_foundry,-15.1,33.07,[0.25,32.82033]],
  tune_stars:[tune_stars,-15.2,25.77,[0.25,25.52158]],
+ tune_thorne:[tune_thorne,-14.3,22.27,[0.25,22.01625]],
+ tune_brigid:[tune_brigid,-14.2,25.30,[0.25,25.05283]],
  tune_angel:[tune_angel,-15.5,42.04,[0.25,41.78592]],
  tune_crypt:[tune_crypt,-11.7,24.45,[0.25,24.1965]],
  tune_fight:[tune_fight,-13.4,58.09,[16.07998,57.84498]],

@@ -57,7 +57,8 @@ jobs=[
  (loop,'tune_revier',music('the_typewriters_rhythm'),78.48,57.88,27),(loop,'tune_ebba',music('ort_ebba'),48.56,50.0,27),
  (loop,'tune_docks',music('ort_kanalhafen'),125.40,61.36,27),
  (loop,'tune_theater',music('ort_theater'),138.20,34.36,24),(loop,'tune_night',score('kettlegate_nacht'),8.0,20.0,18,1),
- (loop,'tune_foundry',music('ort_giesserei'),111.68,32.56,22),(loop,'tune_stars',music('ort_sternwarte'),185.12,25.32,20),(loop,'tune_angel',score('hg_engelswaechter'),10.96,41.52,18,1),
+ (loop,'tune_foundry',music('ort_giesserei'),111.68,32.56,22),(loop,'tune_stars',music('ort_sternwarte'),185.12,25.32,20),(loop,'tune_thorne',music('ort_thorne'),20.48,21.80,20),(loop,'tune_brigid',music('ort_waisenhaus'),134.88,24.80,20),
+ (loop,'tune_angel',score('hg_engelswaechter'),10.96,41.52,18,1),
  # Score pieces of the original and the fight music of Ashen Vigil.
  (loop,'tune_crypt',score('geistsicht'),12.60,24.0,20,1),(loop,'tune_fight',vigil('music/boss_phase1'),16.08,41.72,30,2,True),
  (loop,'tune_rook',vigil('music/boss_phase2'),6.40,36.52,30),

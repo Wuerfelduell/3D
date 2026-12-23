@@ -10,11 +10,13 @@ export const skills={
 };
 // What a careful investigator carries at that point of the story.
 export const kits={hound:{verband:3},warden:{verband:3,bannsalz:3},zealots:{verband:5,tonikum:1},rook:{verband:3,tonikum:1},gasgeist:{verband:3},clockguard:{verband:3},masked:{verband:3},felix:{verband:4,tonikum:1},
- guard:{verband:4},eater:{verband:4},angel:{verband:4},miriam:{verband:3,tonikum:1}};
+ guard:{verband:4},eater:{verband:4},angel:{verband:4},miriam:{verband:3,tonikum:1},
+ abzug:{verband:4},negativ:{verband:4},slime:{verband:4},guest:{verband:4,tonikum:1},
+  drowned:{verband:4},weave:{verband:4},wren:{verband:3,tonikum:1}};
 export function play(kind,skill,{seed=1,lore=true,items={verband:3},limit=400,obey=false}={}){
  const r=rnd(seed),how=skills[skill],log=[];
  const b=new Bout({kind,...arenas[kind],items:{...items},lore,random:r,event:(k,v)=>log.push([k,v,b?.time])});
- const items_=b.items,human=['zealots','rook','masked','felix','guard','eater','angel','miriam'].includes(kind);let plan=null,seen='',wait=0,block=0,fled='',away=false;
+ const items_=b.items,human=['zealots','rook','masked','felix','guard','eater','angel','miriam','abzug','negativ','slime','guest','drowned','weave','wren'].includes(kind);let plan=null,seen='',wait=0,block=0,fled='',away=false;
  while(!b.over&&b.time<limit){
   if(human){human_(b);continue}
   const {p,f}=b,d=flat(p,f),m=b.move,to=heading(p,f),dt=1/60;let x=0,z=0,run=false;wait-=dt;block-=dt;
@@ -50,6 +52,10 @@ export function play(kind,skill,{seed=1,lore=true,items={verband:3},limit=400,ob
   // A long note: whoever pays attention goes in and cuts it off with a heavy blow, or strikes the fork.
   if(song&&id!==b.heard){b.heard=id;b.cuts=r()>how.miss*1.1}
   if(song&&b.singing(g)&&b.cuts){if(b.def.fork&&b.lore&&p.nerve>22&&d<6&&how.lamp&&g.t>1){b.press('lamp');b.cuts=false}else if(d<2.05+b.def.radius-.4&&g.t<m.hits[0][0]-.75&&p.stamina>10){b.press('heavy')}}
+  // He goes into a mirror, or drinks from one: whoever learned it breaks the glass.
+  if(coming&&b.glass&&b.lore&&how.lamp&&(m.glass||m.heals)&&id!==b.saw&&g.t>.45){b.saw=id;if(p.nerve>22&&r()<how.lamp*1.3)b.press('lamp')}
+  // He drinks: go and strike him.
+  if(m?.heals&&coming&&d>1.65+b.def.radius&&r()>how.miss){x=Math.sin(to);z=Math.cos(to);run=true}
   // Rings on the floor: roll through at the right moment.
   for(const q of b.rings){
    const gap=(flat(p,q)-q.r)/q.speed;if(!q.seen){q.seen=true;q.plan=r()<how.miss?null:.14+(r()-.5)*2*(how.jitter||0)}

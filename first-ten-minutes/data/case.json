@@ -759,6 +759,151 @@
       "source": "Owen Pike",
       "name": "Geborgte Schatten",
       "text": "„Ein Mensch ohne eigenen Schatten stirbt nicht, er wird nur ... dünn. Es sei denn, er nimmt sich welche. Hab das in einem verbotenen Buch gelesen. Sag das bitte nicht meinem Professor.“"
+    },
+    "police_thorne": {
+      "fact": "drowned_dry",
+      "source": "Polizeibericht (Price)",
+      "name": "Der Tote im Kontor",
+      "text": "Price schreibt: „J. Thorne, Bankier, tot im Kontor. Tür von innen verriegelt. Lunge voll Wasser, Kleidung trocken. Der Neffe erbt alles. Verdacht: Neffe.“"
+    },
+    "police_heir": {
+      "fact": "heir_motive",
+      "source": "Polizeibericht (Price)",
+      "name": "Der Neffe",
+      "text": "„Edmund Thorne, Neffe, Spielschulden bis zum Hals. Erbt Kontor und Vermögen. War in der Nacht angeblich ‚unterwegs‘.“"
+    },
+    "finch_found": {
+      "fact": "drowned_dry",
+      "source": "Mr. Ambrose Finch",
+      "name": "Am Morgen",
+      "text": "„Ich hab aufgeschlossen, wie jeden Morgen. Er saß am Schreibtisch, die Feder noch in der Hand. Und auf dem Teppich war kein Tropfen. Kein einziger.“"
+    },
+    "edmund_inherit": {
+      "fact": "heir_motive",
+      "source": "Edmund Thorne",
+      "name": "Ich erbe, na und?",
+      "text": "„Ja, ich erbe. Ja, ich hab Schulden. Und ja, ich hab ihn gehasst. Aber ich war die ganze Nacht im Hafen und hab getrunken, frag, wen du willst.“ Er zögert. „Und die Räumung von St. Brigid war nicht meine Idee. Ich hab ihm gesagt, er soll die Kinder in Ruhe lassen. Er hat gelacht.“"
+    },
+    "hale_alibi": {
+      "fact": "heir_motive",
+      "source": "Tobias Hale",
+      "name": "Der Neffe am Hafen",
+      "text": "„Der feine Pinkel mit dem lila Rock? Saß die ganze Nacht im Ankerhof und hat verloren. Um vier hab ich ihn in den Kanal kotzen sehen. Der war nirgends sonst.“"
+    },
+    "chute_prints": {
+      "fact": "coal_prints",
+      "source": "Eigene Beobachtung",
+      "name": "Spuren im Kohlenstaub",
+      "text": "Unter dem Kohlenschacht sind Abdrücke im Staub: kleine, nackte Füße, kaum länger als deine Hand. Sie beginnen unter dem Schacht und enden mitten im Raum, neben dem Schreibtisch. Kein Rückweg. Feuchter Ruß, aber weder Kohle noch Wasser."
+    },
+    "finch_coal": {
+      "fact": "coal_prints",
+      "source": "Mr. Ambrose Finch",
+      "name": "Der offene Schacht",
+      "text": "„Die Klappe vom Kohlenschacht stand offen. Da passt kein Erwachsener durch, Sir. Ich dachte, der Kohlenmann war schlampig.“"
+    },
+    "water_glass": {
+      "fact": "canal_water",
+      "source": "Eigene Beobachtung",
+      "name": "Das Wasserglas",
+      "text": "Auf dem Schreibtisch steht ein Glas Wasser. Darin treiben grüne Fäden, Entengrütze. Das ist kein Leitungswasser."
+    },
+    "hale_weed": {
+      "fact": "canal_water",
+      "source": "Tobias Hale",
+      "name": "Grünes Wasser",
+      "text": "Hale hält das Glas gegen die Laterne. „Entengrütze. Die gibt’s nur im alten Kanal von Ashgrove, wo das Wasser steht. Im Hafen frisst das Salz sie auf.“"
+    },
+    "pfaendung_letter": {
+      "fact": "foreclosure",
+      "source": "Brief auf Thornes Pult",
+      "name": "Die Räumung",
+      "text": "„An die Leitung von St. Brigid, Ashgrove. Die Schuld ist nicht beglichen. Räumung zum Monatsende. J. Thorne.“ Darunter, fremde Schrift: „Du wirst schlafen, wo du uns hinstellst.“"
+    },
+    "clara_protest": {
+      "fact": "foreclosure",
+      "source": "Clara Benning",
+      "name": "Vor dem Kontor",
+      "text": "„Wir haben vor seinem Kontor gestanden, mit Schildern. Er wollte das Waisenhaus räumen. Am Tag vor seinem Tod kam die Leiterin heraus, ganz ruhig. Sie hat gesagt: Er wird es sich überlegen. Im Schlaf.“"
+    },
+    "nan_sleepwalk": {
+      "fact": "sleepwalk",
+      "source": "Nan Kettle",
+      "name": "Barfuß in der Nacht",
+      "text": "„Die aus St. Brigid laufen nachts rum, Mister. Mit offenen Augen, aber die sehen nix. Ich hab Molly an der Hand genommen, und die hat nicht mal gezuckt.“"
+    },
+    "molly_walk": {
+      "fact": "sleepwalk",
+      "source": "Molly",
+      "name": "Ich träume vom Wasser",
+      "text": "„Ich träume jede Nacht dasselbe. Ich gehe zum Wasser, und eine Frau summt. Morgens sind meine Füße schmutzig. Miss Wren sagt, das ist vom Spielen.“"
+    },
+    "wren_piper": {
+      "fact": "piper_lure",
+      "source": "Miss Imogen Wren",
+      "name": "Der Mann mit der Flöte",
+      "text": "„Es ist dieser Rattenfänger. Er spielt nachts vor unseren Fenstern. Ich habe die Polizei schon dreimal gerufen.“"
+    },
+    "nan_piper": {
+      "fact": "piper_lure",
+      "source": "Nan Kettle",
+      "name": "Flötentöne",
+      "text": "„Und da war Flöte. Jedes Mal. Der Rattenfänger, der mit dem Sack.“"
+    },
+    "piper_home": {
+      "fact": "piper_lure",
+      "source": "Jasper Reed",
+      "name": "Ich bringe sie heim",
+      "text": "„Ich spiele, damit sie zurückfinden! Ratten folgen der Flöte, Kinder im Schlaf auch. Ich hol sie vom Kanal weg, jede Nacht. Ich hab nur nie gewusst, wer sie hinschickt.“"
+    },
+    "muddy_gowns": {
+      "fact": "canal_walk",
+      "source": "Eigene Beobachtung",
+      "name": "Nasse Nachthemden",
+      "text": "Im Wäschekorb liegen Nachthemden, die Säume nass und grün. Entengrütze, wie im Kanal hinter dem Haus."
+    },
+    "piper_canal": {
+      "fact": "canal_walk",
+      "source": "Jasper Reed",
+      "name": "Hände im Wasser",
+      "text": "„Sie knien am Kanal und halten die Hände ins Wasser. Alle gleich. Als würden sie etwas schöpfen, für jemand anderen.“"
+    },
+    "tea_tin": {
+      "fact": "sleep_tea",
+      "source": "Eigene Beobachtung",
+      "name": "Die Teedose",
+      "text": "In der Dose auf dem Regal liegen Mohnblüten und etwas Silbriges, fein wie Spinnweben. Beschriftet in ordentlicher Schrift: „Für ruhige Nächte. I. W.“"
+    },
+    "molly_tea": {
+      "fact": "sleep_tea",
+      "source": "Molly",
+      "name": "Der Abendtee",
+      "text": "„Jeden Abend Tee, das ganze Glas, sonst gibt’s Ärger. Er schmeckt nach Honig und nach nix. Benji hat seinen immer in den Blumentopf gekippt. Und dann ... hat sie es gemerkt.“"
+    },
+    "benji_bed": {
+      "fact": "benji_missing",
+      "source": "Eigene Beobachtung",
+      "name": "Benjis Bett",
+      "text": "Benjis Bett ist gemacht, als hätte niemand darin gelegen. Aber auf dem Laken sind schwarze Abdrücke von kleinen Füßen. Kohlenstaub."
+    },
+    "molly_benji": {
+      "fact": "benji_missing",
+      "source": "Molly",
+      "name": "Benji",
+      "text": "„Benji ist weg. Vorher kam er einmal schwarz wie ein Schornsteinfeger zurück und hat geweint. Er hat gesagt, er soll einem Mann Wasser bringen.“"
+    },
+    "thread_vision": {
+      "fact": "dream_thread",
+      "source": "Geistsicht",
+      "name": "Fäden über den Betten",
+      "text": "Mit der Geistsicht siehst du sie: Von jedem Kissen steigt ein Faden auf, dünn wie Haar, und alle laufen zusammen zur Kellertür. Einer hängt lose. Er führt zu Benjis leerem Bett.",
+      "by": "vision"
+    },
+    "piper_thread": {
+      "fact": "dream_thread",
+      "source": "Jasper Reed",
+      "name": "Was die Flöte hört",
+      "text": "„Wenn ich spiele, spür ich einen Zug, wie an einer Angelschnur. Von jedem Kind nach unten. In den Keller von St. Brigid. Ich hab mich nie getraut, da runterzugehen.“"
     }
   },
   "facts": {
@@ -1010,6 +1155,99 @@
     "guest_made": {
       "case": "case_06",
       "text": "Der dreizehnte Gast ist ein Mensch, der sich aus fremden Schatten zusammensetzt."
+    },
+    "drowned_dry": {
+      "case": "case_07",
+      "text": "Josiah Thorne ist in seinem verschlossenen, trockenen Kontor ertrunken."
+    },
+    "heir_motive": {
+      "case": "case_07",
+      "text": "Edmund Thorne hat seinen Onkel getötet, um zu erben.",
+      "refuted_by": [
+        "hale_alibi"
+      ]
+    },
+    "coal_prints": {
+      "case": "case_07",
+      "text": "Durch den Kohlenschacht führen kleine, nackte Fußspuren. Ein Kind war im Kontor.",
+      "also": [
+        {
+          "case": "case_08",
+          "requires_any_clues": [
+            "benji_bed",
+            "molly_benji"
+          ]
+        }
+      ]
+    },
+    "canal_water": {
+      "case": "case_07",
+      "text": "Das Wasser in Thornes Lunge stammt aus dem Kanal von Ashgrove.",
+      "also": [
+        {
+          "case": "case_08",
+          "requires_any_clues": [
+            "muddy_gowns"
+          ]
+        }
+      ]
+    },
+    "foreclosure": {
+      "case": "case_07",
+      "text": "Thorne wollte das Waisenhaus St. Brigid zum Monatsende räumen lassen.",
+      "also": [
+        {
+          "case": "case_08",
+          "requires_flags": [
+            "briefed_08"
+          ]
+        }
+      ]
+    },
+    "sleepwalk": {
+      "case": "case_07",
+      "text": "Die Kinder von St. Brigid wandeln nachts im Schlaf."
+    },
+    "piper_lure": {
+      "case": "case_07",
+      "text": "Der Rattenfänger lockt die Kinder mit seiner Flöte aus dem Haus.",
+      "refuted_by": [
+        "piper_home"
+      ]
+    },
+    "canal_walk": {
+      "case": "case_07",
+      "text": "Die Schlafwandler gehen zum Kanal und tauchen die Hände ins Wasser.",
+      "also": [
+        {
+          "case": "case_07",
+          "requires_any_clues": [
+            "water_glass",
+            "hale_weed"
+          ]
+        }
+      ]
+    },
+    "sleep_tea": {
+      "case": "case_07",
+      "text": "Miss Wren gibt den Kindern jeden Abend einen Tee mit Traumfaden."
+    },
+    "benji_missing": {
+      "case": "case_07",
+      "text": "Benji ist verschwunden. An seinem Bett klebt Kohlenstaub.",
+      "also": [
+        {
+          "case": "case_07",
+          "requires_any_clues": [
+            "chute_prints",
+            "finch_coal"
+          ]
+        }
+      ]
+    },
+    "dream_thread": {
+      "case": "case_07",
+      "text": "Von jedem Kind führt ein unsichtbarer Faden in den Keller des Waisenhauses."
     }
   },
   "deductions": [
@@ -1340,6 +1578,128 @@
       "honor": 0,
       "name": "Der Fluch der Wahrsagerin",
       "text": "Orsolya hat es vorhergesagt, also hat sie es getan."
+    },
+    {
+      "id": "d7_child",
+      "case": "case_07",
+      "pairs": [
+        [
+          "coal_prints",
+          "drowned_dry"
+        ]
+      ],
+      "name": "Ein Kind im Kontor",
+      "text": "Durch den Kohlenschacht kam ein Kind in den verschlossenen Raum. Ein Kind, das jemand geschickt hat."
+    },
+    {
+      "id": "d7_canal",
+      "case": "case_07",
+      "pairs": [
+        [
+          "canal_water",
+          "drowned_dry"
+        ]
+      ],
+      "name": "Kanalwasser",
+      "text": "Thorne ist nicht im Kontor ertrunken. Das Wasser kam aus Ashgrove, und es kam zu ihm."
+    },
+    {
+      "id": "heir_guilty",
+      "case": "case_07",
+      "honor": 0,
+      "pairs": [
+        [
+          "heir_motive",
+          "drowned_dry"
+        ]
+      ],
+      "name": "Der Erbe",
+      "text": "Edmund wollte das Geld und hat seinen Onkel ertränkt."
+    },
+    {
+      "id": "link_canal",
+      "case": "case_07",
+      "pairs": [
+        [
+          "canal_water",
+          "canal_walk"
+        ]
+      ],
+      "name": "Dasselbe Wasser",
+      "text": "Die Schlafwandler von St. Brigid tauchen nachts die Hände in den Kanal von Ashgrove. Dasselbe Wasser stand in Thornes Lunge. Die beiden Fälle sind einer."
+    },
+    {
+      "id": "d8_tea",
+      "case": "case_07",
+      "pairs": [
+        [
+          "sleep_tea",
+          "sleepwalk"
+        ]
+      ],
+      "name": "Der Tee",
+      "text": "Miss Wrens Abendtee schickt die Kinder auf Wanderschaft."
+    },
+    {
+      "id": "d8_thread",
+      "case": "case_07",
+      "pairs": [
+        [
+          "dream_thread",
+          "sleepwalk"
+        ]
+      ],
+      "name": "Kinder an Fäden",
+      "text": "Jemand führt die Schlafwandler an Traumfäden, und das Ende liegt im Keller von St. Brigid."
+    },
+    {
+      "id": "piper_guilty",
+      "case": "case_07",
+      "honor": 0,
+      "pairs": [
+        [
+          "piper_lure",
+          "sleepwalk"
+        ]
+      ],
+      "name": "Der Rattenfänger",
+      "text": "Der Rattenfänger lockt die Kinder mit seiner Flöte fort."
+    },
+    {
+      "id": "link_benji",
+      "case": "case_07",
+      "pairs": [
+        [
+          "coal_prints",
+          "benji_missing"
+        ]
+      ],
+      "name": "Benji im Kontor",
+      "text": "Benji ist der Junge, der durch Thornes Kohlenschacht kam. Er war im Schlaf bei dem Bankier. Die beiden Fälle sind einer."
+    },
+    {
+      "id": "link_motive",
+      "case": "case_07",
+      "pairs": [
+        [
+          "foreclosure",
+          "sleep_tea"
+        ]
+      ],
+      "name": "Miss Wrens Grund",
+      "text": "Thorne wollte St. Brigid räumen. Miss Wren hat ihm im Schlaf ein Kind geschickt."
+    },
+    {
+      "id": "d8_traumtuer",
+      "case": "case_07",
+      "pairs": [
+        [
+          "dream_thread",
+          "coal_prints"
+        ]
+      ],
+      "name": "Die Tür zum Kanal",
+      "text": "Benji war nie mit seinem Körper im Kontor. Miss Wren hat ihn am Faden in Thornes Traum geschickt, und dort hat er eine Tür zum Kanal aufgemacht. Was Thorne geträumt hat, stand am Morgen in seiner Lunge. Die Spuren unter dem Schacht zeigen nur, wo sein Traumkörper ins Kontor trat."
     }
   ],
   "endings": {
@@ -1664,6 +2024,101 @@
         "case_06"
       ],
       "text": "Madame Orsolya wird abgeführt und lacht. „Morgen gehört dein Schatten einem anderen“, sagt sie zu Price.\n\nEine Woche später hat auch Price keinen mehr."
+    },
+    "c7_heir": {
+      "case": "case_07",
+      "title": "Der falsche Erbe",
+      "honor": -8,
+      "sets_flags": [
+        "case_07_closed",
+        "c7_wrong",
+        "edmund_arrested"
+      ],
+      "complete_quests": [
+        "case_07"
+      ],
+      "text": "Price führt Edmund Thorne in Handschellen aus dem Kontor. Er schreit, dass er im Hafen war. Niemand hört zu.\n\nIn derselben Nacht geht in Ashgrove ein Kind barfuß zum Kanal. Niemand sieht es."
+    },
+    "c8_perfect": {
+      "case": "case_08",
+      "title": "Alle wachen auf",
+      "honor": 34,
+      "gives_money": 50,
+      "gives_items": {
+        "traumspule": 1
+      },
+      "sets_flags": [
+        "case_07_closed",
+        "case_08_closed",
+        "wren_arrested",
+        "benji_found"
+      ],
+      "complete_quests": [
+        "case_07",
+        "case_08"
+      ],
+      "text": "Du schneidest die Fäden einzeln, und bei jedem rufst du einen Namen. Oben im Schlafsaal setzen sich die Kinder auf, eines nach dem anderen, und weinen, weil sie nicht wissen, wo sie sind.\n\nDer letzte Faden führt nicht nach oben, sondern hinter den Webstuhl. Da schläft Benji, zusammengerollt, die Füße noch schwarz. Als du ihn rufst, macht er die Augen auf und fragt, ob der Mann sein Wasser getrunken hat. „Ich hab nur die Tür aufgemacht“, sagt er. „Im Traum. Da war der Kanal dahinter.“\n\nPrice führt Miss Wren ab. Sie lächelt und sagt, sie habe das Haus gerettet. Edmund Thorne erbt und lässt als Erstes die Räumung zurückziehen. Er war schon dagegen, als sein Onkel noch lebte. In Wrens Schreibtisch liegt, was die anderen Kinder Nacht für Nacht aus Thornes Häusern holen sollten: Quittungen, Abschriften, und ganz unten der Schuldschein über St. Brigid. Ein Kind hat getötet, die anderen haben gesucht, und keines von ihnen wusste es. Marlowe sieht Wren nicht an, als sie geht."
+    },
+    "c8_good": {
+      "case": "case_08",
+      "title": "Ein Feuer im Keller",
+      "honor": 20,
+      "gives_money": 30,
+      "sets_flags": [
+        "case_07_closed",
+        "case_08_closed",
+        "wren_arrested"
+      ],
+      "complete_quests": [
+        "case_07",
+        "case_08"
+      ],
+      "text": "Der Webstuhl brennt schnell, wie trockenes Haar. Oben schreien die Kinder im Schlaf auf, dann ist es still, und sie schlafen zum ersten Mal ohne zu wandern.\n\nBenji findet man erst am Morgen, hinter dem Webstuhl, die Füße schwarz. Er wacht auf, aber er spricht nicht mehr. Molly sitzt jeden Tag bei ihm.\n\nMiss Wren wird abgeführt. Thornes Fall ist damit auch geschlossen."
+    },
+    "c8_early": {
+      "case": "case_08",
+      "title": "Eine Verhaftung im Schlafsaal",
+      "honor": 10,
+      "gives_money": 15,
+      "sets_flags": [
+        "case_07_closed",
+        "case_08_closed",
+        "wren_arrested",
+        "benji_lost"
+      ],
+      "complete_quests": [
+        "case_07",
+        "case_08"
+      ],
+      "text": "Price verhaftet Miss Wren beim Abendtee. Sie wehrt sich nicht.\n\nDie Kinder wandern noch drei Nächte, dann hören die Fäden auf zu ziehen. Benji bleibt verschwunden. Nan sucht ihn jede Nacht am Kanal."
+    },
+    "c8_piper": {
+      "case": "case_08",
+      "title": "Der Mann mit der Flöte",
+      "honor": -8,
+      "sets_flags": [
+        "case_08_closed",
+        "c8_wrong",
+        "piper_arrested"
+      ],
+      "complete_quests": [
+        "case_08"
+      ],
+      "text": "Price nimmt Jasper Reed fest, mit Flöte und Sack. Miss Wren bedankt sich mit Tränen in den Augen.\n\nIn der nächsten Nacht spielt niemand mehr vor den Fenstern. Und am Morgen fehlen zwei Kinder."
+    },
+    "c7_wren": {
+      "case": "case_07",
+      "title": "Die Leiterin von St. Brigid",
+      "honor": 18,
+      "gives_money": 25,
+      "sets_flags": [
+        "case_07_closed",
+        "wren_arrested"
+      ],
+      "complete_quests": [
+        "case_07"
+      ],
+      "text": "Marlowe lässt Miss Wren holen. Sie hört sich die Vorwürfe an, faltet die Hände und sagt nichts.\n\nWas sie mit den Kindern gemacht hat, beweist niemand mehr. Aber die Kinder von St. Brigid schlafen wieder durch."
     }
   },
   "quests": {
@@ -2454,6 +2909,202 @@
           "map": "revier",
           "id": "marlowe",
           "label": "Inspektorin Marlowe"
+        }
+      }
+    },
+    "case_07": {
+      "title": "Fall 7: Ertrunken im Trockenen",
+      "kind": "main",
+      "case": "case_07",
+      "summary": "Der Bankier Josiah Thorne ist in seinem verschlossenen Kontor am Altmarkt ertrunken. Seine Kleidung ist trocken. Price hält den Neffen für schuldig.",
+      "steps": [
+        {
+          "text": "Sieh dir das Kontor Thorne am Altmarkt an",
+          "done": {
+            "requires_any_clues": [
+              "finch_found",
+              "water_glass",
+              "chute_prints"
+            ]
+          }
+        },
+        {
+          "text": "Finde heraus, wie jemand in das verschlossene Kontor kam",
+          "done": {
+            "requires_conclusions": [
+              "d7_child"
+            ]
+          }
+        },
+        {
+          "text": "Finde heraus, woher das Wasser stammt",
+          "done": {
+            "requires_conclusions": [
+              "d7_canal"
+            ]
+          }
+        },
+        {
+          "text": "Wer hatte einen Grund? Lies Thornes Briefe",
+          "done": {
+            "requires_any_clues": [
+              "pfaendung_letter",
+              "clara_protest"
+            ]
+          }
+        },
+        {
+          "text": "Berichte Marlowe, wer Thorne getötet hat. Sie braucht auch den Grund, und der liegt im Waisenhaus St. Brigid (Nan Kettles Fall)",
+          "done": {
+            "requires_flags": [
+              "case_07_closed"
+            ]
+          },
+          "ziel_aus_quests": [
+            "case_08"
+          ],
+          "ziel_aus_quests_ab": {
+            "requires_flags": [
+              "c7_zusammen"
+            ]
+          }
+        }
+      ],
+      "lead": {
+        "requires_flags": [
+          "case_06_closed"
+        ],
+        "hide_if_quests": [
+          "case_07"
+        ],
+        "text": "Inspektorin Marlowe hat einen neuen Fall für dich. Sprich sie im Revier an.",
+        "target": {
+          "map": "revier",
+          "id": "marlowe",
+          "label": "Inspektorin Marlowe"
+        }
+      }
+    },
+    "case_08": {
+      "title": "Fall 8: Die Schlafwandler von St. Brigid",
+      "kind": "main",
+      "case": "case_08",
+      "summary": "Nan Kettle sagt, die Kinder aus dem Waisenhaus St. Brigid in Ashgrove wandeln nachts im Schlaf. Ein Junge namens Benji ist verschwunden.",
+      "steps": [
+        {
+          "text": "Sieh dich im Waisenhaus St. Brigid in Ashgrove um: Molly, Teedose, Wäschekorb, Benjis Bett und mit der Geistsicht die Fäden über den Betten",
+          "done": {
+            "requires_clues": [
+              "molly_walk",
+              "molly_tea",
+              "tea_tin",
+              "muddy_gowns",
+              "benji_bed",
+              "thread_vision"
+            ]
+          }
+        },
+        {
+          "text": "Finde heraus, was die Kinder wandeln lässt",
+          "done": {
+            "requires_conclusions": [
+              "d8_tea"
+            ]
+          }
+        },
+        {
+          "text": "Frag den Rattenfänger Jasper Reed vor dem Waisenhaus, wohin die Kinder gehen",
+          "done": {
+            "requires_clues": [
+              "piper_thread"
+            ]
+          }
+        },
+        {
+          "text": "Finde heraus, wohin die Kinder gehen und wer sie führt",
+          "done": {
+            "requires_conclusions": [
+              "d8_thread"
+            ]
+          }
+        },
+        {
+          "text": "Optional: Hängen deine beiden offenen Fälle zusammen?",
+          "done": {
+            "requires_conclusions": [
+              "link_benji"
+            ]
+          },
+          "skip_if": {
+            "requires_quests_done": [
+              "case_07"
+            ]
+          }
+        },
+        {
+          "text": "Finde Miss Wrens Grund: Was hat St. Brigid mit Thorne zu tun?",
+          "text_vorher": "Finde den Grund: Was hat St. Brigid mit Thorne zu tun?",
+          "konkret_ab": {
+            "requires_conclusions": [
+              "d8_tea"
+            ]
+          },
+          "done": {
+            "requires_certain": [
+              "link_motive"
+            ]
+          }
+        },
+        {
+          "text": "Berichte Marlowe, was in St. Brigid geschieht",
+          "done": {
+            "requires_flags": [
+              "case_78_showdown"
+            ]
+          }
+        },
+        {
+          "text": "Steig in den Keller von St. Brigid und stell Miss Wren",
+          "text_vorher": "Stell, wer die Kinder führt",
+          "konkret_ab": {
+            "requires_conclusions": [
+              "d8_thread",
+              "d8_tea"
+            ]
+          },
+          "done": {
+            "requires_flags": [
+              "traumfaden_defeated",
+              "wren_beaten"
+            ]
+          }
+        },
+        {
+          "text": "Entscheide am Webstuhl, was aus den Fäden wird",
+          "done": {
+            "requires_flags": [
+              "case_08_closed"
+            ]
+          },
+          "target": {
+            "map": "traumkeller",
+            "id": "loom",
+            "label": "Der Webstuhl"
+          }
+        }
+      ],
+      "lead": {
+        "requires_flags": [
+          "briefed_07"
+        ],
+        "hide_if_quests": [
+          "case_08"
+        ],
+        "text": "Nan Kettle wartet am Nachtmarkt auf dich. Es geht um die Waisenkinder von St. Brigid. Diesen Fall bekommst du nicht von Marlowe.",
+        "target": {
+          "map": "nachtmarkt",
+          "id": "kind_streuner",
+          "label": "Nan Kettle"
         }
       }
     }
@@ -3317,6 +3968,172 @@
       "armor": 1,
       "ramp": 0.02,
       "deckel_leben": 1.4
+    },
+    "ertrunkener": {
+      "name": "Der Ertrunkene",
+      "sprite": "apparition",
+      "tint": "#7ab0a0",
+      "occult": true,
+      "hp": 119,
+      "fleeable": true,
+      "intro": "Im Kohlenkeller steht eine Gestalt, aus der Wasser rinnt, ohne dass der Boden nass wird. Sie hat Thornes Gesicht, nur aufgedunsen.",
+      "attacks": [
+        {
+          "name": "Schwall",
+          "damage": 10,
+          "hits": [
+            1100
+          ]
+        },
+        {
+          "name": "Gurgeln",
+          "damage": 5,
+          "hits": [
+            500,
+            800,
+            1100
+          ],
+          "nerves": 2
+        },
+        {
+          "name": "Nach unten ziehen",
+          "damage": 15,
+          "hits": [
+            1900
+          ]
+        }
+      ],
+      "on_win": {
+        "sets_flags": [
+          "ertrunkener_defeated"
+        ]
+      },
+      "win_text": "Die Gestalt fällt in sich zusammen. Zurück bleibt ein Geruch nach Kanal."
+    },
+    "traumfaden": {
+      "name": "Gewebe aus Traumfäden",
+      "sprite": "apparition",
+      "tint": "#b0b8f0",
+      "occult": true,
+      "hp": 101,
+      "fleeable": false,
+      "intro": "Zwischen dir und dem Webstuhl hängen tausend Fäden. Als du näherkommst, ziehen sie sich zu einer Gestalt zusammen, die wie ein schlafendes Kind atmet.",
+      "attacks": [
+        {
+          "name": "Umspinnen",
+          "damage": 5,
+          "hits": [
+            500,
+            750,
+            1000,
+            1250
+          ]
+        },
+        {
+          "name": "Wiegenlied",
+          "action": "taunt",
+          "value": 10,
+          "text": "Ein Kinderlied, ganz nah am Ohr. -10 Nerven."
+        },
+        {
+          "name": "Reißen",
+          "damage": 15,
+          "hits": [
+            1300
+          ]
+        },
+        {
+          "name": "Albtraum",
+          "damage": 20,
+          "hits": [
+            2000
+          ]
+        }
+      ],
+      "on_win": {
+        "sets_flags": [
+          "traumfaden_defeated"
+        ]
+      },
+      "lose_to": {
+        "map": "waisenhaus",
+        "spawn": "keller"
+      },
+      "win_text": "Die Fäden reißen und sinken zu Boden wie Staub.",
+      "armor": 2
+    },
+    "miss_wren": {
+      "name": "Miss Imogen Wren",
+      "sprite": "npc:cultist",
+      "tint": "#c8c8d8",
+      "occult": true,
+      "boss": true,
+      "hp": 150,
+      "fleeable": false,
+      "intro": "Miss Wren sitzt am Webstuhl und webt, ohne aufzusehen. „Du verstehst das nicht. Er hätte sie auf die Straße gesetzt. Ich habe ihn nur im Schlaf besucht.“\n\nSie hebt die Schere.",
+      "attacks": [
+        {
+          "name": "Schlaflied",
+          "action": "taunt",
+          "value": 18,
+          "text": "Sie summt. Deine Lider werden schwer. -18 Nerven."
+        },
+        {
+          "name": "Fadenhieb",
+          "damage": 8,
+          "hits": [
+            500,
+            750,
+            1000,
+            1250
+          ]
+        },
+        {
+          "name": "Silberschere",
+          "damage": 14,
+          "hits": [
+            900,
+            1300
+          ]
+        },
+        {
+          "name": "Kanalwasser",
+          "damage": 17,
+          "hits": [
+            2100
+          ]
+        },
+        {
+          "name": "Ein Kind als Schild",
+          "action": "guard",
+          "value": 10,
+          "text": "Ein schlafender Schatten stellt sich vor sie. Panzer 10."
+        }
+      ],
+      "weak_if": {
+        "requires_certain": [
+          "d8_thread"
+        ]
+      },
+      "weak_text": "Du weißt, woran sie hängt: an den Fäden. Jeder Treffer am Webstuhl trifft auch sie.",
+      "on_win": {
+        "sets_flags": [
+          "wren_beaten"
+        ],
+        "gives_items": {
+          "silberschere": 1
+        },
+        "honor": 4,
+        "honor_reason": "Miss Wren gestellt"
+      },
+      "lose_to": {
+        "map": "waisenhaus",
+        "spawn": "keller"
+      },
+      "win_text": "Die Schere fällt. Miss Wren sinkt neben den Webstuhl und summt weiter, ganz leise.",
+      "armor": 3,
+      "deckel_leben": 1.1,
+      "ramp": 0.03
     }
   },
   "items": {
@@ -3435,6 +4252,25 @@
       "name": "Alte Reisekamera",
       "kind": "key",
       "desc": "Ein Geschenk von Ada Whitlock. „Damit du etwas hast, das nur zeigt, was da ist.“"
+    },
+    "kinder_murmel": {
+      "name": "Grüne Murmel",
+      "kind": "key",
+      "desc": "Grünes Glas, ein B hineingeritzt. Lag in Thornes Kohlenkeller."
+    },
+    "traumspule": {
+      "name": "Traumspule",
+      "kind": "key",
+      "desc": "Eine Holzspule mit einem Faden, der nur im Augenwinkel zu sehen ist. Sie ist warm wie ein schlafendes Kind.",
+      "inspect": "inspect_traumspule"
+    },
+    "silberschere": {
+      "weight": 2,
+      "name": "Silberschere",
+      "kind": "weapon",
+      "atk": 9,
+      "occult": true,
+      "desc": "Miss Wrens Schere. Sie schneidet Fäden, die es nicht gibt."
     }
   },
   "maps": {
@@ -4526,6 +5362,23 @@
               "briefed_05"
             ]
           }
+        },
+        {
+          "id": "brigid_door",
+          "kind": "door",
+          "to": "waisenhaus",
+          "spawn": "default",
+          "tile": [
+            22,
+            17
+          ],
+          "prompt": "Das Waisenhaus St. Brigid betreten",
+          "marker": true,
+          "visible_if": {
+            "requires_flags": [
+              "briefed_08"
+            ]
+          }
         }
       ],
       "decor": [
@@ -4861,6 +5714,22 @@
           }
         },
         {
+          "id": "rattenfaenger",
+          "tile": [
+            26,
+            15
+          ],
+          "facing": "left",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_08"
+            ],
+            "hide_if_flags": [
+              "piper_arrested"
+            ]
+          }
+        },
+        {
           "id": "kit_late",
           "tile": [
             37,
@@ -4885,6 +5754,22 @@
           "visible_if": {
             "requires_quests_active": [
               "case_05"
+            ]
+          }
+        },
+        {
+          "id": "sufragette",
+          "tile": [
+            0,
+            0
+          ],
+          "facing": "left",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_07"
+            ],
+            "hide_if_flags": [
+              "case_08_closed"
             ]
           }
         }
@@ -5737,6 +6622,19 @@
           }
         },
         {
+          "id": "matrose",
+          "tile": [
+            14,
+            9
+          ],
+          "facing": "down",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_07"
+            ]
+          }
+        },
+        {
           "id": "kind_streuner",
           "tile": [
             0,
@@ -5746,6 +6644,23 @@
           "visible_if": {
             "requires_quests_active": [
               "case_05"
+            ]
+          }
+        },
+        {
+          "id": "nan_brigid",
+          "figure": "kind_streuner",
+          "tile": [
+            0,
+            0
+          ],
+          "facing": "left",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_07"
+            ],
+            "hide_if_flags": [
+              "case_08_closed"
             ]
           }
         }
@@ -11032,6 +11947,1599 @@
           }
         }
       ]
+    },
+    "kontor_thorne": {
+      "id": "kontor_thorne",
+      "name": "Kontor Thorne am Altmarkt",
+      "tiles": "m_kontor",
+      "ambient": {
+        "night": 0.82,
+        "fog": 0.06
+      },
+      "spawns": {
+        "default": [
+          5,
+          13
+        ]
+      },
+      "lights": [
+        {
+          "tile": [
+            10,
+            5
+          ],
+          "radius": 46,
+          "intensity": 0.45,
+          "color": "#e8c070",
+          "glow": 0.25
+        },
+        {
+          "tile": [
+            22,
+            6
+          ],
+          "radius": 34,
+          "intensity": 0.3,
+          "color": "#8aa0b8",
+          "glow": 0.2
+        }
+      ],
+      "rows": [
+        "IIIIIIIIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIIIIIIIIIIIIII",
+        "IwwwwwwOwwwwwwOwIsOssssssI",
+        "IwBBBBwwwwwwwwwwIssssCCCsI",
+        "IwwwwwwwTTTTwwwwIssssCCCsI",
+        "IwwwwwwwTTTTwwwwIssssssssI",
+        "IwwwwwwwwwwwwwwwIssssssssI",
+        "IwwwwwwwwwwwwwwwIssssssssI",
+        "IwVVwwwwwwwwwwwwIssssssssI",
+        "IwwwwwwwwwwwTTwwIssssssssI",
+        "IwwwwwwwwwwwwwwwIssssssssI",
+        "IwwwwwwwwwwwwwwwwssssssssI",
+        "IwwwwwwwwwwwwwwwIssssssssI",
+        "IwwwwwwwwwwwwwwwIssssssssI",
+        "IwwwwwwwwwwwwwwwIssssssssI",
+        "IIIIIEEIIIIIIIIIIIIIIIIIII"
+      ],
+      "npcs": [
+        {
+          "id": "finch",
+          "tile": [
+            13,
+            11
+          ],
+          "facing": "left",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_07"
+            ]
+          }
+        },
+        {
+          "id": "erbe",
+          "tile": [
+            4,
+            6
+          ],
+          "facing": "right",
+          "visible_if": {
+            "requires_quests_active": [
+              "case_07"
+            ]
+          }
+        }
+      ],
+      "interactables": [
+        {
+          "id": "exit",
+          "kind": "travel",
+          "spawn": "kontor",
+          "tile": [
+            5,
+            14
+          ],
+          "prompt": "Stadtkarte öffnen",
+          "marker": false,
+          "reach": 22
+        },
+        {
+          "id": "thorne_desk",
+          "clue": "water_glass",
+          "tile": [
+            10,
+            6
+          ],
+          "prompt": "Den Schreibtisch untersuchen",
+          "sprite": "paper"
+        },
+        {
+          "id": "thorne_letter",
+          "clue": "pfaendung_letter",
+          "tile": [
+            13,
+            10
+          ],
+          "prompt": "Die Briefe auf dem Pult lesen",
+          "sprite": "paper"
+        },
+        {
+          "id": "chute",
+          "clue": "chute_prints",
+          "tile": [
+            22,
+            7
+          ],
+          "prompt": "Den Kohlenschacht ansehen"
+        },
+        {
+          "id": "marble",
+          "kind": "read",
+          "tile": [
+            19,
+            10
+          ],
+          "prompt": "Etwas glitzert in der Kohle",
+          "title": "Eine Glasmurmel",
+          "text": "Zwischen den Kohlen liegt eine Murmel aus grünem Glas, wie Kinder sie in der Tasche tragen. Jemand hat mit einer Nadel ein B hineingeritzt.",
+          "effects": {
+            "gives_items": {
+              "kinder_murmel": 1
+            },
+            "sets_flags": [
+              "murmel_found"
+            ]
+          },
+          "done_flag": "murmel_found",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_07"
+            ]
+          }
+        },
+        {
+          "id": "drowned",
+          "kind": "combat",
+          "encounter": "ertrunkener",
+          "tile": [
+            20,
+            12
+          ],
+          "sprite": "ow_ertrunkener",
+          "marker": false,
+          "prompt": "Der nassen Gestalt folgen",
+          "visible_if": {
+            "hide_if_flags": [
+              "ertrunkener_defeated"
+            ],
+            "requires_flags": [
+              "briefed_07"
+            ]
+          }
+        }
+      ],
+      "decor": [
+        {
+          "sprite": "m_kontor_props_banker_portrait",
+          "tile": [
+            8,
+            1
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "depth": 40
+        },
+        {
+          "sprite": "m_kontor_props_clock",
+          "tile": [
+            12,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "alpha": 1,
+          "depth": 40
+        },
+        {
+          "sprite": "m_kontor_props_coal_stove",
+          "tile": [
+            6,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            10,
+            6
+          ]
+        },
+        {
+          "sprite": "m_kontor_props_safe_closed",
+          "tile": [
+            14,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            24,
+            10
+          ]
+        },
+        {
+          "sprite": "m_kontor_props_coat_stand",
+          "tile": [
+            1,
+            11
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            8,
+            6
+          ]
+        },
+        {
+          "sprite": "m_kontor_props_letter_rack",
+          "tile": [
+            12,
+            9
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_kontor_props_strapped_chair",
+          "tile": [
+            9,
+            7
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_kontor_props_ledger_shelves",
+          "tile": [
+            2,
+            12
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            24,
+            10
+          ]
+        },
+        {
+          "sprite": "m_kontor_props_coal_chute",
+          "tile": [
+            22,
+            6
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            10,
+            6
+          ]
+        },
+        {
+          "sprite": "m_kontor_props_coal_sack",
+          "tile": [
+            18,
+            3
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_kontor_props_coal_sack",
+          "tile": [
+            24,
+            6
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_kontor_props_wet_footprints",
+          "tile": [
+            21,
+            9
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_kontor_props_wet_footprints",
+          "tile": [
+            18,
+            11
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_kontor_props_wet_coat",
+          "tile": [
+            24,
+            10
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_kontor_props_ledger_crate",
+          "tile": [
+            18,
+            13
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "b_moebel_schreibtisch",
+          "tile": [
+            2,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "i2_grammophon",
+          "tile": [
+            14,
+            8
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "bw": true
+        },
+        {
+          "sprite": "i2_leuchter",
+          "tile": [
+            12,
+            7
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "bw": true,
+          "light": {
+            "dy": -10,
+            "radius": 60,
+            "intensity": 0.6,
+            "flicker": 0.2
+          }
+        },
+        {
+          "sprite": "i2_schaukelstuhl",
+          "tile": [
+            10,
+            9
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "bw": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        }
+      ]
+    },
+    "waisenhaus": {
+      "id": "waisenhaus",
+      "name": "Waisenhaus St. Brigid",
+      "tiles": "m_waisenhaus",
+      "ambient": {
+        "night": 0.86,
+        "fog": 0.08
+      },
+      "spawns": {
+        "default": [
+          7,
+          15
+        ],
+        "keller": [
+          4,
+          13
+        ]
+      },
+      "lights": [
+        {
+          "tile": [
+            9,
+            7
+          ],
+          "radius": 44,
+          "intensity": 0.4,
+          "color": "#e8b060",
+          "glow": 0.25
+        },
+        {
+          "tile": [
+            22,
+            6
+          ],
+          "radius": 40,
+          "intensity": 0.3,
+          "color": "#9ab0d8",
+          "glow": 0.25
+        }
+      ],
+      "rows": [
+        "IIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIIIIIIIIIIIIIIIIII",
+        "IwwwOwwwwwwwOwwIwwwwwwOwwwwwwI",
+        "IwBBBBwwwwwwwwwIwTTwTTwTTwTTwI",
+        "IwwwwwwwwwwwwwwIwTTwTTwTTwTTwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwTTTTTwwwIwwwwwwwwwwwwwI",
+        "IwwwwwwTTTTTwwwIwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwIwTTwTTwTTwTTwI",
+        "IwwwwwwwwwwwwwwIwTTwTTwTTwTTwI",
+        "IwVVwwwwwwwwwwwIwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwIwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwwwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwIwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwIwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwIwwwwwwwwwwwwwI",
+        "IwwwwwwwwwwwwwwIwwwwwwwwwwwwwI",
+        "IIIIIIIEEIIIIIIIIIIIIIIIIIIIII"
+      ],
+      "npcs": [
+        {
+          "id": "gouvernante",
+          "tile": [
+            10,
+            9
+          ],
+          "facing": "down",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_08"
+            ],
+            "hide_if_flags": [
+              "case_78_showdown",
+              "wren_arrested"
+            ]
+          }
+        },
+        {
+          "id": "molly",
+          "tile": [
+            21,
+            12
+          ],
+          "facing": "left",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_08"
+            ]
+          }
+        }
+      ],
+      "interactables": [
+        {
+          "id": "brigid_out",
+          "kind": "door",
+          "to": "ashgrove",
+          "spawn": "waisenhaus",
+          "tile": [
+            7,
+            16
+          ],
+          "prompt": "Hinaus nach Ashgrove",
+          "marker": false,
+          "reach": 22
+        },
+        {
+          "id": "tea_tin",
+          "clue": "tea_tin",
+          "tile": [
+            3,
+            4
+          ],
+          "prompt": "Die Teedose im Regal ansehen"
+        },
+        {
+          "id": "gowns",
+          "clue": "muddy_gowns",
+          "tile": [
+            27,
+            12
+          ],
+          "prompt": "Den Wäschekorb durchsehen"
+        },
+        {
+          "id": "benji_bed",
+          "clue": "benji_bed",
+          "tile": [
+            26,
+            6
+          ],
+          "prompt": "Benjis leeres Bett ansehen"
+        },
+        {
+          "id": "dream_threads",
+          "clue": "thread_vision",
+          "tile": [
+            22,
+            6
+          ],
+          "prompt": "Den Fäden über den Betten folgen",
+          "hidden": true
+        },
+        {
+          "id": "cellar_door",
+          "kind": "door",
+          "to": "traumkeller",
+          "spawn": "default",
+          "tile": [
+            3,
+            13
+          ],
+          "sprite": "m_waisenhaus_props_locked_cellar_door",
+          "marker": true,
+          "prompt": "In den Keller hinabsteigen",
+          "lock": {
+            "requires_flags": [
+              "case_78_showdown"
+            ],
+            "text": "Die Kellertür ist verriegelt. Den Schlüssel trägt Miss Wren am Gürtel, und wenn du hier einbrichst, ist sie gewarnt, bevor du unten bist.",
+            "footer": "Bring Marlowe die Fäden und Miss Wrens Grund. Dann lässt sie das Haus absperren, und du gehst hinunter."
+          },
+          "visible_if": {
+            "requires_conclusions": [
+              "d8_thread"
+            ],
+            "hide_if_flags": [
+              "case_08_closed"
+            ]
+          }
+        }
+      ],
+      "decor": [
+        {
+          "sprite": "m_waisenhaus_props_dining_table",
+          "tile": [
+            9,
+            6
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_waisenhaus_props_range",
+          "tile": [
+            8,
+            3
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            28,
+            10
+          ],
+          "light": {
+            "radius": 40,
+            "intensity": 0.5,
+            "color": "#ff9a40",
+            "flicker": 0.2
+          }
+        },
+        {
+          "sprite": "m_waisenhaus_props_sink",
+          "tile": [
+            11,
+            3
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            10,
+            6
+          ]
+        },
+        {
+          "sprite": "m_waisenhaus_props_tea_jar",
+          "tile": [
+            3,
+            4
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_waisenhaus_props_matron_desk",
+          "tile": [
+            12,
+            10
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            28,
+            10
+          ]
+        },
+        {
+          "sprite": "m_waisenhaus_props_uniform_cupboard",
+          "tile": [
+            13,
+            14
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            12,
+            6
+          ]
+        },
+        {
+          "sprite": "m_waisenhaus_props_mending_basket",
+          "tile": [
+            11,
+            11
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_waisenhaus_props_hopscotch",
+          "tile": [
+            8,
+            14
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_waisenhaus_props_rag_doll",
+          "tile": [
+            19,
+            6
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_waisenhaus_props_black_footprints",
+          "tile": [
+            22,
+            11
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_waisenhaus_props_chest",
+          "tile": [
+            28,
+            13
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_waisenhaus_props_bed_slept",
+          "tile": [
+            17,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_waisenhaus_props_bed_made",
+          "tile": [
+            18,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_waisenhaus_props_bed_slept",
+          "tile": [
+            20,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_waisenhaus_props_bed_made",
+          "tile": [
+            21,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_waisenhaus_props_bed_slept",
+          "tile": [
+            23,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_waisenhaus_props_bed_made",
+          "tile": [
+            24,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_waisenhaus_props_bed_empty_warm",
+          "tile": [
+            26,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_waisenhaus_props_bed_made",
+          "tile": [
+            27,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_waisenhaus_props_bed_made",
+          "tile": [
+            17,
+            9
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_waisenhaus_props_bed_slept",
+          "tile": [
+            18,
+            9
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_waisenhaus_props_bed_made",
+          "tile": [
+            20,
+            9
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_waisenhaus_props_bed_slept",
+          "tile": [
+            21,
+            9
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_waisenhaus_props_bed_made",
+          "tile": [
+            23,
+            9
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_waisenhaus_props_bed_slept",
+          "tile": [
+            24,
+            9
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_waisenhaus_props_bed_made",
+          "tile": [
+            26,
+            9
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_waisenhaus_props_bed_slept",
+          "tile": [
+            27,
+            9
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "b_moebel_esstisch",
+          "tile": [
+            2,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_moebel_schrank",
+          "tile": [
+            18,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        }
+      ]
+    },
+    "traumkeller": {
+      "id": "traumkeller",
+      "name": "Keller unter St. Brigid",
+      "tiles": "m_traumkeller",
+      "ambient": {
+        "night": 0.92,
+        "fog": 0.22
+      },
+      "spawns": {
+        "default": [
+          3,
+          11
+        ]
+      },
+      "lights": [
+        {
+          "tile": [
+            10,
+            4
+          ],
+          "radius": 64,
+          "intensity": 0.45,
+          "color": "#a8b8f0",
+          "glow": 0.35
+        }
+      ],
+      "rows": [
+        "IIIIIIIIIIIIIIIIIIII",
+        "IIIIIIIIIIIIIIIIIIII",
+        "IssssssssssssssssssI",
+        "IsOsssssCCCCsssssOsI",
+        "IsssssssCCCCsssssssI",
+        "IssssssssssssssssssI",
+        "IssssssssssssssssssI",
+        "IssssssssssssssssssI",
+        "IssssssssssssssssssI",
+        "IssssssssssssssssssI",
+        "IsOssssssssssssssOsI",
+        "IssssssssssssssssssI",
+        "IssssssssssssssssssI",
+        "IIIEEIIIIIIIIIIIIIII"
+      ],
+      "interactables": [
+        {
+          "id": "loom_up",
+          "kind": "door",
+          "to": "waisenhaus",
+          "spawn": "keller",
+          "tile": [
+            3,
+            12
+          ],
+          "prompt": "Hinauf ins Waisenhaus",
+          "marker": false,
+          "reach": 22
+        },
+        {
+          "id": "weave",
+          "kind": "combat",
+          "encounter": "traumfaden",
+          "tile": [
+            10,
+            9
+          ],
+          "sprite": "ow_traumfaden",
+          "marker": false,
+          "prompt": "Durch die Fäden gehen",
+          "visible_if": {
+            "requires_flags": [
+              "case_78_showdown"
+            ],
+            "hide_if_flags": [
+              "traumfaden_defeated"
+            ]
+          }
+        },
+        {
+          "id": "wren",
+          "kind": "combat",
+          "encounter": "miss_wren",
+          "tile": [
+            10,
+            6
+          ],
+          "sprite": "npc:gouvernante",
+          "marker": true,
+          "prompt": "Miss Wren stellen",
+          "visible_if": {
+            "requires_flags": [
+              "case_78_showdown",
+              "traumfaden_defeated"
+            ],
+            "hide_if_flags": [
+              "wren_beaten"
+            ]
+          }
+        },
+        {
+          "id": "webstuhl8",
+          "kind": "dialogue",
+          "dialogue": "webstuhl8",
+          "title": "Der Webstuhl",
+          "role": "",
+          "tile": [
+            10,
+            5
+          ],
+          "marker": true,
+          "prompt": "Vor den Webstuhl treten",
+          "visible_if": {
+            "requires_flags": [
+              "wren_beaten"
+            ],
+            "hide_if_flags": [
+              "case_08_closed"
+            ]
+          },
+          "talk": true
+        }
+      ],
+      "decor": [
+        {
+          "sprite": "m_traumkeller_props_loom",
+          "tile": [
+            9,
+            4
+          ],
+          "offset": [
+            8,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_traumkeller_props_wheel",
+          "tile": [
+            4,
+            6
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            24,
+            10
+          ]
+        },
+        {
+          "sprite": "m_traumkeller_props_spool_rack",
+          "tile": [
+            15,
+            5
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_traumkeller_props_sewing_table",
+          "tile": [
+            4,
+            11
+          ],
+          "offset": [
+            8,
+            0
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "solid": [
+            28,
+            10
+          ]
+        },
+        {
+          "sprite": "m_traumkeller_props_debt_papers",
+          "tile": [
+            12,
+            8
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_traumkeller_props_dream_jar",
+          "tile": [
+            7,
+            8
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_traumkeller_props_dream_jar",
+          "tile": [
+            13,
+            11
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_traumkeller_props_slipper",
+          "tile": [
+            9,
+            12
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_traumkeller_props_mirror",
+          "tile": [
+            16,
+            4
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_traumkeller_props_hanging_threads",
+          "tile": [
+            6,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_traumkeller_props_hanging_threads",
+          "tile": [
+            13,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_traumkeller_props_hanging_threads",
+          "tile": [
+            3,
+            9
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_traumkeller_props_hanging_threads",
+          "tile": [
+            16,
+            9
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1
+        },
+        {
+          "sprite": "m_schlafkind_1",
+          "tile": [
+            6,
+            7
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "visible_if": {
+            "hide_if_flags": [
+              "case_08_closed"
+            ]
+          }
+        },
+        {
+          "sprite": "m_schlafkind_2",
+          "tile": [
+            14,
+            7
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "visible_if": {
+            "hide_if_flags": [
+              "case_08_closed"
+            ]
+          }
+        },
+        {
+          "sprite": "m_schlafkind_3",
+          "tile": [
+            12,
+            11
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "ysort": true,
+          "alpha": 1,
+          "visible_if": {
+            "hide_if_flags": [
+              "case_08_closed"
+            ]
+          }
+        },
+        {
+          "sprite": "b_okkult_altar",
+          "tile": [
+            2,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true,
+          "solid": [
+            28,
+            8,
+            0,
+            -4
+          ]
+        },
+        {
+          "sprite": "b_okkult_schrein",
+          "tile": [
+            17,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "b_okkult_opferschale",
+          "tile": [
+            8,
+            2
+          ],
+          "offset": [
+            0,
+            8
+          ],
+          "origin": [
+            0.5,
+            1
+          ],
+          "alpha": 1,
+          "ysort": true
+        },
+        {
+          "sprite": "b_sigil_gross",
+          "tile": [
+            17,
+            7
+          ],
+          "alpha": 0.9,
+          "depth": 2
+        },
+        {
+          "sprite": "b_sigil_kreis",
+          "tile": [
+            5,
+            4
+          ],
+          "alpha": 0.9,
+          "depth": 2
+        }
+      ],
+      "npcs": []
     }
   },
   "np": {
@@ -11626,6 +14134,106 @@
     "kabinett6": {
       "name": "Die Spiegel",
       "role": "Spiegelkabinett am Nordtor"
+    },
+    "finch": {
+      "name": "Mr. Ambrose Finch",
+      "role": "Kontorist bei Thorne",
+      "dialogue": "finch",
+      "palette": {
+        "coat": "#3a3a44",
+        "hat": "#22222a",
+        "skin": "#d8b090",
+        "hair": "#6a5a4a",
+        "legs": "#2a2a30"
+      }
+    },
+    "erbe": {
+      "name": "Edmund Thorne",
+      "role": "Neffe und Erbe",
+      "dialogue": "erbe",
+      "palette": {
+        "coat": "#5a3a5a",
+        "hat": "#2a1a2a",
+        "skin": "#e0b898",
+        "hair": "#c8a060",
+        "legs": "#2a2030"
+      }
+    },
+    "matrose": {
+      "name": "Tobias Hale",
+      "role": "Matrose",
+      "dialogue": "matrose",
+      "palette": {
+        "coat": "#2a3a5a",
+        "hat": "#1a2a4a",
+        "skin": "#c08a6a",
+        "hair": "#4a3a2a",
+        "legs": "#2a2a3a"
+      }
+    },
+    "sufragette": {
+      "name": "Clara Benning",
+      "role": "Frauenrechtlerin",
+      "dialogue": "sufragette",
+      "palette": {
+        "coat": "#6a6a7a",
+        "hat": "#3a2a4a",
+        "skin": "#e8c0a0",
+        "hair": "#5a3a2a",
+        "legs": "#3a3a4a"
+      }
+    },
+    "gouvernante": {
+      "name": "Miss Imogen Wren",
+      "role": "Leiterin von St. Brigid",
+      "dialogue": "gouvernante",
+      "palette": {
+        "coat": "#2a2a3a",
+        "hat": "#1a1a24",
+        "skin": "#e8d0c0",
+        "hair": "#3a3030",
+        "legs": "#1a1a24"
+      }
+    },
+    "molly": {
+      "name": "Molly",
+      "role": "Waisenkind",
+      "dialogue": "molly",
+      "palette": {
+        "coat": "#8a8a7a",
+        "hat": "#5a4a3a",
+        "skin": "#e8c8a8",
+        "hair": "#b07040",
+        "legs": "#6a6a5a"
+      }
+    },
+    "rattenfaenger": {
+      "name": "Jasper Reed",
+      "role": "Rattenfänger",
+      "dialogue": "rattenfaenger",
+      "palette": {
+        "coat": "#5a6a3a",
+        "hat": "#3a3a2a",
+        "skin": "#c89a7a",
+        "hair": "#2a2a2a",
+        "legs": "#3a3a2a"
+      }
+    },
+    "nan_brigid": {
+      "name": "Nan Kettle",
+      "role": "Anführerin der Straßenkinder",
+      "dialogue": "kind_streuner",
+      "palette": {
+        "coat": "#4a4450",
+        "hat": "#2a2630",
+        "skin": "#d8b898",
+        "hair": "#4a3a2a",
+        "legs": "#2a2630"
+      }
+    },
+    "webstuhl8": {
+      "name": "Der Webstuhl",
+      "role": "Keller unter St. Brigid"
     }
   },
   "dialogues": {
@@ -11745,6 +14353,54 @@
           ],
           "hide_if_flags": [
             "epilogue6_seen"
+          ]
+        },
+        {
+          "node": "epilogue78",
+          "requires_flags": [
+            "case_08_closed",
+            "wren_arrested"
+          ],
+          "hide_if_flags": [
+            "epilogue78_seen"
+          ]
+        },
+        {
+          "node": "epilogue7_bad",
+          "requires_flags": [
+            "c7_wrong"
+          ],
+          "hide_if_flags": [
+            "epilogue7_seen"
+          ]
+        },
+        {
+          "node": "epilogue8_bad",
+          "requires_flags": [
+            "c8_wrong"
+          ],
+          "hide_if_flags": [
+            "epilogue8_seen"
+          ]
+        },
+        {
+          "node": "nan_reminder",
+          "requires_flags": [
+            "case_07_closed"
+          ],
+          "hide_if_flags": [
+            "briefed_08",
+            "nan_reminder_seen"
+          ]
+        },
+        {
+          "node": "brief_07",
+          "requires_flags": [
+            "case_06_closed",
+            "epilogue6_seen"
+          ],
+          "hide_if_flags": [
+            "briefed_07"
           ]
         },
         {
@@ -11942,6 +14598,26 @@
               ],
               "hide_if_flags": [
                 "case_06_showdown"
+              ]
+            },
+            {
+              "text": "Ich weiß, wie Thorne ertrunken ist.",
+              "next": "accuse7",
+              "requires_quests_active": [
+                "case_07"
+              ],
+              "hide_if_flags": [
+                "case_78_showdown"
+              ]
+            },
+            {
+              "text": "Es geht um St. Brigid.",
+              "next": "accuse78",
+              "requires_quests_active": [
+                "case_08"
+              ],
+              "hide_if_flags": [
+                "case_78_showdown"
               ]
             },
             {
@@ -12767,6 +15443,268 @@
             },
             {
               "text": "Es tut mir leid.",
+              "next": "hub"
+            }
+          ]
+        },
+        "brief_07": {
+          "text": "Marlowe wirft dir eine Akte zu. „Josiah Thorne, Bankier, Kontor am Altmarkt. Heute Morgen tot aufgefunden. Ertrunken.“\n\nSie wartet, bis du aufsiehst. „Im Sessel. In einem verriegelten Raum. Mit trockenen Kleidern. Price will den Neffen hängen sehen, der erbt alles.\n\nAch, und die kleine Kettle vom Hafen hat zweimal nach dir gefragt. Irgendwas mit Waisenkindern. Ich habe ihr gesagt, du hast zu tun.“",
+          "sets_flags": [
+            "briefed_07",
+            "travel_kontor_thorne"
+          ],
+          "start_quests": [
+            "case_07"
+          ],
+          "gives_clues": [
+            "police_thorne",
+            "police_heir"
+          ],
+          "choices": [
+            {
+              "text": "Ich gehe zum Kontor.",
+              "next": "hub"
+            }
+          ]
+        },
+        "accuse7": {
+          "text": "„Wer hat Thorne ertränkt? Was du jetzt sagst, kommt so in die Akte.“",
+          "choices": [
+            {
+              "text": "Der Neffe, Edmund Thorne.",
+              "next": "end_heir"
+            },
+            {
+              "text": "Ein Kind kam durch den Kohleschacht und brachte Kanalwasser. Geschickt hat es Miss Wren von St. Brigid.",
+              "next": [
+                {
+                  "node": "wren7",
+                  "requires_certain": [
+                    "d7_child",
+                    "link_motive"
+                  ]
+                },
+                {
+                  "node": "unsure7"
+                }
+              ],
+              "requires_conclusions": [
+                "d7_child",
+                "link_motive"
+              ]
+            },
+            {
+              "text": "Noch nicht.",
+              "next": "hub"
+            }
+          ]
+        },
+        "unsure7": {
+          "text": "„Eine Waisenhausleiterin, die einen Bankier durch ein Kind ertränkt.“ Marlowe reibt sich die Schläfen. „Ich brauche für beides eine zweite Quelle, sonst lacht mich der Richter aus.“",
+          "choices": [
+            {
+              "text": "Ich hole sie.",
+              "next": "hub"
+            }
+          ]
+        },
+        "wren7": {
+          "text": "Marlowe sieht dich lange an. „Wenn das stimmt, ist das nicht nur Thornes Fall. Dann gehört Nans Fall dazu.“",
+          "sets_flags": [
+            "c7_zusammen"
+          ],
+          "choices": [
+            {
+              "text": "Ja. Lösen wir beide zusammen.",
+              "next": "accuse78",
+              "requires_flags": [
+                "briefed_08"
+              ]
+            },
+            {
+              "text": "Verhafte Miss Wren.",
+              "next": "wren7_go",
+              "hide_if_flags": [
+                "briefed_08"
+              ]
+            },
+            {
+              "text": "Verhafte Miss Wren.",
+              "next": "wren7_go",
+              "requires_flags": [
+                "case_08_closed"
+              ]
+            }
+          ]
+        },
+        "wren7_go": {
+          "text": "Marlowe klingelt nach Price.",
+          "ending": "c7_wren",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ]
+        },
+        "end_heir": {
+          "text": "Marlowe unterschreibt den Haftbefehl, ohne dich anzusehen.",
+          "ending": "c7_heir",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ]
+        },
+        "accuse78": {
+          "text": "Marlowe legt die Akte Thorne neben deine Notizen über St. Brigid. „Erklär mir das. Was du jetzt sagst, kommt so in die Akte.“",
+          "choices": [
+            {
+              "text": "Der Rattenfänger lockt die Kinder weg.",
+              "next": "end_piper"
+            },
+            {
+              "text": "Miss Wren führt die Kinder an Traumfäden. Benji hat Thorne im Schlaf das Wasser gebracht, weil Thorne St. Brigid räumen wollte.",
+              "next": [
+                {
+                  "node": "showdown78",
+                  "requires_certain": [
+                    "d8_thread",
+                    "link_motive"
+                  ]
+                },
+                {
+                  "node": "unsure78"
+                }
+              ],
+              "requires_conclusions": [
+                "d8_thread",
+                "link_motive"
+              ]
+            },
+            {
+              "text": "Miss Wren vergiftet die Kinder mit ihrem Tee.",
+              "next": "early78",
+              "requires_conclusions": [
+                "d8_tea"
+              ]
+            },
+            {
+              "text": "Noch nicht.",
+              "next": "hub"
+            }
+          ]
+        },
+        "unsure78": {
+          "text": "„Fäden, die keiner sieht.“ Marlowe tippt auf deine Notizen. „Zwei Quellen für die Fäden und zwei für den Grund. Dann gehe ich mit dir da runter.“",
+          "choices": [
+            {
+              "text": "Ich hole sie.",
+              "next": "hub"
+            }
+          ]
+        },
+        "early78": {
+          "text": "„Dann holen wir sie beim Abendtee. Aber wohin die Kinder gehen und wo der Junge ist, wissen wir dann immer noch nicht.“",
+          "choices": [
+            {
+              "text": "Hol sie.",
+              "next": "early78_go"
+            },
+            {
+              "text": "Ich suche weiter.",
+              "next": "hub"
+            }
+          ]
+        },
+        "early78_go": {
+          "text": "Marlowe klingelt.",
+          "ending": "c8_early",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ]
+        },
+        "end_piper": {
+          "text": "„Price wird sich freuen. Er mag keine Flöten.“",
+          "ending": "c8_piper",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ]
+        },
+        "showdown78": {
+          "text": "Marlowe steht auf und knöpft den Mantel zu. „Zwei Fälle, eine Frau. Price sperrt Ashgrove ab, und keiner trinkt heute Abend Tee.“\n\n„Geh in den Keller. Und Ermittler: Bring mir den Jungen.“",
+          "sets_flags": [
+            "case_78_showdown"
+          ],
+          "honor": 3,
+          "honor_reason": "Zwei Fälle als einen erkannt",
+          "choices": [
+            {
+              "text": "Nach St. Brigid."
+            }
+          ]
+        },
+        "epilogue78": {
+          "texte": [
+            {
+              "requires_flags": [
+                "edmund_arrested"
+              ],
+              "text": "Miss Wren summt in ihrer Zelle. Fenwick lässt keine Tasse Tee in ihre Nähe.\n\nEdmund Thorne habe ich heute Morgen freigelassen, mit einer Entschuldigung des Reviers. Er hat sie nicht angenommen, und ich kann es ihm nicht verdenken. Seine drei Zeugen aus dem Ankerhof hatten recht."
+            }
+          ],
+          "text": "Zwei Akten, ein Deckel. So etwas hatte ich in zwanzig Jahren nicht. Price hat gefragt, wie du darauf gekommen bist. Ich habe gesagt: Er liest die Akten, die nicht zusammengehören.\n\nMiss Wren summt in ihrer Zelle. Fenwick lässt keine Tasse Tee in ihre Nähe.",
+          "sets_flags": [
+            "epilogue78_seen",
+            "epilogue7_seen"
+          ],
+          "choices": [
+            {
+              "text": "Wie stehe ich im Revier?",
+              "next": "standing"
+            },
+            {
+              "text": "Danke.",
+              "next": "hub"
+            }
+          ]
+        },
+        "epilogue7_bad": {
+          "text": "Edmund Thorne sitzt unten. Sein Anwalt hat drei Zeugen aus dem Ankerhof, die schwören, dass er die ganze Nacht dort war. Ich fürchte, wir haben den Falschen.\n\nUnd die Akte bleibt offen, ob sie zu ist oder nicht.",
+          "sets_flags": [
+            "epilogue7_seen"
+          ],
+          "choices": [
+            {
+              "text": "Es tut mir leid.",
+              "next": "hub"
+            }
+          ]
+        },
+        "epilogue8_bad": {
+          "text": "Der Rattenfänger sitzt in der Zelle neben dem Neffen von Thorne, falls du den auch geholt hast. Er spielt nicht mehr. Nan war hier und hat mich angeschrien.\n\nIn Ashgrove wandern die Kinder weiter.",
+          "sets_flags": [
+            "epilogue8_seen",
+            "epilogue7_seen"
+          ],
+          "choices": [
+            {
+              "text": "Es tut mir leid.",
+              "next": "hub"
+            }
+          ]
+        },
+        "nan_reminder": {
+          "text": "Marlowe sieht nicht von der Akte auf. „Thorne ist abgeheftet. Und du stehst hier herum.\n\nDie kleine Kettle vom Hafen hat heute wieder nach dir gefragt. Zum dritten Mal. Waisenkinder, die nachts herumlaufen, ein Junge, der fehlt. Ich habe keinen Constable dafür übrig, und Price lacht sie aus.\n\nGeh zum Hafen und hör dir an, was sie zu sagen hat. Von mir bekommst du den nächsten Fall erst, wenn das erledigt ist.“",
+          "sets_flags": [
+            "nan_reminder_seen"
+          ],
+          "choices": [
+            {
+              "text": "Ich gehe zu Nan.",
               "next": "hub"
             }
           ]
@@ -17273,6 +20211,667 @@
         "smash": {
           "text": "Glas regnet auf den Boden.",
           "ending": "c6_good",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ]
+        }
+      }
+    },
+    "finch": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Ein dünner Mann mit Ärmelschonern sortiert Papiere, die niemand mehr unterschreiben wird. „Ambrose Finch, Kontorist. Zweiundzwanzig Jahre bei Mr. Thorne. Und jetzt das.“",
+          "choices": [
+            {
+              "text": "Wie hast du ihn gefunden?",
+              "next": "found",
+              "hide_if_clues": [
+                "finch_found"
+              ],
+              "requires_flags": [
+                "briefed_07"
+              ]
+            },
+            {
+              "text": "Wie kam jemand hier herein?",
+              "next": "coal",
+              "requires_clues": [
+                "finch_found"
+              ],
+              "hide_if_clues": [
+                "finch_coal"
+              ],
+              "requires_flags": [
+                "briefed_07"
+              ]
+            },
+            {
+              "text": "Hatte Mr. Thorne Feinde?",
+              "next": "enemies",
+              "requires_flags": [
+                "briefed_07"
+              ]
+            },
+            {
+              "text": "Mein Beileid."
+            }
+          ],
+          "scene": "finch",
+          "text_wieder": "Finch sortiert immer noch Papiere. „Ah, der Ermittler. Gibt es Neues?“"
+        },
+        "found": {
+          "text": "Finch nimmt die Brille ab.",
+          "gives_clues": [
+            "finch_found"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "coal": {
+          "text": "„Die Tür war von innen verriegelt, die Fenster vergittert. Nur ...“ Er zögert.",
+          "gives_clues": [
+            "finch_coal"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "enemies": {
+          "text": "„Er war Bankier, Sir. Jeder in der Stadt schuldete ihm etwas. Zuletzt standen ein paar Damen mit Schildern vor der Tür. Wegen eines Waisenhauses, glaube ich.“",
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "erbe": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Ein junger Mann im lila Gehrock lümmelt im Sessel seines toten Onkels. „Edmund Thorne. Wenn du mich verhaften willst, tu es schnell. Ich habe einen Kater.“",
+          "choices": [
+            {
+              "text": "Du erbst alles.",
+              "next": "inherit",
+              "hide_if_clues": [
+                "edmund_inherit"
+              ],
+              "requires_flags": [
+                "briefed_07"
+              ]
+            },
+            {
+              "text": "Thorne. Wie Elias Thorne, der Lampenanzünder?",
+              "next": "vetter",
+              "requires_flags": [
+                "elias_rescued"
+              ],
+              "hide_if_flags": [
+                "edmund_cousin"
+              ]
+            },
+            {
+              "text": "Thorne. Wie Elias Thorne, der Lampenanzünder?",
+              "next": "vetter_tot",
+              "requires_flags": [
+                "elias_dead"
+              ],
+              "hide_if_flags": [
+                "edmund_cousin"
+              ]
+            },
+            {
+              "text": "Was hast du mit dem Kontor vor?",
+              "next": "plans",
+              "requires_flags": [
+                "briefed_07"
+              ]
+            },
+            {
+              "text": "Nichts."
+            }
+          ],
+          "text_wieder": "Edmund Thorne lümmelt noch immer im Sessel seines Onkels. „Du schon wieder. Der Kater ist geblieben, falls du fragst.“"
+        },
+        "inherit": {
+          "text": "Er lacht freudlos.",
+          "gives_clues": [
+            "edmund_inherit"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "plans": {
+          "text": "„Verkaufen, die Schulden bezahlen und nie wieder eine Zahl ansehen. Und die Räumung von diesem Waisenhaus, die mein Onkel durchziehen wollte ... ach, was weiß ich.“",
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "vetter": {
+          "text": "Edmund verzieht den Mund. „Ein Vetter. Der Zweig der Familie, der Laternen anzündet, statt Zinsen zu zählen. Onkel Josiah hat ihn nie zum Essen eingeladen.“ Er reibt sich die Schläfe. „Ich hab gehört, du hast ihn aus dem Kanal geholt. Gut. Einer von uns sollte alt werden.“",
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ],
+          "sets_flags": [
+            "edmund_cousin"
+          ]
+        },
+        "vetter_tot": {
+          "text": "Edmund verzieht den Mund. „Ein Vetter. Der Zweig der Familie, der Laternen anzündet, statt Zinsen zu zählen. Onkel Josiah ist nicht einmal zu seiner Beerdigung gegangen.“ Er sieht auf seine Hände. „Jetzt sind beide fort, der Laternen-Thorne und der Zinsen-Thorne. Übrig bin nur ich, mit meinem Kater.“",
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ],
+          "sets_flags": [
+            "edmund_cousin"
+          ]
+        }
+      }
+    },
+    "matrose": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Ein Matrose mit Wollmütze flickt ein Netz und kaut auf einer kalten Pfeife. „Tobias Hale. Was gibt’s?“",
+          "choices": [
+            {
+              "text": "Kennst du Edmund Thorne? Lila Rock.",
+              "next": "alibi",
+              "requires_clues": [
+                "edmund_inherit"
+              ],
+              "hide_if_clues": [
+                "hale_alibi"
+              ],
+              "requires_flags": [
+                "briefed_07"
+              ]
+            },
+            {
+              "text": "Woher stammt dieses Wasser?",
+              "next": "weed",
+              "hide_if_clues": [
+                "hale_weed"
+              ],
+              "requires_flags": [
+                "briefed_07"
+              ],
+              "requires_clues": [
+                "water_glass"
+              ]
+            },
+            {
+              "text": "Gute Fahrt."
+            }
+          ]
+        },
+        "alibi": {
+          "text": "Hale spuckt aus.",
+          "gives_clues": [
+            "hale_alibi"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "weed": {
+          "text": "Er schnuppert am Glas.",
+          "gives_clues": [
+            "hale_weed"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "sufragette": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Eine Frau mit Schärpe und Flugblättern stellt sich dir in den Weg. „Clara Benning. Stimmrecht für Frauen, und Brot für Waisen! Nimm ein Blatt.“",
+          "choices": [
+            {
+              "text": "Du hast vor Thornes Kontor protestiert?",
+              "next": "protest",
+              "hide_if_clues": [
+                "clara_protest"
+              ],
+              "requires_flags": [
+                "briefed_07"
+              ]
+            },
+            {
+              "text": "Ein Blatt, bitte.",
+              "next": "leaflet"
+            },
+            {
+              "text": "Später."
+            }
+          ],
+          "text_wieder": "Clara Benning drückt dir gleich wieder ein Flugblatt in die Hand. „Für den Fall, dass du das letzte verloren hast.“"
+        },
+        "protest": {
+          "text": "Ihr Blick wird hart.",
+          "gives_clues": [
+            "clara_protest"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "leaflet": {
+          "text": "„Lies es. Und dann denk daran, wer in dieser Stadt die Zahlen schreibt.“",
+          "choices": [
+            {
+              "text": "Mache ich.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "gouvernante": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Eine Frau in Grau, das Haar straff gescheitelt, faltet Wäsche mit scharfen Kanten. Ihre Stimme ist leise und angenehm. „Imogen Wren. Ich leite St. Brigid. Die Kinder schlafen, bitte sprich leise.“",
+          "choices": [
+            {
+              "text": "Deine Kinder wandeln nachts.",
+              "next": "piper",
+              "hide_if_clues": [
+                "wren_piper"
+              ],
+              "requires_flags": [
+                "briefed_08"
+              ]
+            },
+            {
+              "text": "Was ist in deinem Abendtee?",
+              "next": "tea",
+              "requires_clues": [
+                "tea_tin"
+              ],
+              "requires_flags": [
+                "briefed_08"
+              ]
+            },
+            {
+              "text": "Thorne wollte dein Haus räumen.",
+              "next": "thorne",
+              "requires_conclusions": [
+                "link_motive"
+              ],
+              "requires_flags": [
+                "briefed_08"
+              ]
+            },
+            {
+              "text": "Gute Nacht."
+            }
+          ],
+          "text_wieder": "Imogen Wren legt die Wäsche beiseite. „Du schon wieder. Die Kinder schlafen, bitte sprich leise.“"
+        },
+        "piper": {
+          "text": "Sie legt die Hand auf die Brust.",
+          "gives_clues": [
+            "wren_piper"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "tea": {
+          "text": "„Kamille und Honig. Kinder schlafen schlecht, wenn sie keine Eltern haben.“ Sie lächelt. Der Tee in ihrer Tasse ist kalt und unberührt.",
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "thorne": {
+          "text": "Für einen Moment hört sie auf zu falten. „Mr. Thorne hat sich die Sache überlegt. Wie gut, dass manche Männer im Schlaf vernünftig werden.“",
+          "choices": [
+            {
+              "text": "…",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "molly": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Ein Mädchen mit roten Zöpfen und dunklen Ringen unter den Augen hält eine Puppe fest. „Bist du von der Polizei? Nan hat gesagt, du kommst.“",
+          "choices": [
+            {
+              "text": "Was träumst du nachts?",
+              "next": "walk",
+              "hide_if_clues": [
+                "molly_walk"
+              ],
+              "requires_flags": [
+                "briefed_08"
+              ]
+            },
+            {
+              "text": "Erzähl mir vom Abendtee.",
+              "next": "tea",
+              "requires_clues": [
+                "molly_walk"
+              ],
+              "hide_if_clues": [
+                "molly_tea"
+              ],
+              "requires_flags": [
+                "briefed_08"
+              ]
+            },
+            {
+              "text": "Wo ist Benji?",
+              "next": "pip",
+              "hide_if_clues": [
+                "molly_benji"
+              ],
+              "requires_flags": [
+                "briefed_08"
+              ]
+            },
+            {
+              "text": "Schlaf gut, Molly."
+            }
+          ],
+          "scene": "molly"
+        },
+        "walk": {
+          "text": "Sie flüstert, damit Miss Wren es nicht hört.",
+          "gives_clues": [
+            "molly_walk"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ],
+          "scene": "schlafsaal"
+        },
+        "tea": {
+          "text": "Sie sieht sich zur Tür um.",
+          "gives_clues": [
+            "molly_tea"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "pip": {
+          "text": "Ihre Unterlippe zittert.",
+          "gives_clues": [
+            "molly_benji"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "rattenfaenger": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Ein hagerer Mann mit Ledersack und Holzflöte tritt aus dem Schatten. Etwas raschelt in dem Sack. „Jasper Reed, Ratten und Ungeziefer. Du bist der Polizist, der mich sucht?“",
+          "choices": [
+            {
+              "text": "Miss Wren sagt, du lockst die Kinder weg.",
+              "next": "home",
+              "hide_if_clues": [
+                "piper_home"
+              ],
+              "requires_flags": [
+                "briefed_08"
+              ]
+            },
+            {
+              "text": "Was machen die Kinder am Kanal?",
+              "next": "canal",
+              "requires_clues": [
+                "piper_home"
+              ],
+              "hide_if_clues": [
+                "piper_canal"
+              ],
+              "requires_flags": [
+                "briefed_08"
+              ]
+            },
+            {
+              "text": "Wohin führen die Kinder, wenn du spielst?",
+              "next": "thread",
+              "requires_clues": [
+                "piper_canal"
+              ],
+              "hide_if_clues": [
+                "piper_thread"
+              ],
+              "requires_flags": [
+                "briefed_08"
+              ]
+            },
+            {
+              "text": "Nichts."
+            }
+          ],
+          "text_wieder": "Jasper Reed tritt aus dem Schatten, im Sack raschelt es. „Du schon wieder.“"
+        },
+        "home": {
+          "text": "Er packt die Flöte fester.",
+          "gives_clues": [
+            "piper_home"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        },
+        "canal": {
+          "text": "Er sieht zum Kanal hinüber.",
+          "gives_clues": [
+            "piper_canal"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ],
+          "scene": "kanal"
+        },
+        "thread": {
+          "text": "Er setzt die Flöte an, spielt drei Töne und verzieht das Gesicht.",
+          "gives_clues": [
+            "piper_thread"
+          ],
+          "choices": [
+            {
+              "text": "Danke.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "nan_brigid": {
+      "start": [
+        {
+          "node": "brief8",
+          "requires_flags": [
+            "briefed_07"
+          ],
+          "hide_if_flags": [
+            "briefed_08"
+          ]
+        },
+        {
+          "node": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Ein Mädchen in einer viel zu großen Jacke beobachtet dich von einer Kiste aus. „Nan Kettle. Für einen Penny weiß ich alles.“",
+          "choices": [
+            {
+              "text": "Wo wohnst du?",
+              "next": "home"
+            },
+            {
+              "text": "Was weißt du noch über St. Brigid?",
+              "next": "brigid",
+              "requires_flags": [
+                "briefed_08"
+              ]
+            },
+            {
+              "text": "Lauf nach Hause."
+            }
+          ]
+        },
+        "brief8": {
+          "text": "Nan zupft dich am Ärmel, bevor du etwas sagen kannst. „Mister! Endlich. Marlowe hat gesagt, du hast keine Zeit für Kinderkram. Aber das ist kein Kram.“",
+          "sets_flags": [
+            "briefed_08"
+          ],
+          "start_quests": [
+            "case_08"
+          ],
+          "gives_clues": [
+            "nan_sleepwalk",
+            "nan_piper"
+          ],
+          "choices": [
+            {
+              "text": "Erzähl.",
+              "next": "brief8b"
+            }
+          ]
+        },
+        "brief8b": {
+          "text": "„Meine Freunde aus St. Brigid. Das Waisenhaus in Ashgrove. Die laufen nachts rum und schlafen dabei. Und Benji ist weg. Miss Wren sagt, er ist weggelaufen. Benji läuft nicht weg, Mister. Benji hat Angst im Dunkeln.“",
+          "choices": [
+            {
+              "text": "Ich sehe mir das an.",
+              "next": "start"
+            }
+          ]
+        },
+        "brigid": {
+          "text": "„Miss Wren ist streng, aber sie kocht gut. Und seit ein paar Wochen ist sie so ... froh. Als hätte sie was gewonnen.“",
+          "choices": [
+            {
+              "text": "Danke, Nan.",
+              "next": "start"
+            }
+          ]
+        },
+        "home": {
+          "text": "„Hier. Und da. Und unter dem Fischstand, wenn's regnet.“",
+          "choices": [
+            {
+              "text": "Pass auf dich auf.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "webstuhl8": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Der Webstuhl ist voller Fäden, und an jedem hängt ein Atemzug. Oben im Haus hörst du die Kinder schlafen, alle im selben Takt. Hinter dem Webstuhl liegt etwas Kleines, zusammengerollt.",
+          "choices": [
+            {
+              "text": "Die Fäden einzeln durchschneiden und jedes Kind beim Namen rufen.",
+              "next": "perfect",
+              "requires_certain": [
+                "d8_thread"
+              ],
+              "requires_conclusions": [
+                "link_benji"
+              ]
+            },
+            {
+              "text": "Den Webstuhl anzünden.",
+              "next": "burn"
+            },
+            {
+              "text": "Noch nicht."
+            }
+          ],
+          "scene": "webstuhl"
+        },
+        "perfect": {
+          "text": "Du nimmst die Silberschere.",
+          "ending": "c8_perfect",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ],
+          "scene": "morgen"
+        },
+        "burn": {
+          "text": "Du hältst die Lampe an die Fäden.",
+          "ending": "c8_good",
           "choices": [
             {
               "text": "…"
