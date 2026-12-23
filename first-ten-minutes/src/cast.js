@@ -7,7 +7,7 @@ import {finishing,wicks} from './cast-harbour.js';
 import {phialAt} from './cast-north.js';
 import {shearing} from './cast-brigid.js';
 import {createFooting} from './footing.js';
-import {trained,weigh,fighter} from './cast-foes.js';
+import {trained,candlelit,weigh,fighter} from './cast-foes.js';
 import {coatBones,createCoat} from './cast-coat.js';
 
 // The world owns heading and translation. Inside the mesh, distances and all
@@ -297,7 +297,7 @@ function perform(fists,action,variant,F){
 const lowered=[-.42,.98,.24,-.5,.3,.8],ward=[-.2,1.315,.41,.96,.2,.12],spent=[-.34,.79,.34,-.12,-.98,.16],beaten={rapier:[-.36,.6,.33,-.62,-.5,.6],1:[-.3,.63,.37,-.05,-1,.1],2:[-.34,.5,.33,-.2,-.5,.84]};
 const sample=(values,other,t)=>{for(let i=0;i<6;i++)values[i]=mix(values[i],other[i],t)};
 function rig(c,p,b,mesh,id){
- const foe=trained(id),spark=foe&&id!=='holt'?fighter(mesh,b.flames[0]):null;
+ const foe=trained(id),spark=candlelit(id)?fighter(mesh,b.flames[0]):null;
  const phase=(Object.keys(sets).indexOf(id)+1)*1.972,arts=moves[id],hold=carries[id]||rest,resting=rests[id]||{};
  const xform=new T.Group();
  xform.name='Kettlegate · '+p.id;
