@@ -18,7 +18,7 @@ The story in six lines: the banker Josiah Thorne sits drowned at his desk, in a 
 | Music, ambience, voices, blows | `src/sound7.js`, own rows in `src/sounds.js`, `src/voices.js` | sound |
 | Story, notebook, map, saves, scene, tests, everything else | the rest | lead of case 7 |
 
-Everyone works on their own branch, starts from the commit that carries this file, and pushes early. A first rough version that is complete beats a perfect one that is missing: **first version by about 20:15 Vienna, final one by about 20:45.** Never commit the built HTML. New files only, plus your own rows at the end of shared lists.
+Everyone works on their own branch, starts from the commit that carries this file, and pushes early. A first rough version that is complete beats a perfect one that is missing: **first the rough version, then the final one.** Never commit the built HTML. New files only, plus your own rows at the end of shared lists.
 
 `src/plans7.js` holds every position. Everything named here needs a free way of at least 1.4 m around it.
 
@@ -96,21 +96,21 @@ Whoever has two sources for the threads (link `d8_thread` certain) knows what sh
 
 Places: office (clock, drops that nobody finds, coal that settles; original music `public/audio/musik/ort_thorne.mp3`), St. Brigid (nine children breathing in one rhythm, wind, `ort_waisenhaus.mp3`), cellar (the loom beats like a slow heart, a woman hums). Voices: drowned man (gurgling), weave (a child's breath, many threads), Wren (soft hum, never loud). Names to `audio.play`: `flute` (Jasper's three notes), `threadcut`, `loomfire`, `splash`, `marble`, `wake` (children waking up). Fight music for `drowned`, `weave`, `wren`: reuse is fine.
 
-## State on 22 December, 21:55
+## State on 23 December
 
-Playable from the title page to all six endings, in one chapter, on the branch of this case. It is not part of the build of that evening. The page has 8.1 MB with the parts of case 6 that were there.
+Finished: playable from the title page to all six endings, in German and English, with every part in its real form. 148 tests pass.
 
 | Part | State |
 | --- | --- |
-| Story, guidance, notebook, map, saves, German and English | done, every ending tested |
-| Office and coal cellar `kontor.js` | complete first version. The carpet's pattern is blurred, the wallpaper blotchy |
-| St. Brigid `brigid.js` | complete |
-| Dream cellar `dreamcellar.js` | complete rough version, vault still dark |
-| Finch, Edmund, Hale, Clara, Jasper `cast-kontor.js` | complete first version. A second one waits to be merged: 6c699b4 on `claude/project-thread-awsqof` |
-| **Miss Wren, Molly, Benji** (`cast-brigid.js`) | **missing.** `standIn` in `cast.js` shows Miriam and Kit in their place. Remove that line when they arrive |
-| The three fights `fight7.js`, `drowned.js`, `weave.js` | rough version, win rates (masher, beginner, normal, good) 27/80/92/100, 25/71/90/99, 24/68/89/100. Camera and light in the real places not looked at |
-| Clue models `evidence7.js` | complete first version, close-ups not yet checked against the furniture |
-| **Nine notebook pictures** | **missing** |
-| Sound `sound7.js` | done, the three fights not yet recorded and balanced |
+| Story, guidance, notebook with nine pictures, map, saves | done, every ending played through |
+| Office and coal cellar `kontor.js` | striped paper and a woven carpet, both flat faces without a texture; ash with bare prints from `evidence7.js` |
+| St. Brigid `brigid.js` | done. Dust in the moonlight is made of points, so it stays small next to the camera |
+| Dream cellar `dreamcellar.js` | done, both cellar endings seen (`burn`, `net`) |
+| People | all eight, `standIn` is gone |
+| The three fights | win rates (masher, beginner, normal, good) 27/80/92/100, 25/71/90/99, 24/68/89/100. The camera never comes closer than 1.9 m to the hero and never loses the opponent (`qa/camera.mjs drowned weave wren`) |
+| Sound | the three fights measured at -20.9, -20.5 and -20.3 LUFS, peaks below -3.7 dB |
+| Loading | no shader is built during play or in a fight (`qa/loads.mjs 7`), at most 187,000 triangles and 75 draw calls per picture |
 
-Next, in this order: the three missing people, pictures of every talk, fight and ending (`node qa/play.mjs seventh` without `quick`), notebook pictures, `qa/loads.mjs`, balance of the fight sounds, time on the laptop.
+Not done: time on the Intel UHD 620, sound by ear.
+
+Decided along the way: Miss Wren wears dark violet as in her portrait, so the line that called her “a woman in grey” says violet here. In the last fight Q is called lantern, not tuning fork. The travel list on the city map stands side by side, because nine places no longer fit below each other.

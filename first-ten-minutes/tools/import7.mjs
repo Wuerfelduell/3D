@@ -34,6 +34,8 @@ export default {
   const m=raw.marlowe.nodes;for(const c of m.wren7.choices)loose(c);
   for(const n of Object.values(m)){if(n.text)n.text=n.text.replace(end,'');for(const t of n.texte||[])t.text=t.text.replace(end,'')}
   m.brief_07.text=nan;m.brief_07.sets_flags.push('travel_kontor_thorne');m.nan_reminder.text=reminder;
+  // Her dress here is the one from her portrait.
+  const wren=raw.gouvernante.nodes.start;for(const t of [wren,...wren.texte||[]])if(t.text)t.text=t.text.replace('Eine Frau in Grau,','Eine Frau in dunklem Violett,');
   // One last word from her closes the chapter.
   for(const k of ['epilogue78','epilogue8_bad'])m[k].sets_flags.push('epilogue7_seen');
   // Whoever has looked at the glass has it along for Hale.
@@ -63,6 +65,8 @@ export default {
   [nan]:'Marlowe tosses you a file. “Josiah Thorne, banker, counting house at the Old Market. Found dead this morning. Drowned.”\n\nShe waits until you look up. “In his armchair. In a bolted room. With dry clothes. Price wants to see the nephew hang, he inherits everything.\n\nOh, and little Kettle from the docks asked for you twice. Something about orphans. I told her you’re busy.”',
   [reminder]:'Marlowe doesn’t look up from the file. “Thorne is filed away. And you’re standing around here.\n\nLittle Kettle from the docks asked for you again today. For the third time. Orphans walking about at night, a boy who’s missing. I have no constable to spare for it, and Price laughs at her.\n\nGo to the docks and hear what she has to say. You’ll only get the next case from me once that’s done.”',
   [marble]:'Among the coals lies a marble of green glass, the kind children carry in their pockets. Someone has scratched a B into it with a needle.',
+  'Eine Frau in dunklem Violett, das Haar straff gescheitelt, faltet Wäsche mit scharfen Kanten. Ihre Stimme ist leise und angenehm. „Imogen Wren. Ich leite St. Brigid. Die Kinder schlafen, bitte sprich leise.“':
+   'A woman in dark violet, hair tightly parted, folds laundry with sharp creases. Her voice is soft and pleasant. “Imogen Wren. I run St. Brigid. The children are asleep, please speak quietly.”',
   'Zwei Akten, ein Deckel. So etwas hatte ich in zwanzig Jahren nicht. Price hat gefragt, wie du darauf gekommen bist. Ich habe gesagt: Er liest die Akten, die nicht zusammengehören.\n\nMiss Wren summt in ihrer Zelle. Fenwick lässt keine Tasse Tee in ihre Nähe.':
    'Two files, one cover. I haven’t had anything like that in twenty years. Price asked how you came up with it. I said: he reads the files that don’t belong together.\n\nMiss Wren hums in her cell. Fenwick won’t let a cup of tea near her.',
   'Miss Wren summt in ihrer Zelle. Fenwick lässt keine Tasse Tee in ihre Nähe.\n\nEdmund Thorne habe ich heute Morgen freigelassen, mit einer Entschuldigung des Reviers. Er hat sie nicht angenommen, und ich kann es ihm nicht verdenken. Seine drei Zeugen aus dem Ankerhof hatten recht.':
