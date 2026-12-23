@@ -55,6 +55,7 @@ try{
 // Case 9.
    cells:[[['souffleur',.4,'idle',0,{pose:'cell'}],['mews',.4,'idle',0,{pose:'cell'}],['gouvernante_cell',.4,'idle',0,{pose:'cell'}],['miriam_cell',.2,'idle',0,{pose:'cell'}],['miriam_cell',.2,'idle',0,{pose:'cell',look:.4}]]],
    starpost:[[['bram',.25],['starling',.3,'harvest',.44],['halbgott',.15,'ready',0]]],
+   starcloak:[[['starling',0,'mask',.76],['starling',.7,'mask',.76],['starling',-1.2,'mask',.76],['starling',3.1,'mask',.76]]],
    star1:[[['bram',.3],['bram',2.8],['halbgott',.3],['halbgott',2.8],['starling',.3,'ready',0]]],
    star2:[[['starling',.7,'attack',.46],['starling',.7,'attack',.58],['starling',.7,'attack',.46,{variant:1}],['starling',.7,'attack',.58,{variant:1}],['starling',.4,'down',1]]],
    star3:[[['starling',.7,'voices',.46],['starling',.7,'voices',.58],['starling',.7,'voices',.46,{variant:1}],['starling',.7,'voices',.58,{variant:3}],['starling',.4,'toll',.5]]],

@@ -74,9 +74,10 @@ export function starGear(c,p,b,g){
  c.bind(b.breath);const pale=bulb(0xbfe8e0,1.7);
  for(let k=0;k<3;k++)c.pipe(Array.from({length:7},(_,i)=>{const t=i/6,a=k*2.1+t*3.4,r=.012+.05*t;return [X+r*sin(a),.7-.24*t,Z+r*cos(a),.008*(1-t)+.001]}),.006,pale,3,false);
  // Somebody else's shadow, worn like a coat.
- const night=shade(0x14121d,1,.95,0,2),n=b.dusk[1].index;c.bind(b.dusk[0]);
+ // Its torn hem and front edges smoulder: without them it is one more dark coat in the blue light of the dome.
+ const night=shade(0x14121d,1,.95,0,2),hem=bulb(0x7a3cff,1.5),rim=bulb(0x6a34e0,.8),n=b.dusk[1].index;c.bind(b.dusk[0]);
  const at=(j,u,o=0)=>{const h=j/8,a=.22+.32*h+u*(tau-.44-.64*h),s=abs(sin(a)),w=(sin(a*8+h*3)+.6*sin(a*13-h*2))*.012*ramp(.15,.9,h),q=over(p,h*9.4,a,.03+.035*h+w+o),torn=j===8?.13*abs(sin(a*5.3)):0;return [q[0],q[1]-torn,q[2],(.9+w*22)*(o?.6:1),n,ramp(.3,.6,h)]};
- c.grid(8,22,(j,i,u)=>at(j,u),j=>j===8?shade(0x3a2f56,1,.9,0,0,.12):night,false,true);c.grid(4,12,(j,i,u)=>at(j*2,u,-.012),night,false,false);
+ c.grid(8,22,(j,i,u)=>at(j,u),(j,i)=>j===8?hem:i===0||i===22?rim:night,false,true);c.grid(4,12,(j,i,u)=>at(j*2,u,-.012),night,false,false);
  c.pipe(Array.from({length:12},(_,i)=>{const a=.5+i/11*(tau-1);return [.1*sin(a),1.6-.075*max(0,cos(a))+.03*max(0,-cos(a)),.1*cos(a)-.02,.032*(.5+.5*sin(PI*i/11))]}),.03,night,4);
 }
 
