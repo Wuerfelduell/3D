@@ -76,7 +76,8 @@ export function shard(g,h,q,seed=1,glow=4.2){
 export function rim(g){
  const r=rnd(932);for(const [i,s] of shards.entries())g.rotate(s.x,s.lie?.012:.0,s.z,s.lie?1.45:s.k*cos(s.a),s.a,s.lie?0:s.k*sin(s.a),()=>shard(g,s.h,s.q,i+1,4.16));
  // Burnt earth thrown up around the largest one, and grass that leans away from it.
- for(let i=0;i<24;i++){const a=r()*TAU,d=.08+r()*.3,q=.014+r()*.035;g.ball(d*cos(a),q*.2,d*sin(a),q,tint(0x2a2422,.6+r()*.7),.06,6,q*.7,q*.9)}
+ for(let i=0;i<30;i++){const a=r()*TAU,d=.05+r()*.26,q=.012+r()**2*.03,x=d*cos(a),z=d*sin(a),e=r()*TAU,c=tint([0x3a342e,0x4a4438,0x34383a][i%3],.7+r()*.6),n=5,at=(k,y,s)=>{const w=e+k*TAU/n,m=q*s*(.75+.5*abs(sin(k*2.4+i)));return [x+m*cos(w),y,z+m*sin(w)*.8]},top=[x+q*.2,q*.75,z-q*.15];
+  for(let k=0;k<n;k++){const o=[x,-q,z];g.facet([at(k,-.004,1.15),at((k+1)%n,-.004,1.15),at((k+1)%n,q*.5,.85),at(k,q*.5,.85)],o,tint(c,.8),0);g.facet([at(k,q*.5,.85),at((k+1)%n,q*.5,.85),top],o,c,0)}}
  for(let i=0;i<210;i++){const a=r()*TAU,d=.2+r()**.7*.85,x=d*cos(a)*1.15,z=d*sin(a)*.85,h=.07+r()*.15,k=.3+.5*r(),b=a+(r()-.5)*.8,w=.006+r()*.005,c=tint([0x7a8a5a,0x9a986a,0x5e7462,0xaaa072][i%4],.6+r()*.5),s=sin(b)*w,t=cos(b)*w,X=cos(b)*h*k,Z=sin(b)*h*k;
   g.facet([[x-s,-.01,z+t],[x+s,-.01,z-t],[x+s*.7+X*.35,h*.6,z-t*.7+Z*.35],[x-s*.7+X*.35,h*.6,z+t*.7+Z*.35]],[x-X,h*.3,z-Z],c,.08);g.facet([[x-s*.7+X*.35,h*.6,z+t*.7+Z*.35],[x+s*.7+X*.35,h*.6,z-t*.7+Z*.35],[x+X,h*.98,z+Z]],[x-X,h*.3,z-Z],tint(c,1.35),.08)}
 }

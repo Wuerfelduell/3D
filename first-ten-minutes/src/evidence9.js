@@ -8,11 +8,11 @@ import {lenses,slippers,letters,blotter,chart,starLedger,rim,posters,ticket} fro
 // Physical traces of the ninth case and the close-ups that show them. The
 // positions belong to plans9.js and CASE9.md.
 const PI=Math.PI;
-export const places={lenses9:[14.2,.78,4.6],slippers:[12.2,0,17.9],letters9:[5.82,.862,5.49],blotter9:[5.14,.872,5.95],karte9:[3.5,1.9,8.6],ledger9:[6.17,1.52,16.8],scope9:[9.6,1.55,11.9],krater_rim:[29.6,0,23.4],steckbrief:[22,1.6,19.38],zettel9:[15.2,.8,13.2]};
+export const places={lenses9:[14.2,.78,4.6],slippers:[12.2,0,17.9],letters9:[5.82,.862,5.49],blotter9:[5.14,.872,5.95],karte9:[3.5,1.9,8.6],ledger9:[6.17,1.52,16.8],scope9:[9.6,1.55,11.9],krater_rim:[28.55,0,23.75],steckbrief:[22,1.6,19.38],zettel9:[15.2,.8,13.2]};
 const desk=.82,wall=PI/2-.29,shelf=2.45;
 export const views={
  lenses9:shot([14.35,1.78,6.35],[14.2,.86,4.62],42),letters9:shot([6.5,1.8,6.12],[5.82,.94,5.47],25,.34),blotter9:shot([5.87,1.62,6.62],[5.09,.93,5.9],27,.36),karte9:shot([5.95,1.84,9.15],[3.5,1.88,8.6],34,.36),
- ledger9:shot([6.95,1.6,15.78],[6.17,1.52,16.8],33),scope9:shot([8.65,1.72,13.1],[9.6,1.55,11.9],40,.3),krater_rim:shot([29.05,1.15,25.2],[29.6,.06,23.4],36),
+ ledger9:shot([6.95,1.6,15.78],[6.17,1.52,16.8],33),scope9:shot([8.65,1.72,13.1],[9.6,1.55,11.9],40,.3),krater_rim:shot([27.75,1.2,25.35],[28.6,.12,23.7],38),
  steckbrief:shot([22,1.62,17.3],[22,1.58,19.38],46,.33),zettel9:shot([15.25,1.42,13.72],[15.22,.8,13.23],24,.36)
 };
 function put(root,id,[x,y,z],angle,far,fn,shadow=true){
@@ -67,10 +67,9 @@ function observatory(world){
  };
 }
 function hill(world){
- const root=new T.Group(),p=places,at=put(root,'krater_rim',p.krater_rim,0,40,rim);world.root.add(root);
+ const root=new T.Group(),p=places,at=put(root,'krater_rim',p.krater_rim,0,40,rim);at.scale.setScalar(1.3);world.root.add(root);
  // Sparks on the glass, and a few that rise as if something called them.
  const glint=lights(at,9,30,`p=vec3((position.x-.5)*1.1,.05+.12*position.y,(position.z-.5)*.8);a=pow(max(0.,sin(time*(.8+position.y)+position.x*30.)),9.);`,twinkle,30),rise=lights(at,14,12,`float t=fract(position.z*7.+time*(.05+.05*position.y));p=vec3((position.x-.5)*.9+.05*sin(time+position.y*20.),.04+t*1.1,(position.y-.5)*.7-.2*t);a=sin(t*3.14159)*.6;`,twinkle,14);
- const m=new Contact();m.add(p.krater_rim[0],.012,p.krater_rim[2],1.1,.9,0,.85);m.build(root);
  return (state,vision,time)=>{glint.u.time.value=rise.u.time.value=time;glint.u.force.value=1;rise.u.force.value=.5+.5*vision};
 }
 function yard(world){
