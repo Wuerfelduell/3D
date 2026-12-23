@@ -81,7 +81,7 @@ export function paint(g){
     kontor_thorne:'Zum ',
     }[k]||'Nach ','Go to ')+l(db.maps[k].name);
    const pin=k=>'<button class="pin '+(k===dest?'dest ':'')+k+'" data-act="'+(open.includes(k)?'to-'+k:'close')+'" style="left:'+spots[k][0]+'%;top:'+spots[k][1]+'%"><i class="pin-dot"></i><span class="tag">'+l(db.maps[k].name)+'</span></button>';
-   html('<section class="wash travel fade center"><article class="interactive rise">'+cap(t('Stadtkarte','City map'))+'<h2>Kettlegate</h2><div class="map"><img src="'+atlas+'" alt="Kettlegate">'+Object.keys(spots).filter(k=>k===s.map||open.includes(k)).map(pin).join('')+'</div>'+primary('depart',label(dest))+open.filter(k=>k!==dest).map(k=>button('to-'+k,label(k),'action pale')).join('')+button('close',keys('Esc',t('Bleiben','Stay')),'action pale')+'</article></section>');break;
+   html('<section class="wash travel fade center"><article class="interactive rise">'+cap(t('Stadtkarte','City map'))+'<h2>Kettlegate</h2><div class="map"><img src="'+atlas+'" alt="Kettlegate">'+Object.keys(spots).filter(k=>k===s.map||open.includes(k)).map(pin).join('')+'</div>'+primary('depart',label(dest))+'<nav class="ways">'+open.filter(k=>k!==dest).map(k=>button('to-'+k,label(k),'action pale')).join('')+'</nav>'+button('close',keys('Esc',t('Bleiben','Stay')),'action pale')+'</article></section>');break;
   }
   case 'play':{
    const guards=objective.target==='book'?keys('J',notebook):g.stage?.point(objective.target)?.hidden&&!g.vision?keys('Q',spirit):keys('G',approach);
