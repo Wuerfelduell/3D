@@ -300,7 +300,7 @@ class Game{
   const world=this.view.world,next=[];
   if(this.mode==='title'||this.mode==='confirm')next.push(this.saved?.map||this.s.map);
   else{
-   next.push(this.course,...(world.places||[]).filter(a=>doors[a.id]).map(a=>doors[a.id].map));
+   next.push(this.course,...(world.places||[]).filter(a=>doors[a.id]&&meets(this.s,a.visible_if)).map(a=>doors[a.id].map));
    // The report on one case ends with the way to the next.
    if(this.s.stage==='report'){const n=chapter(this.s);next.unshift(homes[n+this.s.flags.includes('case_0'+n+'_closed')])}
    else if(this.s.map==='revier'&&!this.s.flags.includes('training_done'))next.unshift('yard');
