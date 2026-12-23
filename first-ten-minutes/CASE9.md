@@ -89,7 +89,7 @@ Q is called “call by name” in both of Starling's fights once you can prove w
 
 ## State on 23 December
 
-Finished: playable from the title page and straight on from case 7, to all four endings, in German and English.
+Finished: playable from the title page and straight on from case 7, also from a save that ended with seven cases, to all four endings, in German and English. 185 tests pass, and `qa/play.mjs saga quick` plays all cases in a row.
 
 | Part | State |
 | --- | --- |
