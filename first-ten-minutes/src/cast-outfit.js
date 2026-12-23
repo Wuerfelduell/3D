@@ -70,6 +70,15 @@ Object.assign(sets,{
  kuenstler:{dock:'kuenstler',cut:'loose',coat:0xb39a72,accent:0xbfa780,pants:0x37322f,vest:0x5a4034,hair:0x5a3a26,beard:0x5f3f2a,skin:0xdaa880,hat:0x33506c,scarf:0x6a4030,stature:.99,bulk:.96,helm:true,grip:2,sides:28,crane:.012,sink:.012,nod:.04}
 });
 
+// Case 7, see cast-kontor.js. trim: closer cut at the crotch. tail: other coat skirts than the cut has. slouch: how he sits in an armchair.
+Object.assign(sets,{
+ finch:{dock:'finch',cut:'vest',coat:0x5a4034,accent:0x6e5142,pants:0x3b3431,hair:0x46362d,beard:0x4a3529,skin:0xdcb08a,scarf:0x1b191e,sleeve:0xcfc3a2,tail:{hem:.885,flare:.205,gap:.09},stature:.935,bulk:.92,old:true,slight:true,crown:true,trim:true,grip:1,sides:28,crane:.018,sink:.014,nod:.06},
+ erbe:{dock:'erbe',cut:'jacket',coat:0x43304a,accent:0x553d5c,pants:0x35323a,vest:0x5a4a2e,hair:0x74593a,skin:0xe3bc98,scarf:0xdccfae,grip:1,trim:true,tail:{hem:.6,flare:.275,gap:.26},stature:.995,bulk:.9,seated:true,slouch:true,sides:28,crane:.01,sink:.012,nod:.03},
+ matrose:{dock:'matrose',cut:'loose',coat:0x252b31,accent:0x30383f,pants:0x2b2c33,hair:0x7c6a55,beard:0x948a76,skin:0xb9835f,hat:0x40525a,scarf:0x6a4634,linen:0x566069,tail:{hem:.72,flare:.262,gap:.12},stature:.985,bulk:1.12,knit:true,old:true,trim:true,grip:-1,sides:28,crane:.014,sink:.022,nod:.04},
+ sufragette:{dock:'sufragette',cut:'jacket',coat:0x5c3d33,accent:0x6e4b3e,pants:0x453733,vest:0xc9bd9c,hair:0x4a2f24,skin:0xe2b48e,lips:0xa35a4a,hat:0x6b4634,scarf:0xe0d6bc,stature:.925,lady:true,helm:true,grip:1,sides:28,crane:.004,sink:.006,nod:.0},
+ rattenfaenger:{dock:'rattenfaenger',cut:'loose',coat:0x5a4531,accent:0x4c3b2c,pants:0x3a352e,vest:0x4d4a38,linen:0x9a8d6c,hair:0x5f4630,skin:0xd3a27c,hat:0x3e4249,scarf:0x565a3e,tail:{hem:.42,flare:.3,gap:.2},stature:1.02,bulk:.86,cap:true,trim:true,grip:-1,sides:28,crane:.016,sink:.012,nod:.03}
+});
+
 export const flesh=(p,k)=>{const q=shade(p.skin,k,.62,0,4);return {...q,g:q.g*.9,b:q.b*.78}};
 const curve=rows=>{
  // Smooth through every row, so no tailoring line turns into a ridge.
@@ -191,7 +200,7 @@ export function strip(c,path,w,color,profile=()=>1){
 
 // Coat skirts swing from the waist and are pushed forward by the thighs.
 function skirt(c,p,b,g){
- const o={great:{hem:.41,flare:.31,gap:.1},loose:{hem:.56,flare:.285,gap:.24},tunic:{hem:.79,flare:.238,gap:.03},jacket:{hem:.82,flare:.23,gap:.3},vest:{hem:.955,flare:.196,gap:.1}}[p.cut],m=o.hem<.7?8:4,n=o.hem<.7?20:13;
+ const o={...{great:{hem:.41,flare:.31,gap:.1},loose:{hem:.56,flare:.285,gap:.24},tunic:{hem:.79,flare:.238,gap:.03},jacket:{hem:.82,flare:.23,gap:.3},vest:{hem:.955,flare:.196,gap:.1}}[p.cut],...p.tail},m=o.hem<.7?8:4,n=o.hem<.7?20:13;
  c.bind(b.waist);
  for(const s of [-1,1]){
   const tail=b.tails[s<0?0:1],leg=b.sides[s<0?0:1].thigh;
@@ -227,7 +236,7 @@ function gown(c,p,b){
 
 export function trousers(c,p,b){
  c.bind(b.waist);
- c.grid(6,16,(j,i,u)=>{const a=u*tau,y=[.83,.85,.89,.94,.99,1.03,1.075][j],r=[.07,.13,.166,.173,.166,.158,.15][j],d=[.06,.1,.115,.12,.117,.11,.104][j];return [r*sin(a),y,d*cos(a)*(cos(a)<0?1.08:1),[.4,.5,.7,.9,1,1,1][j]]},p.breeches);
+ c.grid(6,16,(j,i,u)=>{const a=u*tau,y=(p.trim?[.872,.882,.9,.94,.99,1.03,1.075]:[.83,.85,.89,.94,.99,1.03,1.075])[j],r=[.07,.13,.166,.173,.166,.158,.15][j],d=(p.trim?[.04,.075,.106,.12,.117,.11,.104]:[.06,.1,.115,.12,.117,.11,.104])[j];return [r*sin(a),y,d*cos(a)*(cos(a)<0?1.08:1),[.4,.5,.7,.9,1,1,1][j]]},p.breeches);
  for(const l of b.sides){
   const x=l.s*.096,wide=p.cut==='great'||p.cut==='loose'?.88:p.belly?1.06:1;
   c.bind(l.thigh);

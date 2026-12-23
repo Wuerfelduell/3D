@@ -49,7 +49,11 @@ const scenes={
  holt:{id:'holt',time:2.6,cam:[2.6,1.3,3],act(t){
   if(t<.2)return {action:'ready'};if(t<.6)return {action:'hurt',progress:1-Math.exp(-(t-.2)*5)};
   if(t<.8)return {action:'ready'};if(t<2)return {action:'lunge',progress:swing([.6,.74],1.2,t-.8)};return {action:'ready'}}},
- ...Object.fromEntries(['greta','kit','halloway','price','holt','marlowe','fenwick','miriam','tobias','nate','rook_bare','price_lamp','hester_bed','souffleur','diva','maskenmacher','uhrmacherin','turmwaechter','gaswerker','astronom','crabb','lehrling','brannock','oda_vey','lilian_echo','nachtwaechter','waescherin','kaminkehrer','kind_streuner','kuenstler'].map(id=>['talk-'+id,{id,time:9.6,step:1/30,cam:[.55,1.45,2.05],aim:1.36,act(t){return {action:t<.4||t>9.2?'idle':'talk',talk:t>=.4&&t<=9.2}}}])),
+ ...Object.fromEntries(['greta','kit','halloway','price','holt','marlowe','fenwick','miriam','tobias','nate','rook_bare','price_lamp','hester_bed','souffleur','diva','maskenmacher','uhrmacherin','turmwaechter','gaswerker','astronom','crabb','lehrling','brannock','oda_vey','lilian_echo','nachtwaechter','waescherin','kaminkehrer','kind_streuner','kuenstler','finch','erbe','matrose','sufragette','rattenfaenger'].map(id=>['talk-'+id,{id,time:9.6,step:1/30,cam:[.55,1.45,2.05],aim:1.36,act(t){return {action:t<.4||t>9.2?'idle':'talk',talk:t>=.4&&t<=9.2}}}])),
+ // Someone notices the detective, turns to him, says two sentences, listens, and turns back.
+ ...Object.fromEntries(['greta','kit','halloway','price','holt','marlowe','pimm','fenwick','tobias','brannock','oda_vey','lehrling','uhrmacherin','kaminkehrer'].map(id=>['meet-'+id,{id,time:18,step:1/30,rows:4,cam:[0,1.45,3],aim:1.15,act(t,s){
+  const near=t>1&&t<13,talk=t>4&&t<11.5,want=near?0:1.9;s.yaw=t<.02?1.9:s.yaw;const d=want-s.yaw;s.spin=(s.spin||0)+((Math.abs(d)>.03?Math.max(-2.5,Math.min(2.5,d*3)):0)-(s.spin||0))*(1-Math.exp(-10/30));if(t>1.35)s.yaw+=s.spin/30;else s.spin=0;
+  return {action:talk?'talk':'idle',talk,look:t>1&&t<14.5?Math.max(-.9,Math.min(.9,-s.yaw)):0,greet:Math.abs(t-1.3)<.017,said:talk?{age:t-4,lasts:4.9,phrases:[{time:2.4},{time:2.5,asks:true}]}:null}}}])),
  ...Object.fromEntries(['zealot_a','zealot_b'].flatMap(id=>[
   ['wide-'+id,{id,time:2.1,cam:[2.6,1.4,3.4],aim:1,act:t=>chain('attack',[[.95,1.07]],1.6,t-.2)}],
   ['chorus-'+id,{id,time:2.6,cam:[2.6,1.4,3.4],aim:1,act:t=>chain('chorus',[[.7,.8],[1,1.1],[1.45,1.57]],2.1,t-.2)}],
@@ -80,7 +84,7 @@ const scenes={
  houndhurt:{id:'hound',time:2.4,cam:[4.4,1.3,2.2],aim:.8,act(t){return {hurt:.8*(t>.3?Math.exp(-(t-.3)*6):0)+(t>.9?.7*Math.exp(-(t-.9)*6):0),...(t>1.4?{kind:'down',wind:ramp(1.4,2.1,t)}:{})}}}
 };
 window.film=(name,clip)=>{
- const S=scenes[name],actor=S.id==='hound'?createHound():createActor(S.id),dt=S.step||1/60,n=Math.round(S.time/dt),cols=8,rows=S.id&&name.startsWith('talk')?3:2,shots=cols*rows;
+ const S=scenes[name],actor=S.id==='hound'?createHound():createActor(S.id),dt=S.step||1/60,n=Math.round(S.time/dt),cols=8,rows=S.rows||(name.startsWith('talk')?3:2),shots=cols*rows;
  if(!name.startsWith('talk'))actor.cap?.(1);actor.glow?.(S.glow||0);
  const s={v:0,yaw:0,y:0,x:0,z:0,stride:0,dir:0,go(v,dir=0,k=9){this.dir=dir;this.v+=(v-this.v)*(1-Math.exp(-dt*k))}};
  scene.add(actor.root);

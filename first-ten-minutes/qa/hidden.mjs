@@ -44,6 +44,9 @@ function views(id){
  // Gestures only come with time, so talks are played up to each of them.
  for(const t of [1.55,4.85,8.15])add('talk',0,t,{talk:true,play:t},[near[1],near[2],near[3],far[0],far[1]]);
  add('idle',0,1,{},[...far,...near]);
+ // Listening with the head to one side, and the small habit of each person.
+ if(id!=='player'){add('talk',0,9.4,{talk:true,play:9.4,said:{age:9,lasts:1,phrases:[{time:1}]}},[...near,far[0]]);
+ for(const look of [-.9,.9])add('idle',0,2,{idly:true,play:2,look},[...near,far[0],far[1]])}
  for(const s of [.4,1.6,2.7,3.8,5,6])add('walk',0,s,{speed:.4,stride:s},far);
  if(id==='player')for(const s of [.4,1.6,2.7,3.8,5,6])add('run',0,s,{speed:1,stride:s},far);
  if(fights){for(const a of ['attack','heavy','lunge'])for(const p of [.2,.35,.58,.75])add(a,p,1,{},far);
@@ -76,8 +79,10 @@ window.look=id=>{
   for(let i=0;i<buf.length;i+=4)if(buf[i+2]){const q=buf[i]|buf[i+1]<<8;if(q)seen[q-1]++}
  }
  scene.remove(a.root);
- // A few pixels in more than five hundred close pictures count as never.
- const shown=seen.map(x=>x>12?1:0);return [n,shown.reduce((s,x)=>s+x,0),encode(shown)];
+ // A few pixels in more than five hundred close pictures count as never, and
+ // some more of them where a figure would not keep to its 16,000 triangles.
+ let least=12;while(least<48&&seen.reduce((n,x)=>n+(x>least?1:0),0)>15900)least+=3;
+ const shown=seen.map(x=>x>least?1:0);return [n,shown.reduce((s,x)=>s+x,0),encode(shown)];
 };
 window.compare=id=>{
  const a=createActor(id,true),b=createActor(id);painted(a,false);painted(b,false);let bad=0,all=0,worst=0,k=0;
@@ -106,5 +111,5 @@ try{
   const [n,seen,runs]=await page.evaluate(i=>window.look(i),id);found[id]=[n,runs];console.log(id,n,'triangles,',seen,'ever seen');
  }}));
  for(const id of ids)if(found[id])list[id]=found[id];
- if(!check)fs.writeFileSync('src/cast-hidden.js','// Written by qa/hidden.mjs: triangle count and runs of seen and unseen triangles.\nexport const hidden='+JSON.stringify(list,null,0).replaceAll('],','],\n')+';\n');
+ if(!check)fs.writeFileSync('src/cast-hidden.js','// Written by qa/hidden.mjs: triangle count and runs of seen and unseen triangles.\nexport const hidden='+JSON.stringify(list,null,0).replaceAll('"],','"],\n')+';\n');
 }finally{await b.close()}
