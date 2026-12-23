@@ -7,7 +7,7 @@ import {finishing,wicks} from './cast-harbour.js';
 import {phialAt} from './cast-north.js';
 import {shearing} from './cast-brigid.js';
 import {createFooting,createHolds,roll} from './footing.js';
-import {trained,candlelit,weigh,fighter} from './cast-foes.js';
+import {trained,candlelit,dazed,weigh,fighter} from './cast-foes.js';
 import {coatBones,createCoat} from './cast-coat.js';
 
 // The world owns heading and translation. Inside the mesh, distances and all
@@ -292,6 +292,7 @@ const plates={
 };
 // For what takes both hands the weapon is put away.
 const emptied=(action,n,F)=>!['voices','flash','mask','song','toll'].includes(action)?0:min(action==='voices'&&n?1:ramp(0,.15,F),action==='voices'&&n<3?1:1-ramp(.85,1,F));
+Object.assign(fists,dazed.fists);Object.assign(batons,dazed.batons);Object.assign(bellpoem,dazed.batons);Object.assign(plates,structuredClone(dazed.batons));Object.assign(shearing,structuredClone(dazed.batons));
 const scores={conductor:batons,plates,shears:shearing},scoreOf=p=>p.bell?bellpoem:scores[p.duet]||fists;
 for(const set of [fists,batons,bellpoem,plates,shearing])for(const parts of Object.values(set))for(const keys of parts)for(const k of keys)if(!k[1])k.splice(1,3,...set.ready[0][0].slice(1));
 const played=[Array(8),Array(8),Array(6)];
@@ -304,7 +305,7 @@ function perform(fists,action,variant,F){
 const lowered=[-.42,.98,.24,-.5,.3,.8],ward=[-.2,1.315,.41,.96,.2,.12],spent=[-.34,.79,.34,-.12,-.98,.16],beaten={rapier:[-.36,.6,.33,-.62,-.5,.6],1:[-.3,.63,.37,-.05,-1,.1],2:[-.34,.5,.33,-.2,-.5,.84]};
 const sample=(values,other,t)=>{for(let i=0;i<6;i++)values[i]=mix(values[i],other[i],t)};
 function rig(c,p,b,mesh,id){
- const foe=trained(id),spark=candlelit(id)?fighter(mesh,b.flames[0]):null;
+ const foe=trained(id),spark=candlelit(id)?fighter(mesh,b.flames[0]):foe&&mesh.material.userData.flash?{flash:mesh.material.userData.flash,glow:{value:0}}:null;
  const phase=(Object.keys(sets).indexOf(id)+1)*1.972,arts=moves[id],hold=carries[id]||rest,resting=rests[id]||{};
  const xform=new T.Group();
  xform.name='Kettlegate · '+p.id;
@@ -511,7 +512,7 @@ function rig(c,p,b,mesh,id){
    const stress=voice*sin(t*4.1)*(.6+.4*sin(t*1.7));
 
    let height=.942+bounce-.034*walkMix-.024*run-.069*stance-.205*dodge-.052*hurtW-.109*examining-.41*knock-.4*tuck-low-.035*load-.03*drive-.03*jolt-.013*pulse-.012*abs(leg)-.03*gasp-mass*(.045*drive+.022*load)-(p.hero?.04*parry+.05*dodge+.03*hurtW+.03*healing:0);
-   const own=strokes&&ahead[id]?going(ahead[id][action][abs(variant)%art.length],F):null,whole=part?part[2]:foe?weigh(id,{action,variant,F,time:t,blow,side:hitSide}):null,bodily=whole?whole.map((v,i)=>v*stance+(own?.[i]||0)):own||[0,0,0,0,0,0],toes=bodily[5],aside=bodily[6]||0;height+=toes;
+   const own=strokes&&ahead[id]?going(ahead[id][action][abs(variant)%art.length],F):null,weight=foe?weigh(id,{action:part&&action==='down'?'':action,variant,F,time:t,blow,side:hitSide}):null,whole=part?weight?weight.map((v,i)=>v+(part[2][i]||0)):part[2]:weight,bodily=whole?whole.map((v,i)=>v*stance+(own?.[i]||0)):own||[0,0,0,0,0,0],toes=bodily[5],rim=p.bell?.085*sin(stride)*ramp(.1,.8,way.v)*(1-knees):0,aside=(bodily[6]||0)-.7*rim;height+=toes+.45*abs(rim);
    if(sat)height=mix(height,(p.lady?.5:.46)/p.stature+.105,sat);if(knees)height=mix(height,p.bell?.7:single?.56:.52,knees);height+=bodily[0];if(slept)height=mix(height,.942,slept);
    const lift=cos(stride)*walkMix;
 
@@ -760,7 +761,7 @@ function rig(c,p,b,mesh,id){
        else if(twohanded&&!singing){f.set(values[0],values[1],values[2]).addScaledVector(q,-.105);const k=gripped=mix(gripped,(1-ramp(.5,.66,f.distanceTo(o)))*ramp(0,.2,G)*(1-ramp(.85,1,F)),follow(16));dest.lerp(f,k);armQ.slerp(aq.setFromUnitVectors(down,q),k)}
      }
      // The arm goes up before the eyes when the lantern flares.
-     if(shaded&&!activeHand){dest.lerp(f.set(-.02,1.665,.27),shaded);armQ.slerp(aq.setFromUnitVectors(down,f.set(-.92,.36,.02).normalize()).multiply(bq.setFromAxisAngle(down,1.3)),shaded)}
+     if(shaded&&!activeHand&&!part){dest.lerp(f.set(-.02,1.665,.27),shaded);armQ.slerp(aq.setFromUnitVectors(down,f.set(-.92,.36,.02).normalize()).multiply(bq.setFromAxisAngle(down,1.3)),shaded)}
      // On a seat or on the knees the hands go with the body.
      if(laid&&!p.wrapped&&!p.scribe&&!p.duet&&!p.slouch){
        const S=sat>knelt,k=laid;
@@ -843,7 +844,7 @@ function rig(c,p,b,mesh,id){
    // What he fights with is only there while he fights.
    if(b.hold)b.hold.scale.setScalar(max(.001,p.lady&&p.duet==='plates'?0:ramp(.05,.5,stance)*(1-ramp(.3,.6,knees))*(1-emptied(action,abs(variant),F))));
    if(b.pan)b.pan.scale.setScalar(max(.001,action==='flash'?ramp(.02,.16,F)*(1-ramp(.86,.98,F)):0));
-   if(b.bell)toll(delta,bodily,hurtW,knees);
+   if(b.bell)toll(delta,bodily,hurtW,knees,action==='reel'?ramp(0,.1,F)*(1-ramp(.8,1,F)):0,rim);
    if(renewed)flipDrift=Math.atan2(sin(flipShown-flip),cos(flipShown-flip));
    flip+=flipDrift*fade;
    flipShown=flip;lastKey=key;lastProgress=progress;
@@ -950,9 +951,11 @@ function rig(c,p,b,mesh,id){
   b.mask.position.lerpVectors(capAt,capTo,k);b.mask.position.z+=.16*sin(PI*k);b.mask.quaternion.copy(capQ).slerp(capToQ,k);b.mask.scale.copy(b.head.scale);
  }
  // The bell stands by itself. It leans after her when she glides and swings with her blows.
- function toll(dt,bodily,pain,sunk){
-  const x=spring('bellX',clamp(-way.ahead*.075-.16*bodily[1]+.05*pain+.012*sin(flameTime*1.1),-.24,.24),38,3.2,dt),z=spring('bellZ',clamp(way.side*.075+.1*bodily[2],-.22,.22)+.012*sin(flameTime*.9),38,3.2,dt);
-  b.bell.position.set(b.waist.position.x*(1-sunk),1+.42*Math.hypot(sin(x),sin(z)),b.waist.position.z*(1-sunk)+.02);b.bell.rotation.set(x,.12*b.waist.rotation.y,z,'YXZ');
+ // It is too heavy to be carried: it walks on its rim, one edge after the other. Knocked
+ // silly, it turns on that edge like a coin that is about to fall over.
+ function toll(dt,bodily,pain,sunk,dizzy,rim){
+  const x=spring('bellX',clamp(-way.ahead*.075-.16*bodily[1]+.05*pain+.012*sin(flameTime*1.1),-.24,.24),38,3.2,dt)+.13*dizzy*sin(flameTime*3.3),z=spring('bellZ',clamp(way.side*.075+.1*bodily[2],-.22,.22)+.012*sin(flameTime*.9),38,3.2,dt)+.6*rim+.13*dizzy*cos(flameTime*3.3);
+  b.bell.position.set(b.waist.position.x*(1-sunk),1+.42*Math.hypot(sin(x),sin(z)),b.waist.position.z*(1-sunk)+.02);b.bell.rotation.set(x,.12*b.waist.rotation.y+1.9*rim,z,'YXZ');
  }
  // Book and phial take turns. When he goes down the phial drops and rolls away.
  const inHand=vec(),handQ=Q();
