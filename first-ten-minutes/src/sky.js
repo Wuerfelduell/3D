@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {speck} from './lightfield.js';
 
 
 export function seeded(seed) {
@@ -46,7 +47,7 @@ export function makeSky(scene,renderer,noise,baking=false){
       }`,
     fragmentShader:`varying vec3 dir;
       uniform sampler2D skyMap,noiseTex;uniform float dawn,gloom;uniform vec3 haze,moonAt,ember,emberAt;
-     float noise(vec2 p){return texture2D(noiseTex,p/256.).r;}
+     ${speck}     float noise(vec2 p){return texture2D(noiseTex,p/256.).r;}
      float smoke(vec2 p){return texture2D(skyMap,p*.125+vec2(.00033*dawn,0.)).r;}
      void main(){
       vec3 ray=normalize(dir);float el=asin(ray.y);
@@ -71,7 +72,7 @@ export function makeSky(scene,renderer,noise,baking=false){
       sky=mix(sky,vec3(1.05,1.18,1.3)*(.62+.55*mark),disc*(1.-w*.72));
       sky=mix(sky,vec3(.105,.175,.225)+ember*vec3(.6774,.7391,.8235)*pow(east,5.),clamp(exp(-abs(el)*13.)*.55+max(-el*5.,0.),0.,1.));
       sky=mix(sky,haze,gloom);
-      gl_FragColor=vec4(max(sky,vec3(.001)),1.);
+      gl_FragColor=vec4(max(sky,vec3(.001))*speck(),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`

@@ -6,6 +6,10 @@ import * as T from 'three';
 const W=512,H=192;
 const u={field:{value:null},fieldBox:{value:new T.Vector4()},fieldTone:{value:new T.Vector4()},
  airLow:{value:new T.Color()},airEast:{value:new T.Color()},airShape:{value:new T.Vector4()},airAxis:{value:new T.Vector3(1,0,0)}};
+// The picture is kept in few bits (see resolve.js). A grain too fine to see
+// keeps dark fog and sky from breaking into steps. It lies a little above one,
+// because the chip rounds down.
+export const speck='vec3 speck(){return vec3(1.006,1.006,1.012)+(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*vec3(.015,.015,.03);}\n';
 const half=T.DataUtils.toHalfFloat;
 function bake(w){
  const room=w.room,yard=w.yard,[x0,z0,x1,z1]=room?[-3,-3,43,23]:yard?[-24,-22,24,22]:[-30,-4,124,44];
@@ -31,7 +35,7 @@ export function lightfield(){
    before?.call(m,s,r);if(s.fragmentShader.includes('sampler2D field'))return;
    Object.assign(s.uniforms,u);
    s.vertexShader='varying vec3 vRay;\n'+s.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\n vRay=mvPosition.xyz*mat3(viewMatrix);');
-   s.fragmentShader='varying vec3 vRay;uniform sampler2D field;uniform vec4 fieldBox,fieldTone,airShape;uniform vec3 airLow,airEast,airAxis;vec4 lfAt;vec3 lfHue;\n'+(m.isMeshStandardMaterial?'#define FIGURE\n':'')+s.fragmentShader
+   s.fragmentShader='varying vec3 vRay;uniform sampler2D field;uniform vec4 fieldBox,fieldTone,airShape;uniform vec3 airLow,airEast,airAxis;'+speck+'vec4 lfAt;vec3 lfHue;\n'+(m.isMeshStandardMaterial?'#define FIGURE\n':'')+s.fragmentShader
     .replace('#include <lights_fragment_begin>',`
      vec3 lfSpot=cameraPosition+vRay;
      lfAt=texture2D(field,(lfSpot.xz-fieldBox.xy)*fieldBox.zw);
@@ -68,7 +72,7 @@ export function lightfield(){
       gl_FragColor.rgb=mix(gl_FragColor.rgb,mistHue,air);
      #endif
      // One broken pixel would grow into a pale blot in the glow.
-     gl_FragColor.rgb=min(max(gl_FragColor.rgb,vec3(0.)),vec3(60.));`);
+     gl_FragColor.rgb=min(max(gl_FragColor.rgb,vec3(0.)),vec3(60.))*speck();`);
   };
   m.customProgramCacheKey=()=>key()+'|lamps'+name;m.needsUpdate=true;
  }
