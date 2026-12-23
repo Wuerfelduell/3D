@@ -27,8 +27,10 @@ export const gates={
 export const poses={zelle_felix:'cell',zelle_mews:'cell',zelle_wren:'cell',zelle_vey:'cell'};
 const still={speed:0,stride:0,vision:0,look:0,talk:false,action:'idle',progress:.5,variant:0};
 const add=(stage,w,id,at,yaw)=>{const a=createActor(id);stage.shade(a.root);a.root.position.set(at[0],0,at[1]);a.root.rotation.y=yaw;w.root.add(a.root);a.update(0,{...still,time:0});return a};
-// The star as it stands over places that were there before: position, size.
-const skies={ashgrove:[[96,58,-26],13],nordtor:[[62,62,-84],14],docks:[[78,56,-88],14]};
+// The star as it stands over places that were there before: position, size. Low in the east,
+// where the street, the gate and the water leave the sky open for whoever arrives. It comes
+// closer with every clue that has to do with it.
+const skies={ashgrove:[[218,49,50],25],nordtor:[[225,51,16],26],docks:[[218,51,69],27]},signs=['sternkarte9','bram9','ada_plate','price_letters','marlowe_letters'];
 const guests={c9_vey:['zellen',['price','price_lamp',[17.15,7.35],.85]]};
 // Once per place, after its people stand: more figures, things of this case.
 export function setup(stage,id,world){
@@ -51,7 +53,7 @@ export function cast(stage,s,keep){
  const w=stage.view.worlds,done=k=>s.flags.includes(k),begun=done('briefed_09'),over=done('case_09_closed'),stands=(world,id)=>meets(s,point(world,id).visible_if);
  if(stage.ninth&&!stage.pictured){for(const g of stage.strangers||[])g.a.root.visible=false;stage.ninth=null}
  stage.pictured=false;
- for(const [id,star] of Object.entries(stage.noon||{}))star.root.visible=begun&&!over;
+ for(const [id,star] of Object.entries(stage.noon||{})){const near=signs.filter(k=>s.clues.includes(k)).length/signs.length;star.set({size:skies[id][1]*(.75+.55*near),close:.4*near});star.root.visible=begun&&!over}
  if(w.sternwarte?.ready){w.sternwarte.after?.(begun?1:0);block(w.sternwarte,'later',begun)}
  if(w.kuppel?.ready){
   const v=w.kuppel;for(const [k,g] of [['sternlicht',stage.starlight],['starling',stage.professor],['halbgott',stage.demigod]]){
