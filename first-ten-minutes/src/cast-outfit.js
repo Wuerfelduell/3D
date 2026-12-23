@@ -74,7 +74,7 @@ Object.assign(sets,{
 Object.assign(sets,{
  finch:{dock:'finch',cut:'vest',coat:0x5a4034,accent:0x6e5142,pants:0x3b3431,hair:0x46362d,beard:0x4a3529,skin:0xdcb08a,scarf:0x1b191e,sleeve:0xcfc3a2,tail:{hem:.885,flare:.205,gap:.09},stature:.935,bulk:.92,old:true,slight:true,crown:true,trim:true,grip:1,sides:28,crane:.018,sink:.014,nod:.06},
  erbe:{dock:'erbe',cut:'jacket',coat:0x43304a,accent:0x553d5c,pants:0x35323a,vest:0x5a4a2e,hair:0x74593a,skin:0xe3bc98,scarf:0xdccfae,grip:1,trim:true,tail:{hem:.6,flare:.275,gap:.26},stature:.995,bulk:.9,seated:true,slouch:true,sides:28,crane:.01,sink:.012,nod:.03},
- matrose:{dock:'matrose',cut:'loose',coat:0x202c3b,accent:0x2a394b,pants:0x2b2c33,hair:0x7c6a55,beard:0x948a76,skin:0xb9835f,hat:0x365266,scarf:0x6a4634,linen:0x566069,tail:{hem:.72,flare:.262,gap:.12},stature:.985,bulk:1.12,knit:true,old:true,trim:true,grip:-1,sides:28,crane:.014,sink:.022,nod:.04},
+ matrose:{dock:'matrose',cut:'loose',coat:0x252b31,accent:0x30383f,pants:0x2b2c33,hair:0x7c6a55,beard:0x948a76,skin:0xb9835f,hat:0x40525a,scarf:0x6a4634,linen:0x566069,tail:{hem:.72,flare:.262,gap:.12},stature:.985,bulk:1.12,knit:true,old:true,trim:true,grip:-1,sides:28,crane:.014,sink:.022,nod:.04},
  sufragette:{dock:'sufragette',cut:'jacket',coat:0x5c3d33,accent:0x6e4b3e,pants:0x453733,vest:0xc9bd9c,hair:0x4a2f24,skin:0xe2b48e,lips:0xa35a4a,hat:0x6b4634,scarf:0xe0d6bc,stature:.925,lady:true,helm:true,grip:1,sides:28,crane:.004,sink:.006,nod:.0},
  rattenfaenger:{dock:'rattenfaenger',cut:'loose',coat:0x5a4531,accent:0x4c3b2c,pants:0x3a352e,vest:0x4d4a38,linen:0x9a8d6c,hair:0x5f4630,skin:0xd3a27c,hat:0x3e4249,scarf:0x565a3e,tail:{hem:.42,flare:.3,gap:.2},stature:1.02,bulk:.86,cap:true,trim:true,grip:-1,sides:28,crane:.016,sink:.012,nod:.03}
 });
