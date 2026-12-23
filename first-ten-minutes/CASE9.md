@@ -84,3 +84,25 @@ Rules in `src/fight-rules.js`, numbers in `src/plans9.js`. Goal for simulated pl
 ## Sound
 
 Places: crater hill (wind in dead pines, far dogs, the star hums like Ezra's bells the wrong way round; original music `public/audio/musik/ort_sternwarte.mp3`), dome at night (the star much louder, five stolen voices in it, brass that ticks), cells (Felix hums, water, the stove), goods yard (shunting, a distant whistle, rain on tin; at the end the night train). Voices: `starlight` (Madame Varenne's voice, broken), `starling` and `halbgott` (old man, amused, then very calm; `public/audio/sfx/starling_stern_*`, `starling_verwandlung`, `starling_ende`). Names to `audio.play`: `starname` (a light goes home, like a small bell and one breath), `mirror` (heavy brass turning), `starbreak` (the mirror and the sky break), `starfade`, `transform` (between the second and the third fight), `trainwhistle`, `trainin`, `cellgate`. Fight music for `sternlicht`, `starling`, `halbgott`: the last one should be new, the others may reuse.
+
+Q is called “call by name” in both of Starling's fights once you can prove what he harvested.
+
+## State on 23 December
+
+Finished: playable from the title page and straight on from case 7, to all four endings, in German and English.
+
+| Part | State |
+| --- | --- |
+| Story, guidance, notebook with its pictures, city map, saves | done, every ending played through, from every ending of case 7 |
+| Crater hill `crater.js` | two visits: grey evening with the small star, night of the new moon with the huge one. `w.gaze` tilts the view up on arriving, so the star is in the picture |
+| Dome `dome.js`, built from `observatory.js` | the sky is made of points, the east and west halves throw no shadow |
+| Cells `cells.js` | only whoever is near is drawn, none of the prisoners throws a shadow; in a talk the bars of that cell are left out of the picture |
+| Goods yard `goodsyard.js` | the night train rolls in while the last page is read |
+| The star over Ashgrove Lane, the North Gate and the docks | `skies` in `scene9.js`, placed so that it is in the picture on arriving |
+| The three fights | win rates (masher, beginner, normal, good): starlight 21/59/89/98, Starling 25/68/94/97; the demigod with the names 0/0/20/48, without 0/0/0/21 |
+| Loading | no shader is built during play or in a fight (`qa/loads.mjs 9`) |
+| Sound | the three fights measured at -19.7 to -23.6 LUFS, peaks below -3.5 dB |
+
+Not done: time on the Intel UHD 620, sound by ear.
+
+Decided along the way: losing against the demigod is no defeat, the case goes on, and winning brings standing. Miriam Vey can only be accused by those who never arrested her. Everybody you arrested sits in the cells, the others are missing there. Marlowe hands out bandages up to five before the last night.
