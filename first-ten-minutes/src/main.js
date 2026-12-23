@@ -9,11 +9,17 @@ import {arrivals,chapter,destinations,doors,secondCase,lastCase} from './case2.j
 import {thirdCase} from './case3.js';
 import {fourthCase} from './case4.js';
 import {fifthCase} from './case5.js';
+import {sixthCase} from './case6.js';
+import {seventhCase} from './case7.js';
 import {rivals} from './rivals.js';
 import {opening4} from './plans4.js';
 import {opening5} from './plans5.js';
+import {opening6} from './plans6.js';
+import {opening7} from './plans7.js';
 import {arrivalNotes4,scenes4,talks4} from './case4.js';
 import {arrivalNotes5,scenes5,talks5} from './case5.js';
+import {arrivalNotes6,scenes6,talks6} from './case6.js';
+import {arrivalNotes7,scenes7,talks7} from './case7.js';
 import {extras,foes} from './voices.js';
 import {reach} from './nav.js';
 import {crest,icon} from './icons.js';
@@ -25,12 +31,15 @@ const slot='kettlegate.first-ten.1',prefs=slot+'.prefs';
 const pos=new T.Vector3(),direction=new T.Vector3(),zero=new T.Vector3(0,0,0);
 const trim=(x,a,b)=>Math.max(a,Math.min(x,b));
 // Doors that open before your eyes the first time: the flag they set, seconds, sounds.
-const opening={crypt_door:{flag:'crypt_open',time:2.9,run:g=>g.extra.slab(2.1)},door7:{flag:'raid_open',time:2.5,run:g=>{g.audio.play('whistle');setTimeout(()=>g.audio.play('burst'),700)}},...opening4,...opening5};
+const opening={crypt_door:{flag:'crypt_open',time:2.9,run:g=>g.extra.slab(2.1)},door7:{flag:'raid_open',time:2.5,run:g=>{g.audio.play('whistle');setTimeout(()=>g.audio.play('burst'),700)}},...opening4,...opening5,...opening6,...opening7};
 // The title page can start every case directly.
-const arrivalNotes=[...arrivalNotes4,...arrivalNotes5],scenes={...scenes4,...scenes5},talks={...talks4,...talks5};
-const starts={second:secondCase,third:thirdCase,fourth:fourthCase,fifth:fifthCase};
+const arrivalNotes=[...arrivalNotes4,...arrivalNotes5,...arrivalNotes6,...arrivalNotes7],scenes={...scenes4,...scenes5,...scenes6,...scenes7},talks={...talks4,...talks5,...talks6,...talks7};
+const starts={second:secondCase,third:thirdCase,fourth:fourthCase,fifth:fifthCase,sixth:sixthCase,seventh:seventhCase};
 // Where each case mostly takes place.
-const homes=[,'ashgrove','ebba','docks','nordtor','giesserei'];
+const homes=[,'ashgrove','ebba','docks','nordtor','giesserei',
+ 'ballsaal',
+ 'kontor_thorne',
+];
 // Volume steps of the settings: full, half, quiet, off.
 const louder=v=>({1:.5,.5:.25,.25:0})[v]??1;
 function read(key){try{return localStorage.getItem(key)}catch{return null}}
@@ -221,7 +230,7 @@ class Game{
    if(a.id==='locker')this.reading.title=this.t('Rooks Spind','Rook’s locker');
    if(a.id==='door7'&&s.flags.includes('rook_arrested'))this.reading.text=this.t('Ein Siegel der Polizei klebt über dem Schloss. Drinnen ist es still.','A police seal covers the lock. Inside, all is silent.');this.audio.play('deny');
   }else if(a.clue){
-   if(evidence(s,a.clue))this.audio.play('clue');else this.audio.play('paper');
+   if(evidence(s,a.clue)){consequences(s,a.effects||{});this.audio.play('clue')}else this.audio.play('paper');
    if(a.hidden)this.vision=true;
   }else{
    if(a.kind==='rest'){s.nerves=100;s.hp=40}
@@ -578,7 +587,8 @@ class Game{
   if(!facing){
    x=Math.sign(-Math.cos(stage.yaw)*(target.x-stage.at.x)+Math.sin(stage.yaw)*(target.z-stage.at.z))||1;y=-.088;
   }
-  const xx=trim(x,-.899,.899),yy=trim(y,-.612,.57);
+  // On the left the arrow stays below the lines that say what to do next.
+  const xx=trim(x,-.899,.899),yy=trim(y,-.612,edge&&x<-.45?.42:.57);
   this.mark.style.left=(50+xx*50)+'%';this.mark.style.top=(50-yy*50)+'%';
   this.mark.classList.toggle('turn',edge);
   const angle=Math.atan2(-y,x);this.mark.style.setProperty('--dir',angle+'rad');

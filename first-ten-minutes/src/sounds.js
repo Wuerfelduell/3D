@@ -8,6 +8,10 @@ import tune_theater from '../sound/tune_theater.ogg';
 import tune_night from '../sound/tune_night.ogg';
 import tune_foundry from '../sound/tune_foundry.ogg';
 import tune_stars from '../sound/tune_stars.ogg';
+import tune_thorne from '../sound/tune_thorne.ogg';
+import tune_brigid from '../sound/tune_brigid.ogg';
+import tune_ashcombe from '../sound/tune_ashcombe.ogg';
+import tune_guest from '../sound/tune_guest.ogg';
 import tune_angel from '../sound/tune_angel.ogg';
 import tune_crypt from '../sound/tune_crypt.ogg';
 import tune_fight from '../sound/tune_fight.ogg';
@@ -101,6 +105,7 @@ import vm_schritt_steg_4 from '../sound/vm_schritt_steg_4.ogg';
 import bh_ventil_drehen from '../sound/bh_ventil_drehen.ogg';
 import bh_dampf_austritt_1 from '../sound/bh_dampf_austritt_1.ogg';
 import bh_dampf_austritt_2 from '../sound/bh_dampf_austritt_2.ogg';
+import ui_foto_ausloeser from '../sound/ui_foto_ausloeser.ogg';
 import swing_1 from '../sound/swing_1.ogg';
 import swing_2 from '../sound/swing_2.ogg';
 import swing_3 from '../sound/swing_3.ogg';
@@ -137,6 +142,10 @@ export const sounds={
  tune_night:[tune_night,-28.0,20.53,[0.25,20.28142]],
  tune_foundry:[tune_foundry,-15.1,33.07,[0.25,32.82033]],
  tune_stars:[tune_stars,-15.2,25.77,[0.25,25.52158]],
+ tune_thorne:[tune_thorne,-14.3,22.27,[0.25,22.01625]],
+ tune_brigid:[tune_brigid,-14.2,25.30,[0.25,25.05283]],
+ tune_ashcombe:[tune_ashcombe,-14.9,25.37,[0.25,25.12125]],
+ tune_guest:[tune_guest,-14.8,23.00,[0.25,22.75]],
  tune_angel:[tune_angel,-15.5,42.04,[0.25,41.78592]],
  tune_crypt:[tune_crypt,-11.7,24.45,[0.25,24.1965]],
  tune_fight:[tune_fight,-13.4,58.09,[16.07998,57.84498]],
@@ -230,6 +239,7 @@ export const sounds={
  bh_ventil_drehen:[bh_ventil_drehen,-14.5,1.87],
  bh_dampf_austritt_1:[bh_dampf_austritt_1,-14.2,1.10],
  bh_dampf_austritt_2:[bh_dampf_austritt_2,-15.1,1.10],
+ ui_foto_ausloeser:[ui_foto_ausloeser,-22.3,0.20],
  swing_1:[swing_1,-20.1,0.27],
  swing_2:[swing_2,-18.4,0.28],
  swing_3:[swing_3,-19.9,0.27],

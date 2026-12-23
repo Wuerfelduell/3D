@@ -23,13 +23,20 @@ const watch={attack:[chop,flip(chop),grow(fell,.72)],
 // A heavy man who knows how much weight he has, and only uses half of it.
 const holt={attack:[grow(heave,.8),grow(heave,.9)],
  lunge:[row([.2,-.05,-.04,-.16,-.04,-.07,0,0],[.36,-.09,-.08,-.34,-.08,-.13,0,-.04],[.46,-.1,-.1,-.4,-.1,-.15,0,-.05],[.57,-.08,.34,.2,-.26,.22,0,.02],[.72,-.09,.3,.18,-.12,.22,0,.02],[.87,-.04,.12,.08,0,.08,0,0])]};
+// A shadow has no weight, only length: it draws itself out before the cut, tips into
+// it further than a man could stand, and sways back when it is over.
+const shade={attack:[row([.2,.015,-.1,-.24,-.04,-.05,.012,-.09],[.38,.03,-.2,-.46,-.06,-.1,.025,-.16],[.46,.035,-.24,-.54,-.08,-.12,.03,-.18],[.56,-.05,.34,.36,-.16,.19,0,.08],[.7,-.09,.42,.52,-.06,.2,0,.15],[.86,-.02,.12,.2,.05,.06,0,.05]),
+  row([.2,.02,-.16,.06,-.1,-.04,.02,.05],[.38,.04,-.3,.1,-.24,-.09,.045,.08],[.46,.045,-.34,.11,-.28,-.1,.05,.09],[.57,-.09,.46,-.08,-.2,.19,0,-.04],[.71,-.15,.6,-.1,-.04,.19,0,-.05],[.87,-.05,.2,-.04,.05,.06,0,0])],
+ // It comes up out of the floor long and thin, hangs over you, and falls.
+ delay:[row([.16,.03,-.1,-.05,-.1,-.03,.02,-.05],[.34,.055,-.24,-.1,-.24,-.05,.05,-.08],[.45,.08,-.38,-.12,-.36,-.1,.08,-.1],[.565,-.12,.5,.12,-.24,.18,0,.03],[.7,-.22,.7,.14,-.06,.18,0,.05],[.86,-.09,.3,.06,.05,.07,0,0])]};
 // He gives way backwards, the knees hit the boards, then the head sinks.
 const kneel=[[0,...still],[.13,-.02,-.24,.14,-.32,-.12,0,.08],[.42,-.03,.1,.06,.12,-.02,0,.03],[.7,-.045,.3,0,.28,.03,0,0],[.79,.012,.2,0,.16,.03,0,0],[1,-.015,.27,0,.36,.03,0,0]];
 // The fencer has his own footwork in cast.js, here he only learns to reel and recoil.
-const styles={zealot_a:choir,chorwaechter:choir,zealot_b:choir,rook_bare:watch,holt,crabb:{},souffleur:{},miriam_bell:{}},out=[...still];
+const styles={zealot_a:choir,chorwaechter:choir,zealot_b:choir,rook_bare:watch,holt,crabb:{},souffleur:{},miriam_bell:{},offizier:shade,fotografin:{},mews:{}},out=[...still];
 export const trained=id=>Object.hasOwn(styles,id);
-// Whoever carries a flame or a blade needs the shader below. Felix and Miriam shine by themselves.
-export const candlelit=id=>trained(id)&&!['holt','souffleur','miriam_bell'].includes(id);
+// Whoever carries a flame or a blade needs the shader below. Felix and Miriam shine by themselves,
+// the shadow and the negative of case 6 have shades.js.
+export const candlelit=id=>trained(id)&&!['holt','souffleur','miriam_bell','offizier','fotografin'].includes(id);
 // Two people fight with both hands, see `fists` in cast.js for how to read this. Knocked
 // silly, one hand goes to the head and the other looks for something to hold on to.
 // Dazzled, one arm covers the eyes and the other feels its way.

@@ -6,7 +6,9 @@ import {createActor} from '../src/cast.js';
 const ids=['player','holt','marlowe','pimm','greta','pip','rook','barnaby','ivy','anselm','moll','agnes','hester','hester_awake',
  'fenwick','hester_bed','miriam','tobias','nate','zealot_a','zealot_b','rook_bare','price_lamp',
  'souffleur','diva','maskenmacher','uhrmacherin','turmwaechter','gaswerker','astronom','crabb','lehrling','miriam_bell','chorwaechter','brannock','oda_vey','lilian_echo','nachtwaechter','waescherin','kaminkehrer','kind_streuner','kuenstler',
- 'finch','erbe','matrose','sufragette','rattenfaenger'];
+ 'mews','ashcombe','fotografin','student','kutscher','wahrsagerin','offizier',
+ 'finch','erbe','matrose','sufragette','rattenfaenger',
+  'gouvernante','benji','molly'];
 const choir=['zealot_a','zealot_b'],armed=[...choir,'rook_bare','crabb','chorwaechter'];
 const strikes={zealot_a:['attack','chorus','delay'],zealot_b:['attack','chorus','delay'],rook_bare:['attack','feint'],crabb:['attack','finale'],chorwaechter:['attack','delay']};
 const full=['idle','talk','walk','run','ready','heavy','parry','attack','lunge','hurt','heal','down','dodge','inspect','victory'];
@@ -36,7 +38,7 @@ for(const id of ids)test('Articulated actor · '+id,()=>{
  pose('idle',0);
  const box=new T.Box3().setFromObject(actor.root,true);
  assert.ok(box.min.y>-.025&&box.min.y<.03,id+' feet at '+box.min.y);
- assert.ok(box.max.y>(['hester_bed','lilian_echo'].includes(id)?1.15:1.3)&&box.max.y<(choir.includes(id)?2.35:2.1),id+' is '+box.max.y+' tall');
+ assert.ok(box.max.y>(['hester_bed','lilian_echo','benji'].includes(id)?1.15:1.3)&&box.max.y<(choir.includes(id)?2.35:2.1),id+' is '+box.max.y+' tall');
  if(id==='player'){
    assert.ok(actor.lantern);
    const p=actor.lantern.getWorldPosition(vec());

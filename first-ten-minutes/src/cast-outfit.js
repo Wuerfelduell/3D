@@ -70,6 +70,17 @@ Object.assign(sets,{
  kuenstler:{dock:'kuenstler',cut:'loose',coat:0xb39a72,accent:0xbfa780,pants:0x37322f,vest:0x5a4034,hair:0x5a3a26,beard:0x5f3f2a,skin:0xdaa880,hat:0x33506c,scarf:0x6a4030,stature:.99,bulk:.96,helm:true,grip:2,sides:28,crane:.012,sink:.012,nod:.04}
 });
 
+// Case 6, see cast-ball.js. duet 'plates': a tripod leg, a pan of flash powder and both hands.
+Object.assign(sets,{
+ mews:{dock:'mews',cut:'vest',coat:0x4a3228,accent:0x5c4234,pants:0x2b2a2e,hair:0x1f2833,skin:0xe8c6a4,scarf:0x343d2e,sleeve:0xcdb894,stature:.985,bulk:.87,slight:true,rolled:true,sides:26,duet:'plates',yields:2,crane:.008,sink:.008,nod:.03},
+ ashcombe:{dock:'ashcombe',cut:'dress',coat:0x5d7a90,accent:0x7f9aac,pants:0x4f6a80,hair:0xc3ccce,skin:0xe6c6a8,lips:0x9c5a50,stature:.94,lady:true,sides:26,seated:true,scribe:true,grip:-1,crane:.006,sink:.004,nod:.02},
+ fotografin:{dock:'fotografin',plain:true,cut:'jacket',coat:0x474d33,accent:0x565c40,pants:0x3a3230,hair:0x27313c,skin:0xe4b994,lips:0xa35c4c,linen:0xd9ceb2,scarf:0x17161b,stature:.94,lady:true,sides:26,duet:'plates',yields:2,crane:.004,sink:.008,nod:.02,slim:.8},
+ student:{dock:'student',cut:'jacket',coat:0x4f3a2d,accent:0x5f4838,pants:0x2f2d30,vest:0x3b3a34,hair:0x2f3a42,skin:0xe4b892,scarf:0x5a372a,stature:.975,bulk:.92,sides:28,crane:.01,sink:.01,nod:.03},
+ kutscher:{dock:'kutscher',cut:'great',coat:0x3d4238,accent:0x4b5142,pants:0x2b2a2c,hair:0x6a6558,skin:0xd29a72,hat:0x3b3b30,scarf:0x6b4232,mantle:0x43493a,stature:1.0,bulk:1.08,old:true,helm:true,grip:-1,sides:24,crane:.016,sink:.018,nod:.04},
+ wahrsagerin:{dock:'wahrsagerin',plain:true,cut:'dress',coat:0x4a2f2b,accent:0x6b4232,pants:0x33343c,hair:0xd3cdb4,skin:0x9d7354,lips:0x7c4438,hat:0x6a4232,shawl:0x6e4634,stature:.9,lady:true,old:true,kerchief:false,helm:true,sides:26,crane:.022,sink:.02,nod:.07},
+ offizier:{dock:'offizier',cut:'great',coat:0x263246,accent:0x35435a,pants:0x20242f,hair:0x3a2a22,skin:0xd9ac88,hat:0x222d40,stature:1.04,bulk:1.02,sides:24,helm:true,armed:true,tool:'sabre',yields:1,crane:.002,sink:.002,nod:0}
+});
+
 // Case 7, see cast-kontor.js. trim: closer cut at the crotch. tail: other coat skirts than the cut has. slouch: how he sits in an armchair.
 Object.assign(sets,{
  finch:{dock:'finch',cut:'vest',coat:0x5a4034,accent:0x6e5142,pants:0x3b3431,hair:0x46362d,beard:0x4a3529,skin:0xdcb08a,scarf:0x1b191e,sleeve:0xcfc3a2,tail:{hem:.885,flare:.205,gap:.09},stature:.935,bulk:.92,old:true,slight:true,crown:true,trim:true,grip:1,sides:28,crane:.018,sink:.014,nod:.06},
@@ -77,6 +88,12 @@ Object.assign(sets,{
  matrose:{dock:'matrose',cut:'loose',coat:0x252b31,accent:0x30383f,pants:0x2b2c33,hair:0x7c6a55,beard:0x948a76,skin:0xb9835f,hat:0x40525a,scarf:0x6a4634,linen:0x566069,tail:{hem:.72,flare:.262,gap:.12},stature:.985,bulk:1.12,knit:true,old:true,trim:true,grip:-1,sides:28,crane:.014,sink:.022,nod:.04},
  sufragette:{dock:'sufragette',cut:'jacket',coat:0x5c3d33,accent:0x6e4b3e,pants:0x453733,vest:0xc9bd9c,hair:0x4a2f24,skin:0xe2b48e,lips:0xa35a4a,hat:0x6b4634,scarf:0xe0d6bc,stature:.925,lady:true,helm:true,grip:1,sides:28,crane:.004,sink:.006,nod:.0},
  rattenfaenger:{dock:'rattenfaenger',cut:'loose',coat:0x5a4531,accent:0x4c3b2c,pants:0x3a352e,vest:0x4d4a38,linen:0x9a8d6c,hair:0x5f4630,skin:0xd3a27c,hat:0x3e4249,scarf:0x565a3e,tail:{hem:.42,flare:.3,gap:.2},stature:1.02,bulk:.86,cap:true,trim:true,grip:-1,sides:28,crane:.016,sink:.012,nod:.03}
+});
+// Case 7, St. Brigid's, see cast-brigid.js. duet 'shears': long shears, threads and both hands.
+Object.assign(sets,{
+ gouvernante:{dock:'gouvernante',cut:'dress',plain:true,coat:0x4d3550,accent:0x5d4462,pants:0x453048,hair:0x45383a,skin:0xe6c3a0,lips:0x9c5a50,scarf:0xd9d3c4,stature:.955,lady:true,sides:24,duet:'shears',yields:2,crane:.006,sink:.006,nod:.04},
+ benji:{dock:'benji',cut:'night',coat:0x9c957c,accent:0x857c66,pants:0x857c66,hair:0x47302a,skin:0xdfb08a,stature:.655,bulk:1.08,kid:true,young:1.3,crane:.008,sink:.03,nod:.05},
+ molly:{dock:'molly',cut:'dress',plain:true,coat:0x4f573d,accent:0x5f6749,pants:0x4a5139,apron:0x83835e,hair:0x742f27,skin:0xdcae88,lips:0xa4604e,stature:.705,bulk:1.1,lady:true,kid:true,young:1.24,sides:24,grip:0,crane:.006,sink:.024,nod:.04}
 });
 
 export const flesh=(p,k)=>{const q=shade(p.skin,k,.62,0,4);return {...q,g:q.g*.9,b:q.b*.78}};
@@ -236,7 +253,7 @@ function gown(c,p,b){
  c.bind(b.waist);
  const hem=[[.1,.3,.26,.55],[.112,.302,.262,1],[.15,.3,.258,.95],[.3,.283,.238],[.48,.262,.212],[.66,.24,.186],[.82,.217,.162],[.93,.195,.14],[1.0,.166,.12],[1.06,.137,.104,.8]];
  c.grid(9,44,(j,i,u)=>{const [y,rx,rz,l=1]=hem[j],a=u*tau,f=1-j/9,w=(sin(a*11+.3*j)+.5*sin(a*17-j*.2))*f**.7;
-  return [rx*sin(a)*(1+.032*w),y+.006*w*f,(rz*(1+.05*w))*cos(a)-.014*f-.004,l*(.95+.17*w),b.tails[0].index,.9*f]},j=>j===2&&p.id!=='ivy'?p.edge:p.breeches);
+  return [rx*sin(a)*(1+.032*w),y+.006*w*f,(rz*(1+.05*w))*cos(a)-.014*f-.004,l*(.95+.17*w),b.tails[0].index,.9*f]},j=>j===2&&p.id!=='ivy'&&!p.plain?p.edge:p.breeches);
  // Apron or walking braid.
  if(p.apron||p.id==='greta'){
   const apron=cloth(p.apron||0x9b9079);
@@ -391,11 +408,11 @@ export function shawl(c,p,b,g){
  c.grid(8,38,(j,i,u)=>at(j,u*tau),(j,i)=>j===7?dark:wool,true,true);
  // Fringe, a stitched green patch and the overlap in front.
  for(let i=0;i<44;i++){const a=i/44*tau,q=at(8,a),r=at(8,a+.05);c.face(q,r,[(q[0]+r[0])/2,q[1]-.032,(q[2]+r[2])/2,.8,q[4],q[5]],dark,true);c.face(q,r,[(q[0]+r[0])/2,q[1]-.032,(q[2]+r[2])/2,.8,q[4],q[5]],dark)}
- if(p.id!=='oda_vey'){const patch=cloth(0x5f6844);c.grid(3,3,(j,i)=>{const q=at(3.4+j*.75,-.98+i*.12,.004);return q},patch,false,true)}
+ if(!['oda_vey','wahrsagerin'].includes(p.id)){const patch=cloth(0x5f6844);c.grid(3,3,(j,i)=>{const q=at(3.4+j*.75,-.98+i*.12,.004);return q},patch,false,true)}
  c.grid(7,3,(j,i)=>{const h=j/7,a=mix(.36,-.42,h)+ (i/3-.5)*.22,q=at(mix(0,8,h),a,.006+.006*sin(PI*i/3));return q},shade(wool,1.08),false,true);
  const q=g.at(.06,1.35,.045);c.ball(...q,.011,.011,.005,brass,9,5);c.ball(q[0],q[1],q[2]+.004,.006,.006,.004,shade(0x8e2d29,1.2,.3),7,4);
  // White collar
- if(p.id!=='oda_vey')c.grid(3,22,(j,i,u)=>{const a=u*tau,r=[.05,.0535,.063,.077][j],y=[1.5,1.54,1.541,1.514][j];return [r*sin(a),y-.02*max(0,cos(a)),r*cos(a),[.6,.95,1.05,.9][j]]},silk,true,true);
+ if(!['oda_vey','wahrsagerin'].includes(p.id))c.grid(3,22,(j,i,u)=>{const a=u*tau,r=[.05,.0535,.063,.077][j],y=[1.5,1.54,1.541,1.514][j];return [r*sin(a),y-.02*max(0,cos(a)),r*cos(a),[.6,.95,1.05,.9][j]]},silk,true,true);
 }
 
 export function basket(c,b,washing){

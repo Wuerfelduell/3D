@@ -5,6 +5,8 @@ import {Walk,places,solids} from '../src/nav.js';
 import {secondCase,destinations,doors,arrivals,lastCase} from '../src/case2.js';
 import {thirdCase} from '../src/case3.js';
 import {fifthCase} from '../src/case5.js';
+import {sixthCase} from '../src/case6.js';
+import {seventhCase} from '../src/case7.js';
 import {fourthCase} from '../src/case4.js';
 import {rivals} from '../src/rivals.js';
 
@@ -33,7 +35,7 @@ function guided(s,finale,part=1){
   if(doors[next.target]){assert(meets(s,place.lock),next.target+' is locked');s.map=doors[next.target].map;continue}
   if(place.kind==='combat'){consequences(s,db.encounters[rivals[next.target].encounter].on_win);continue}
   assert(meets(s,place.lock),next.target+' is locked');
-  if(place.clue){assert(evidence(s,place.clue));continue}
+  if(place.clue){assert(evidence(s,place.clue));consequences(s,place.effects||{});continue}
   if(place.done_flag&&!place.talk){flag(s,place.done_flag);consequences(s,place.effects||{});continue}
   if(next.target==='marlowe'&&part===2&&s.flags.includes('hester_found')&&!s.ending2){
    const accuse=talk(s,'marlowe','accuse'),o=accuse.choices[finale],end=talk(s,'marlowe',nodeId(s,o.next)).node.ending;assert(end,'no ending for '+o.text);conclude(s,end);continue;
@@ -51,6 +53,20 @@ function guided(s,finale,part=1){
    if(!s.flags.includes('lilian_told')){talk(s,'glocke5','lilian');continue}
    const o=talk(s,'glocke5').choices.find(o=>o.next===(finale>2?'perfect':'smash'));assert(o,'the bell cannot be broken');conclude(s,talk(s,'glocke5',o.next).node.ending);continue;
   }
+  if(next.target==='marlowe'&&part===6&&/dreizehnten Gast/.test(next.text)){
+   const c=talk(s,'marlowe','accuse6');let n=talk(s,'marlowe',nodeId(s,c.choices[[0,2,1,1][finale]].next));
+   if(n.key==='early6')n=talk(s,'marlowe',n.choices[0].next);
+   if(n.node.ending)conclude(s,n.node.ending);else assert(s.flags.includes('case_06_showdown'),n.key);continue;
+  }
+  if(next.target==='kabinett6'){const o=talk(s,'kabinett6').choices.find(o=>o.next===(finale>2?'perfect':'smash'));assert(o,'the shadows cannot be returned');conclude(s,talk(s,'kabinett6',o.next).node.ending);continue}
+  // Two files, one evening: the nephew, the rat catcher, Miss Wren too early, the fire, or every thread by itself.
+  if(next.target==='marlowe'&&part===7&&/geschieht|ertrunken/.test(next.text)){
+   const seven=s.flags.includes('case_07_closed'),say=(at,k)=>talk(s,'marlowe',nodeId(s,talk(s,'marlowe',at).choices[k].next));
+   let n=/ertrunken/.test(next.text)?say('accuse7',1):!finale&&!seven?say('accuse7',0):say('accuse78',finale<2?0:finale===2?2:1);
+   if(n.key==='wren7')n=talk(s,'marlowe',n.choices.at(-1).next);if(n.key==='early78')n=talk(s,'marlowe',n.choices[0].next);
+   if(n.node.ending)conclude(s,n.node.ending);else assert(s.flags.includes('case_78_showdown'),n.key);continue;
+  }
+  if(next.target==='webstuhl8'){const o=talk(s,'webstuhl8').choices.find(o=>o.next===(finale>3?'perfect':'burn'));assert(o,'the threads cannot be cut');conclude(s,talk(s,'webstuhl8',o.next).node.ending);continue}
   if(next.target==='marlowe'&&part===4&&/Stimmendieb/.test(next.text)){
    const o=talk(s,'marlowe','accuse4').choices[[0,2,1,1][finale]],c=talk(s,'marlowe',nodeId(s,o.next)),end=c.node.ending;
    if(finale===1)conclude(s,talk(s,'marlowe',c.choices[0].next).node.ending);else if(end)conclude(s,end);else assert(s.flags.includes('case_04_showdown'),c.key);continue;
@@ -119,6 +135,45 @@ test('The fifth case follows from every ending of the fourth',()=>{
   const steps=guided(s,finale,5);assert.equal(s.ending5,finale?'c5_perfect':'c5_rust');assert(steps.length<75,steps.join(' '));
  }
 });
+test('The sixth case leads to all four endings, and the guidance finds two sources for everything',()=>{
+ for(const [finale,id] of [[0,'c6_seer'],[1,'c6_early'],[2,'c6_good'],[3,'c6_perfect']]){
+  const s=sixthCase();assert.equal(nextStep(s).target,'marlowe');const c=talk(s,'marlowe');assert.equal(c.key,'brief_06');assert.equal(nextStep(s).target,'finish');flag(s,'chapter_06');
+  const steps=guided(s,finale,6);
+  assert.equal(s.ending6,id);assert.equal(s.quests.case_06,'done');assert(s.flags.includes('epilogue6_seen'));assert(steps.length<70,steps.length+' '+steps.join(' '));
+  for(const k of ['shadow_bath','thirteenth','shadow_man'])assert(certain(s,k),k+' not certain');assert(!s.links.includes('seer_guilty'));
+  assert.equal(s.flags.includes('mews_arrested'),finale>0);
+  assert.deepEqual(loadCase(JSON.stringify(checkpoint(s))),s);
+ }
+});
+test('The sixth case follows from every ending of the fifth',()=>{
+ for(const from of [0,1,2,3])for(const finale of [0,3]){
+  const s=fifthCase();talk(s,'marlowe');flag(s,'chapter_05');guided(s,from,5);
+  const steps=guided(s,finale,6);assert.equal(s.ending6,finale?'c6_perfect':'c6_seer');assert(steps.length<75,steps.join(' '));
+ }
+});
+test('The fortune teller falls out of suspicion once the plates prove tampered, and Marlowe wants two sources for the thirteenth guest',()=>{
+ const s=sixthCase();talk(s,'marlowe');evidence(s,'ashcombe_shadow');assert.equal(link(structuredClone(s),'seer_curse','shadows_lost').id,'seer_guilty');
+ for(const k of ['silver_bath','ada_bath'])evidence(s,k);assert.equal(link(s,'seer_curse','shadows_lost'),null);
+ for(const k of ['mirrors_scraped','list_seen'])evidence(s,k);assert.equal(link(s,'plates_tampered','mirror_source').id,'shadow_bath');assert.equal(link(s,'mews_absent','shadows_lost').id,'thirteenth');
+ assert.equal(nodeId(s,talk(s,'marlowe','accuse6').choices[1].next),'unsure6');
+ for(const k of ['abel_drive','orsolya_mews','owen_shadow'])evidence(s,k);assert.equal(nodeId(s,talk(s,'marlowe','accuse6').choices[1].next),'showdown6');
+});
+test('The seventh case leads to all its endings, and the guidance finds two sources for everything',()=>{
+ for(const [finale,seven,eight] of [[0,'c7_heir','c8_piper'],[1,'c7_wren','c8_piper'],[2,null,'c8_early'],[3,null,'c8_good'],[4,null,'c8_perfect']]){
+  const s=seventhCase();assert.equal(nextStep(s).target,'marlowe');const c=talk(s,'marlowe');assert.equal(c.key,'brief_07');assert.equal(nextStep(s).target,'finish');flag(s,'chapter_07');
+  assert.equal(facts(s).length,2);const steps=guided(s,finale,7);
+  assert.equal(s.ending7,seven);assert.equal(s.ending8,eight);assert.equal(s.quests.case_07,'done');assert.equal(s.quests.case_08,'done');assert(steps.length<75,steps.length+' '+steps.join(' '));
+  for(const k of ['d7_child','d8_thread','link_motive'])assert(certain(s,k),k+' not certain');
+  assert.equal(s.flags.includes('wren_arrested'),finale>0);assert.equal(s.flags.includes('benji_found'),finale===4);assert.equal(talk(s,'marlowe').key,'hub');
+  assert.deepEqual(loadCase(JSON.stringify(checkpoint(s))),s);
+ }
+});
+test('The seventh case follows from every ending of the sixth',()=>{
+ for(const from of [0,1,2,3])for(const finale of [0,4]){
+  const s=sixthCase();talk(s,'marlowe');flag(s,'chapter_06');guided(s,from,6);
+  const steps=guided(s,finale,7);assert.equal(s.ending8,finale?'c8_perfect':'c8_piper');assert(steps.length<80,steps.join(' '));
+ }
+});
 test('The Rust Brothers fall out of suspicion once Brannock’s book is read, and Marlowe wants two sources for the bell',()=>{
  const s=fifthCase();talk(s,'marlowe');evidence(s,'giessform_seen');assert.equal(link(structuredClone(s),'rost_bell','bell_cast').id,'rust_guilty');
  evidence(s,'ledger_mv');assert.equal(link(s,'rost_bell','bell_cast'),null);
@@ -162,13 +217,14 @@ test('An old save from the end of the third case goes on with the fourth',()=>{
  const old=loadCase(JSON.stringify(s));assert.equal(old.finish,false);assert.equal(nextStep(old).target,'marlowe');assert.equal(old['ending'+lastCase],null);
  assert.equal(talk(old,'marlowe').key,'brief_04');assert.equal(nextStep(old).target,'finish');
 });
-test('Every place of the second to the fifth case can be reached on foot',async()=>{
+test('Every place of the second to the sixth case can be reached on foot',async()=>{
  const {default:THREE}=await import('three').then(m=>({default:m}));const material=new THREE.MeshPhongMaterial();material.userData.clock={value:0};
  // Signs are painted on a canvas, which only a browser has.
  globalThis.document??={createElement:()=>({getContext:()=>new Proxy({},{get:(o,k)=>k in o?o[k]:()=>({addColorStop(){},data:[],width:9}),set:(o,k,v)=>(o[k]=v,true)})})};
  for(const [id,file,name] of [['ebba','../src/ebba.js','buildEbba'],['crypt','../src/crypt.js','buildCrypt'],['docks','../src/docks.js','buildDocks'],['warehouse','../src/warehouse.js','buildWarehouse'],
   ['nordtor','../src/nordtor.js','buildNordtor'],['theater','../src/theater.js','buildTheater'],['uhrturm','../src/clocktower.js','buildClocktower'],['gaskanaele','../src/gasworks.js','buildGasworks'],['sternwarte','../src/observatory.js','buildObservatory'],
-  ['giesserei','../src/foundry.js','buildFoundry'],['haus_vey','../src/house-vey.js','buildHouse'],['resonanzkammer','../src/vault.js','buildVault']]){
+  ['giesserei','../src/foundry.js','buildFoundry'],['haus_vey','../src/house-vey.js','buildHouse'],['resonanzkammer','../src/vault.js','buildVault'],
+  ['ballsaal','../src/ballroom.js','buildBallroom'],['atelier','../src/studio.js','buildStudio'],['spiegelkabinett','../src/mirrors.js','buildMirrors']]){
   const {[name]:make}=await import(file),{plans}=await import('../src/plans.js'),w=make(material),walk=new Walk(solids(id,w.blocks),!!w.room,plans[id].bounds);
   const starts=[...(arrivals[id]?[arrivals[id]]:[]),...Object.values(doors).filter(d=>d.map===id).map(d=>d.at)];
   for(const [x,z] of starts){assert(walk.valid(x,z),id+' start');for(const a of places(id)){const r=walk.route({x,z},a);assert(r,a.id+' unreachable');for(const q of r)assert(walk.valid(q.x,q.z))}}

@@ -5,6 +5,8 @@ import {harness,strap,button,strip,over,wrist,place,count,soil,grain,sleeve,hand
 import {strand,whorl} from './cast-heads.js';
 import {rapier,north,northwear,northWigs} from './cast-north.js';
 import {bells,bellwear,bellWigs,bellstick,stole} from './cast-bells.js';
+import {ball,ballwear,ballWigs,sabre} from './cast-ball.js';
+import {brigid,brigidwear,brigidWigs} from './cast-brigid.js';
 import {kontor,kontorwear,kontorWigs} from './cast-kontor.js';
 
 const silk=cloth(0xd9ceb2),nut=leather(0x5c361f),umber=leather(0x3a2519),ink=cloth(0x17161b),lining=cloth(0x1f1a1c);
@@ -86,7 +88,7 @@ export function bibapron(c,p,b,g,hide,{medical=true}={}){
  c.grid(6,12,(j,i,u)=>bib(j,u),hide,false,false);
  c.pipe([...Array.from({length:7},(_,j)=>bib(j,0)),...Array.from({length:6},(_,i)=>bib(6,(i+1)/6)),...Array.from({length:6},(_,j)=>bib(5-j,1))].map(q=>q.slice(0,3)),.0032,edge,4,false);
  for(const s of [-1,1]){
-  harness(c,g,s,[.092,1.325],.118,[.05,1.08],nut,medical?.02:.0165,.0145);
+harness(c,g,s,[.092,1.325],.118,[.05,1.08],nut,medical?.02:.0165,.0145);
   const q=g.at(s*.5,1.335,.03);c.pipe([[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([X,Y])=>[q[0]+X*.014,q[1]+Y*.012,q[2]+.002]),.0026,brass,4,false);
  }
  // The lower half follows both thighs.
@@ -257,7 +259,7 @@ export function seat(c,b){
 }
 
 const wear={miriam,tobias,fenwick,patrol,habit,nate};
-export function harbour(c,p,b,g){(wear[p.dock]||north[p.dock]||bells[p.dock]||kontor[p.dock])(c,p,b,g);if(p.stole)stole(c,p,b,g);trail(c,p)}
+export function harbour(c,p,b,g){(wear[p.dock]||north[p.dock]||bells[p.dock]||ball[p.dock]||kontor[p.dock]||brigid[p.dock])(c,p,b,g);if(p.stole)stole(c,p,b,g);trail(c,p)}
 export function finishing(c,p,b){if(p.ghost)drown(c,p.young?.075:0);if(p.seated&&!p.slouch)seat(c,b);if(p.slouch)sitOn(c,b)}
 // Coat tails in an armchair: he sits on the back, the front falls to both sides of the thighs.
 function sitOn(c,b){
@@ -267,7 +269,7 @@ function sitOn(c,b){
 
 // ---- Weapons ------------------------------------------------------------------------
 export const tools={
- rapier,bellstick,
+ rapier,bellstick,sabre,
  // A constable's truncheon: turned, blackened, with the crown on its band and a wrist strap.
  truncheon(c,p,b){
   const x=-.232,z=.015,wood=leather(0x5a3220),grip=leather(0x2b1912);c.bind(b.cane);
@@ -314,7 +316,9 @@ export function headwear(c,p,b,f,g){
  if(p.hood)cowl(c,p,b);
  if(north[p.dock])northwear(c,p,b,f,g);
  if(bells[p.dock])bellwear(c,p,b,f,g);
+ if(ball[p.dock])ballwear(c,p,b,f,g);
  if(kontor[p.dock])kontorwear(c,p,b,f,g);
+ if(brigid[p.dock])brigidwear(c,p,b,f,g);
 }
 
 // ---- Hair -----------------------------------------------------------------------------
@@ -406,4 +410,4 @@ const under={
   for(let i=0;i<10;i++){const a=rnd()*tau;lock([[a,1.795,.006],[a+.2,1.806,.022],[a+.5,1.797,.026]],.015,tint(),.007,5)}
  }
 };
-export const harbourWigs=id=>under[id]||northWigs[id]||bellWigs[id]||kontorWigs[id];
+export const harbourWigs=id=>under[id]||northWigs[id]||bellWigs[id]||ballWigs[id]||kontorWigs[id]||brigidWigs[id];

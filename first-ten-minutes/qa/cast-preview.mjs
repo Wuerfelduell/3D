@@ -30,9 +30,9 @@ function draw(poses,mode='full'){
  const focus=mode==='head'?1.57:mode==='torso'?1.31:.935;
  const dist=(mode==='head'?1.22:mode==='torso'?2.43:4.08)*Math.max(1,poses.length/3.4);
  const spacing=mode==='head'?.4:mode==='torso'?.915:1.174;
- camera.position.set(0,focus+(mode==='full'?.28:.06),dist);camera.lookAt(0,focus,0);
+ camera.position.set(0,focus+(mode==='full'?.28:.06)+(poses[0][4]?.above||0),dist);camera.lookAt(0,focus,0);
  poses.forEach(([id,angle,action,progress,extra],i)=>{
-    const actor=actors[id+i]??=createActor(id);actor.cap?.(['idle',undefined].includes(action)?0:1);actor.glow?.(extra?.glow||0);actor.mask?.(extra?.mask??1);
+    const actor=actors[id+i]??=createActor(id);actor.cap?.(['idle',undefined].includes(action)?0:1);actor.glow?.(extra?.glow||0);actor.web?.(extra?.web||0);actor.mask?.(extra?.mask??1);
     const {root}=actor;
     const s=root.children[0].scale.y;const gap=id==='hound'||poses.some(p=>p[0]==='hound')?2:1;
     if(actor.lantern&&!actor.lantern.children.length)actor.lantern.add(new T.PointLight(0xff8a30,.113,1.3));
@@ -110,9 +110,33 @@ try{
    kontorheads1:[[['finch',.3],['erbe',.3],['matrose',.3]],'head'],
    kontorheads2:[[['sufragette',.3],['rattenfaenger',.3],['finch',-1.2]],'head'],
    heads53:[[['kind_streuner',.3],['kuenstler',.3],['brannock',2.4]],'head'],
+   ball1:[[['mews',.3],['ashcombe',.25],['fotografin',-.1],['student',-.25]]],
+   ball2:[[['kutscher',.3],['wahrsagerin',.15],['offizier',-.1],['mews',-.3,'idle',0,{pose:'sit'}]]],
+   ball3:[[['mews',2.7],['ashcombe',2.6],['fotografin',2.8],['student',3.5]]],
+   ball4:[[['kutscher',2.7],['wahrsagerin',2.7],['offizier',2.7],['fotografin',.5,'flash',.52]]],
+   ada1:[[['fotografin',.35],['fotografin',-.5],['mews',.5]],'torso'],
+   oldheads:[[['ashcombe',.35],['kutscher',.1],['wahrsagerin',-.2]],'head'],
+   backs:[[['lehrling',2.5],['mews',2.8],['mews',3.4],['maskenmacher',3.1]],'torso'],
+   napes:[[['fotografin',2.7],['ashcombe',2.6],['mews',2.8],['student',3.4]],'torso'],
    napes1:[[['price',2.8],['pimm',2.8],['elias',2.8],['kuenstler',2.8],['crabb',2.8]],'head'],
    napes2:[[['rook_bare',2.8],['maskenmacher',2.8],['gaswerker',2.8],['lehrling',2.8],['brannock',2.8]],'head'],
    napes3:[[['fenwick',2.8],['diva',2.8],['miriam',2.8],['rattenfaenger',2.8],['finch',2.8]],'head'],
+   crowns:[[['mews',.9,'idle',0,{above:.6}],['mews',.2],['mews',-.9],['student',0]],'head'],
+   ballheads1:[[['mews',.35],['ashcombe',.35],['fotografin',-.35]],'head'],
+   ballheads2:[[['student',.35],['kutscher',.35],['wahrsagerin',-.3]],'head'],
+   mews1:[[['mews',.6,'attack',.46],['mews',.6,'attack',.58],['mews',.6,'attack',.46,{variant:1}],['mews',.6,'attack',.58,{variant:1}],['mews',.4,'flash',.5]]],
+   mews2:[[['mews',.6,'voices',.42],['mews',.6,'voices',.58],['mews',.6,'voices',.58,{variant:1}],['mews',.4,'mask',.52],['mews',.4,'mask',.76]]],
+   mews3:[[['mews',.6,'ready',0],['mews',.6,'delay',.44],['mews',.6,'delay',.6],['mews',.4,'down',1],['mews',.4,'idle',0,{pose:'kneel'}]]],
+   offizier1:[[['offizier',.6,'attack',.34],['offizier',.6,'attack',.58],['offizier',.6,'attack',.58,{variant:1}],['offizier',.6,'delay',.44],['offizier',.6,'delay',.6]]],
+   benji1:[[['benji',.3],['benji',2.7],['benji',.4,'idle',0,{pose:'sit'}],['benji',.2,'idle',0,{pose:'sleep'}],['benji',3.3,'idle',0,{pose:'sleep'}]]],
+   molly1:[[['molly',.3],['molly',-.6],['molly',2.7],['benji',.2],['gouvernante',-.2]]],
+   mollyheads:[[['molly',.3],['molly',-.9],['molly',2.6]],'head'],
+   benjiheads:[[['benji',.3],['benji',-.8],['benji',2.6]],'head'],
+   wren1:[[['gouvernante',.3],['gouvernante',-.5],['gouvernante',2.7],['gouvernante',.5,'idle',0,{pose:'weave'}],['gouvernante',.3,'ready',0,{web:1}]]],
+   wren2:[[['gouvernante',.7,'attack',.46],['gouvernante',.7,'attack',.58],['gouvernante',.7,'attack',.46,{variant:1}],['gouvernante',.7,'attack',.58,{variant:1}],['gouvernante',.4,'song',.5]]],
+   wren3:[[['gouvernante',.7,'voices',.42],['gouvernante',.7,'voices',.57],['gouvernante',.7,'voices',.57,{variant:1}],['gouvernante',.7,'voices',.57,{variant:2}],['gouvernante',.4,'mask',.56]]],
+   wren4:[[['gouvernante',.4,'toll',.48,{web:1}],['gouvernante',.4,'toll',.6,{web:1}],['gouvernante',.4,'open',.5],['gouvernante',.4,'down',.3],['gouvernante',.4,'down',1]]],
+   wrenheads:[[['gouvernante',.3],['gouvernante',-.9],['gouvernante',2.4]],'head'],
    bells2:[[['miriam',.6,'attack',.48],['miriam',.6,'attack',.58],['miriam',.6,'attack',.48,{variant:1}],['miriam',.6,'attack',.58,{variant:1}],['miriam',.3,'song',.5]]],
    bells3:[[['miriam',.6,'voices',.58],['miriam',.6,'voices',.58,{variant:1}],['miriam',.6,'voices',.58,{variant:2}],['miriam',.6,'voices',.58,{variant:3}],['miriam',.3,'mask',.4]]],
    bells4:[[['miriam_bell',.4,'toll',.48,{glow:1}],['miriam_bell',.4,'toll',.58,{glow:1}],['miriam_bell',.4,'down',1],['chorwaechter',.4,'song',.5],['chorwaechter',.8,'attack',.58]]],
