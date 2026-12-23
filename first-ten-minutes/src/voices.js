@@ -229,6 +229,66 @@ export function foes(audio){
    beaten(){cut();sing(69,1.1,V,{...she,mouth:'oh',slide:-4,rise:.06,fall:.6});sing(65,1.1,V*.8,{...she,mouth:'oo',delay:1.2,rise:.2,fall:.6});sing(62,2,V*.65,{...she,mouth:'oo',delay:2.2,rise:.3,fall:.8,breath:.35})}
   };
  },null);
+ // Case 6. The shadow of an officer: breath, but no throat behind it.
+ const abzug=()=>body(({fresh,sing,hit,cut})=>{
+  const V=.075,cold=(d,l,n=48,v=1,o={})=>sing(n,l,V*v,{crowd:1,size:.88,mouth:'oh',breath:7,wobble:0,delay:Math.max(0,d),rise:l*.6,fall:.3,...o}),blade=(at,l=-24)=>{hit('swing',l,{delay:Math.max(0,at-.1),rate:1.15});for(const f of [2480,3720])audio.tone(f,.016,.4,Math.max(0,at),'sine',.002,.995)};
+  return {
+   grip(at){at=one(at);fresh();cold(0,at,45,1.2,{slide:7,fall:.05});blade(at,-23);audio.brush(2800,.7,.14,at,.7)},
+   flicker(times){fresh();list(times).forEach((at,i)=>{cold(at-.3,.3,50+i*3,1,{mouth:'eh',rise:.2,fall:.1});blade(at)})},
+   // It runs along the floor under your feet, then stands up.
+   floor(at){at=one(at);fresh();cold(0,.6,55,1.2,{slide:-14});audio.brush(260,at-.5,.35,.4,.5);audio.brush(1200,at-.6,.08,.5,.7);cold(at-.32,.4,41,1.7,{slide:12,rise:.3,fall:.05});blade(at,-21);hit('hit_heavy',-26,{delay:at,rate:.8,echo:1})},
+   hurt(heavy){cut();cold(0,heavy?.42:.28,heavy?48:53,1.9,{slide:-5,rise:.015});audio.brush(1700,.25,.3,0,.7)},
+   stagger(){cut();cold(0,1,50,1,{slide:-10,rise:.03});audio.brush(600,.9,.3,.05,.5)},
+   phase(){cut();for(const n of [38,45,51])cold(0,1.9,n,.5,{slide:5,rise:1.3})},
+   beaten(){cut();cold(0,1.9,52,1,{slide:-12,rise:.05,fall:.85});audio.brush(2400,2.2,.2,.3,.6);audio.brush(380,1.6,.25,.2,.5)}
+  };
+ },null);
+ // The negative of a person. Every sound of his begins with its end: it swells and breaks off.
+ const negativ=()=>body(({fresh,sing,hit,cut})=>{
+  const V=.105,back=(end,l,n,v=1,o={})=>{const d=Math.max(0,end-l);sing(n,end-d,V*v,{crowd:1,size:1.04,mouth:'eh',delay:d,rise:(end-d)*.5,fall:.02,slide:-4,wobble:2.5,breath:.35,...o})},suck=(end,l,f=2400,v=.05)=>{for(const m of [1,1.34,1.78])audio.tone(f*m*.7,v/m,l,Math.max(0,end-l),'sine',l*.93,1.5)};
+  return {
+   flash(at){at=one(at);fresh();back(at*.55,.6,62);back(at,.55,67,1.1,{slide:7});suck(at,at*.9);audio.play('flashpowder',at)},
+   turnabout(times){fresh();list(times).forEach((at,i)=>{back(at,.42,i?60:65,1.2,{mouth:i?'oh':'eh',slide:i?5:-5});suck(at,.3,1900,.035);hit('swing',-24,{delay:Math.max(0,at-.1),rate:.9})})},
+   over(at){at=one(at);fresh();for(const [i,n] of [57,58,64].entries())back(at,at*(1-.18*i),n,.9,{mouth:'ah',slide:5,crowd:2});suck(at,at,1500,.06);hit('hit_heavy',-22,{delay:at,rate:1.15,echo:1});audio.brush(3600,.5,.3,at,.9)},
+   hurt(heavy){cut();back(.28,.28,heavy?57:62,1.7,{slide:6});if(heavy)suck(.3,.3)},
+   stagger(){cut();back(.5,.5,64,1.4,{slide:9});back(1,.45,57,1.4,{slide:9,mouth:'oh'});suck(1,.9,1300)},
+   phase(){cut();for(const [i,n] of [52,59,65,70].entries())back(1.8,1.8-.2*i,n,1,{crowd:2,mouth:'ah',slide:3});suck(1.8,1.7)},
+   // Developed too far: it all runs back into one bright point.
+   beaten(){cut();for(let i=0;i<4;i++)back(.5+i*.45,.44,[67,64,60,55][i],1.1,{slide:4,mouth:i%2?'oh':'eh'});suck(2.4,2.2,1700,.06);audio.play('shutter',2.42)}
+  };
+ },null);
+ // Silver that has seen too many faces: wet glass, rubbed with a finger.
+ const slime=()=>body(({fresh,sing,hit,cut})=>{
+  const rub=(d,l,f=760,v=1,bend=1.12)=>{for(const [m,g] of [[1,1],[1.006,.8],[2.76,.22]])audio.tone(f*m,.055*g*v,l,Math.max(0,d),'sine',l*.45,bend)},blob=(d,v=1)=>{audio.tone(240,.13*v,.16,Math.max(0,d),'sine',.006,2.1);audio.brush(620,.22,.45*v,Math.max(0,d),.6);audio.brush(2700,.14,.2*v,Math.max(0,d)+.02,1)},chime=(d,n=4,v=1)=>{for(let i=0;i<n;i++)audio.tone(1480+830*Math.random()*i,.035*v,.35,Math.max(0,d)+i*.03,'sine',.001,1.03,Math.random()-.5)};
+  return {
+   splash(times){fresh();list(times).forEach((at,i)=>{rub(at-.24,.26,620+110*i,1.6);blob(at,1.5);chime(at,3,1.6);hit('swing',-28,{delay:Math.max(0,at-.09),rate:.8})})},
+   acid(at){at=one(at);fresh();rub(0,at,520,1.2,1.7);blob(at,1.4);audio.brush(5200,1.2,.3,at,1.2);audio.brush(3100,.9,.22,at+.05,1)},
+   wave(at){at=one(at);fresh();rub(0,at,330,1.5,2);rub(at*.3,at*.7,495,1.1,2);blob(at,1.6);hit('wasser_platsch',-23,{delay:at,rate:.75,echo:1});chime(at,8,1.2);audio.brush(900,1,.3,at,.6)},
+   hurt(heavy){cut();blob(0,heavy?2.2:1.7);chime(0,heavy?6:3,2);rub(0,.3,heavy?560:700,2.4,.8)},
+   stagger(){cut();blob(0,1.3);rub(0,1.1,840,1.5,.55);chime(.1,8,1.2)},
+   phase(){cut();rub(0,1.9,300,1.6,2.4);rub(.2,1.7,452,1.4,2.4);chime(1.7,9,1.4)},
+   // It lies down and shows the ceiling, nothing else.
+   beaten(){cut();rub(0,2.4,880,1.6,.4);for(let i=0;i<5;i++)blob(.2+i*.34,1.1*.78**i);chime(1.9,6,.8);audio.tone(1760,.04,2,2.1,'sine',.4,1)}
+  };
+ },null);
+ // Lucan Mews is young and polite. Twelve others say everything half a beat after him.
+ const guest=()=>body(({fresh,sing,hit,cut})=>{
+  const V=.115,me={crowd:1,size:1.02,breath:.12},say=(d,l,n,o={},v=1)=>{d=Math.max(0,d);sing(n,l,V*v,{...me,delay:d,...o});for(const [i,m] of [-12,-5,3].entries())sing(n+m,l*1.15,V*v*.33,{crowd:2,size:.92+.12*i,breath:1.6,wobble:.4,...o,delay:d+.13+.045*i,pan:(i-1)*.7})},cane=(at,l=-24)=>{hit('swing_heavy',l,{delay:Math.max(0,at-.12),rate:1.25});audio.tone(520,.05,.12,Math.max(0,at),'triangle',.002,.8)};
+  return {
+   twelve(times){fresh();list(times).forEach((at,i)=>{say(at-.12,.2,[57,60,62,65][i%4],{mouth:i%2?'ah':'eh',slide:-3,rise:.03});audio.brush(1100+250*i,.3,.35,Math.max(0,at-.05),.6);hit('swing',-28,{delay:Math.max(0,at-.08),rate:.85})})},
+   cane(at){at=one(at);fresh();say(at-.18,.26,62,{mouth:'eh',slide:-4,rise:.03});cane(at)},
+   powder(at){at=one(at);fresh();say(.1,at*.6,57,{mouth:'oh',slide:5,rise:.4,fall:.1});for(let i=0;i<6;i++)audio.brush(4600,.03,.12,at*.3+i*at*.1,1.4);audio.play('flashpowder',at)},
+   // He pulls somebody else's outline round his shoulders.
+   borrow(){cut();audio.brush(520,1.6,.3,0,.5);for(const [i,n] of [45,52,57,64].entries())sing(n,1.7,V*.6,{crowd:2,size:.9+.09*i,mouth:'oo',breath:1.8,delay:i*.1,rise:1.1,fall:.2,slide:-3,pan:(i-1.5)*.5});sing(62,.8,V*.9,{...me,mouth:'hum',delay:1.1,rise:.3})},
+   // Into one mirror, along all of them, and out of the last.
+   fall(at){at=one(at);fresh();say(0,.4,65,{mouth:'ah',slide:5,rise:.05});for(let i=0;i<7;i++)audio.tone([1175,1397,1568,1760,2093,2349,2794][i],.035,.6,.45+i*(at-.8)/7,'sine',.02,1.01,i%2?.7:-.7);say(at-.3,.4,50,{mouth:'oh',slide:9,rise:.25},1.1);cane(at,-21);hit('hit_heavy',-24,{delay:at,rate:.8,echo:1});for(let i=0;i<7;i++)audio.brush(3000+500*i,.1,.25,at+i*.05,1.3)},
+   hurt(heavy){cut();say(0,heavy?.4:.24,heavy?57:62,{mouth:'eh',slide:-6,rise:.015},1.2)},
+   stagger(){cut();say(0,.85,60,{mouth:'oh',slide:-9,rise:.02},1.2)},
+   phase(){cut();for(let i=0;i<12;i++)sing([45,48,52,57][i%4]+(i>7?12:0),2-.09*i,V*.42,{crowd:1,size:.86+.035*i,mouth:['ah','oh','oo'][i%3],breath:1.2,delay:i*.09,rise:1,fall:.2,slide:2,pan:(i-5.5)*.15})},
+   // The others leave him one by one. In the end there is only a young man out of breath.
+   beaten(){cut();say(0,.7,60,{mouth:'oh',slide:-5,rise:.03});for(let i=0;i<6;i++)sing(52+i*3,.9,V*.42,{crowd:1,size:.9+.06*i,mouth:'oo',breath:1.5,delay:.7+i*.24,slide:6,rise:.2,fall:.7,pan:(i-2.5)*.3});for(let i=0;i<3;i++)audio.brush(1300,.35,.42,2.4+i*.55,.8)}
+  };
+ },null);
  // Case 7. A man full of water. He tries to speak through it.
  const drowned=()=>body(({fresh,sing,hit,cut})=>{
   const V=.12,bubbles=(from,l,n=8,v=1)=>{for(let i=0;i<n;i++){const d=Math.max(0,from)+l*(i+Math.random()*.7)/n,f=210+420*Math.random();audio.tone(f,.085*v,.075+.05*Math.random(),d,'sine',.006,1.9,Math.random()-.5)}},wet=(d,l,n=43,o={})=>sing(n,l,V,{crowd:2,size:.8,mouth:'oh',rough:.55,breath:.2,rise:.05,delay:Math.max(0,d),...o}),slosh=(d,v=.4)=>{audio.brush(520,.7,v,Math.max(0,d),.5);audio.brush(1500,.45,v*.5,Math.max(0,d)+.05,.7)};
@@ -279,7 +339,7 @@ export function foes(audio){
    beaten(){cut();sing(67,.8,V*1.4,{...she,mouth:'oh',slide:-3,rise:.05,fall:.6});for(let i=0;i<8;i++)audio.tone(1760-170*i,.04,.8,.3+i*.16,'triangle',.001,.8,(i%3-1)*.5);sing(65,.7,V,{...she,mouth:'hum',delay:1.4,rise:.15});sing(62,1.5,V*.8,{...she,mouth:'hum',delay:2.1,rise:.2,fall:.8,breath:.5})}
   };
  },null);
- return {zealot,rook,felix,gasghost,clockguard,masked,warder,eater,angel,miriam,drowned,weave,wren};
+ return {zealot,rook,felix,gasghost,clockguard,masked,warder,eater,angel,miriam,abzug,negativ,slime,guest,drowned,weave,wren};
 }
 // The music box and what becomes of it, the heavy slab, the singing in the hall.
 export function extras(audio){

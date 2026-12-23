@@ -279,7 +279,7 @@ export class Stone extends Carve{
   for(let i=0;i<n;i++)this.at(x,y1+(i+.5)*q,z,i%2*PI/2+.3,()=>{for(const d of [-1,1])this.rod([d*.012,-q*.62,0],[d*.012,q*.62,0],.0055,iron,.6,3)});
  }
  // Warm and cold light from the lamps, written into the colours once.
- bathe(lamps,{gain=1,cold=1,floor=1}={}){
+ bathe(lamps,{gain=1,cold=1,floor=1,tone=[.4,.95,1.15]}={}){
   const list=lamps.map(([x,y,z,e,c])=>{const h=color(c??0xffac50);return [x,y,z,e,h.b>h.r]}),P=this.pos,N=this.norm,C=this.colors;
   for(let i=0,j=0;i<P.length;i+=3,j++){
    if(this.finish[j]>1.1)continue;let w=0,k=0;
@@ -288,7 +288,7 @@ export class Stone extends Carve{
    w=gain*w/(1+w*.3);k=cold*k/(1+k*.3);
    // Copper and wood are red already. Stone may turn orange beside a flame.
    const hot=C[i]>C[i+2]*1.35?0:1;
-   C[i]*=floor+w*(1.2+.75*hot)+k*.4;C[i+1]*=floor+w*(.85+.12*hot)+k*.95;C[i+2]*=floor+w*(.45-.1*hot)+k*1.15;
+   C[i]*=floor+w*(1.2+.75*hot)+k*tone[0];C[i+1]*=floor+w*(.85+.12*hot)+k*tone[1];C[i+2]*=floor+w*(.45-.1*hot)+k*tone[2];
   }
  }
 }

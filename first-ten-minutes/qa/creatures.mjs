@@ -1,14 +1,14 @@
-// The creatures of cases 5 and 7 (Bronze Angel, Voice Eater, drowned man, weave) alone in their rooms, one strip of eight pictures per movement.
-// node qa/creatures.mjs <folder> [angel|eater|drowned|weave][:movement] ...     + behind it: closer, @0.6: the face from 0.6 rad to the side; bundles the sources itself, no build needed
+// The creatures of cases 5 to 7 (Bronze Angel, Voice Eater, silver slime, drowned man, weave) alone in their rooms, one strip of eight pictures per movement.
+// node qa/creatures.mjs <folder> [angel|eater|slime|drowned|weave][:movement] ...     + behind it: closer, @0.6: the face from 0.6 rad to the side; bundles the sources itself, no build needed
 import {build} from 'esbuild';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import {launch} from './browser.mjs';
 const [dir='qa/creatures',...only]=process.argv.slice(2);mkdirSync(dir,{recursive:true});
 const {outputFiles:[{text}]}=await build({stdin:{resolveDir:process.cwd(),contents:`
-import * as T from 'three';import {createView} from './src/view.js';import {Stage} from './src/investigation.js';import {createAngel} from './src/angel.js';import {createEater} from './src/eater.js';import {creature} from './src/fight4.js';import {foes5} from './src/plans5.js';import {foes7} from './src/plans7.js';import {createDrowned} from './src/drowned.js';import {createWeave} from './src/weave.js';
+import * as T from 'three';import {createView} from './src/view.js';import {Stage} from './src/investigation.js';import {createAngel} from './src/angel.js';import {createEater} from './src/eater.js';import {creature} from './src/fight4.js';import {foes5} from './src/plans5.js';import {createSlime} from './src/slime.js';import {foes6} from './src/plans6.js';import {foes7} from './src/plans7.js';import {createDrowned} from './src/drowned.js';import {createWeave} from './src/weave.js';
 // Until their own cellars stand they show themselves in the chamber under the tower.
 const KELLER=['resonanzkammer',[13,11.4],0];
-const canvas=document.querySelector('canvas'),view=createView(canvas),stage=new Stage(view,{foot(){}}),hero=stage.hero,kinds={angel:[createAngel,'resonanzkammer',[13,11.4],0],eater:[createEater,'haus_vey',[18.4,10.4],-Math.PI/2],drowned:[createDrowned,...KELLER,1.5,.42],weave:[createWeave,...KELLER,1.62,.6]},foes={...foes5,...foes7};let figure,shown;
+const canvas=document.querySelector('canvas'),view=createView(canvas),stage=new Stage(view,{foot(){}}),hero=stage.hero,kinds={angel:[createAngel,'resonanzkammer',[13,11.4],0],eater:[createEater,'haus_vey',[18.4,10.4],-Math.PI/2],slime:[createSlime,'warehouse',[13,11.4],0],drowned:[createDrowned,...KELLER,1.5,.42],weave:[createWeave,...KELLER,1.62,.6]},foes={...foes5,...foes6,...foes7};let figure,shown;
 const worlds={},open=kind=>{if(shown===kind)return;shown=kind;const [make,map]=kinds[kind],w=worlds[map]??=stage.setup(map);view.show(w);for(const a of [...w.npcs.map(n=>n.actor),stage.angel,stage.eater,stage.vey,stage.lilian,stage.drowned,stage.weave,stage.wren])if(a)a.root.visible=false;w.eye?.(.6);figure?.root.removeFromParent();figure=make();view.scene.add(figure.root,hero.root);view.adopt(view.scene)};
 const states={rise:3,stand:2.4,walk:2.4,stagger:2.2,down:3.6};
 window.names=()=>Object.keys(kinds).flatMap(k=>[...Object.keys(foes[k].moves),...Object.keys(states)].map(m=>k+':'+m));
@@ -20,7 +20,7 @@ window.strip=(name,close,face)=>{
  let shot=0;const c=view.camera;
  for(let i=-30;i<=end*60+1&&shot<8;i++){
   const t=i/60;f.t=Math.max(0,t);if(m)while(f.hit<m.hits.length&&t>m.hits[f.hit][1])f.hit++;f.hidden=!!m?.vanish&&t>m.vanish[0]&&t<m.vanish[1];gone+=((f.hidden?1:0)-gone)*.24;if(k==='skin'&&t>1)hard+=(1-hard)*.08;
-  if(k==='walk'&&t>0){f.x=x+Math.sin(yaw)*f.speed*t*.6;f.z=z+Math.cos(yaw)*f.speed*t*.6}
+  if(k==="walk"&&t>0){f.x=x+Math.sin(yaw)*f.speed*t*.6;f.z=z+Math.cos(yaw)*f.speed*t*.6}
   figure.root.position.set(f.x,.006,f.z);figure.root.rotation.y=f.yaw;const M=t<0&&m?null:m;f.state=t<0?'move':m||k==='stagger'||k==='down'?k:'move';
   drive(1/60,t+3,f,figure,M);
   if(t>=at[shot]){
@@ -32,6 +32,6 @@ window.strip=(name,close,face)=>{
 window.ready=true;`,loader:'js'},bundle:true,write:false,format:'iife',loader:{'.png':'dataurl','.jpg':'dataurl','.webp':'dataurl','.mp3':'dataurl','.ogg':'dataurl','.json':'json','.m4a':'dataurl'},logLevel:'error'});
 const b=await launch(),p=await b.newPage({viewport:{width:900,height:700}});p.setDefaultTimeout(180000);p.on('pageerror',e=>console.error(String(e.stack).slice(0,1500)));
 await p.setContent('<style>body{margin:0}canvas{width:900px;height:700px;display:block}</style><canvas></canvas>');await p.addScriptTag({content:text});await p.waitForFunction(()=>window.ready);
-const all=await p.evaluate(()=>names());for(const k of ['angel','eater','drowned','weave'])if(!only.length||only.some(o=>o.startsWith(k)))console.log(k,await p.evaluate(k=>count(k),k),'triangles');
+const all=await p.evaluate(()=>names());for(const k of ['angel','eater','slime','drowned','weave'])if(!only.length||only.some(o=>o.startsWith(k)))console.log(k,await p.evaluate(k=>count(k),k),'triangles');
 for(const n of all)if(!only.length||only.some(o=>o===n||o===n+'+'||o.startsWith(n+'@')||o===n.split(':')[0])){const d=await p.evaluate(([n,c,f])=>strip(n,c,f),[n,only.includes(n+'+'),+(only.find(o=>o.startsWith(n+'@'))||'').split('@')[1]||0]);writeFileSync(dir+'/'+n.replace(':','-')+'.jpg',Buffer.from(d.split(',')[1],'base64'))}
 await b.close();
