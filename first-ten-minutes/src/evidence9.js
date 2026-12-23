@@ -11,9 +11,9 @@ const PI=Math.PI;
 export const places={lenses9:[14.2,.78,4.6],slippers:[12.2,0,17.9],letters9:[5.82,.862,5.49],blotter9:[5.14,.872,5.95],karte9:[3.5,1.9,8.6],ledger9:[6.17,1.52,16.8],scope9:[9.6,1.55,11.9],krater_rim:[28.55,0,23.75],steckbrief:[22,1.6,19.38],zettel9:[15.2,.8,13.2]};
 const desk=.82,wall=PI/2-.29,shelf=2.45;
 export const views={
- lenses9:shot([14.35,1.78,6.35],[14.2,.86,4.62],45,.3),letters9:shot([6.5,1.8,6.12],[5.82,.94,5.47],25,.34),blotter9:shot([5.87,1.62,6.62],[5.09,.93,5.9],27,.36),karte9:shot([5.95,1.84,9.15],[3.5,1.88,8.6],34,.36),
+ lenses9:shot([14.35,1.78,6.35],[14.2,.86,4.62],53,.4),letters9:shot([6.5,1.8,6.12],[5.82,.94,5.47],29,.42),blotter9:shot([5.87,1.62,6.62],[5.09,.93,5.9],27,.36),karte9:shot([5.95,1.84,9.15],[3.5,1.88,8.6],34,.36),
  ledger9:shot([6.95,1.6,15.78],[6.17,1.52,16.8],33),scope9:shot([8.65,1.72,13.1],[9.6,1.55,11.9],40,.3),krater_rim:shot([27.75,1.2,25.35],[28.6,.12,23.7],38),
- steckbrief:shot([22,1.62,17.3],[22,1.58,19.38],46,.33),zettel9:shot([15.25,1.42,13.72],[15.22,.8,13.23],24,.36)
+ steckbrief:shot([22,1.62,17.3],[22,1.58,19.38],51,.41),zettel9:shot([15.25,1.42,13.72],[15.22,.8,13.23],24,.36)
 };
 function put(root,id,[x,y,z],angle,far,fn,shadow=true){
  const g=new Orbit(),lod=new T.LOD();fn(g);lod.position.set(x,y,z);lod.rotation.y=angle;
@@ -40,7 +40,7 @@ export function eyepiece(){
   vertexShader:'varying vec2 q;void main(){q=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`uniform sampler2D map;uniform float time;varying vec2 q;
    float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
-   void main(){vec2 p=q/.44;float r=length(p);vec3 c=vec3(.012,.014,.035);
+   void main(){vec2 p=q/.39;float r=length(p);vec3 c=vec3(.012,.014,.035);
     // Clouds drawn out in one direction, stars behind them.
     vec2 s=mat2(.86,.5,-.5,.86)*p;float n=0.,k=1.;vec2 w=s*vec2(1.6,6.)+time*.01;for(int i=0;i<4;i++){vec2 f=floor(w),t=smoothstep(0.,1.,fract(w));n+=k*mix(mix(h(f),h(f+vec2(1,0)),t.x),mix(h(f+vec2(0,1)),h(f+1.),t.x),t.y);k*=.5;w*=2.1;}
     c+=mix(vec3(.008,.014,.04),vec3(.018,.05,.07),smoothstep(.8,1.4,n))*smoothstep(.7,1.35,n);vec2 g=floor(p*34.);float e=h(g);vec2 o=fract(p*34.)-.5-(vec2(h(g+7.),h(g+3.))-.5)*.6;c+=vec3(.8,.9,1.)*step(.93,e)*smoothstep(.16,0.,length(o))*(.4+.6*sin(time*(1.+e*2.)+e*90.));
