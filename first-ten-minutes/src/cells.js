@@ -60,8 +60,8 @@ export function buildCells(material){
  cellAt.forEach((x,i)=>{
   const g=rooms,dark=[.75,1.05,.72,.7][i];
   g.at(0,0,BACK,0,()=>{g.sheet(10,8,(u,v)=>{const X=x-HALF+2*HALF*u,top=2.0+.85*sqrt(max(0,1-((X-x)/HALF)**2));return [X,top*v,0]},plaster,-1,{uv:(u,v,p)=>[(p[0]+i)*COURSE,p[1]*COURSE],ao:(u,v)=>dark*(.6+.4*min(1,v*3))});});
-  for(const s of [-1,1])g.sheet(6,5,(u,v)=>[x+s*HALF,2.05*v,s>0?BACK+(Z0-.4-BACK)*u:Z0-.4-(Z0-.4-BACK)*u],plaster,-1,{flip:true,uv:(u,v,p)=>[p[2]*COURSE+i,p[1]*COURSE],ao:(u,v)=>dark*(.55+.45*min(1,v*3))});
-  g.sheet(12,3,(u,v)=>{const a=PI*u;return [x-HALF*cos(a),2.0+.85*sin(a),BACK+(Z0-.4-BACK)*v]},tint(plaster,.8),-1,{flip:true,uv:(u,v,p)=>[p[2],u*4],ao:()=>dark*.62});
+  for(const s of [-1,1])g.sheet(6,5,(u,v)=>[x+s*HALF,2.05*v,s>0?BACK+(Z0-.4-BACK)*u:Z0-.4-(Z0-.4-BACK)*u],plaster,-1,{flip:false,uv:(u,v,p)=>[p[2]*COURSE+i,p[1]*COURSE],ao:(u,v)=>dark*(.55+.45*min(1,v*3))});
+  g.sheet(12,3,(u,v)=>{const a=PI*u;return [x-HALF*cos(a),2.0+.85*sin(a),BACK+(Z0-.4-BACK)*v]},tint(plaster,.8),-1,{flip:false,uv:(u,v,p)=>[p[2],u*4],ao:()=>dark*.62});
   g.at(0,0,Z0-.4,PI,()=>{for(const [a,b] of [[-x-HALF,-x-W],[-x+W,-x+HALF]])g.sheet(2,4,(u,v)=>[a+(b-a)*u,2.0*v,.0],plaster,-1,{ao:()=>dark*.5})});
   // A small barred window high up; behind it the last blue of the evening.
   g.at(x+.75,0,BACK,0,()=>{night.at(x+.75,0,BACK,0,()=>night.face([-.24,1.92,.02],[.24,1.92,.02],[.24,2.36,.02],[-.24,2.36,.02],0x8fa8dc,1.35,{to:[0,0,1],ao:[.5,.6,1,.85]}));for(let k=0;k<4;k++)g.rod([-.18+k*.12,1.9,.05],[-.18+k*.12,2.38,.05],.014,iron,.5,5);g.box(0,1.88,.05,.62,.08,.16,trim,.07);g.box(0,2.41,.05,.62,.08,.14,trim,.07);for(const s of [-1,1])g.box(s*.29,2.14,.05,.08,.46,.14,trim,.07)});
@@ -80,7 +80,7 @@ export function buildCells(material){
  // --- The lamp in front of number two, on a hook in the beam ---
  {const [x,y,z]=lampAt;things.chain(x,H-.08,y+.02,z,.05);things.lantern(x,y,z,1.05);lamps.push([x,y-.36,z,6.2,0xffb45e])}
  // --- The stove at the warm end. It warms nobody here ---
- things.at(20.2,0,8.35,-.6,()=>stove(things));things.line([[20.4,1.9,8.75],[20.4,2.6,8.8],[20.4,2.62,9.2]],.045,0x2b3338,.5,7);lamps.push([20.2,.95,8.35,3.4,0xff8a3a]);block(19.6,7.9,21,9.2,1.2);
+ things.at(20.2,0,8.35,-.6,()=>stove(things));things.line([[20.6,1.85,8.33],[20.6,2.58,8.35],[20.6,2.62,9.2]],.045,0x2b3338,.5,7);lamps.push([20.2,.95,8.35,3.4,0xff8a3a]);block(19.6,7.9,21,9.2,1.2);
  // --- South wall: bench, table with the book of arrivals, keys, a notice, broom and bucket ---
  things.at(14.2,0,Z1-.22,PI,()=>{const g=things;g.box(0,.44,0,2.3,.055,.36,0x5b4230,-2);for(const s of [-1,0,1]){g.box(s*1.0,.22,0,.07,.44,.3,0x4a3527,-2)}g.box(0,.2,.0,2.05,.05,.05,0x4a3527,-2)});block(12.95,8.75,15.45,Z1,.5);
  things.at(7.6,0,Z1-.3,PI,()=>{const g=things;g.box(0,.75,0,1.1,.045,.5,0x5f4631,-2);for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]])g.box(a*.48,.37,b*.19,.055,.74,.055,0x4d3827,-2);g.box(0,.66,0,.98,.12,.4,0x4d3827,-2);
@@ -95,7 +95,7 @@ export function buildCells(material){
  for(const [x,l] of [[5.6,1.4],[13.4,1.1],[18.2,1.5]])things.at(0,0,Z1,PI,()=>things.moss(-x-l,-x,.5,.02,.4,0x4c5a40));
  // --- Light: lamp and stove, evening through the small windows ---
  const cold=[...cellAt.map(x=>[x+.7,1.9,BACK+.75,3.6,cool]),[X1-.7,1.9,7.4,4.6,cool],[X1-2.6,.8,7.4,2,cool]];
- for(const g of [shell,rooms,things,...bars])g.bathe([...lamps,...cold,[9.8,1.5,5.1,2.6,0xffb45e],[3.4,.4,7.6,1.4,0xffb45e]],{gain:1.15,cold:1.15,floor:.82});
+ const all=[...lamps,...cold,[9.8,1.5,5.1,2.6,0xffb45e],[3.4,.4,7.6,1.4,0xffb45e]];for(const g of [shell,things,...bars])g.bathe(all,{gain:1.15,cold:1.15,floor:.9});rooms.bathe(all,{gain:1.2,cold:1.6,floor:1.15});
  const veil=new Stone(41);for(const x of cellAt)for(const o of [-.1,.12])veil.sheet(5,7,(u,v)=>[x+.75+o+(u-.5)*.46-.5*v,2.3-2.28*v,BACK+.08+1.9*v],(u,v)=>tint(0x8fa8e8,.1*sin(u*PI)**1.4*(1-v)**.8*min(1,v*6+.2)),0,{ao:()=>1});
  for(const o of [-.18,.16])veil.sheet(6,8,(u,v)=>[X1-.1-3.6*v,2.4-2.38*v,7.4+o+(u-.5)*.8],(u,v)=>tint(0x8fa8e8,.11*sin(u*PI)**1.4*(1-v)**.7*min(1,v*6+.2)),0,{ao:()=>1});
  {const [x,y,z]=lampAt;for(const b of [0,PI/3,2*PI/3])veil.sheet(8,6,(u,v)=>{const q=(u-.5)*(.3+2.5*v);return [x+q*cos(b),y-.4-(y-.42)*v,z+q*sin(b)]},(u,v)=>tint(0xffb66a,.055*sin(u*PI)**1.6*(1-v)**1.1),0,{ao:()=>1})}

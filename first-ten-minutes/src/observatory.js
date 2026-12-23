@@ -45,7 +45,7 @@ export function buildObservatory(material,{dome=false,dress}={}){
  for(const s of [-1,1])for(let i=0;i<8;i++)on(trim,s*(GAP+.02),()=>trim.box(0,.22+i*.42,-.02,.4+(i%2)*.14,.4,.5,tint(ashlar,.75+trim.r()*.4),.06));
  // --- What lies outside: stars, a violet cloud, the city in teal fog ---
  night.sheet(26,16,(u,v)=>{const a=(u-.5)*3.7,e=-.22+1.68*v;return [CX+24*sin(a)*cos(e),1+24*sin(e),CZ-24*cos(a)*cos(e)]},(u,v)=>{const m=Math.exp(-(((u-.5)*4-(v-.6)*2.2)**2)*3)*(.6+.4*sin(u*37+v*21));return tint(0x1c2650,.55+.5*(1-v)).lerp(tint(0x7a4f96,1),.55*m).lerp(tint(0x3d8f8a,1),max(0,.34-v)*1.9)},1.12,{flip:false,ao:()=>1});
- for(let i=0;i<260;i++){const a=(r()-.5)*2.8,e=.12+1.25*r(),s=.018+.055*r()**5;night.ball(CX+23*sin(a)*cos(e),1+23*sin(e),CZ-23*cos(a)*cos(e),s,r()<.2?0xffe0b0:0xd5e4ff,2.6,4)}
+ for(let i=0;i<260;i++){const a=(r()-.5)*2.8,e=.12+1.25*r(),s=.018+.055*r()**5;night.at(CX+23*sin(a)*cos(e),1+23*sin(e),CZ-23*cos(a)*cos(e),-a,()=>night.face([-s*1.2,0,0],[0,-s*1.2,0],[s*1.2,0,0],[0,s*1.2,0],r()<.2?0xffe0b0:0xd5e4ff,2.6,{to:[0,0,1]}))}
  for(let k=0;k<2;k++)for(let x=-19;x<19;){const w=.35+r()*.7,h=1.2-k*.75+r()*.9,z=CZ-20+k*2.5,c=k?0x101c2c:0x24485a;night.box(CX+x+w/2,h-3,z,w,6,.3,c,1.12);if(r()<.4)night.face([CX+x-.03,h,z+.16],[CX+x+w+.03,h,z+.16],[CX+x+w/2,h+.4,z+.16],[CX+x+w/2,h+.4,z+.16],c,1.12,{to:[0,0,1]});if(r()<.22)night.box(CX+x+w*.3,h+.2,z,.07,1.3,.07,c,1.12);for(let i=0;i<3;i++)if(r()<.5)night.box(CX+x+.08+r()*(w-.16),h-.2-r()*1.1,z+.16,.05,.08,.02,0xffb04c,2.2);x+=w}
  night.turn(CX+1.4,1.9,CZ-19.8,[[0,.9],[.5,.8],[.9,.45],[1.1,.1],[1.6,.02]],0x24485a,1.12,12);
  // A low sill of stone and a balcony rail in the opening.
@@ -95,7 +95,7 @@ export function buildObservatory(material,{dome=false,dress}={}){
  for(const g of [shell,trim,scope,later,west,east,floorThings])g.bathe([...lamps,[CX,3,4,6,0x9fb0f0],[CX,5.5,7,5,0x9fa0f0]],{gain:1.1,cold:1,floor:.95});
  // --- Meshes ---
  const put=(g,shadow,name,plain=true)=>{const o=g.make(material,root,shadow);if(!o)return;o.name=name;if(!plain)o.layers.set(1);return o};
- put(shell,true,'Wall and dome');put(trim,false,'Ribs and rail',false);put(glass,false,'Windows',false);const old=put(scope,true,'Telescope'),turned=put(later,true,'Telescope turned to the sky');if(turned)turned.visible=false;put(west,true,'West half',false);put(east,true,'East half',false);const sky=put(night,false,'Night outside',false);put(floorThings,true,'Rail and papers',false);
+ put(shell,true,'Wall and dome');put(trim,false,'Ribs and rail',false);put(glass,false,'Windows',false);const old=put(scope,true,'Telescope'),turned=put(later,true,'Telescope turned to the sky');if(turned)turned.visible=false;put(west,!dome,'West half',false);put(east,!dome,'East half',false);const sky=put(night,false,'Night outside',false);put(floorThings,true,'Rail and papers',false);
  if(!dome){const beams=new Stone(33);for(const [o,w,k] of [[-.4,1.2,.8],[.5,1.6,1]])beams.sheet(6,8,(u,v)=>[CX+o+(u-.5)*w*1.4,6.2*(1-v)+.02,4.2+9*v],(u,v)=>tint(0x8f9be8,.07*k*sin(u*PI)**1.4*(1-v)**.7*min(1,v*5+.1)),0,{ao:()=>1});
  const shine=new T.Mesh(beams.make(material,null,false).geometry,new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false}));shine.name='Moonlight';shine.renderOrder=2;shine.layers.set(1);root.add(shine)}
  const flicker=flames(root,west.flames),alive=quietLife(root,[[0,CX,.9,3.6,1.6,.6,0x3a6a70]],material.userData.noise);

@@ -63,6 +63,18 @@ function dress({trim,scope,west,east,floorThings,block,lamps,r}){
  for(const [x,z,n] of [[9.0,5.75,5],[13.0,5.75,5],[8.7,6.1,3],[13.35,6.05,3]])west.cluster(x,.0,z,n,.13,{tall:.2});
  lamps.push([9.0,.45,5.8,1.3],[13.0,.45,5.8,1.3],[11,3.3,6.6,3.4,0xcfe0ff]);
 }
+// The five on their way home over the roofs, for the picture of the best ending:
+// each leaves the slit of the dome on the hill and comes down in another part of the city.
+export function lightsHome(from=[22,7.6,8]){
+ const root=new T.Group(),heads=stolen.map(({c})=>{const g=new Stone(5);spark(g,0,0,0,.9,c,.13);const m=add('A light goes home',g.make(new T.MeshBasicMaterial(),null,false).geometry,{order:3});root.add(m);return m});
+ const dots=new Stone(6),N=26;for(let i=0;i<5*N;i++)spark(dots,0,0,0,1,0xffffff,.3);
+ const g=dots.make(new T.MeshBasicMaterial(),null,false).geometry,base=g.attributes.position.array.slice(),per=base.length/(5*N),trail=add('Trails of the lights',g,{order:3});trail.frustumCulled=false;root.add(trail);
+ {const c=g.attributes.color;for(let i=0;i<5*N;i++){const q=tint(stolen[i/N|0].c,.8);for(let j=0;j<per/3;j++){const n=i*per/3+j;c.setXYZ(n,c.getX(n)*q.r,c.getY(n)*q.g,c.getZ(n)*q.b)}}}
+ const ends=[[-26,3,58],[-6,2,66],[8,1,70],[30,2,68],[58,3,60]],tops=[9,14,19,13,10],at=(i,k)=>{const [x,y,z]=ends[i],e=k**1.25;return [from[0]+(x-from[0])*e,from[1]+(y-from[1])*e+4*tops[i]*k*(1-k),from[2]+(z-from[2])*e]};let k=0;
+ const place=t=>{const p=g.attributes.position;for(let i=0;i<5;i++){const a=clamp(k*1.35-i*.07),v=at(i,a);heads[i].visible=a>.002&&a<1;heads[i].position.set(...v);heads[i].scale.setScalar(1+.12*sin(t*4+i));for(let j=0;j<N;j++){const b=a-j*.012-.01,o=at(i,max(0,b)),s=b>0&&a<1?.2*(1-j/N)*(.7+.3*sin(t*5+j*1.7+i)):0,n=(i*N+j)*per;for(let q=0;q<per;q+=3){p.array[n+q]=o[0]+base[n+q]*s;p.array[n+q+1]=o[1]+base[n+q+1]*s;p.array[n+q+2]=o[2]+base[n+q+2]*s}}}p.needsUpdate=true};
+ root.visible=false;
+ return {root,set(v){k=v;root.visible=v>.001;if(root.visible)place(0)},update(t){if(root.visible)place(t)}};
+}
 export function buildDome(material){
  const w=buildObservatory(material,{dome:true,dress}),{root,lamps,parts}=w,r=rnd(1889),basic=o=>{o.layers.set(1);return o};
  // The sky lies behind the star, so it may not write its depth.
@@ -72,20 +84,20 @@ export function buildDome(material){
  const swing=new T.Group();swing.position.set(...GLASS);root.add(swing);swing.name='Mirror';
  const ring=new Stone(61),face=new Stone(63),image=new Stone(65);
  hoop(ring,1.0,1.17,.11,0xa37a3c,.75,48);hoop(ring,1.03,1.07,.15,gild,.85,48,{back:false});for(let i=0;i<24;i++){const a=i*TAU/24;ring.ball(1.115*sin(a),1.115*cos(a),.06,i%2?.018:.03,gild,.85,7)}
- ring.sheet(28,2,(u,v)=>{const a=-u*TAU,q=1.01*(1-v);return [q*sin(a),q*cos(a),-.05]},0x3b2f22,.4,{ao:()=>.8});for(const b of [0,PI/3,2*PI/3])ring.rotate(0,0,-.07,0,0,b,()=>ring.box(0,0,0,2,.07,.05,bronze,.6));
+ ring.sheet(28,2,(u,v)=>{const a=-u*TAU,q=1.01*(1-v);return [q*sin(a),q*cos(a),-.05]},0x3b2f22,.4,{ao:()=>.8,flip:true});for(const b of [0,PI/3,2*PI/3])ring.rotate(0,0,-.07,0,0,b,()=>ring.box(0,0,0,2,.07,.05,bronze,.6));
  // Glass that has gone a little blind at the rim. It bulges, so that it finds light from everywhere.
- face.sheet(40,8,(u,v)=>{const a=u*TAU,q=1.01*(1-v)+.0001;return [q*sin(a),q*cos(a),.07*(1-q*q)+.012]},(u,v)=>tint(0x7f98b4,.5+.75*v),.97,{ao:()=>1,flip:false});
+ face.sheet(40,8,(u,v)=>{const a=u*TAU,q=1.01*(1-v)+.0001;return [q*sin(a),q*cos(a),.07*(1-q*q)+.012]},(u,v)=>tint(0x7f98b4,.5+.75*v),.97,{ao:()=>1,flip:true});
  for(const [g,name,shadow] of [[ring,'Ring of the mirror',true],[face,'Glass of the mirror',false]]){const o=g.make(material,swing,shadow);o.name=name}
  spark(image,0,0,.1,.86,0xfff2cc,.1);const inside=add('Star in the mirror',image.make(material,null,false).geometry,{order:3});inside.scale.z=.05;inside.position.z=.1;swing.add(inside);
  // --- Splinters: the same disc in seventy pieces, each with a way to fly ---
- const pieces=[],pos=[],col=[];for(let j=0;j<4;j++)for(let i=0;i<9+j*3;i++){const n=9+j*3,q0=j/4,q1=(j+1)/4,a=(i+r()*.5)*TAU/n,b=(i+1+r()*.3)*TAU/n,P=(t,q)=>[q*sin(t),q*cos(t),.03],tri=[P(a,q0),P(b,q0+.08),P((a+b)/2,q1)],m=[0,1].map(k=>(tri[0][k]+tri[1][k]+tri[2][k])/3);pieces.push({tri,m,v:[m[0]*(1.2+r()*2.4)+(r()-.5),1.2+r()*3.2+m[1]*1.4,1.6+r()*4.6],s:[(r()-.5)*13,(r()-.5)*13]});for(let k=0;k<3;k++){pos.push(0,0,0);const c=tint(0xcfe6ff,.35+r()*.65);col.push(c.r,c.g,c.b)}}
+ const pieces=[],pos=[],col=[];for(let j=0;j<4;j++)for(let i=0;i<9+j*3;i++){const n=9+j*3,q0=j/4,q1=(j+1)/4,a=(i+r()*.5)*TAU/n,b=(i+1+r()*.3)*TAU/n,P=(t,q)=>[q*sin(t),q*cos(t),.03],tri=[P(a,q0),P(b,q0+.08),P((a+b)/2,q1)],m=[0,1].map(k=>(tri[0][k]+tri[1][k]+tri[2][k])/3);pieces.push({tri,m,v:[m[0]*(1.2+r()*2.4)+(r()-.5),1.2+r()*3.2+m[1]*1.4,1.6+r()*4.6],s:[(r()-.5)*13,(r()-.5)*13]});for(let k=0;k<3;k++){pos.push(0,0,0);const c=tint([0x9fc4ff,0xdfeaff,0x5f86c8][(k+i)%3],k===j%3?1:.12+.3*r());col.push(c.r,c.g,c.b)}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.boundingSphere=new T.Sphere(new T.Vector3(...GLASS),12);
  const bits=add('Splinters',g,{order:3});root.add(bits);
  const fling=k=>{const p=g.attributes.position,t=k*1.5;pieces.forEach(({tri,m,v,s},i)=>{const cs=cos(s[0]*t),sn=sin(s[0]*t),cc=cos(s[1]*t),ss=sin(s[1]*t);tri.forEach(([x,y],j)=>{let X=x-m[0],Y=y-m[1],Z=0;[X,Y]=[X*cs-Y*sn,X*sn+Y*cs];[X,Z]=[X*cc,X*ss];const fall=GLASS[1]+m[1]+v[1]*t-4.9*t*t;p.setXYZ(i*3+j,GLASS[0]+m[0]+v[0]*t+X,max(.012+.01*(i%5),fall)+(fall>.03?Y:Y*.05),GLASS[2]+v[2]*min(t,1.1)+Z)})});p.needsUpdate=true};fling(0);
  // --- Light: the shaft through the slit, what drips from the eyepiece, its pool on the floor ---
  const beams=new Stone(33),A=[STAR[0]-11,STAR[1]-3,STAR[2]-MID[1]].map(v=>v/hypot(STAR[0]-11,STAR[1]-3,STAR[2]-MID[1]));
  for(const [o,wide,k,far] of [[0,1.5,.9,0],[-.95,.5,.55,1.2],[1.05,.6,.6,.7],[.15,2.7,.42,-.6]])beams.sheet(8,10,(u,v)=>{const z=MID[1]+far+1.2-(MID[1]+far+1.2-2.4)*v,l=(MID[1]+far+1.2-z)/-A[2];return [11+o*(1+.3*(1-v))+(u-.5)*wide*(1.5-.5*v),.02+A[1]*l,z]},(u,v)=>tint(0xb9ccf2,.085*k*sin(u*PI)**1.6*(.35+.65*v)*min(1,v*7+.05)*min(1,(1-v)*5)),0,{ao:()=>1});
- for(let i=0;i<150;i++){const v=r(),z=MID[1]+1-9.5*v,y=.3+(MID[1]+1.2-z)/-A[2]*A[1]*(.55+.6*r()),s=.007+.012*r();if(y>6)continue;const x=11+(r()-.5)*2.4;beams.box(x,y,z,s,s,s,tint(0xe4edff,.5+.5*r()),0)}
+ for(let i=0;i<190;i++){const v=r(),z=MID[1]+1-9.5*v,y=.3+(MID[1]+1.2-z)/-A[2]*A[1]*(.55+.6*r()),s=.004+.006*r()**2;if(y>6)continue;const x=11+(r()-.5)*2.4;beams.box(x,y,z,s,s,s,tint(0xc4d6ff,.4+.5*r()),0)}
  const shine=add('Light of the star',beams.make(material,null,false).geometry);root.add(shine);
  const drip=new Stone(35);{const [x,y,z]=MOUTH;for(const b of [0,PI/3,2*PI/3])drip.sheet(4,14,(u,v)=>{const q=(u-.5)*(.07+.05*sin(v*9)+.12*v*v);return [x+q*cos(b),y-v*(y-.03)*1,z+.05+.95*v**1.6+q*sin(b)]},(u,v)=>tint(0xeaf3ff,.75*sin(u*PI)**1.3*(.55+.45*sin(v*17+1))),0,{ao:()=>1});
   // The pool: rings of light on the boards with torn edges.

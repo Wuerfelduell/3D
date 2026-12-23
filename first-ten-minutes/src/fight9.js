@@ -63,7 +63,7 @@ export const styles={
    event(id,v,list){
     switch(id){
      case 'windup':speak(cry,v,times(bout,v,list[0]));s.windup(v,list);if(v==='star'){over.flare(1.3);say('fall_')}else if(!told++)say(bout.lore?'call_':'parryall_');return true;
-     case 'name':{const {x,z}=bout.f;flash=.7;audio.play('starname');bodies[0].lights?.(5-v);world.lights?.(v);for(let i=0;i<4;i++)s.air.wave({x,z,r0:.3,r1:3+i*2,dur:.35+i*.14,fade:.3,color:i%2?teal:white});halt(.12);burst(.35);say(names[v-1]);return true}
+     case 'name':{const {x,z}=bout.f;flash=.7;audio.play('starname');bodies[0].lights?.(5-v);world.free?.([x,1.7,z]);for(let i=0;i<4;i++)s.air.wave({x,z,r0:.3,r1:3+i*2,dur:.35+i*.14,fade:.3,color:i%2?teal:white});halt(.12);burst(.35);say(names[v-1]);return true}
      case 'phase':over.flare(1.5);burst(.5);return false;
      case 'won':audio.play('starfade');return false;
     }
