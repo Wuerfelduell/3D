@@ -45,7 +45,7 @@ export function engine(g,fine){
  // Boiler, smokebox, firebox, bands of brass.
  tube(g,1.2,2.3,0,[[0,.84],[4.3,.8],[4.3,.88],[5.95,.88],[5.98,.8],[6.02,0]],livery,.7,26);tube(g,5.5,2.3,0,[[0,.885],[1.66,.885]],oil,.45,26);g.box(.6,2.1,0,1.5,1.5,1.7,livery,.65);g.sheet(12,1,(u,v)=>[-.15+1.5*(1-v),2.8+.32*sin(u*PI),.86*cos(u*PI)],livery,.65,{flip:true});
  for(const x of [1.3,2.4,3.5,4.6,5.5])tube(fine,x,2.3,0,[[0,.83],[0,.865],[.06,.865],[.06,.83]],brass,.85,26);
- tube(fine,7.2,2.3,0,[[0,.7],[.05,.68],[.09,.5],[.13,.2],[.14,0]],oil,.6,20);fine.at(7.36,2.3,0,PI/2,()=>{fine.ring(0,0,0,.69,.025,steel,.7,22);for(let i=0;i<2;i++)fine.rotate(0,0,.03,0,0,i*1.4+.4,()=>fine.box(0,.12,0,.03,.34,.03,steel,.8));for(let i=0;i<10;i++){const a=i*TAU/10;fine.ball(.62*cos(a),.62*sin(a),-.02,.03,steel,.6,5)}});
+ tube(fine,7.2,2.3,0,[[0,.7],[.05,.68],[.09,.5],[.13,.2],[.14,0]],oil,.6,20);fine.at(7.36,2.3,0,PI/2,()=>{fine.ring(0,0,0,.69,.025,steel,.7,22);for(let i=0;i<2;i++)fine.rotate(0,0,-.03,0,0,.5+i*PI/2,()=>fine.box(0,0,0,.035,.46,.03,brass,.8));for(let i=0;i<10;i++){const a=i*TAU/10;fine.ball(.62*cos(a),.62*sin(a),-.02,.03,steel,.6,5)}});
  // Chimney with a copper lip, dome, valves, whistle.
  g.turn(6.45,3.05,0,[[0,.42],[.1,.3],[.2,.24],[.85,.27],[.9,.36],[1.0,.37],[1.04,.3],[.98,.22]],oil,.55,16);fine.turn(6.45,3.93,0,[[0,.29],[.03,.375],[.1,.38],[.13,.3]],0xa8683a,.85,16);
  fine.turn(3.7,3.02,0,[[0,.48],[.1,.36],[.4,.34],[.6,.27],[.72,.13],[.76,0]],brass,.9,18);fine.turn(1.9,3.05,0,[[0,.2],[.12,.14],[.5,.1],[.56,.14],[.6,0]],brass,.9,12);fine.turn(.7,3.1,.2,[[0,.05],[.2,.05],[.22,.09],[.36,.09],[.4,0]],brass,.9,8);
@@ -77,9 +77,10 @@ export function carriage(g,fine,L=11.4){
  const X=L/2-.35,w=1.12,r=rnd(88);
  g.box(0,1.0,0,L-.7,.22,2.1,oil,.4);g.box(0,1.62,0,L-.7,1.06,2*w,maroon,.6);g.box(0,3.05,0,L-.7,.36,2*w,maroon,.6);g.box(0,2.5,0,L-.78,.75,2*w-.16,0x120d0c,.2);for(const s of [-1,1])g.box(s*(X-.02),2.5,0,.06,.8,2*w,maroon,.6);
  // Roof in two steps with a row of small lit panes between.
- const arc=(y,h,W,x,flip)=>g.sheet(10,1,(u,v)=>{const a=(u-.5)*2;return [-x+2*x*v,y+h*(1-a*a),W*a]},0x2b3236,.3,{flip});arc(3.22,.26,w+.1,X+.12,false);g.box(0,3.5,0,L-1.2,.24,1.1,maroon,.5);arc(3.62,.14,.68,X-.1,false);for(let i=0;i<14;i++)for(const s of [-1,1])fine.box((i-6.5)*.72,3.52,s*.557,.5,.13,.012,0xffb860,1.5);for(const x of [-3.4,-1,1.4,3.8])fine.turn(x,3.74,0,[[0,.1],[.1,.09],[.14,.16],[.2,0]],oil,.4,8);
+ const arc=(y,h,W,x,flip)=>g.sheet(10,1,(u,v)=>{const a=(u-.5)*2;return [-x+2*x*v,y+h*(1-a*a),W*a]},0x2b3236,.3,{flip});arc(3.22,.26,w+.1,X+.12,false);g.box(0,3.5,0,L-1.2,.24,1.1,maroon,.5);arc(3.62,.14,.68,X-.1,false);for(let i=0;i<14;i++)for(const s of [1])fine.box((i-6.5)*.72,3.52,s*.557,.5,.13,.012,0xffb860,1.5);for(const x of [-3.4,-1,1.4,3.8])fine.turn(x,3.74,0,[[0,.1],[.1,.09],[.14,.16],[.2,0]],oil,.4,8);
  const doors=[-X+.62,X-.62],wins=[];for(let i=0;i<7;i++)wins.push(-X+1.85+i*(2*X-3.7)/6);
- for(const s of [-1,1])g.at(0,0,0,s>0?0:PI,()=>fine.at(0,0,0,s>0?0:PI,()=>{
+ // Nobody ever sees the side towards the far line.
+ for(const s of [1])g.at(0,0,0,s>0?0:PI,()=>fine.at(0,0,0,s>0?0:PI,()=>{
   for(const [i,x] of wins.entries()){fine.pane(x,2.5,w-.01,.98,.72,SHOPS+(i*5+(s>0?3:1))%24,tint(0xffd9a8,1.35+.3*r()));for(const o of [-.55,.55])fine.box(x+o,2.5,w,.12,.8,.05,maroon,.6);fine.box(x,2.12,w+.01,1.0,.03,.05,brass,.8);fine.box(x,2.72,w,.98,.025,.03,0x2a1a16,.4);
    // Curtains gathered at the sides.
    for(const o of [-1,1])fine.sheet(4,2,(u,v)=>[x+o*(.48-.17*u*(1-.55*sin(v*PI*.8))),2.15+.7*v,w+.004+.012*sin(u*14)],0x7a2f2c,.05,{flip:o>0})}
