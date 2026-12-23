@@ -8,6 +8,7 @@ import {cat} from './cat.js';
 import {vapour} from './ebba-craft.js';
 import {front,gate,beam,boards,hookAt,chain,ivy,slack,timber,wet,rust,slate,ashlar} from './docks-craft.js';
 import {chest,chair} from './warehouse-craft.js';
+import {cabinetFront} from './fair-craft.js';
 import {lumen,tower,oldGate,cab,stove,posters,trestle} from './north-craft.js';
 const {sin,cos,sqrt,abs,max,min,floor,hypot}=Math;
 // The square inside the north gate, at night in light rain: theatre and clock
@@ -16,7 +17,7 @@ const {sin,cos,sqrt,abs,max,min,floor,hypot}=Math;
 const FRONT=5.85,GX=53.6,GZ=13,HOLE=[40.45,19.05,41.55,20.15];
 export function buildNordtor(material){
  const root=new T.Group(),blocks=[],lamps=[],life=[],smoke=[],blots=[],r=rnd(333);
- const walls=new Stone(3),stage=new Stone(5),spire=new Stone(7),west=new Stone(9),mid=new Stone(11),east=new Stone(13),south=new Stone(15),things=new Stone(17),small=new Stone(19),far=new Stone(21);
+ const walls=new Stone(3),stage=new Stone(5),spire=new Stone(7),west=new Stone(9),mid=new Stone(11),east=new Stone(13),south=new Stone(15),things=new Stone(17),small=new Stone(19),far=new Stone(21),fair=new Stone(23);
  const block=(...a)=>blocks.push(a);
  // --- North: shop, theatre, a narrow house, clock tower, slaughterhouse ---
  frontage(west,root,-4.6,FRONT-.55,0,8,3,false);frontage(west,root,3.5,FRONT-.55,0,8,6,true,['BIRDSALL & SON','MASKS   ·   WIGS   ·   GREASEPAINT']);
@@ -45,8 +46,11 @@ export function buildNordtor(material){
  for(const z of [9.25,14.75])wallLamp(west,lamps,1.72,3.0,z,PI/2);block(0,4,1.75,9.7,4);block(0,14.3,1.75,28,4);block(-1.5,9,1.4,15,3);
  for(const [z,k] of [[4.6,3],[19.6,5]])walls.at(-9,0,z,PI/2,()=>west.at(-9,0,z,PI/2,()=>front(walls,west,13,8.5+k*.3,3,{plain:true,rows:[1.4,4.6],cols:[-4,-1,2,5],lit:.45,brick:0x5d5560,depth:5})));walls.at(-22,0,12,PI/2,()=>west.at(-22,0,12,PI/2,()=>front(walls,west,12,10,3,{plain:true,rows:[4.6],cols:[-3,0,3],lit:.5,brick:0x565262,depth:4})));
  // --- South: low wall, then a row of houses with a few lights ---
- walls.box(27,.46,26.1,53,.92,.5,0x6b6670,-1);for(let i=0;i<56;i++)south.block(1.0+i*.95,.98,26.1,.93,.16,.66,tint(ashlar,.75+south.r()*.4));for(let i=0;i<10;i++)walls.box(3.4+i*5.3,.62,26.1,.7,1.25,.7,0x7a7580,-1),south.box(3.4+i*5.3,1.3,26.1,.86,.14,.86,ashlar,.05);
- block(1,25.8,56,28,1.3);
+ for(const [a,b] of [[.5,20.55],[27.45,53.5]])walls.box((a+b)/2,.46,26.1,b-a,.92,.5,0x6b6670,-1);for(let i=0;i<56;i++)if(abs(1.0+i*.95-24)>3.9)south.block(1.0+i*.95,.98,26.1,.93,.16,.66,tint(ashlar,.75+south.r()*.4));for(let i=0;i<10;i++)if(i!==4)walls.box(3.4+i*5.3,.62,26.1,.7,1.25,.7,0x7a7580,-1),south.box(3.4+i*5.3,1.3,26.1,.86,.14,.86,ashlar,.05);
+ block(1,25.8,20.5,28,1.3);block(27.5,25.8,56,28,1.3);
+ // The cabinet of mirrors stands in the gap of the wall.
+ fair.at(24,0,24.95,PI,()=>cabinetFront(fair,lamps,(x,y,z,e)=>[24-x,y,24.95-z,e]));sign(root,'SPIEGELKABINETT  ·  HALL OF MIRRORS',24,3.72,24.87,5.7,.74,PI,'','#3a1418');
+ block(20.55,24.85,27.45,28.2,5);
  [[-1,11,7.4,3.2,0x5f5560],[10,10,8.6,2.8,0x6a5a58],[20.5,10.6,7.8,3.4,0x57555f],[31,10,9.2,2.6,0x66585a],[41.5,10.6,7.6,3.2,0x5b5560],[52.5,11,8.8,3,0x665a58]].forEach(([x,w,h,p,c],i)=>walls.at(x,0,30.4+(i%2)*.7,PI,()=>south.at(x,0,30.4+(i%2)*.7,PI,()=>{front(walls,south,w,h,p,{plain:true,rows:[1.3,4.5],cols:[-3.4,-1.1,1.2,3.5],lit:.34,brick:c,depth:7,seed:20+i});for(const u of [-w*.3,w*.26]){south.box(u,h+p*.6,-3,.9,2.6,.9,tint(c,.9),-1);for(const q of [-.2,.2])south.post(u+q,h+p*.6+1.3,-3,.12,.6,0x6a4a3c,0,6)}})));
  // A second row and chimneys against the sky, all round.
  for(let i=0;i<13;i++){const x=-14+i*7+r()*3,w=5+r()*3,h=11+r()*5;for(const z of [45,-9]){if(z<0&&x>26&&x<42)continue;far.at(x,0,z,z>0?PI:0,()=>{far.box(0,h/2,0,w,h,5,0x2f3a52);far.face([-w/2-.2,h,2.6],[w/2+.2,h,2.6],[0,h+2.6,2.6],[0,h+2.6,2.6],0x263046,.1,{to:[0,0,1]});for(const s of [-1,1])far.face([s*(w/2+.2),h,2.6],[0,h+2.6,2.6],[0,h+2.6,-2.6],[s*(w/2+.2),h,-2.6],0x263046,.1,{to:[s,1,0]});far.box(w*.25,h+2,0,.9,2.6,.9,0x2f3a52);if(r()<.6)far.box((r()-.5)*w*.5,h*.75,2.55,.5,.9,.06,0xb8682a,1.4)})}}
@@ -80,7 +84,7 @@ export function buildNordtor(material){
  for(const [x,z] of [[6,11.2],[17,10.6],[27,11.4],[36,10.8],[48,12.6]]){small.box(x,.009,z,.9,.018,.34,0x13181a);for(let j=0;j<10;j++)small.box(x+(j-4.5)*.088,.021,z,.036,.028,.32,iron,.7);life.push([0,x,.04,z,1,1])}
  for(let i=0;i<54;i++){const x=1.6+i*.96;if(abs(x-15)<2||abs(x-34)<2)continue;small.box(x,.02,6.9,.94,.06,.34,tint(0x5c616b,.75+small.r()*.4),.1)}
  // --- Meshes ---
- for(const [g,shadow,name,plain] of [[walls,true,'Fronts',1],[stage,false,'Theatre',1],[spire,false,'Clock tower',1],[west,false,'West side',0],[mid,false,'House fronts',0],[east,false,'Gate and east side',1],[south,false,'South side',0],[things,true,'On the square',1],[small,false,'Small things',0],[far,false,'Beyond',0]]){const m=g.make(material,root,shadow);m.name=name;if(!plain)m.layers.set(1)}
+ for(const [g,shadow,name,plain] of [[walls,true,'Fronts',1],[stage,false,'Theatre',1],[spire,false,'Clock tower',1],[west,false,'West side',0],[mid,false,'House fronts',0],[east,false,'Gate and east side',1],[south,false,'South side',0],[things,true,'On the square',1],[fair,true,'Cabinet of mirrors',1],[small,false,'Small things',0],[far,false,'Beyond',0]]){const m=g.make(material,root,shadow);m.name=name;if(!plain)m.layers.set(1)}
  hangSigns(root);
  for(const [x,y,z] of [[12,3.2,8.5],[18.2,3.2,8.5],[43,2.6,8.3],[47.6,2.6,8.3],[53.6,3.9,12]])life.push([1,x,y,z,.02]);for(const [x,y,z,e] of lamps)if(y>2.5&&e>4)life.push([2,x,y,z]);
  const puss=cat(root,material,14,1.37,26.1,2.7,0x2c2a2c,{bib:0x4a4950,tabby:.15}),alive=quietLife(root,life,material.userData.noise),drift=vapour(root,smoke,material.userData.noise),scurry=rat(root,material,40,50,25.5);

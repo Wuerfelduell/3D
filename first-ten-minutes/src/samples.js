@@ -1,9 +1,9 @@
 // Sounds of the fights: loudness in LUFS, share of echo.
 const list={swing:[-27,.2],swing_heavy:[-25,.3],hit_flesh:[-20,.3],hit_heavy:[-20,.5],kf_stumpf:[-20,.3],block:[-21,.6],parry:[-20,.8],roll:[-26,.2],backstep:[-28,.2],player_hurt:[-22,.3],kf_spieler_schwer:[-19,.4],
  stagger:[-21,.6],riposte:[-20,.6],no_stamina:[-29,.1],guard_break:[-20,.6],victory:[-23,.6],hound_far:[-26,1.2],nerven:[-28,0]};
-const other={hound_far:'hund_fern'},tunes={fight:'tune_fight',rook:'tune_rook',angel:'tune_angel',
- // The opponents of cases 4 and 5. Whoever is missing here gets 'fight'.
- clock:'tune_angel',stage:'tune_rook',felix:'tune_rook',miriam:'tune_angel'};
+const other={hound_far:'hund_fern'},tunes={fight:'tune_fight',rook:'tune_rook',angel:'tune_angel',guest:'tune_guest',
+ // The opponents of cases 4 to 7. Whoever is missing here gets 'fight'.
+ clock:'tune_angel',stage:'tune_rook',felix:'tune_rook',miriam:'tune_angel',weave:'tune_rook',wren:'tune_angel',negativ:'tune_rook'};
 export function bank(audio){
  const ctx=()=>audio.live?audio.ctx:null;
  return {

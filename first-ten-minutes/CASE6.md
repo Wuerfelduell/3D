@@ -103,3 +103,20 @@ Rules in `src/fight-rules.js` and `src/plans6.js`.
 | `guest` | Lucan Mews | twelve shadows (4), cane, flash powder, borrowed body (heals), fall of mirrors (vanishes into a mirror) |
 
 If the player has proved where the shadows come from (`shadow_bath` certain), Q smashes a mirror: it throws Lucan out of the glass and tears the borrowed shadow off him.
+
+## Where it stands (22 December 2026, evening)
+
+Paused, not finished, not part of the lead's build. Everything is on `claude/project-thread-741gj7`.
+
+Done: story, talks, clues, notebook, map and four endings in German and English; all three places and the front at the north gate; all seven people; clue models and notebook pictures; the silver slime; rules of all four fights; sound. `npm test` passes, every place and fight opens in the page (`qa/case6-look.mjs`), case 6 starts from the title and from its save (`qa/starts.mjs`).
+
+Win rates of the simulated players (`qa/bots.mjs`: masher, beginner, normal, good, in %): shadow 11, 85, 93, 99; negative ghost 23, 89, 94, 99; slime 11, 80, 96, 99; Lucan 5, 72, 91, 99. The first two were measured with 150 fights, the others with 300.
+
+Still to do:
+
+1. `src/shades.js` is a stand-in. `asShadow(actor)` with `sink(k)` and `asNegative(actor)` with `fade(k)` are missing, so the shadow looks like an ordinary officer and the negative like Ada. While the shadow runs under the floor the officer slides along standing.
+2. Nobody has played the case from start to end. `qa/play.mjs` does not know it yet, and the three places are missing in the walkability test of `qa/case.test.mjs`. The endings "early" and "seer" have not been looked at.
+3. No `qa/fight6.test.mjs` yet for the new rules (nerves, bleed, glass).
+4. `qa/loads.mjs` has not been run for case 6: shaders built during a fight, frame time. Cabinet at worst 162,000 triangles and 67 calls without people, just over the limit of 160,000. Never timed on the Intel UHD 620.
+5. The page grows to 8.1 MB with everything here, sound of case 7 included.
+6. Known small faults: Ada's camera straps cut into her lapels; the fights have not been balanced by ear.

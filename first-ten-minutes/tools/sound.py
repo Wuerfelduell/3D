@@ -57,7 +57,9 @@ jobs=[
  (loop,'tune_revier',music('the_typewriters_rhythm'),78.48,57.88,27),(loop,'tune_ebba',music('ort_ebba'),48.56,50.0,27),
  (loop,'tune_docks',music('ort_kanalhafen'),125.40,61.36,27),
  (loop,'tune_theater',music('ort_theater'),138.20,34.36,24),(loop,'tune_night',score('kettlegate_nacht'),8.0,20.0,18,1),
- (loop,'tune_foundry',music('ort_giesserei'),111.68,32.56,22),(loop,'tune_stars',music('ort_sternwarte'),185.12,25.32,20),(loop,'tune_angel',score('hg_engelswaechter'),10.96,41.52,18,1),
+ (loop,'tune_foundry',music('ort_giesserei'),111.68,32.56,22),(loop,'tune_stars',music('ort_sternwarte'),185.12,25.32,20),(loop,'tune_thorne',music('ort_thorne'),20.48,21.80,20),(loop,'tune_brigid',music('ort_waisenhaus'),134.88,24.80,20),
+ (loop,'tune_ashcombe',music('ort_ashcombe'),32.48,24.84,20),(loop,'tune_guest',score('s4r_waechter'),3.20,22.48,20,1),
+ (loop,'tune_angel',score('hg_engelswaechter'),10.96,41.52,18,1),
  # Score pieces of the original and the fight music of Ashen Vigil.
  (loop,'tune_crypt',score('geistsicht'),12.60,24.0,20,1),(loop,'tune_fight',vigil('music/boss_phase1'),16.08,41.72,30,2,True),
  (loop,'tune_rook',vigil('music/boss_phase2'),6.40,36.52,30),
@@ -70,7 +72,7 @@ truhe_auf tuer_auf tuer_zu tuer_metall polizei_pfeife schloss_brecheisen s4la_la
 ui_karte ui_tuer_gesperrt ui_schreiben ui_kapitel geistsicht_an geistsicht_aus verband nerven kf_stumpf_1 kf_stumpf_2 kf_stumpf_3 kf_spieler_schwer
 schritt_pflaster_1 schritt_pflaster_2 schritt_pflaster_3 schritt_nass_1 schritt_nass_2 schritt_nass_3 schritt_holz_1 schritt_holz_2 schritt_holz_3 schritt_gras_1 schritt_gras_2 schritt_gras_3
 schritt_kies_1 schritt_kies_2 schritt_kies_3 schritt_fliese_1 schritt_fliese_2 schritt_fliese_3 vm_schritt_steg_1 vm_schritt_steg_2 vm_schritt_steg_3 vm_schritt_steg_4
-bh_ventil_drehen bh_dampf_austritt_1 bh_dampf_austritt_2'''.split()
+bh_ventil_drehen bh_dampf_austritt_1 bh_dampf_austritt_2 ui_foto_ausloeser'''.split()
 jobs+=[(once,n,sfx(n)) for n in short]
 jobs+=[(once,n,vigil('sfx/'+n)) for n in 'swing_1 swing_2 swing_3 swing_heavy_1 swing_heavy_2 hit_flesh_1 hit_flesh_2 hit_flesh_3 hit_heavy_1 hit_heavy_2 block_1 block_2 block_3 parry_1 parry_2 roll_1 roll_2 player_hurt_1 player_hurt_2 player_hurt_3 no_stamina backstep_1'.split()]
 jobs+=[(once,n,vigil('sfx/'+n),32) for n in 'stagger riposte guard_break'.split()]+[(once,'victory',vigil('sfx/victory'),28,9,3)]

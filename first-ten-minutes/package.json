@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test qa/*.test.mjs",
-    "check": "node qa/play.mjs && node qa/controls.mjs",
+    "check": "node qa/play.mjs && node qa/controls.mjs && node qa/starts.mjs",
     "import": "node tools/import.mjs"
   },
   "type": "module",

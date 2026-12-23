@@ -43,7 +43,7 @@ export const styles={
    },
    update(dt){
     s.update(dt);const f=bout.f;light=Math.max(0,light-dt*2.6);
-    if(f.state!=='flash')due=0;else if(due&&f.t>=bout.def.moves.flash.hits[0][0]-.03){due=0;light=.75;audio.play('flashpowder');burst(.2)}
+    if(f.state!=='flash')due=0;else if(due&&f.t>=bout.def.moves.flash.hits[0][0]-.03){due=0;light=.75;burst(.2)}
     view.blaze=Math.max(view.blaze||0,light);
     // After the flash it is overexposed itself, and hard to make out for a moment.
     gone+=((bout.over==='won'?1:f.state==='flash'&&f.t>1.4&&f.t<2.1?.35:0)-gone)*(1-Math.exp(-dt*(bout.over==='won'?1.1:9)));bodies[0].fade?.(1-gone);
@@ -92,7 +92,7 @@ export const styles={
    pose(dt,time,f,actor){actor.root.visible=!f.hidden},
    update(dt){
     s.update(dt);const f=bout.f;light=Math.max(0,light-dt*2.6);
-    if(f.state!=='powder')due=0;else if(due&&f.t>=1.27){due=0;light=.7;audio.play('flashpowder');burst(.2)}
+    if(f.state!=='powder')due=0;else if(due&&f.t>=1.27){due=0;light=.7;burst(.2)}
     view.blaze=Math.max(view.blaze||0,light);
     // He draws the shadows out of the mirrors: they run to him over the floor.
     if(f.state==='borrow'&&f.t<1.7){drink-=dt;if(drink<=0){drink=.36;s.air.wave({x:f.x,z:f.z,r0:3.4,r1:.3,dur:.5,fade:.12,color:violet,power:.5})}}
