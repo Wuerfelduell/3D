@@ -37,7 +37,8 @@ const duel=[['attack',blow,{variant:0}],['attack',blow,{variant:1}],['finale',[.
 const poem=[...[0,1].map(variant=>['attack',blow,{...lit,variant}]),...[0,1,2,3].map(variant=>['voices',blow,{...lit,variant}]),['toll',[.2,.48,.58],lit],['song',[.5],lit],['mask',[.3,.6],lit],['open',[.5],lit],['down',[.4,1],lit],['ready',[0],lit],['hurt',[.18],lit]];
 const plates=[...[0,1].map(variant=>['attack',blow,{variant}]),...[0,1].map(variant=>['voices',blow,{variant}]),['flash',[.3,.5,.6]],['mask',[.26,.52,.76]],['delay',[.2,.45,.58,.75]],['ready',[0]],['hurt',[.18]],['open',[.5]],['down',[.5,1]],['idle',[0],{pose:'sit'}],['idle',[0],{pose:'kneel'}]];
 const drill=[...[0,1].map(variant=>['attack',blow,{variant}]),['delay',[.2,.45,.58,.75]],['ready',[0]],['hurt',[.18]],['down',[.5,1]]];
-const moves={mews:plates,fotografin:plates,offizier:drill,student:[['idle',[0],{pose:'sit'}]],kind_streuner:[['idle',[0],{pose:'sit'}]],miriam:poem,miriam_bell:poem,chorwaechter:[...choir.slice(0,-2),['reel',[.35,.6]],['blind',[.4]],['song',[.5]],['open',[.5]]],crabb:duel,holt:dazed,souffleur:felix,zealot_a:choir,zealot_b:choir,rook_bare:[...swings('attack'),['feint',[.2,.4,.58,.75],{cap:1}],['guard',[.5,1],{cap:1}],['open',[.3,.7],{cap:1}],['ready',[0],{cap:1}],['hurt',[.18],{cap:1}],['down',[.5,1],{cap:1}],['idle',[0],{pose:'sit',cap:1}],['idle',[0],{pose:'sit'}],...dazed.map(a=>[...a,{cap:1}])]};
+const cloth7={web:1},shears=[...[0,1].map(variant=>['attack',blow,{variant}]),...[0,1,2,3].map(variant=>['voices',blow,{variant}]),['mask',[.25,.56,.78]],['toll',[.2,.48,.58],cloth7],['song',[.3]],['open',[.5]],['down',[.4,1]],['ready',[0],cloth7],['ready',[0]],['hurt',[.18],cloth7],['idle',[0],{pose:'weave'}],['idle',[0],{pose:'kneel'}]];
+const moves={gouvernante:shears,mews:plates,fotografin:plates,offizier:drill,student:[['idle',[0],{pose:'sit'}]],kind_streuner:[['idle',[0],{pose:'sit'}]],miriam:poem,miriam_bell:poem,chorwaechter:[...choir.slice(0,-2),['reel',[.35,.6]],['blind',[.4]],['song',[.5]],['open',[.5]]],crabb:duel,holt:dazed,souffleur:felix,zealot_a:choir,zealot_b:choir,rook_bare:[...swings('attack'),['feint',[.2,.4,.58,.75],{cap:1}],['guard',[.5,1],{cap:1}],['open',[.3,.7],{cap:1}],['ready',[0],{cap:1}],['hurt',[.18],{cap:1}],['down',[.5,1],{cap:1}],['idle',[0],{pose:'sit',cap:1}],['idle',[0],{pose:'sit'}],...dazed.map(a=>[...a,{cap:1}])]};
 function views(id){
  const fights=id==='player'||id==='holt',list=[];
  const add=(action,progress,time,extra,cams)=>list.push([{action,progress,time,...extra},cams]);
@@ -53,7 +54,7 @@ function views(id){
  return list;
 }
 function pose(actor,state){
- actor.cap?.(state.cap||0);actor.glow?.(state.glow||0);actor.mask?.(state.mask??1);
+ actor.cap?.(state.cap||0);actor.glow?.(state.glow||0);actor.web?.(state.web||0);actor.mask?.(state.mask??1);
  if(!state.play)return actor.update(0,state);
  actor.update(0,{action:'idle',time:0});for(let t=0;t<state.play;t+=.05)actor.update(.05,{...state,time:t});
 }

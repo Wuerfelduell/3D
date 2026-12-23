@@ -89,6 +89,10 @@ Object.assign(sets,{
  sufragette:{dock:'sufragette',cut:'jacket',coat:0x5c3d33,accent:0x6e4b3e,pants:0x453733,vest:0xc9bd9c,hair:0x4a2f24,skin:0xe2b48e,lips:0xa35a4a,hat:0x6b4634,scarf:0xe0d6bc,stature:.925,lady:true,helm:true,grip:1,sides:28,crane:.004,sink:.006,nod:.0},
  rattenfaenger:{dock:'rattenfaenger',cut:'loose',coat:0x5a4531,accent:0x4c3b2c,pants:0x3a352e,vest:0x4d4a38,linen:0x9a8d6c,hair:0x5f4630,skin:0xd3a27c,hat:0x3e4249,scarf:0x565a3e,tail:{hem:.42,flare:.3,gap:.2},stature:1.02,bulk:.86,cap:true,trim:true,grip:-1,sides:28,crane:.016,sink:.012,nod:.03}
 });
+// Case 7, St. Brigid's, see cast-brigid.js. duet 'shears': long shears, threads and both hands.
+Object.assign(sets,{
+ gouvernante:{dock:'gouvernante',cut:'dress',plain:true,coat:0x4d3550,accent:0x5d4462,pants:0x453048,hair:0x45383a,skin:0xe6c3a0,lips:0x9c5a50,scarf:0xd9d3c4,stature:.955,lady:true,sides:24,duet:'shears',yields:2,crane:.006,sink:.006,nod:.04}
+});
 
 export const flesh=(p,k)=>{const q=shade(p.skin,k,.62,0,4);return {...q,g:q.g*.9,b:q.b*.78}};
 const curve=rows=>{

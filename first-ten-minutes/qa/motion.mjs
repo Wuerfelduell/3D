@@ -49,7 +49,7 @@ const scenes={
  holt:{id:'holt',time:2.6,cam:[2.6,1.3,3],act(t){
   if(t<.2)return {action:'ready'};if(t<.6)return {action:'hurt',progress:1-Math.exp(-(t-.2)*5)};
   if(t<.8)return {action:'ready'};if(t<2)return {action:'lunge',progress:swing([.6,.74],1.2,t-.8)};return {action:'ready'}}},
- ...Object.fromEntries(['greta','kit','halloway','price','holt','marlowe','fenwick','miriam','tobias','nate','rook_bare','price_lamp','hester_bed','souffleur','diva','maskenmacher','uhrmacherin','turmwaechter','gaswerker','astronom','crabb','lehrling','brannock','oda_vey','lilian_echo','nachtwaechter','waescherin','kaminkehrer','kind_streuner','kuenstler','mews','ashcombe','fotografin','student','kutscher','wahrsagerin','finch','erbe','matrose','sufragette','rattenfaenger'].map(id=>['talk-'+id,{id,time:9.6,step:1/30,cam:[.55,1.45,2.05],aim:1.36,act(t){return {action:t<.4||t>9.2?'idle':'talk',talk:t>=.4&&t<=9.2}}}])),
+ ...Object.fromEntries(['greta','kit','halloway','price','holt','marlowe','fenwick','miriam','tobias','nate','rook_bare','price_lamp','hester_bed','souffleur','diva','maskenmacher','uhrmacherin','turmwaechter','gaswerker','astronom','crabb','lehrling','brannock','oda_vey','lilian_echo','nachtwaechter','waescherin','kaminkehrer','kind_streuner','kuenstler','mews','ashcombe','fotografin','student','kutscher','wahrsagerin','finch','erbe','matrose','sufragette','rattenfaenger','gouvernante'].map(id=>['talk-'+id,{id,time:9.6,step:1/30,cam:[.55,1.45,2.05],aim:1.36,act(t){return {action:t<.4||t>9.2?'idle':'talk',talk:t>=.4&&t<=9.2}}}])),
  ...Object.fromEntries(['zealot_a','zealot_b'].flatMap(id=>[
   ['wide-'+id,{id,time:2.1,cam:[2.6,1.4,3.4],aim:1,act:t=>chain('attack',[[.95,1.07]],1.6,t-.2)}],
   ['chorus-'+id,{id,time:2.6,cam:[2.6,1.4,3.4],aim:1,act:t=>chain('chorus',[[.7,.8],[1,1.1],[1.45,1.57]],2.1,t-.2)}],
@@ -63,6 +63,9 @@ const scenes={
  unmasked:{id:'crabb',time:2.6,cam:[1.9,1.4,3],aim:.9,act:t=>t<.3?{action:'ready'}:t<.7?{action:'hurt',progress:(t-.3)/.5}:t<1.4?{action:'open',progress:(t-.7)/.9}:{action:'down',progress:Math.min(1,(t-1.4)/1)}},
  ...Object.fromEntries(['miriam','miriam_bell'].flatMap(id=>[['beats',[[.8,.9],[1.3,1.42]],1.9,'attack'],['voices',[[.6,.7],[.85,.95],[1.1,1.2],[1.35,1.47]],2,'voices'],['toll',[[2.4,2.6]],3.3,'toll']].map(([n,hits,end,a])=>[id+'-'+n,{id,glow:1,time:end+.5,cam:[2.3,1.4,2.9],aim:.95,act:t=>chain(a,hits,end,t-.2)}]).concat([[id+'-song',{id,glow:1,time:3.6,cam:[1.6,1.4,3.2],aim:.95,act:t=>t<.3||t>3.3?{action:'ready'}:{action:'song',progress:(t-.3)/3}}],[id+'-down',{id,glow:1,time:4,cam:[1.9,1.4,3],aim:.9,act:t=>t<.3?{action:'ready'}:t<1.4?{action:'mask',progress:(t-.3)/1.1}:t<1.8?{action:'hurt',progress:(t-1.4)/.5}:t<2.6?{action:'open',progress:(t-1.8)/.9}:{action:'down',progress:Math.min(1,(t-2.6)/1)}}]]))),
  ...Object.fromEntries(['crabb','chorwaechter'].map(id=>['dazed-'+id,{id,time:3.2,cam:[2.4,1.4,3.2],aim:1,act:t=>t<.2?{action:'ready'}:t<1.7?{action:'reel',progress:(t-.2)/1.5}:t<2?{action:'ready'}:{action:'blind',progress:(t-2)/1.2}}])),
+ ...Object.fromEntries([['shears',[[.75,.87],[1.25,1.38]],1.9,'attack'],['lashes',[[.6,.7],[.85,.95],[1.1,1.2],[1.35,1.47]],2,'voices'],['water',[[2.4,2.6]],3.3,'toll'],['child',[[1.7,1.8]],2.3,'mask']].map(([n,hits,end,a])=>['wren-'+n,{id:'gouvernante',web:a==='toll'?1:0,time:end+.5,cam:[2.3,1.4,2.9],aim:.95,act:t=>chain(a,hits,end,t-.2)}])),
+ 'wren-song':{id:'gouvernante',web:1,time:4.6,cam:[1.6,1.4,3.2],aim:.95,act:t=>t<.3?{action:'ready'}:t<3?{action:'song',progress:(t-.3)/2.7}:t<3.4?{action:'ready'}:{action:'down',progress:Math.min(1,t-3.4)}},
+ 'wren-loom':{id:'gouvernante',time:6,step:1/30,cam:[1.7,1.5,2.4],aim:1.1,act:t=>t<4.6?{pose:'weave'}:{action:'ready'}},
  glide:{id:'miriam_bell',glow:1,time:2.4,cam:[2.6,1.6,4],act(t,s){s.go(t<.3||t>1.8?0:2.4,t<1?0:1.6);return {action:'ready'}}},
  warder:{id:'chorwaechter',time:4.6,cam:[2.8,1.4,3.2],aim:1,act:t=>t<2.2?chain('attack',[[.8,.9],[1.3,1.42]],1.9,t-.2):t<4.4?{action:'song',progress:(t-2.2)/2.2}:{action:'ready'}},
  fortissimo:{id:'chorwaechter',time:3,cam:[2.8,1.4,3.2],aim:1,act:t=>chain('delay',[[1.9,2.1]],2.7,t-.2)},
@@ -81,7 +84,7 @@ const scenes={
 };
 window.film=(name,clip)=>{
  const S=scenes[name],actor=S.id==='hound'?createHound():createActor(S.id),dt=S.step||1/60,n=Math.round(S.time/dt),cols=8,rows=S.id&&name.startsWith('talk')?3:2,shots=cols*rows;
- if(!name.startsWith('talk'))actor.cap?.(1);actor.glow?.(S.glow||0);
+ if(!name.startsWith('talk'))actor.cap?.(1);actor.glow?.(S.glow||0);actor.web?.(S.web||0);
  const s={v:0,yaw:0,y:0,x:0,z:0,stride:0,dir:0,go(v,dir=0,k=9){this.dir=dir;this.v+=(v-this.v)*(1-Math.exp(-dt*k))}};
  scene.add(actor.root);
  const sheet=document.createElement('canvas');sheet.width=cols*W/1.6;sheet.height=rows*H/1.6;const g=sheet.getContext('2d'),frames=[];
