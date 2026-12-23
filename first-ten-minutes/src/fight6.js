@@ -26,9 +26,9 @@ export const styles={
      // First to where you stood, then on to where it rises.
      const mid=g+.3,u=f.t<mid?(f.t-g)/(mid-g):(f.t-mid)/(b-mid),A=f.t<mid?from:feet,B=f.t<mid?feet:f;actor.root.position.set(A.x+(B.x-A.x)*u,.006,A.z+(B.z-A.z)*u);actor.root.rotation.y=Math.atan2(B.x-A.x,B.z-A.z);
     }
-    actor.sink?.(bout.over==='won'?ramp(.2,1.6,f.t):sunk);
+    actor.sink?.(bout.over==='won'?ramp(.2,1.6,f.t):sunk);if(bout.over==='won')actor.fade?.(1-ramp(1.5,3.1,f.t));
    },
-   update(dt){s.update(dt)},dispose(){s.dispose();bodies[0].sink?.(0)}};
+   update(dt){s.update(dt)},dispose(){s.dispose();bodies[0].sink?.(0);bodies[0].fade?.(1)}};
  },
  // The negative. Its flash is loud and bright, and it costs composure; covered eyes keep it.
  negativ(ctx){
