@@ -161,7 +161,7 @@ export function createView(canvasNode){
   if(typeof w==='string')w=worlds[w];
   if(world===w)return;
   if(world)scene.remove(world.root);
-  world=w;scene.add(w.root);pace.fresh();
+  world=w;scene.add(w.root);const was=pace.at;pace.enter(w.id);if(pace.at!==was)resize();
   sky.visible=!w.room;field.adopt(scene);field.use(w);tone(w.mood||moods[w.id]||moods.ashgrove);
   sunlight.set(...(w.mood?.from||(w.room?[16,26,-26]:[35,21,6])));
   force=true;
