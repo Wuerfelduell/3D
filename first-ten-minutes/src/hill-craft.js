@@ -29,7 +29,8 @@ function heathMap(){
  for(let y=0;y<W;y++)for(let x=0;x<W;x++){const k=y*W+x,i=k*4,at=(a,b)=>high[(a&M)+(b&M)*W];data[i]=clamp(128+(at(x-1,y)-at(x+1,y))*20,0,255);data[i+1]=clamp(128+(at(x,y-1)-at(x,y+1))*20,0,255);data[i+2]=clamp(lum[k]*255,0,255);data[i+3]=clamp(rank[k]*255,0,255)}
  const t=new T.DataTexture(data,W,W);t.wrapS=t.wrapT=T.RepeatWrapping;t.generateMipmaps=true;t.anisotropy=4;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;return t;
 }
-// 'finish' is the kind: 0 ground (uv: how grassy, how scorched), 1 blade of grass, 2 stone and slab.
+// 'finish' is the kind: 0 ground (uv: how grassy, how scorched;
+// below 0 it lies open and the wet floor under it shows), 1 blade of grass, 2 stone and slab.
 export function heath(material){
  const map=heathMap(),m=new T.MeshPhongMaterial({vertexColors:true,shininess:24,specular:0x6d7884,side:T.DoubleSide});
  m.customProgramCacheKey=()=>'heath of the crater hill';
@@ -44,6 +45,7 @@ export function heath(material){
      vec4 a=texture2D(heathMap,q*.526),b=texture2D(heathMap,mat2(.79,.613,-.613,.79)*q*.41+.37);
      float low=texture2D(patina,q*.0043).r,n=texture2D(patina,q*.021).b,fine=texture2D(patina,q*.31).g;
      vec4 t=mix(a,b,smoothstep(.4,.6,texture2D(patina,q*.0021+.3).g));
+     if(-kind+(n-.5)*.62+(t.b-.5)*.4+(fine-.5)*.12>.62)discard;
      float grass=smoothstep(-.08,.08,t.a-(1.06-vSurface.x*1.05)+(n-.5)*.42);
      vec3 mud=vec3(.13,.115,.098)*(.45+1.25*t.b)*(.72+.55*n)*(.88+.24*fine);
      mud=mix(mud,vec3(.075,.085,.095),.45*low);
@@ -90,10 +92,10 @@ export function flag(g,x,z,s,r,c){
 // ---------------------------------------------------------------- dead pines
 // A pine that lost its needles: a straight mast, whorls of drooping, broken boughs, rags of
 // brown needles and beard moss. fine 0 is a shape for the distance.
-export function pine(g,x,y,z,h,seed,{fine=1,c=0x3a3430,lean=0,bald=.35}={}){
+export function pine(g,x,y,z,h,seed,{fine=1,twigs=g,c=0x3a3430,lean=0,bald=.35}={}){
  const r=rnd(seed*77+5),R=h*.017+.04,a0=r()*TAU,lx=lean*h+(r()-.5)*.03*h,lz=(r()-.5)*.04*h,top=t=>[x+lx*t*t+.05*sin(t*7+seed),y+h*t,z+lz*t*t+.05*cos(t*6+seed)],moss=[0x4b5744,0x5b5a3e,0x6a4f36];
  const steps=fine?8:4,pts=[];for(let i=0;i<=steps;i++)pts.push(top(i/steps));
- g.sway((a,b)=>[max(0,b-y-h*.4)*.008,seed+a*.2],()=>{
+ const wind=(a,b)=>[max(0,b-y-h*.4)*.008,seed+a*.2];g.sway(wind,()=>twigs.sway(wind,()=>{
   limb(g,pts,t=>R*(1-t*.9)*(1+1.1*max(0,1-t*9)),fine>.6?7:4,c,0,t=>.55+.5*min(1,t*3));
   const rows=fine>.6?floor(h*2.1):fine?floor(h*1.7):floor(h*1.2);
   for(let j=0;j<rows;j++){
@@ -104,13 +106,13 @@ export function pine(g,x,y,z,h,seed,{fine=1,c=0x3a3430,lean=0,bald=.35}={}){
     if(!fine){const k=.05+.05*r(),e=g.pos.length/3,cc=tint(c,.8+r()*.4);for(const p of [[b[0],b[1]+k,b[2]],[b[0],b[1]-k*2,b[2]],[end[0],end[1]-.05,end[2]]])g.vertex(...p,q,.3,-s,cc);g.indices.push(e,e+1,e+2,e,e+2,e+1);continue}
     limb(g,[b,m,end],[w,w*.65,.004],3,tint(c,.75+r()*.5));
     // Twigs hang down on both sides; some still carry needles.
-    for(let k=0,K=fine>.6?4:2;k<K;k++){const f=.3+.7*(k+r())/K,p=f<.5?b.map((v,o)=>mix(v,m[o],f*2)):m.map((v,o)=>mix(v,end[o],f*2-1)),d=k%2?1:-1,L=l*(.16+.2*r()),o=[p[0]+(q*d*.8+s*.35)*L,p[1]-L*(.35+r()*.5),p[2]+(-s*d*.8+q*.35)*L];
-     const live=r()>bald,cc=live?tint(moss[floor(r()*r()*3)],.45+r()*.5):tint(c,.8),W=live?.025+.05*r():.008,e=g.pos.length/3;
+    for(let k=0,K=fine>.6?3:2;k<K;k++){const f=.3+.7*(k+r())/K,p=f<.5?b.map((v,o)=>mix(v,m[o],f*2)):m.map((v,o)=>mix(v,end[o],f*2-1)),d=k%2?1:-1,L=l*(.16+.2*r()),o=[p[0]+(q*d*.8+s*.35)*L,p[1]-L*(.35+r()*.5),p[2]+(-s*d*.8+q*.35)*L];
+     const live=r()>bald,cc=live?tint(moss[floor(r()*r()*3)],.45+r()*.5):tint(c,.8),W=live?.018+.035*r():.008,g=twigs,e=g.pos.length/3;
      g.vertex(p[0],p[1]+.01,p[2],s*.4,.8,q*.4,cc);g.vertex((p[0]+o[0])/2+s*W,(p[1]+o[1])/2-W,(p[2]+o[2])/2+q*W,s*.4,.8,q*.4,cc,0,0,0,.7);g.vertex(...o,s*.4,.8,q*.4,cc,0,0,0,1.2);g.vertex((p[0]+o[0])/2-s*W,(p[1]+o[1])/2-W*.4,(p[2]+o[2])/2-q*W,s*.4,.8,q*.4,cc,0,0,0,1.1);
      g.indices.push(e,e+1,e+2,e,e+2,e+3,e,e+2,e+1,e,e+3,e+2)}
    }
   }
- });
+ }));
  if(fine>.6)for(let i=0;i<5;i++){const a=i*TAU/5+r(),l=.5+r()*.7,s=sin(a),q=cos(a);limb(g,[[x+s*R*.7,y+.3,z+q*R*.7],[x+s*R*2,y+.08,z+q*R*2],[x+s*(R+l),y-.08,z+q*(R+l)]],[R*.55,R*.35,.02],4,tint(c,.9))}
 }
 
@@ -134,8 +136,8 @@ export function crystals(g,x,y,z,s,n,seed,{lean=[0,0],lit=1}={}){
 // Everything is drawn in its own light, so no lamp or star on the hill reaches it. Roofs are
 // clear, feet drown in the fog. mid is the middle of the ring, from..to its angles (0 is north,
 // PI/2 east), base the height of the fog it stands in.
-export function city(g,{mid=[22,20],from=.55,to=3.75,base=-19,smoke=[]}={}){
- const r=rnd(4041),fog=color(0x35555e),deep=[0x16303a,0x1d3d47,0x27505a,0x325f68],K=1.12,at=(a,q,fn)=>g.at(mid[0]+sin(a)*q,base,mid[1]-cos(a)*q,-a,fn);
+export function city(g,{mid=[22,20],from=.55,to=3.75,base=-19,smoke=[],hue=0x35555e,sights=true}={}){
+ const r=rnd(4041),fog=color(hue),deep=[0x16303a,0x1d3d47,0x27505a,0x325f68],K=1.12,at=(a,q,fn)=>g.at(mid[0]+sin(a)*q,base,mid[1]-cos(a)*q,-a,fn);
  const wall=(x0,x1,y0,y1,z,c,z1=z)=>{const i=g.pos.length/3,f=(y)=>blend(fog,c,smooth(-3,8,y));for(const [x,y,Z] of [[x0,y0,z],[x1,y0,z1],[x1,y1,z1],[x0,y1,z]])g.vertex(x,y,Z,0,0,1,f(y),K);g.indices.push(i,i+1,i+2,i,i+2,i+3)};
  const tri=(a,b,t,z,c,z1=z)=>{const i=g.pos.length/3;for(const [x,y,Z] of [[...a,z],[...b,z],[...t,z1]])g.vertex(x,y,Z,0,0,1,blend(fog,c,smooth(-3,8,y)),K);g.indices.push(i,i+1,i+2)};
  const light=(x,y,z,w=.42,h=.7)=>{const i=g.pos.length/3,c=color([0xffb65a,0xffa446,0xffc878,0x9fe0d0][min(3,floor(r()*3.2))]);for(const [p,q] of [[-1,-1],[1,-1],[1,1],[-1,1]])g.vertex(x+p*w/2,y+q*h/2,z,0,0,1,c,1.9);g.indices.push(i,i+1,i+2,i,i+2,i+3)};
@@ -152,6 +154,7 @@ export function city(g,{mid=[22,20],from=.55,to=3.75,base=-19,smoke=[]}={}){
  for(let i=0;i<13;i++){const a=mix(from,to,(i+r()*.8)/13),q=74+r()*46,h=17+r()*12;at(a,q,()=>{const c=tint(deep[2],.85+r()*.2);for(let j=0;j<3;j++){const u=1.1-j*.2;wall(-u,u,-6+(h+6)*j/3,-6+(h+6)*(j+1)/3,0,c)}wall(-1,1,h,h+.7,.1,tint(c,.8))});if(i%2)smoke.push([0,mid[0]+sin(a)*q,base+h+.6,mid[1]-cos(a)*q,3,17+r()*10,.55,9+r()*6])}
  // The great dome, the clock tower with its lit face, the ruin of St. Ebba on its rise.
  const dome=(s,c)=>{wall(-9*s,9*s,-6,9*s,0,c);wall(-5*s,5*s,9*s,13*s,-1,c);for(let i=0;i<10;i++){const u=i/10*PI,v=(i+1)/10*PI,j=g.pos.length/3;for(const [x,y] of [[0,13*s],[5.6*s*cos(u),13*s+6*s*sin(u)],[5.6*s*cos(v),13*s+6*s*sin(v)]])g.vertex(x,y,-1,0,0,1,tint(c,.8+.03*i),K);g.indices.push(j,j+1,j+2)}wall(-.8*s,.8*s,18.8*s,21.5*s,-.9,c);tri([-1*s,21.5*s],[1*s,21.5*s],[0,25*s],-.9,c);for(let i=0;i<9;i++)light((i-4)*1.0*s,10.8*s,-.8,.4*s,1.6*s);for(let i=0;i<8;i++)if(i%3)light((i-3.5)*2.1*s,5.5*s,.2,.6*s,1.6*s)};
+ if(!sights)return;
  at(1.62,98,()=>dome(1.05,color(0x23505a)));
  at(2.5,84,()=>{const c=color(0x1b414c);wall(-2.6,2.6,-6,22,0,c);wall(-3.1,3.1,22,28,.3,c);for(const x of [-2.8,2.8])tri([x-.5,28],[x+.5,28],[x,31],.4,c);tri([-3,28],[3,28],[0,40],.2,tint(c,.85));wall(-3.3,3.3,21.6,22.2,.5,tint(c,1.3));const j=g.pos.length/3;g.vertex(0,25,.5,0,0,1,color(0xffe0a0),1.8);for(let i=0;i<=16;i++){const a=i*TAU/16;g.vertex(2.1*cos(a),25+2.1*sin(a),.5,0,0,1,color(0xffc870),1.5);if(i)g.indices.push(j,j+i,j+i+1)}g.rect([-.12,25,.6],[.12,25,.6],[.07,26.7,.6],[-.07,26.7,.6],0x10252c,K);g.rect([-.05,25.1,.6],[-.05,24.9,.6],[1.2,24.4,.6],[1.2,24.5,.6],0x10252c,K);for(const y of [6,11,16])light(0,y,.2,.5,1.4)});
  at(3.3,66,()=>{const c=color(0x15323c);for(let i=0;i<12;i++){const u=(i/12-.5)*34,v=((i+1)/12-.5)*34,y=x=>5*cos(x/34*PI)-1;const j=g.pos.length/3;for(const [x,Y] of [[u,-6],[v,-6],[v,y(v)],[u,y(u)]])g.vertex(x,Y,.4,0,0,1,blend(fog,c,smooth(-6,4,Y)),K);g.indices.push(j,j+1,j+2,j,j+2,j+3)}

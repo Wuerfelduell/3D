@@ -158,19 +158,19 @@ export function paint(g){
    const again=n=>t(' „Direkt zu Fall '+roman[n-1]+'“ im Hauptmenü gibt dir noch eine Chance.',' “Straight to Case '+roman[n-1]+'” in the main menu gives you another chance.');
    if(part>2){
     const last=part===lastCase,id=s[endingSlot('case_0'+part)],more=({3:()=>[t('Das Lumen-Theater am Nordtor wartet auf dich.','The Lumen Theatre at the North Gate is waiting for you.'),id==='c3_perfect'?'':(id==='c3_good'?t('Die Glocke ist fort. Wer beweisen kann, wo sie steht, kann sie Vey nehmen.','The bell is gone. Whoever can prove where it stands can take it from Vey.'):t('Holt war unschuldig.','Holt was innocent.'))+again(3)],...results4(s,t,again),...results5(s,t,again),...results6(s,t,again),...results7(s,t,again),...results9(s,t,again)})[part](),then=following(part),direct=s.flags.includes('from_0'+then),new_='case_0'+then;
-    html(pane('result',crest()+cap(direct?number(then):t('Ende von ','End of ')+number(part)+(part===7?t(' und VIII',' and VIII'):''))+'<h2>'+(last?more[2]:l(db.quests[new_].title))+'</h2>'+
+    html(pane('result',crest()+cap(direct?number(then):t('Ende von ','End of ')+number(part)+(part===7?t(' und VIII',' and VIII'):''))+'<h2>'+(last?more[2]:titles[then])+'</h2>'+
      prose((last?'':l(db.quests[new_].summary)+'\n\n')+more[0]+(more[1]&&!direct?'\n\n'+more[1]:''))+
      (direct?'':stats())+primary('explore',last?t('Weiter erkunden','Keep exploring'):t('Weiter mit ','Continue with ')+number(then))+button('title',menu,'action pale')));break;
    }
    if(part===2){
     const saved=s.flags.includes('hester_saved');
-    html(pane('result',crest()+cap(s.flags.includes('from_03')?t('Fall III','Case III'):t('Ende von Fall II','End of Case II'))+'<h2>'+l(db.quests.case_03.title)+'</h2>'+
+    html(pane('result',crest()+cap(s.flags.includes('from_03')?t('Fall III','Case III'):t('Ende von Fall II','End of Case II'))+'<h2>'+titles[3]+'</h2>'+
      prose(l(db.quests.case_03.summary)+'\n\n'+t('Dr. Fenwick wartet im Krankenzimmer des Reviers.','Dr. Fenwick is waiting in the station’s infirmary.')+(s.ending2==='c2_perfect'?'':'\n\n'+(saved?t('Vey hat die Spieldose noch. Du hättest sie zerstören können.','Vey still has the music box. You could have destroyed it.'):t('Hester hätte gerettet werden können.','Hester could have been saved.')+again(2))))+
      (s.flags.includes('from_03')?'':stats())+primary('explore',t('Weiter mit Fall III','Continue with Case III'))+button('title',menu,'action pale')));break;
    }
    const good=s.ending==='c1_good';
    const direct=s.flags.includes('from_02');
-   html(pane('result',crest()+cap(direct?t('Fall II','Case II'):t('Ende von Fall I','End of Case I'))+'<h2>'+l(db.quests.case_02.title)+'</h2>'+
+   html(pane('result',crest()+cap(direct?t('Fall II','Case II'):t('Ende von Fall I','End of Case I'))+'<h2>'+titles[2]+'</h2>'+
     prose(l(db.quests.case_02.summary)+'\n\n'+t('Die Spur führt zur Ruine von St. Ebba.','The trail leads to the ruins of St. Ebba.')+(good?'':'\n\n'+t('Elias hätte überleben können. Ein neues Spiel gibt dir noch eine Chance.','Elias could have survived. A new game gives you another chance.')))+
     (direct?'':stats())+primary('explore',t('Weiter mit Fall II','Continue with Case II'))+button('title',menu,'action pale')));break;
   }

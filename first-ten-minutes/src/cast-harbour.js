@@ -89,7 +89,7 @@ export function bibapron(c,p,b,g,hide,{medical=true}={}){
  c.grid(6,12,(j,i,u)=>bib(j,u),hide,false,false);
  c.pipe([...Array.from({length:7},(_,j)=>bib(j,0)),...Array.from({length:6},(_,i)=>bib(6,(i+1)/6)),...Array.from({length:6},(_,j)=>bib(5-j,1))].map(q=>q.slice(0,3)),.0032,edge,4,false);
  for(const s of [-1,1]){
-harness(c,g,s,[.092,1.325],.118,[.05,1.08],nut,medical?.02:.0165,.0145);
+harness(c,g,s,[.092,1.325],.118,[.05,1.08],nut,medical?.02:.0165,p.dock==='bram'?.021:.0145);
   const q=g.at(s*.5,1.335,.03);c.pipe([[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([X,Y])=>[q[0]+X*.014,q[1]+Y*.012,q[2]+.002]),.0026,brass,4,false);
  }
  // The lower half follows both thighs.

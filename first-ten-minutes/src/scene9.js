@@ -61,8 +61,9 @@ export function cast(stage,s,keep){
   }
   if(!stage.ninth){v.empty(0);v.shatter(0);v.mirror(0);v.star(done('starling_phase1')?.95:.7);v.pool(done('sternlicht_defeated')?0:1);v.lights(done('starling_phase1')?0:5)}
  }
- if(w.krater?.ready&&!stage.ninth){const v=w.krater;v.daybreak(0);v.burst(0);v.night(done('case_09_showdown')?1:0);stage.homeward.set(0);tone(stage,v)}
+ if(w.krater?.ready&&!stage.ninth){const v=w.krater;v.daybreak(0);v.burst(0);v.night(done('case_09_showdown')?1:0);v.gaze=done('case_09_showdown')?-.2:-.05;stage.homeward.set(0);tone(stage,v)}
  if(w.zellen?.ready)w.zellen.open(-1);
+ if(w.gueterbahnhof?.ready)block(w.gueterbahnhof,'ticket',done('c9_wrong'));
 }
 // The hill changes its light with the hour. The view has to be told when it is on show.
 const tone=(stage,w)=>{if(stage.active===w)stage.view.mood(0)};
@@ -96,14 +97,14 @@ export function frame(stage,dt,t,s,mode,focus,vision){
  if(w.id==='zellen'){
   // Nobody can look far into a cell from the side: only whoever is near is drawn, and none of them throws a shadow.
   const x=stage.camera.position.x;for(const a of w.npcs)if(meets(s,a.visible_if))a.actor.root.visible=stage.snap||Math.abs(a.x-x)<5;
-const i=mode==='talk'?['zelle_felix','zelle_mews','zelle_wren','zelle_vey'].indexOf(focus):tale?.id==='c9_vey'?3:-1;if(i!==stage.barred){stage.barred=i;w.open(i)}}
+  const i=mode==='talk'?['zelle_felix','zelle_mews','zelle_wren','zelle_vey'].indexOf(focus):tale?.id==='c9_vey'?3:-1;if(i!==stage.barred){stage.barred=i;w.open(i)}}
  if(w.id==='krater'&&tale){
   if(tale.id==='c9_perfect'){w.daybreak(clamp(.35+tale.t*.04));stage.homeward.set(clamp(tale.t*.11));tone(stage,w)}
   if(tale.id==='c9_good'){w.burst(clamp(.05+tale.t*.09));tone(stage,w)}
  }
  if(w.id==='krater')stage.homeward.update(t);
  // The night train comes when everything has been said.
- if(w.id==='gueterbahnhof'){const due=done('steckbrief_seen')||done('epilogue9_seen')?1:0;stage.arriving=stage.snap?due:clamp((stage.arriving||0)+(due-(stage.arriving||0)>0?step*.13:-step));w.train?.(stage.arriving);w.steam?.(.35+.65*Math.sin(PI*clamp(stage.arriving)))}
+ if(w.id==='gueterbahnhof'){const due=done('epilogue9_seen')?1:0;stage.arriving=stage.snap?due:clamp((stage.arriving||0)+(due-(stage.arriving||0)>0?step*.13:-step));w.train?.(stage.arriving);w.steam?.(.35+.65*Math.sin(PI*clamp(stage.arriving)))}
 }
 // What moves around a fight: nobody else stands in the way.
 export function around(stage,kind,dt,t,s){

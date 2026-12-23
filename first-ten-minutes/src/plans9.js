@@ -48,7 +48,7 @@ export const extra9={
 // The same for the lane (moved), the station (inside), and where they look (facing).
 export const moved9={},inside9={cells_door:[16.25,2.5]},facing9={};
 // City map: where you arrive (x, z, direction), where the pin sits in percent.
-export const arrivals9={krater:[7.6,31.4,2.35],gueterbahnhof:[8,17,2.2]},spots9={krater:[85.8,11.9],gueterbahnhof:[73.5,86]};
+export const arrivals9={krater:[7.6,31.4,2.55],gueterbahnhof:[8,17,2.2]},spots9={krater:[85.8,11.9],gueterbahnhof:[73.5,86]};
 // Doors straight from one place into the next, and those that open before your eyes.
 export const doors9={
  dome_door:{map:'sternwarte',at:[11,16.6,PI]},dome_out:{map:'krater',at:[22,15,0]},
@@ -98,6 +98,6 @@ export const foes9={
 };
 // Opponents who stand there before the fight: place, half width, height. And things of this case in older places.
 export const stands9={sternlicht:['kuppel',.5,2],starling:['kuppel',.35,1.8],halbgott:['kuppel',.35,1.8]};
-export const things9={};
+export const things9={gueterbahnhof:[[14.82,12.85,15.6,13.6,.8,'ticket']]};
 // Facts of side stories that belong to this case in the notebook.
 export const side9={};

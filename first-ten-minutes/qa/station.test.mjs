@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {inside9} from '../src/plans9.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {buildStation} from '../src/station.js';
@@ -46,7 +47,7 @@ test('All station targets are within reach from the shared walkable area',()=>{
     }
   }
   for(const target of [...map.npcs,...map.interactables,{id:'arrival',tile:map.spawns.default}]){
-    const [tx,tz]=target.tile;
+    const [tx,tz]=target.tile||inside9[target.id].map(v=>v/tile);
     let d=Infinity;
     for(const [x,z] of open){
       const ds=(x*step-tx*tile)**2+(z*step-tz*tile)**2;

@@ -89,17 +89,20 @@ export const arrivalNotes9=[
 const yard=['gueterbahnhof',[15.2,16.8,Math.PI]];
 // Pictures of the endings that need another place: ending id -> {at: [map, x, z, yaw], back: [map, [x, z, yaw]], keep, show(stage)}.
 export const scenes9={
- c9_perfect:{at:['krater',20.5,20,Math.PI],back:yard,show:g=>g.stars('dawn')},
+ c9_perfect:{at:['krater',20.5,20,Math.PI],back:yard,show:(g,m)=>{g.stars('dawn');m.audio.play('starfade')}},
  c9_good:{at:['krater',18,24,2.6],back:yard,show:g=>g.stars('shards')},
  c9_early:{at:['kuppel',11,14.4,Math.PI],back:yard,show:g=>g.stars('empty')},
  c9_vey:{at:['zellen',16,7.7,Math.PI/2],back:yard,show:g=>g.stars('caught')}
 };
-// What happens at a line of a talk: 'person/node' -> function(game).
+// What happens at a line of a talk, 'person/node', or when something is read, 'read/id' -> function(game).
 export const talks9={
  // Three hard fights lie ahead, so nobody goes up there with empty pockets.
  'marlowe/showdown9':g=>{const i=g.s.items;if((i.verband||0)<5){i.verband=5;g.popup(g.t('Marlowe gibt dir Verbände aus ihrer Schublade mit.','Marlowe hands you bandages from her drawer.'),'check',4200)}},
  'sternspiegel9/perfect':g=>{g.audio.play('mirror');g.stage.turning=true},
- 'sternspiegel9/smash':g=>{g.audio.play('starbreak');g.stage.breaking=true}
+ 'sternspiegel9/smash':g=>{g.audio.play('starbreak');g.stage.breaking=true},
+ // Far off it whistles, and then it is here.
+ 'read/steckbrief':g=>g.audio.play('trainwhistle'),
+ 'read/nachtzug':g=>g.audio.play('trainin')
 };
 // The closing screen of the case: [what comes next, what could have gone better, headline if nothing follows].
 export const results9=(s,t,again)=>({9:()=>{

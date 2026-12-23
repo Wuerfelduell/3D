@@ -249,7 +249,7 @@ class Game{
    if(a.done_flag&&!s.flags.includes(a.done_flag)){flag(s,a.done_flag);consequences(s,a.effects||{})}
    this.reading.found=s.clues.slice(old);this.audio.play(this.reading.found.length?'clue':'paper');
   }
-  this.show('read',a.id);this.save();
+  this.show('read',a.id);talks['read/'+a.id]?.(this);this.save();
  }
  interactNearby(){
   const a=this.stage.prompt(this.s,this.vision,this.objective.target);
@@ -266,7 +266,7 @@ class Game{
  }
  // The slab over the crypt slides aside once, before your eyes. So does the gate of warehouse 7.
  pass(a){
-  const o=opening[a.id];if(!o||this.s.flags.includes(o.flag)){this.audio.play('door');this.through(a);return}
+  const o=opening[a.id];if(!o||this.s.flags.includes(o.flag)){this.audio.play(a.id==='cells_door'?'cellgate':'door');this.through(a);return}
   flag(this.s,o.flag);this.vision=false;this.opening=0;this.door=a;o.run(this);this.show('open',a.id);
  }
  fight(kind){
@@ -327,7 +327,7 @@ class Game{
   const scene=scenes[id];
   if(scene){
    const at=this.stage.at;this.back=scene.back||[this.s.map,[at.x,at.z,this.stage.yaw]];
-   this.fade(()=>{if(scene.at)this.stage.set(...scene.at);this.stage.cast(this.s,scene.keep??null);scene.show?.(this.stage);this.show('ending',id);this.save()});
+   this.fade(()=>{if(scene.at)this.stage.set(...scene.at);this.stage.cast(this.s,scene.keep??null);scene.show?.(this.stage,this);this.show('ending',id);this.save()});
    return;
   }
   if(end.case==='case_02'){
