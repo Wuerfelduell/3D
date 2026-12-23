@@ -171,10 +171,10 @@ export function sabre(c,p,b){
  c.body([[.775,.013,.02],[.785,.012,.014],[.85,.0125,.015],[.9,.0115,.0135],[.915,.016,.019],[.93,.01,.012]].map(r=>[...r,z,x]),j=>j<1||j>3?brass:umber,8);for(let k=0;k<5;k++)c.band(x,.8+k*.02,z,.0132,.0157,.0028,gilt,7);
  c.pipe([[x,.782,z-.035,.007],[x,.78,z+.03,.007],[x,.79,z+.062,.0065],[x,.83,z+.072,.006],[x,.88,z+.055,.0055],[x,.915,z+.016,.006]],.006,brass,6);
 }
-function peakedcap(c,p,b){
+export function peakedcap(c,p,b,{band=0x5a2430}={}){
  c.bind(b.head);const wool=cloth(p.hat),tip=(x,y,z)=>[x,y-.1*(z+.01)+.004,z-.004];
  const R=[[1.722,.098],[1.725,.1],[1.765,.1005],[1.768,.106],[1.79,.127],[1.806,.133],[1.816,.126],[1.822,.07],[1.824,.001]];
- c.grid(8,28,(j,i,u)=>{const a=u*tau,[y,r]=R[j],k=ramp(2,5,j);return [...tip(r*sin(a),y+.022*k*max(0,cos(a))*(j<8?1:.5),r*1.1*cos(a)),1]},j=>j<2?cloth(0x5a2430):wool);
+ c.grid(8,28,(j,i,u)=>{const a=u*tau,[y,r]=R[j],k=ramp(2,5,j);return [...tip(r*sin(a),y+.022*k*max(0,cos(a))*(j<8?1:.5),r*1.1*cos(a)),1]},j=>j<2?cloth(band):wool);
  c.pipe(Array.from({length:29},(_,i)=>{const a=i/28*tau;return tip(.1335*sin(a),1.806+.022*max(0,cos(a)),.147*cos(a))}),.003,gilt,4,false);
  const peak=(j,u,o=0)=>{const t=2*u-1,a=t*1.02,r=.1+.056*j/3*(1-.4*t*t);return [...tip(r*sin(a),1.728-.017*j/3-.012*(j/3)**2+.004*(1-t*t)-o,r*1.12*cos(a))]};
  for(const o of [0,1])c.grid(3,14,(j,i,u)=>[...peak(j,u,o*.004),o?.5:1],shade(0x15151a,1,.2,.1),false,!o);

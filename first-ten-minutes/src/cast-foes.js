@@ -32,11 +32,11 @@ const shade={attack:[row([.2,.015,-.1,-.24,-.04,-.05,.012,-.09],[.38,.03,-.2,-.4
 // He gives way backwards, the knees hit the boards, then the head sinks.
 const kneel=[[0,...still],[.13,-.02,-.24,.14,-.32,-.12,0,.08],[.42,-.03,.1,.06,.12,-.02,0,.03],[.7,-.045,.3,0,.28,.03,0,0],[.79,.012,.2,0,.16,.03,0,0],[1,-.015,.27,0,.36,.03,0,0]];
 // The fencer has his own footwork in cast.js, here he only learns to reel and recoil.
-const styles={zealot_a:choir,chorwaechter:choir,zealot_b:choir,rook_bare:watch,holt,crabb:{},souffleur:{},miriam_bell:{},offizier:shade,fotografin:{},mews:{},starling:{},halbgott:{}},out=[...still];
+const styles={zealot_a:choir,chorwaechter:choir,zealot_b:choir,rook_bare:watch,holt,crabb:{},souffleur:{},miriam_bell:{},offizier:shade,fotografin:{},mews:{},starling:{},halbgott:{},harker:{},vale:{},ashdown:{},schmuggler:{},schmuggler_b:{}},out=[...still];
 export const trained=id=>Object.hasOwn(styles,id);
 // Whoever carries a flame or a blade needs the shader below. Felix and Miriam shine by themselves,
 // the shadow and the negative of case 6 have shades.js.
-export const candlelit=id=>trained(id)&&!['holt','souffleur','miriam_bell','offizier','fotografin','halbgott'].includes(id);
+export const candlelit=id=>trained(id)&&!['holt','souffleur','miriam_bell','offizier','fotografin','halbgott','harker'].includes(id);
 // Two people fight with both hands, see `fists` in cast.js for how to read this. Knocked
 // silly, one hand goes to the head and the other looks for something to hold on to.
 // Dazzled, one arm covers the eyes and the other feels its way.

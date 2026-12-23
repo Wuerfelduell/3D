@@ -10,6 +10,7 @@ import {brigid,brigidwear,brigidWigs} from './cast-brigid.js';
 import {kontor,kontorwear,kontorWigs} from './cast-kontor.js';
 import {star,starwear,starWigs,starGear} from './cast-star.js';
 import {side,sideWigs} from './cast-side.js';
+import {bounty,bountywear,bountyWigs} from './cast-bounty.js';
 
 const silk=cloth(0xd9ceb2),nut=leather(0x5c361f),umber=leather(0x3a2519),ink=cloth(0x17161b),lining=cloth(0x1f1a1c);
 
@@ -261,7 +262,7 @@ export function seat(c,b){
 }
 
 const wear={miriam,tobias,fenwick,patrol,habit,nate};
-export function harbour(c,p,b,g){(wear[p.dock]||north[p.dock]||bells[p.dock]||ball[p.dock]||kontor[p.dock]||brigid[p.dock]||star[p.dock]||side[p.dock])(c,p,b,g);if(b.rays)starGear(c,p,b,g);if(p.stole)stole(c,p,b,g);trail(c,p)}
+export function harbour(c,p,b,g){(wear[p.dock]||north[p.dock]||bells[p.dock]||ball[p.dock]||kontor[p.dock]||brigid[p.dock]||star[p.dock]||side[p.dock]||bounty[p.dock])(c,p,b,g);if(b.rays)starGear(c,p,b,g);if(p.stole)stole(c,p,b,g);trail(c,p)}
 export function finishing(c,p,b){if(p.ghost)drown(c,p.young?.075:0);if(p.seated&&!p.slouch)seat(c,b);if(p.slouch)sitOn(c,b)}
 // Coat tails in an armchair: he sits on the back, the front falls to both sides of the thighs.
 function sitOn(c,b){
@@ -322,6 +323,7 @@ export function headwear(c,p,b,f,g){
  if(kontor[p.dock])kontorwear(c,p,b,f,g);
  if(brigid[p.dock])brigidwear(c,p,b,f,g);
  if(star[p.dock])starwear(c,p,b,f,g);
+ if(bounty[p.dock])bountywear(c,p,b,f,g);
 }
 
 // ---- Hair -----------------------------------------------------------------------------
@@ -413,4 +415,4 @@ const under={
   for(let i=0;i<10;i++){const a=rnd()*tau;lock([[a,1.795,.006],[a+.2,1.806,.022],[a+.5,1.797,.026]],.015,tint(),.007,5)}
  }
 };
-export const harbourWigs=id=>under[id]||northWigs[id]||bellWigs[id]||ballWigs[id]||kontorWigs[id]||brigidWigs[id]||starWigs[id]||sideWigs[id];
+export const harbourWigs=id=>under[id]||northWigs[id]||bellWigs[id]||ballWigs[id]||kontorWigs[id]||brigidWigs[id]||starWigs[id]||sideWigs[id]||bountyWigs[id];

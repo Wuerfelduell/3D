@@ -71,6 +71,12 @@ const people={
  finch:{w:1.0,jaw:.92,long:.001,nose:1.28,wing:1.12,hump:.45,cheek:1.3,gaunt:.8,brow:.9,slope:-.0034,thick:1.2,lines:1,open:1,iris:0x6a5a3c,lips:.72,eye:1.06,corner:-.0012,blush:1.1,age:.7,ear:1.25,cols:36},
  erbe:{w:.945,jaw:.93,long:.001,nose:.98,wing:.88,hump:.2,cheek:1.3,gaunt:.75,brow:.65,slope:-.0006,thick:1.05,open:.8,iris:0x5f7f6c,lips:1,eye:1.1,corner:-.001,blush:.35,stubble:.2,cols:38,bend:.0006},
  matrose:{w:1.06,jaw:1.12,long:.001,nose:1.36,wing:1.35,hump:.55,cheek:1.3,gaunt:.5,brow:1.8,slope:-.0008,thick:1.7,lines:1,open:.68,iris:0x5f8496,lips:.8,corner:-.0006,blush:1.5,stubble:.4,age:.95,cols:34,bend:-.0016,shaggy:.6},
+ // The three bounties.
+ harker:{w:.92,jaw:.9,long:.004,nose:1.12,wing:.95,hump:.4,cheek:1.4,gaunt:1.4,brow:1.1,slope:-.0004,thick:1.3,lines:.4,open:.98,iris:0x8a7a4a,lips:.7,eye:1.08,corner:-.0004,blush:.4,stubble:.6,cols:30},
+ vale:{w:.92,jaw:.88,long:.012,nose:1.62,wing:.95,hump:.8,cheek:1.6,gaunt:1.3,brow:1.1,slope:-.0022,thick:1.2,lines:.8,open:1.0,iris:0x6f8a3a,lips:.6,mouth:1.25,eye:1.06,corner:.0016,blush:.9,stubble:.3,age:.25,chin:1.3,cols:30},
+ ashdown:{long:.002,w:.96,jaw:.96,nose:.98,wing:.92,hump:.3,cheek:1.4,gaunt:.7,brow:.85,slope:.0012,thick:1.15,lines:.35,open:.84,iris:0x4f7a72,lips:1.1,eye:1.06,corner:-.0006,blush:.8,age:.12,cols:30},
+ schmuggler:{w:1.05,jaw:1.12,nose:1.2,wing:1.2,hump:.4,cheek:1.2,gaunt:.4,brow:1.4,slope:.0006,thick:1.5,lines:.4,open:.82,iris:0x5a5648,lips:.9,corner:-.001,blush:1.1,stubble:1,cols:28},
+ schmuggler_b:{w:1,jaw:1.02,long:.004,nose:1.02,wing:1.1,hump:.1,cheek:1.3,gaunt:.8,brow:1.1,slope:-.001,thick:1.2,lines:.2,open:.95,iris:0x5f7f90,lips:.9,corner:-.0006,blush:1.3,stubble:.7,cols:28},
  // The side jobs.
  orrin:{w:1.07,jaw:1.16,long:.0,nose:1.2,wing:1.2,hump:.35,cheek:1.25,gaunt:.35,brow:1.5,slope:-.002,thick:1.5,lines:.3,open:.86,iris:0x5a6a4c,lips:1,eye:1.0,corner:-.001,blush:1.1,stubble:.9,age:.15,cols:34},
  enoch:{w:.98,jaw:1.02,long:.001,nose:1.3,wing:1.2,hump:.4,cheek:1.3,gaunt:1.2,brow:1.2,slope:-.0032,thick:1.2,lines:.8,open:.92,iris:0x7fc4c2,lips:.8,eye:1.05,corner:-.001,blush:0,age:.8,cols:36},

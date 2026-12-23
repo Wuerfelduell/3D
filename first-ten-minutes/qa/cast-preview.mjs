@@ -52,6 +52,24 @@ try{
  await page.setContent('<style>*{margin:0}</style>');
  await page.addScriptTag({content:text});
  const shots={
+// The bounties.
+   bnear1:[[['ashdown',.3,'whistle',.52],['ashdown',.3,'flask',.6],['ashdown',.5,'idle',0,{pose:'watch'}]],'head'],
+   bnear2:[[['vale',.3,'powder',.47],['vale',.3,'brew',.6],['ashdown',-.5,'flask',.6]],'head'],
+   bnear3:[[['ashdown',.9,'kicks',.56],['ashdown',-.9,'kicks',.6,{variant:3}],['harker',.4,'mast',.46]]],
+   bhat:[[['vale',.0],['vale',1.3],['vale',2.9]],'head'],
+   b1:[[['harker',.3],['vale',.3],['ashdown',.2],['schmuggler',.1],['schmuggler_b',-.2]]],
+   b2:[[['harker',2.8],['vale',2.8],['ashdown',2.8],['schmuggler',2.8],['harker',-1.2]]],
+   bheads:[[['harker',.35],['vale',.35],['ashdown',.35]],'head'],
+   bheads2:[[['ashdown',-.6],['schmuggler',.3],['schmuggler_b',.3]],'head'],
+   bposes:[[['harker',.6,'idle',0,{pose:'work'}],['vale',.4,'idle',0,{pose:'peddle'}],['ashdown',.6,'idle',0,{pose:'watch'}],['harker',.5,'idle',0,{pose:'caught'}],['vale',2.4,'idle',0,{pose:'caught'}]]],
+   bposes2:[[['ashdown',.6,'idle',0,{pose:'caught'}],['schmuggler',.6,'idle',0,{pose:'bound'}],['schmuggler_b',2.5,'idle',0,{pose:'bound'}],['schmuggler',.8,'throw',.46],['schmuggler_b',.8,'throw',.58]]],
+   bhark1:[[['harker',.7,'ready',0],['harker',.7,'hook',.46],['harker',.7,'hook',.57],['harker',.7,'trip',.46],['harker',.7,'trip',.57]]],
+   bhark2:[[['harker',.7,'trip',.58,{variant:1}],['harker',.7,'mast',.43],['harker',.7,'mast',.6],['harker',.6,'glare',.47],['harker',.6,'glare',.6]]],
+   bvale1:[[['vale',.6,'ready',0],['vale',.7,'powder',.46],['vale',.7,'powder',.56],['vale',.7,'powder',.56,{variant:1}],['vale',.7,'bottle',.46]]],
+   bvale2:[[['vale',.7,'bottle',.57],['vale',.6,'brew',.6],['vale',.6,'crate',.47],['vale',.6,'crate',.6],['vale',.5,'down',1]]],
+   bash1:[[['ashdown',.6,'ready',0],['ashdown',.7,'cutlass',.46],['ashdown',.7,'cutlass',.57],['ashdown',.7,'cutlass',.58,{variant:1}],['ashdown',.7,'kicks',.45]]],
+   bash2:[[['ashdown',.8,'kicks',.58],['ashdown',.8,'kicks',.58,{variant:3}],['ashdown',.5,'whistle',.56],['ashdown',.5,'flask',.6],['ashdown',.7,'broadside',.46]]],
+   bash3:[[['ashdown',.7,'broadside',.57],['ashdown',.5,'down',1],['ashdown',.5,'reel',.3],['ashdown',.5,'blind',.4],['ashdown',.5,'open',.5]]],
 // Case 9.
    cells:[[['souffleur',.4,'idle',0,{pose:'cell'}],['mews',.4,'idle',0,{pose:'cell'}],['gouvernante_cell',.4,'idle',0,{pose:'cell'}],['miriam_cell',.2,'idle',0,{pose:'cell'}],['miriam_cell',.2,'idle',0,{pose:'cell',look:.4}]]],
    starpost:[[['bram',.25],['starling',.3,'harvest',.44],['halbgott',.15,'ready',0]]],

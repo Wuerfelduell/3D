@@ -156,7 +156,7 @@ function kaminkehrer(c,p,b,g){
  for(const [a,y,t] of [[.78,1.18,0x5b4c34],[-.9,1.12,0x4a3a2c]])c.grid(3,3,(j,i)=>{const r=g.at(a+i*.11,y+j*.03,.012);r.push(1);return r},tweed(t),false,false);
  soil(c,0,(x,y,z)=>[.62*ramp(.45,.8,grain(x*1.3,y*1.1,z*1.2)),cloth(0x131214)]);
 }
-function tophat(c,p,b){
+export function tophat(c,p,b){
  c.bind(b.head);const felt=shade(p.hat,1,.62,0,3),band=cloth(0x6a3a2a),tip=(x,y,z)=>[x+.02*(y-1.74),y+.002-.1*(z+.01)-.05*x,z-.05*(y-1.74)-.004];
  const R=[[1.733,.099],[1.77,.0965],[1.82,.098],[1.87,.1025],[1.9,.106],[1.904,.102],[1.899,.06],[1.898,.001]];
  c.grid(7,24,(j,i,u)=>{const a=u*tau,[y,r]=R[j],d=j>1&&j<5?.012*exp(-(((abs(Math.atan2(sin(a-1),cos(a-1))))/.35)**2+((y-1.84)/.035)**2)):0;return [...tip((r-d)*sin(a),y+.003*sin(a*2),(r-d)*1.12*cos(a)),1-d*20]},felt);

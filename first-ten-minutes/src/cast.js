@@ -7,6 +7,7 @@ import {finishing,wicks} from './cast-harbour.js';
 import {phialAt} from './cast-north.js';
 import {shearing} from './cast-brigid.js';
 import {lensing,stellar,starBones,createHeavens} from './cast-star.js';
+import {crafts,craftBones,craftScores,craftMoves,lastingPoses,leap,boots as kicked,lead,createCraft} from './cast-bounty.js';
 import {createFooting,createHolds,roll} from './footing.js';
 import {trained,candlelit,dazed,weigh,fighter} from './cast-foes.js';
 import {coatBones,createCoat} from './cast-coat.js';
@@ -41,7 +42,7 @@ function makeBones(c,p){
  const flames=(wicks[p.candles]||[]).map(([x,y])=>j(cane,-.232+x,y,.015,'flame'));
  const cap=p.dock==='patrol'?j(base,0,1.74,0,'cap'):null,mask=p.masked?j(base,0,1.69,.1,'mask'):null;
  // Felix's book, his phial and the light in his glasses come and go.
- const own=p.duet==='conductor'?p.bell?{bell:j(base,0,1.0,0,'bronze')}:{book:j(sides[1].hand,.232,.839,.015,'score')}:p.duet==='plates'?{hold:j(sides[0].hand,-.232,.839,.015,'weapon'),pan:j(sides[1].hand,.232,.839,.015,'flash pan')}:p.duet==='shears'?threads(j,sides,tails,chest):p.duet==='lens'||p.duet==='stars'?starBones(j,p,base,sides,waist,chest):p.tool==='bellstick'?{clapper:j(cane,-.232,.118,.167,'hand bell')}:p.duet?{book:j(sides[1].hand,.232,.839,.015,'prompt book'),lens:j(head,0,1.676,.09,'lenses'),phial:j(base,...phialAt,'phial')}:{};
+ const own=p.duet==='conductor'?p.bell?{bell:j(base,0,1.0,0,'bronze')}:{book:j(sides[1].hand,.232,.839,.015,'score')}:p.duet==='plates'?{hold:j(sides[0].hand,-.232,.839,.015,'weapon'),pan:j(sides[1].hand,.232,.839,.015,'flash pan')}:p.duet==='shears'?threads(j,sides,tails,chest):p.duet==='lens'||p.duet==='stars'?starBones(j,p,base,sides,waist,chest):crafts.includes(p.duet)?craftBones(j,p,base,sides,waist):p.tool==='bellstick'?{clapper:j(cane,-.232,.118,.167,'hand bell')}:p.duet?{book:j(sides[1].hand,.232,.839,.015,'prompt book'),lens:j(head,0,1.676,.09,'lenses'),phial:j(base,...phialAt,'phial')}:{};
  const coat=p.hero?coatBones(c,base,waist):null;
  // The detective's bandage and the loose end of the scarf down the back.
  const wrap=p.hero?j(sides[1].elbow,.232,.985,0,'bandage'):null,scarf=p.hero?[j(chest,.11,1.5,-.085,'scarf'),null]:[];
@@ -107,7 +108,7 @@ const temper={player:{slant:-.2},holt:{slant:-.5,smile:.25},marlowe:{slant:-.45,
  brannock:{slant:-.35,smile:-.2,stoop:1.4},oda_vey:{slant:1.1,up:.3,smile:-.35,stoop:1.6},lilian_echo:{slant:.45,up:.45,smile:.15},nachtwaechter:{slant:.4,up:.2,smile:.1,stoop:2.4},waescherin:{slant:.4,up:.2,smile:.1},kaminkehrer:{slant:.1,up:.6,smile:.7},kind_streuner:{slant:-.3,up:.2,smile:-.1,nerves:.4},kuenstler:{slant:.8,up:.2,smile:-.3,stoop:1.2},
  mews:{slant:.35,up:.1,smile:-.15,stoop:1.4,nerves:.5},ashcombe:{slant:.5,up:.35,smile:-.1,stoop:.4},fotografin:{slant:.5,up:.2,smile:-.15},student:{slant:.55,up:.35,smile:.1,stoop:1.2,nerves:.3},kutscher:{slant:-.35,smile:-.35,stoop:2.2},wahrsagerin:{slant:-.05,up:.3,smile:.15,stoop:2.8},offizier:{slant:-.5,smile:-.3},
  halloway:{slant:.75,up:.2,smile:-.5,nerves:1,stoop:1.6},elias:{slant:.8,smile:-.4,stoop:1.6},rook:{up:.2,smile:.2},pimm:{up:.4,smile:.4},barnaby:{slant:.4,stoop:1},pip:{up:.4,smile:.6}};
-Object.assign(temper,{molly:{slant:.55,up:.1,smile:-.35,stoop:.8},benji:{slant:.9,up:.35,smile:-.2,stoop:1,nerves:.4},gouvernante:{slant:.5,up:.3,smile:.85,stoop:.5},finch:{slant:.95,up:.4,smile:-.35,nerves:.7,stoop:2},erbe:{slant:.15,up:-.1,smile:-.3},matrose:{slant:-.35,up:.1,smile:-.1,stoop:1.6},sufragette:{slant:-.2,up:.4,smile:.25},rattenfaenger:{slant:.55,up:.3,smile:.3,stoop:2},orrin:{slant:.7,up:.1,smile:-.2,stoop:2.2},enoch:{slant:1,up:.3,smile:-.35,stoop:2.2}});
+Object.assign(temper,{molly:{slant:.55,up:.1,smile:-.35,stoop:.8},benji:{slant:.9,up:.35,smile:-.2,stoop:1,nerves:.4},gouvernante:{slant:.5,up:.3,smile:.85,stoop:.5},finch:{slant:.95,up:.4,smile:-.35,nerves:.7,stoop:2},erbe:{slant:.15,up:-.1,smile:-.3},matrose:{slant:-.35,up:.1,smile:-.1,stoop:1.6},sufragette:{slant:-.2,up:.4,smile:.25},harker:{slant:-.1,up:.4,smile:0,stoop:2.4,nerves:1},vale:{slant:.1,up:.7,smile:.9,stoop:1},ashdown:{slant:-.35,up:.2,smile:.3},schmuggler:{slant:-.3,smile:-.3,stoop:1.4},schmuggler_b:{slant:.2,up:.2,smile:-.2,stoop:1.2,nerves:.4},rattenfaenger:{slant:.55,up:.3,smile:.3,stoop:2},orrin:{slant:.7,up:.1,smile:-.2,stoop:2.2},enoch:{slant:1,up:.3,smile:-.35,stoop:2.2}});
 for(const m of Object.values(temper))m.stoop??=0;
 // Gestures while talking. A hand: side (0 both), place, finger direction, turn.
 const open=[.3,1.13,.33],talks={
@@ -161,6 +162,10 @@ const open=[.3,1.13,.33],talks={
  bram:[{hands:[[1,[.3,1.1,.36],[.25,.05,1],1.2]],up:.3,s:1},{hands:[[-1,[.16,1.42,.3],[-.4,.85,.1],.4]],slant:.5,tilt:.05,s:-1},{hands:[[0,[.27,1.02,.36],[-.1,-.3,.9],.6]],slant:-.4}],
  starling:[{hands:[[1,[.24,1.5,.34],[.0,.95,.3],0]],up:1,s:1},{hands:[[-1,[.2,1.36,.42],[-.05,.9,.4],.3]],up:.6,slant:-.3,s:-1},{hands:[[1,[.32,1.15,.33],[.3,.2,1],1.2]],smile:.4,s:1}],
  halbgott:[{hands:[[0,[.42,1.2,.34],[.3,.3,.95],1.2]],up:.4},{hands:[[1,[.32,1.6,.36],[.05,.95,.3],1.2]],up:.7,s:1},{hands:[[-1,[.06,1.28,.34],[-.8,.5,.1],1.2]],slant:-.3,tilt:-.05,s:-1}],
+ // The bounties. Harker keeps the pole, Vale sells while he breathes, Mag counts on her fingers.
+ harker:[{hands:[[1,[.3,1.12,.33],[.3,.15,1],.6]],up:.6,s:1},{hands:[[1,[.12,1.42,.26],[-.6,.7,.0],.4]],slant:.5,tilt:.06,s:1},{hands:[[1,[.36,1.3,.3],[.3,.75,.6],.4]],up:.8,s:1}],
+ vale:[{hands:[[-1,[.24,1.52,.38],[.0,.97,.15],.6],[1,[.42,1.2,.34],[.5,.25,.9],1.2]],up:.9,smile:.4,s:-1},{hands:[[1,[.08,1.26,.27],[-.8,.45,.0],1.3]],up:.5,slant:.5,tilt:.08,s:1},{hands:[[1,[.24,1.4,.4],[-.05,.85,.5],.3]],slant:-.3,up:.6,tilt:-.06,s:1}],
+ ashdown:[{hands:[[-1,[.3,1.14,.34],[.3,.2,1],1.1]],up:.5,s:-1},{hands:[[-1,[.2,1.32,.38],[-.05,.6,.8],.4]],slant:-.5,s:-1},{hands:[[1,[.34,1.18,.34],[.35,.3,.9],1.2]],up:.7,smile:.5,tilt:.06,s:1}],
  // St. Brigid's. Miss Wren never raises her voice.
  molly:[{hands:[[-1,[.3,1.12,.33],[.25,.12,1],1.2]],up:.5,s:-1},{hands:[[-1,[.035,1.535,.215],[-.2,.95,-.1],.4]],slant:.3,tilt:.07,s:-1},{hands:[[-1,[.38,1.2,.32],[.55,.2,.8],.3]],up:.6,slant:.4,tilt:-.06,s:-1}],
  benji:[{hands:[[-1,[.1,1.62,.17],[-.6,.75,-.3],.4]],slant:.5,tilt:.08,s:-1},{hands:[[0,[.26,1.08,.3],[.25,.15,1],1.2]],up:.7,slant:.3},{hands:[[1,[.12,1.36,.25],[-.7,.6,0],1.2]],tilt:-.08,s:1}],
@@ -209,6 +214,11 @@ const rests={
  astronom:{1:[[.15,1.21,.24],[-.8,.4,.0],1.3]},
  starling:{1:[[.15,1.21,.24],[-.8,.4,.0],1.3],[-1]:[[.27,1.02,.3],[-.02,.8,.55],.3]},
  bram:{1:[[.05,1.03,.345],[-.92,-.12,.15],1.3],[-1]:[[.03,.99,.36],[-.92,-.1,.15],1.3]},
+ harker:{[-1]:[[.3,.955,.24],[.02,1,.05],.3],1:[[.215,1.0,.19],[-.6,-.75,.15],.7]},
+ vale:{[-1]:[[.24,1.2,.33],[-.02,.96,.22],.7],1:[[.3,1.02,.3],[.1,.0,1],1.1]},
+ ashdown:{1:[[.24,1.03,.08],[-.62,-.7,.15],.6],[-1]:[[.27,.98,.16],[-.2,-.85,.35],.5]},
+ schmuggler:{1:[[.235,1.0,.17],[-.45,-.85,.15],.6],[-1]:[[.235,1.0,.17],[-.45,-.85,.15],.6]},
+ schmuggler_b:{1:[[.075,1.17,.245],[-.96,.14,-.06],1.45],[-1]:[[.1,1.13,.255],[-.85,.2,.1],1.4]},
  halbgott:{1:[[.36,1.02,.24],[.12,-.35,.95],1.1],[-1]:[[.36,1.02,.24],[.12,-.35,.95],1.1]},
  molly:{1:[[.105,1.145,.275],[-.85,.3,.02],1.35],[-1]:[[.02,1.06,.285],[-.88,.12,.06],1.3]},
  benji:{1:[[.2,1.02,.2],[-.7,-.5,.1],.8]},
@@ -244,7 +254,7 @@ function going(keys,F){let i=0;while(i<keys.length-2&&keys[i+1][0]<=F)i++;const 
 const poised={attack:[[],[]],voices:[[],[],[],[]],toll:[[]]};
 const exposed={attack:[[],[]],voices:[[],[],[],[]],delay:[[]]},drill={attack:[right,above],delay:choir.delay};
 const falling={attack:[[],[]],voices:[[],[],[],[],[]],burn:[[],[],[]],harvest:[[]],toll:[[]]};
-const moves={starling:falling,halbgott:falling,miriam:poised,miriam_bell:poised,gouvernante:poised,mews:exposed,fotografin:exposed,offizier:drill,chorwaechter:choir,crabb:fence,zealot_a:choir,zealot_b:choir,rook_bare:watch,souffleur:{aria:[[],[]],whisper:[[]]}};
+const moves={...craftMoves,starling:falling,halbgott:falling,miriam:poised,miriam_bell:poised,gouvernante:poised,mews:exposed,fotografin:exposed,offizier:drill,chorwaechter:choir,crabb:fence,zealot_a:choir,zealot_b:choir,rook_bare:watch,souffleur:{aria:[[],[]],whisper:[[]]}};
 // Felix fights with his voice and both hands. Key poses over the progress: right
 // hand, left hand (place, fingers, turn), then how far he stands higher, bends,
 // turns, tips his head, moves ahead, and stands on his toes. An eighth number
@@ -302,9 +312,9 @@ const plates={
 };
 // For what takes both hands the weapon is put away.
 const emptied=(action,n,F)=>!['voices','flash','mask','song','toll'].includes(action)?0:min(action==='voices'&&n?1:ramp(0,.15,F),action==='voices'&&n<3?1:1-ramp(.85,1,F));
-Object.assign(fists,dazed.fists);Object.assign(batons,dazed.batons);Object.assign(bellpoem,dazed.batons);Object.assign(plates,structuredClone(dazed.batons));for(const set of [shearing,lensing,stellar])Object.assign(set,structuredClone(dazed.batons));
-const scores={conductor:batons,plates,shears:shearing,lens:lensing,stars:stellar},scoreOf=p=>p.bell?bellpoem:scores[p.duet]||fists;
-for(const set of [fists,batons,bellpoem,plates,shearing,lensing,stellar])for(const parts of Object.values(set))for(const keys of parts)for(const k of keys)if(!k[1])k.splice(1,3,...set.ready[0][0].slice(1));
+Object.assign(fists,dazed.fists);Object.assign(batons,dazed.batons);Object.assign(bellpoem,dazed.batons);Object.assign(plates,structuredClone(dazed.batons));for(const set of [shearing,lensing,stellar,...Object.values(craftScores)])Object.assign(set,structuredClone(dazed.batons));
+const scores={...craftScores,conductor:batons,plates,shears:shearing,lens:lensing,stars:stellar},scoreOf=p=>p.bell?bellpoem:scores[p.duet]||fists;
+for(const set of [fists,batons,bellpoem,plates,shearing,lensing,stellar,...Object.values(craftScores)])for(const parts of Object.values(set))for(const keys of parts)for(const k of keys)if(!k[1])k.splice(1,3,...set.ready[0][0].slice(1));
 const played=[Array(8),Array(8),Array(6)];
 function perform(fists,action,variant,F){
  const parts=fists[action]||fists.ready,keys=parts[min(abs(variant),parts.length-1)];let i=0;while(i<keys.length-2&&keys[i+1][0]<=F)i++;
@@ -330,13 +340,14 @@ function rig(c,p,b,mesh,id){
  if(p.longarm)for(const l of b.sides){l.elbow.position.y*=p.longarm;l.hand.position.y*=p.longarm}
  const weapon=p.armed?b.cane:p.duet?b.sides[0].hand:null;
  const weaponTip=weapon?new T.Object3D():null;
- if(weaponTip){weaponTip.position.y=p.duet?{conductor:-.4,plates:-.62,shears:-.5,lens:-.24}[p.duet]||-.16:p.hero?-.863:p.tool?({truncheon:-.63,rapier:-.86,sabre:-.8}[p.tool]||-.65):-.726;weapon.add(weaponTip)}
+ if(weaponTip){weaponTip.position.y=p.duet?{conductor:-.4,plates:-.62,shears:-.5,lens:-.24,lamp:-1.3,queen:-.77}[p.duet]||-.16:p.hero?-.863:p.tool?({truncheon:-.63,rapier:-.86,sabre:-.8}[p.tool]||-.65):-.726;weapon.add(weaponTip)}
  // Shoulders sit closer than the pattern pieces were cut.
- for(const l of b.sides)l.arm.position.x-=l.s*(p.lady?.048:p.kid?.03:.02);
+ for(const l of b.sides)l.arm.position.x-=l.s*(p.strides?.04:p.lady?.048:p.kid?.03:.02);
 
+const heavens=b.rays?createHeavens(b,(...a)=>trace(...a)):null,craft=b.craft?createCraft(b,(...a)=>trace(...a),p,mesh.material):null;
  const twohanded=['candlestick','bellstick'].includes(p.tool);
  const values=[...rest],mind=temper[id]||temper[p.id]||{};
- let slept=0,jailed=0,aware=0,lastTurn=0,webbed=0,woven=0,gripped=0,wound=0,yielding=0,sat=0,knelt=0,sung=0,capped=0,masked=1,kindle=0,walk=0,speech=0,look=0,stance=0;
+ let bound=0,lasting='',lasts=0,slept=0,jailed=0,aware=0,lastTurn=0,webbed=0,woven=0,gripped=0,wound=0,yielding=0,sat=0,knelt=0,sung=0,capped=0,masked=1,kindle=0,walk=0,speech=0,look=0,stance=0;
  // Springs carry everything that hangs, lags or recovers.
  const springs={};
  const spring=(k,target,stiff,damp,dt)=>{
@@ -408,7 +419,7 @@ function rig(c,p,b,mesh,id){
  function update(dt=1/60,state={}){
    // Who has not learned to reel or to shade the eyes just flinches.
    if(!foe&&(state.action==='reel'||state.action==='blind')){const q=state.progress||0;state={...state,action:'hurt',progress:state.action==='reel'?.2+.1*sin(q*20)*(1-q)+.75*ramp(.73,1,q):.3+.12*sin((state.time||0)*17)}}
-   const {action='idle',progress=0,variant=0,speed=0,look:turn=0,time=0,stride:given=0,talk=false,flinch=0,flash=0,said=null,greet=false,cut=false,idly=false,pose=p.seated?'sit':''}=state;
+   const {action='idle',progress=0,variant=0,speed=0,look:turn=0,time=0,stride:given=0,talk=false,flinch=0,flash=0,said=null,greet=false,cut=false,idly=false,pose:wished=p.seated?'sit':''}=state,poses=craft&&lastingPoses[id],keep=poses?.[wished],pose=wished==='caught'&&craft?'kneel':wished==='bound'?'sit':wished;
    const art=arts?.[action],hit=!!art||action==='attack'||action==='heavy'||action==='lunge',strokes=art&&art[abs(variant)%art.length];
    const ready=hit||['ready','hurt','heal','parry','dodge','roll','down','victory','guard','open','reel','blind'].includes(action)||!!p.duet&&action in scoreOf(p);
    const part=p.duet?perform(scoreOf(p),action,variant,clamp(progress)):null;
@@ -450,6 +461,8 @@ function rig(c,p,b,mesh,id){
    if(said&&said.age<told-.05){talkAge=delta?-.3:said.age;turns+=2}told=said?said.age:0;
    speech=mix(speech,talking?1:0,follow(heard?5:8));talkAge=talking||speech>.02&&delta?talkAge+delta:0;heed=mix(heed,heard?1:0,follow(3.5));
    met=greet?0:met+delta;
+   // Poses of the bounties: at work, on the look-out, or with both hands tied.
+   if(craft){if(keep)lasting=wished;lasts=mix(lasts,keep?1:0,follow(6));bound=mix(bound,keep&&(wished==='caught'||wished==='bound')?1:0,follow(6))}
    const seen=clamp(turn,-.91,.91);look=spring('look',seen,62,14.5,delta);
    const t=time+phase,F=clamp(progress);
    // Lasting poses: on a seat, on both knees, singing.
@@ -526,7 +539,7 @@ function rig(c,p,b,mesh,id){
    const stress=voice*sin(t*4.1)*(.6+.4*sin(t*1.7));
 
    let height=.942+bounce-.034*walkMix-.024*run-.069*stance-.205*dodge-.052*hurtW-.109*examining-.41*knock-.4*tuck-low-.035*load-.03*drive-.03*jolt-.013*pulse-.012*abs(leg)-.03*gasp-mass*(.045*drive+.022*load)-(p.hero?.04*parry+.05*dodge+.03*hurtW+.03*healing:0);
-   const own=strokes&&ahead[id]?going(ahead[id][action][abs(variant)%art.length],F):null,weight=foe?weigh(id,{action:part&&action==='down'?'':action,variant,F,time:t,blow,side:hitSide}):null,whole=part?weight?weight.map((v,i)=>v+(part[2][i]||0)):part[2]:weight,bodily=whole?whole.map((v,i)=>v*(action==='song'?1:stance)+(own?.[i]||0)):own||[0,0,0,0,0,0],toes=bodily[5],rim=p.bell?.085*sin(stride)*ramp(.1,.8,way.v)*(1-knees):0,aside=(bodily[6]||0)-.7*rim;height+=toes+.45*abs(rim);
+   const own=strokes&&ahead[id]?going(ahead[id][action][abs(variant)%art.length],F):null,weight=foe?weigh(id,{action:part&&action==='down'?'':action,variant,F,time:t,blow,side:hitSide}):null,whole=part?weight?weight.map((v,i)=>v+(part[2][i]||0)):part[2]:weight,bodily=whole?whole.map((v,i)=>v*(action==='song'?1:stance)+(own?.[i]||0)):own||[0,0,0,0,0,0],toes=bodily[5],rim=p.bell?.085*sin(stride)*ramp(.1,.8,way.v)*(1-knees):0,aside=(bodily[6]||0)-.7*rim,air=craft?leap(action,F):0;height+=toes+.45*abs(rim)+air;
    if(sat)height=mix(height,(p.lady?.5:.46)/p.stature+.105,sat);if(knees)height=mix(height,p.bell?.7:single?.56:.52,knees);height+=bodily[0];if(slept)height=mix(height,.942,slept);
    const lift=cos(stride)*walkMix;
 
@@ -582,9 +595,13 @@ function rig(c,p,b,mesh,id){
      if(down){x=mix(x,s*.125,down);z=mix(z,narrow<1?-.27:-.42,down);yaw=mix(yaw,-s*.06,down);pitch=mix(pitch,1.42,down)}else if(knees){x=mix(x,s*.17,knees);z=mix(z,.27,knees);pitch=mix(pitch,0,knees)}
     }
     if(toes)pitch+=toes*7.5*(1-knees);
+    if(air){lift+=air+(s<0?.1:.03)*min(1,air*3);pitch+=.5*min(1,air*3)}
+    const boot=craft?kicked(action,abs(variant),F,s):null;
+    if(boot){const k=boot.k;x=mix(x,s*.07,k);z=mix(z,boot.z,k);lift=mix(lift,boot.y,k);pitch=mix(pitch,boot.pitch,k)}
     // A sole on the ground stays where it came down, whatever the pose wants.
     const held=holds.update(i,delta,lift<.004&&!tuck&&hop<.02&&!laid&&!knees&&!p.bell,r0.x+x*SX*cy+z*SZ*sy,r0.z-x*SX*sy+z*SZ*cy,xform.rotation.y+yaw,sat||knees||p.bell,v);
-    x+=(held.x*cy-held.z*sy)/SX;z+=(held.x*sy+held.z*cy)/SZ;yaw+=held.yaw;lift+=held.lift;
+    // A kick is quicker than a step: it takes nothing along from the ground.
+    const tied=boot?1-boot.k:1;x+=tied*(held.x*cy-held.z*sy)/SX;z+=tied*(held.x*sy+held.z*cy)/SZ;yaw+=held.yaw;lift+=held.lift;
     q.flatX=x;q.flatZ=z;q.yaw=yaw;q.lift=lift;q.pitch=pitch;
     // It rolls over the heel or the ball of the foot.
     const [up,on]=roll(pitch),along=on*(1-loose);x+=along*sin(yaw)*SZ/SX;z+=along*cos(yaw);q.x=x;q.z=z;
@@ -619,6 +636,7 @@ function rig(c,p,b,mesh,id){
    b.head.rotation.set(.018*cos(t*2.152)+nod-.15*run+.19*examining-.146*hurtW-.126*dodge+.42*knock+.62*tuck+.052*stance+.032*(p.warden?1:0)-.55*leanZ+.2*jolt-.42*whip-bounce*.9-.1*attackLean+.1*gasp+(p.dock==='patrol'?.3:.12)*sat+(single?.18:.42)*knees-.1*sung-.12*(p.dock==='habit'?load:0)-mass*(.13*attackLean-.08*load)+(p.hero?.06*healing-.085*run-.08*parry-.12*hurtW+.12*knock:0),
      look*.798+wander*.75+.122*late-(.65+.22*mass)*twist+.127*stance+.05*sin(t*.718)*(1-.6*speech)+.05*speech*sin(t*1.45)*sin(t*.61)+turnHead-.3*whip*hitSide+(p.hero?.3*tuck+.1*healing-.2*hurtW*hitSide:0),.018*sway-.02*lift+.187*dodge*side+.045*speech*sin(1.31*t+phase)+cock+.05*asks*speech+.5*leanX+(act?.tilt||0)*show-.03*song,'YXZ');
    if(jailed>.002)imprisoned(t,away);
+   if(craft&&lasts>.002&&poses[lasting]){const [bend,tip,turned]=poses[lasting][2],k=lasts*(1-stance);b.chest.rotation.x+=bend*k;b.head.rotation.x+=tip*k;b.head.rotation.y=mix(b.head.rotation.y,turned+.35*look,k*.85)}
    b.head.rotation.x+=bodily[3]-.34*singing+.2*woven;if(p.duet&&hum)b.head.rotation.z+=.1*hum*sin(time*1.7);b.head.rotation.y-=(shaded?-.3:.7)*bodily[2];b.head.rotation.z+=.45*aside;
    if(slack){b.head.rotation.x+=.25*slack;b.head.rotation.z-=.1*slack}
 
@@ -675,7 +693,7 @@ function rig(c,p,b,mesh,id){
      const sole=soles[s<0?0:1];gait(way.phase+(s>0?0:PI),run);
      o.copy(l.thigh.position).applyQuaternion(wq).add(b.waist.position);
      dest.set(sole.x,sole.y,sole.z);spin(rq,sole.pitch,sole.yaw,0);
-     limbs(wq,l.thigh,l.knee,l.foot,dest,f.set(.23*s*(1-.5*walkMix)+sin(sole.yaw)*.4,0,1),rq,null,1,max(walkMix,loose));
+     limbs(wq,l.thigh,l.knee,l.foot,dest,f.set(.23*s*(1-.5*walkMix)+sin(sole.yaw)*.4,craft?1.05*(kicked(action,abs(variant),F,s)?.k||0):0,1),rq,null,1,max(walkMix,loose));
      const n=s<0?0:1,tail=b.tails[n];
      if(p.lady)tail.rotation.set(.01*sin(t*1.7)+.3*leanZ,.018*sin(t*1.9)+spring('gown',-way.turn*.06,30,6,delta)*.5,.006*sin(t*1.42)+.3*leanX);
      else tail.rotation.set(
@@ -763,8 +781,9 @@ function rig(c,p,b,mesh,id){
      if(singing&&!activeHand){dest.lerp(f.set(.6,1.3+.02*sin(time*1.4),.24),singing);armQ.slerp(aq.setFromUnitVectors(down,f.set(.8,.35,.45).normalize()).multiply(bq.setFromAxisAngle(down,1.5)),singing)}
      // Both hands of the prompter, the left one with the phial.
      if(part){
-       const a=part[s<0?0:1],k=s<0||p.duet!==true?stance:max(stance,ramp(0,.4,kindle));
-       f.set(a[0],a[1]+.008*breath,a[2]);
+       const a=part[s<0?0:1],along=craft&&s>0?lead(p.duet,action==='ready'||scoreOf(p)[action]?action:'ready'):0;if(along){const r=part[0],n=Math.hypot(r[3],r[4],r[5]);for(let e=0;e<3;e++){a[e]=r[e]+r[e+3]/n*along;a[e+3]=r[e+3]}a[6]=r[6]}
+       const k=s<0||p.duet!==true?stance:max(stance,ramp(0,.4,kindle));
+       f.set(a[0],a[1]+.008*breath+(a[7]?0:air),a[2]);
        if(a[7]){g.copy(f).sub(axis.set(0,1.077,0)).applyQuaternion(cq);g.add(axis.copy(b.chest.position).applyQuaternion(wq)).add(b.waist.position);f.lerp(g,a[7])}
        else f.y+=.012*sway*(1-knees);
        dest.lerp(f,k);aq.setFromUnitVectors(down,f.set(a[3],a[4],a[5]).normalize()).multiply(bq.setFromAxisAngle(down,s*a[6]));armQ.slerp(aq,k);
@@ -787,6 +806,7 @@ function rig(c,p,b,mesh,id){
        dest.lerp(f,k);aq.setFromUnitVectors(down,S?f.set(-s*.5,-.45,.75).normalize():f.set(-s*.8,.35,-.35).normalize());if(S)aq.multiply(bq.setFromAxisAngle(down,s*.6));armQ.slerp(aq,k);
      }
      if(jailed>.002)captive(s,height,t);
+     if(craft&&lasts>.002&&poses[lasting])lastingHand(s,poses[lasting][s<0?0:1],lasts*(1-stance),t);
      // Asleep: both hands under the cheek.
      if(slept){
        f.set(s<0?-.075:-.045,(s<0?1.5:1.43)-1.077,s<0?.13:.17).applyQuaternion(cq).add(g.copy(b.chest.position).applyQuaternion(wq)).add(b.waist.position);dest.lerp(f,slept);
@@ -831,7 +851,7 @@ function rig(c,p,b,mesh,id){
        f.subVectors(dest,o);f.z=max(f.z,.1);dest.copy(o).add(f);const near=f.length();if(near<.2)dest.copy(o).addScaledVector(f.divideScalar(near),.2);
        if(delta&&palm.known){palm.rotateTowards(armQ,delta*16);armQ.copy(palm)}else{palm.copy(armQ);palm.known=true}
      }
-     if(part&&!part[s<0?0:1][7]){f.subVectors(dest,o);f.z=max(f.z,-.12+.3*(1-ramp(.12,.3,abs(f.x))));const near=f.length();if(near<.27)f.multiplyScalar(.27/near);dest.copy(o).add(f)}
+     if(part&&!part[s<0?0:1][7]&&bound<.3){f.subVectors(dest,o);f.z=max(f.z,-.12+.3*(1-ramp(.12,.3,abs(f.x))));const near=f.length();if(near<.27)f.multiplyScalar(.27/near);dest.copy(o).add(f)}
      // After a hit the shoulder follows through, and the hand goes round it.
      if(mass&&activeHand){
        f.subVectors(dest,o);const near=f.length(),room=.27*ramp(.58,.67,F)*(1-ramp(.88,1,F));
@@ -859,7 +879,7 @@ function rig(c,p,b,mesh,id){
    if(b.mask)unmask(action,F);
    if(b.phial)prompter(action,F);else if(b.book)b.book.scale.setScalar(max(.001,1-ramp(.02,.4,max(stance,woven,jailed))));
    if(b.webs)spider(action,abs(variant),F,t);
-   heavens?.update(action,abs(variant),F,t,delta,stance,knees);
+   heavens?.update(action,abs(variant),F,t,delta,stance,knees);craft?.update(action,abs(variant),F,t,delta,stance,knees,bound,lasting,lasts*(1-stance));
    // What he fights with is only there while he fights.
    if(b.hold)b.hold.scale.setScalar(max(.001,p.lady&&p.duet==='plates'?0:b.rays?1-ramp(.8,1,knees):ramp(.05,.5,stance)*(1-ramp(.3,.6,knees))*(1-(b.rays?0:emptied(action,abs(variant),F)))));
    if(b.pan)b.pan.scale.setScalar(max(.001,action==='flash'?ramp(.02,.16,F)*(1-ramp(.86,.98,F)):0));
@@ -891,6 +911,14 @@ function rig(c,p,b,mesh,id){
   else if(p.dock==='miriam'){place=[s<0?.15:-.13,s<0?1.2:1.13,s<0?.175:.205];fingers=[-s*.93,.2,-.2];roll=1.4}
   else{place=[s*.045,height+.1+.014*s,.29];fingers=[-s*.88,-.12,.42];roll=1.15}
   dest.lerp(f.set(place[0],place[1]+.004*sin(t*2.15),place[2]),k);armQ.slerp(aq.setFromUnitVectors(down,f.set(...fingers).normalize()).multiply(bq.setFromAxisAngle(down,s*roll)),k);
+ }
+ // Tied hands go with the back, busy ones stay where the work is.
+ function lastingHand(s,a,k,t){
+  f.set(a[0],a[1],a[2]);
+  if(a[7]){f.sub(g.set(0,1.077,0)).applyQuaternion(cq).add(axis.copy(b.chest.position).applyQuaternion(wq)).add(b.waist.position)}
+  else{f.y+=.007*sin(t*1.9);f.x+=.006*sin(t*2.7)*(lasting==='work'?1.6:1)}
+  dest.lerp(f,k);f.set(a[3],a[4],a[5]).normalize();if(a[7])f.applyQuaternion(cq);
+  armQ.slerp(aq.setFromUnitVectors(down,f).multiply(bq.setFromAxisAngle(down,s*a[6])),k);
  }
  // The cane is a walking stick: it is set down beside the left foot, the hand
  // passes over it, and it only leaves the ground to swing forward. Running he
@@ -965,7 +993,7 @@ function rig(c,p,b,mesh,id){
    chain.forEach((o,j)=>{o.rotation.set((j?1:.4)*curl+.13*sin(t*5.2-j*1.1+i*2),0,.11*sin(t*4.1-j*1.3+i))});
   });
  }
- const heavens=b.rays?createHeavens(b,trace):null;
+
  let doused=0;
  function breeze(dt,state){
   flameTime=state.time||0;doused=state.action==='down'?clamp(state.progress||0):0;
@@ -1006,7 +1034,7 @@ function rig(c,p,b,mesh,id){
  }
  const browY=b.brows[0].position.y,smileY=b.smile.position.y;
  update(0);
- return {root:xform,update,get step(){return (way.falls+footing.landed+.5)*PI},lantern,weapon,weaponTip,...(b.cap?{cap(k){capped=clamp(k)}}:{}),...(b.mask?{mask(k){masked=clamp(k)}}:{}),...(b.webs?{web(k){webbed=clamp(k)}}:{}),...(b.hold&&heavens?{shadow:heavens.shadow,cloak:heavens.shadow,jars:heavens.jars}:{}),...(b.lights?{lights:heavens.lights}:{}),...(p.duet===true||p.bell||b.lights?{glow(k){kindle=clamp(k);mesh.material.userData.glow.value=kindle}}:{}),...(p.ghost?{fade(k){mesh.material.userData.fade.value=clamp(k);mesh.visible=k>.004}}:{}),dispose(){mesh.skeleton.dispose();mesh.geometry.dispose()}};
+ return {root:xform,update,get step(){return (way.falls+footing.landed+.5)*PI},lantern,weapon,weaponTip,...(b.cap?{cap(k){capped=clamp(k)}}:{}),...(b.mask?{mask(k){masked=clamp(k)}}:{}),...(b.webs?{web(k){webbed=clamp(k)}}:{}),...(b.hold&&heavens?{shadow:heavens.shadow,cloak:heavens.shadow,jars:heavens.jars}:{}),...(b.lights?{lights:heavens.lights}:{}),...(b.cage?{mantle(k){craft.has.mantle=clamp(+k)}}:{}),...(b.bottle?{bottle(on){craft.has.bottle=on?1:0}}:{}),...(b.flask?{flask(on){craft.has.flask=on?1:0}}:{}),...(p.duet===true||p.bell||b.lights?{glow(k){kindle=clamp(k);mesh.material.userData.glow.value=kindle}}:{}),...(p.ghost?{fade(k){mesh.material.userData.fade.value=clamp(k);mesh.visible=k>.004}}:{}),dispose(){mesh.skeleton.dispose();mesh.geometry.dispose()}};
 }
 export function createActor(id='player',whole=false){
  if(!Object.hasOwn(sets,id))throw new Error('Unsupported actor: '+id);
@@ -1015,6 +1043,6 @@ export function createActor(id='player',whole=false){
  outfit(c,p,b);
  visage(c,p,b);
  props(c,p,b);finishing(c,p,b);
- const mesh=c.finish(p.ghost,p.duet===true||!!p.bell||!!b.lights);if(b.lights)mesh.material.userData.glow.value=1;if(!whole)trim(id,mesh.geometry);
+ const mesh=c.finish(p.ghost,p.duet===true||!!p.bell||!!b.lights||!!b.cage);if(p.strides)p.lady=false;if(b.lights)mesh.material.userData.glow.value=1;if(!whole)trim(id,mesh.geometry);
  return rig(c,p,b,mesh,id);
 }

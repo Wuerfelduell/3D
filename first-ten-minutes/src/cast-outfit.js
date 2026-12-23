@@ -105,7 +105,13 @@ Object.assign(sets,{
  halbgott:{...sets.astronom,yields:1,dock:'halbgott',coat:0x1d5558,accent:0x2c7270,hair:0xf0eee4,beard:0xeceade,skin:0xd2b8a0,duet:'stars',stature:1.05,bulk:1.0,spare:true,sides:20,crane:.004,sink:0,nod:-.02},
  // In the cell nobody has anything in their hands. seated: the skirt is cut to sit down in.
  gouvernante_cell:{...sets.gouvernante,as:'gouvernante',duet:false,seated:true},
- miriam_cell:{...sets.miriam,as:'miriam',duet:false,grip:0,bare:true}
+ miriam_cell:{...sets.miriam,as:'miriam',duet:false,grip:0,bare:true},
+ // The three bounties. strides: a woman in trousers and boots.
+ harker:{dock:'harker',cut:'loose',coat:0x262a33,accent:0x323743,pants:0x20242c,hair:0x1d1e24,skin:0xcaa483,hat:0x2b2f39,scarf:0x1d1e24,linen:0x4a4640,cap:true,tail:{hem:.5,flare:.285,gap:.2},stature:.98,bulk:.86,slight:true,grip:2,duet:'lamp',yields:2,spare:true,sides:22,crane:.024,sink:.024,nod:.06},
+ vale:{dock:'vale',cut:'jacket',coat:0x2c3a20,accent:0x3c4b2a,pants:0x26222a,vest:0x5a4a22,hair:0x54301f,beard:0x4a2a1c,skin:0xe2bd98,hat:0x2a2a22,scarf:0xb98a2c,tail:{hem:.38,flare:.3,gap:.52},stature:1.05,bulk:.82,slight:true,helm:true,grip:-1,duet:'quack',yields:2,spare:true,sides:22,crane:.02,sink:.012,nod:.03},
+ ashdown:{dock:'ashdown',cut:'loose',coat:0x2c3b40,accent:0x3a4c50,pants:0x2a2c26,vest:0x6e1f24,linen:0xd9d0ba,hair:0x2c1b16,skin:0xd6a581,lips:0x9a4a40,hat:0x343c2e,tail:{hem:.4,flare:.3,gap:.34},stature:1.045,bulk:.93,lady:true,strides:true,oilskin:true,helm:true,slim:.86,grip:-1,duet:'queen',yields:1,spare:true,sides:22,crane:.004,sink:.004,nod:0},
+ schmuggler:{dock:'schmuggler',cut:'loose',coat:0x3a3a34,accent:0x47473f,pants:0x2b2c33,hair:0x33261e,beard:0x3a2a20,skin:0xc28e68,hat:0x4a5560,linen:0x6b4a38,tail:{hem:.76,flare:.245,gap:.14},stature:1.0,bulk:1.08,knit:true,duet:'dock',yields:2,spare:true,sides:22,crane:.014,sink:.018,nod:.05},
+ schmuggler_b:{dock:'schmuggler',cut:'loose',coat:0x2c3946,accent:0x384754,pants:0x33302c,hair:0x6a4a2c,beard:0x7a5532,skin:0xd6a47e,hat:0x5a4632,linen:0x4c5a44,wig:'schmuggler',tail:{hem:.76,flare:.245,gap:.14},stature:.96,bulk:1.0,cap:true,duet:'dock',yields:2,spare:true,sides:22,crane:.014,sink:.018,nod:.05}
 });
 
 export const flesh=(p,k)=>{const q=shade(p.skin,k,.62,0,4);return {...q,g:q.g*.9,b:q.b*.78}};
@@ -254,7 +260,7 @@ function skirt(c,p,b,g){
    const push=o.hem<.7?ramp(.08,.42,w)*(.97-.2*ramp(.6,1,w))*min(1,forward*1.35):.52*hw*forward;
    return [s*rx*f,y+.012*pleat*w*w*.4+.018*w*(1-cos(a))*.3,rz*f-.012*w,1+.11*pleat-.16*(1-w)*.4,tail.index,min(1-push,.62*hw*(1-forward*.55)),leg.index,push];
   };
-  c.grid(m,n,(j,i,u)=>at(j,u),p.outer,false,s>0);
+  (c.skirts??=[]).push({s,at});c.grid(m,n,(j,i,u)=>at(j,u),p.outer,false,s>0);
   c.grid(m,8,(j,i,u)=>{const q=at(j,u,-.007);q[3]*=.8;return q},lining,false,s<0);
   // Turned hem and front edge, so the cloth has thickness.
   c.pipe(Array.from({length:n+1},(_,i)=>{const q=at(m,i/n);return q}).map(q=>[q[0],q[1],q[2],.0042,1,...q.slice(4)]),.0042,shade(p.outer,.8),p.dock?3:4,false);
@@ -446,7 +452,7 @@ export function basket(c,b,washing){
 }
 
 export function outfit(c,p,b){
- p.outer=p.cap?tweed(p.coat):cloth(p.coat);p.edge=cloth(p.accent);p.breeches=cloth(p.pants);p.warden=p.id==='holt';
+ p.outer=p.oilskin?shade(p.coat,1,.46,.04,1):p.cap?tweed(p.coat):cloth(p.coat);p.edge=cloth(p.accent);p.breeches=cloth(p.pants);p.warden=p.id==='holt';
  // The detective has clothes of his own, see cast-hero.js.
  if(p.hero){dressHero(c,p,b);return}
  const g=form(p);
@@ -454,7 +460,7 @@ export function outfit(c,p,b){
  // Those of case 2 rest their arms in their own way, see parish().
  const own='crane' in p;
  for(const l of b.sides){if(!p.bell)(p.cut==='night'?barefoot:boots)(c,p,l,l.s,l.s*.096);if(!own)sleeve(c,p,b,l)}
- if(p.bell||['night','cassock','habit'].includes(p.cut));else if(p.lady)gown(c,p,b);else{trousers(c,p,b);skirt(c,p,b,g)}
+ if(p.bell||['night','cassock','habit'].includes(p.cut));else if(p.lady&&!p.strides)gown(c,p,b);else{trousers(c,p,b);skirt(c,p,b,g)}
  neckwear(c,p,b,g);
  if(p.cut==='great'&&!p.dock)great(c,p,b,g);
  if(p.cut==='tunic'){tunic(c,p,b,g);epaulettes(c,p,b,p.edge);belt(c,p,b,g)}

@@ -9,7 +9,8 @@ const ids=['player','holt','marlowe','pimm','greta','pip','rook','barnaby','ivy'
  'mews','ashcombe','fotografin','student','kutscher','wahrsagerin','offizier',
  'finch','erbe','matrose','sufragette','rattenfaenger',
   'gouvernante','benji','molly',
- 'bram','starling','halbgott','gouvernante_cell','miriam_cell'];
+ 'bram','starling','halbgott','gouvernante_cell','miriam_cell',
+ 'harker','vale','ashdown','schmuggler','schmuggler_b'];
 const choir=['zealot_a','zealot_b'],armed=[...choir,'rook_bare','crabb','chorwaechter'];
 const strikes={zealot_a:['attack','chorus','delay'],zealot_b:['attack','chorus','delay'],rook_bare:['attack','feint'],crabb:['attack','finale'],chorwaechter:['attack','delay']};
 const full=['idle','talk','walk','run','ready','heavy','parry','attack','lunge','hurt','heal','down','dodge','inspect','victory'];
@@ -86,6 +87,21 @@ for(const id of ids)test('Articulated actor · '+id,()=>{
   assert.ok(at(hands[0],'harvest',.4).z>.55,'glass held out');
   actor.lights?.(3);actor.shadow?.(1);
   for(const action of ['attack','voices','burn','song','harvest','mask','toll','open','reel','blind','down'])for(let k=0;k<=12;k++)pose(action,k/12,k%5);
+ }
+ // The bounties: what strikes or throws goes forward, and tied hands meet behind the back.
+ const crooks={harker:[[0,'hook',0,1]],vale:[[0,'powder',0],[1,'powder',1],[0,'bottle',0],[0,'crate',0],[1,'crate',0]],ashdown:[[0,'cutlass',0],[0,'broadside',0]],schmuggler:[[0,'throw',0]],schmuggler_b:[[0,'throw',0]]}[id];
+ if(crooks){
+  const bones=mesh.skeleton.bones,hands=bones.filter(b=>b.name==='fist'),at=(b,a,q,v)=>{pose(a,q,v);return b.getWorldPosition(vec())};
+  for(const [n,action,variant] of crooks)assert.ok(at(hands[n],action,.58,variant).z-at(hands[n],action,.46,variant).z>.25,action+variant);
+  if(id==='harker')assert.ok(at(hands[0],'mast',.42).y-at(hands[0],'mast',.6).y>1,'comes down with the pole');
+  for(const [lasting,behind] of [['caught',true],['bound',id.startsWith('schmuggler')],['work'],['peddle'],['watch']]){
+   actor.update(0,{time:2,pose:lasting});actor.root.updateMatrixWorld(true);mesh.skeleton.update();
+   assert.ok(mesh.skeleton.boneMatrices.every(Number.isFinite),lasting);
+   if(behind){const [a,b]=hands.map(h=>h.getWorldPosition(vec()));assert.ok(a.distanceTo(b)<.16&&a.z<0,lasting+' '+a.z+' '+a.distanceTo(b))}
+  }
+  actor.mantle?.(0);actor.bottle?.(false);actor.flask?.(false);
+  for(const action of ['hook','trip','mast','glare','powder','bottle','brew','crate','cutlass','kicks','whistle','flask','broadside','throw','open','reel','blind','down'])for(let k=0;k<=12;k++)pose(action,k/12,k%4);
+  actor.mantle?.(1);actor.bottle?.(true);actor.flask?.(true);
  }
  for(const lasting of ['sit','kneel','sing','cell']){
   actor.update(0,{time:2,pose:lasting});actor.root.updateMatrixWorld(true);mesh.skeleton.update();
