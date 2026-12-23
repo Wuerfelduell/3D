@@ -89,11 +89,11 @@ export const foes9={
   star:{damage:34,hits:[[2.1,2.24]],end:3.2,reach:2.8,arc:1.1,lunge:4,range:[0,9],weight:1.8,pose:'toll',lead:.4,heavy:true}
  }},
  // The same man without the glass. Two blows are enough, and every one of them can be parried.
- halbgott:{people:true,names:5,hp:1250,radius:.4,poise:220,speed:2.5,near:2.5,rest:[.35,.8],howls:true,dazzle:.3,trail:[.95,.95,.8],fall:4.6,moves:{
-  hand:{damage:56,hits:[[.9,1.04],[1.5,1.64]],end:2.3,reach:2.5,arc:1,lunge:2.2,range:[0,5],weight:2.6,pose:'attack'},
-  rain:{damage:42,hits:[[.7,.8],[1.05,1.15],[1.4,1.5],[1.75,1.85],[2.1,2.2]],end:3.1,reach:2.7,arc:1,lunge:.8,range:[0,4.4],weight:2.2,pose:'voices'},
-  burn:{damage:52,hits:[[.8,.94],[1.36,1.5],[1.92,2.06]],end:2.8,reach:2.7,arc:1,lunge:1.4,range:[0,5],weight:2.4,pose:'burn'},
-  star:{damage:78,hits:[[2.1,2.24]],end:3.2,reach:2.9,arc:1.1,lunge:4.4,range:[0,10],weight:2,pose:'toll',lead:.4,heavy:true}
+ halbgott:{people:true,names:5,hp:920,radius:.4,poise:220,speed:2.5,near:2.5,rest:[.47,1.08],howls:true,dazzle:.3,trail:[.95,.95,.8],fall:4.6,moves:{
+  hand:{damage:42,hits:[[.9,1.04],[1.5,1.64]],end:2.3,reach:2.5,arc:1,lunge:2.2,range:[0,5],weight:2.6,pose:'attack'},
+  rain:{damage:30,hits:[[.7,.8],[1.05,1.15],[1.4,1.5],[1.75,1.85],[2.1,2.2]],end:3.1,reach:2.7,arc:1,lunge:.8,range:[0,4.4],weight:2.2,pose:'voices'},
+  burn:{damage:38,hits:[[.8,.94],[1.36,1.5],[1.92,2.06]],end:2.8,reach:2.7,arc:1,lunge:1.4,range:[0,5],weight:2.4,pose:'burn'},
+  star:{damage:62,hits:[[2.1,2.24]],end:3.2,reach:2.9,arc:1.1,lunge:4.4,range:[0,10],weight:2,pose:'toll',lead:.4,heavy:true}
  }}
 };
 // Opponents who stand there before the fight: place, half width, height. And things of this case in older places.
