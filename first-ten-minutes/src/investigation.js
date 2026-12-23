@@ -21,12 +21,13 @@ import * as four from './scene4.js';
 import * as five from './scene5.js';
 import * as six from './scene6.js';
 import * as seven from './scene7.js';
+import * as nine from './scene9.js';
 import * as side from './scene-side.js';
 const {sin,cos,hypot,abs,min,max}=Math;
 const smooth=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-dt*k));
 const vector=()=>new T.Vector3(),v=vector(),anchor=vector(),probe=vector(),offset=vector(),look=vector();
 // Later cases bring their places, close-ups and figures in a file of their own.
-const later=[four,five,six,seven,side],every=k=>Object.assign({},...later.map(x=>x[k]));
+const later=[four,five,six,seven,nine,side],every=k=>Object.assign({},...later.map(x=>x[k]));
 const closeups={
  lamp_bridge:[[42.1,2.75,12.35],[43.63,3.32,14.43],33],seal:[[39.02,1.18,11.02],[39.64,.33,12.36],44],
  pole:[[49.32,1.26,27.49],[50.85,0.03,25.99],31],scratches:[[33.37,1.4,25.91],[33.97,0.03,24.47],31],
@@ -48,7 +49,7 @@ const den=[60.4,.006,10.2],risen=[21.1,.1,26.7],pier=[[20.1,1.62,22.7],[20.0,1.0
 const facings={down:0,up:PI,left:-PI/2,right:PI/2};
 const builders={ebba:buildEbba,crypt:buildCrypt,docks:buildDocks,warehouse:buildWarehouse,...every('builders')};
 // People who don't stand.
-const poses={hester_awake:'sit',...every('poses')},booths=every('booths');
+const poses={hester_awake:'sit',...every('poses')};
 function contact(){
  const map=canvas(128,128,c=>{
   const g=c.createRadialGradient(64,64,1,64,64,64);g.addColorStop(0,'rgba(9,6,9,.78)');g.addColorStop(.37,'rgba(8,6,8,.50)');g.addColorStop(1,'rgba(8,6,8,0)');c.fillStyle=g;c.fillRect(0,0,128,128);
@@ -249,7 +250,7 @@ export class Stage{
  // Standing before someone, the view swings a little aside, so that he is not hidden behind the hero's back.
  aside(a,ease=3.6){
   const p=this.at,to=Math.atan2(a.x-p.x,a.z-p.z),range=this.active.room?3.364:3.766;let best=-9;
-  for(const turn of [.46,-.66]){
+  for(const turn of a.pose==='cell'?[.8,-.8]:[.46,-.66]){
    const b=to+turn,free=this.active.walk.ray(p.x,1.22,p.z,-sin(b)*range,.6,-cos(b)*range,null,.165),score=min(free,.85)-(turn<0?.12:0);
    if(score>best){best=score;this.peek=b}
   }
@@ -329,12 +330,15 @@ export class Stage{
   let az=Math.atan2(hero.x-a.x,hero.z-a.z);
   if(id==='marlowe'||id==='holt'||id==='pimm')az=clamp(az,-1.05,1.05);
   if(id==='barnaby')az=PI*.5;
-  if(a.pose==='sit')az=a.home+clamp(delta(a.home,az),-.85,.85);
+  const seated=a.pose==='sit'||a.pose==='cell'&&id!=='zelle_vey';
+  if(seated)az=a.home+clamp(delta(a.home,az),-.85,.85);
+  // Through the arch of a cell there is only the way straight in. The bars are left out of the picture.
+  const cell=a.pose==='cell';if(cell)az=clamp(az,-.12,.12);
   let best=-1e9,bestView,choice=az;
-  for(let offset of [-.42,.42,-.22,.22,0,-.96,.96,-1.34,1.34]){
-   const b=az+offset,d=2.44;
+  for(let offset of cell?[-.3,.3]:[-.42,.42,-.22,.22,0,-.96,.96,-1.34,1.34]){
+   const b=az+offset,d=cell?2.6:2.44;
    const ex=sin(b)*d,ez=cos(b)*d;
-   let t=this.active.walk.ray(a.x,1.48,a.z,ex,.07,ez,id);
+   let t=cell?1:this.active.walk.ray(a.x,1.48,a.z,ex,.07,ez,id);
    const dot=sin(b)*(hero.x-a.x)+cos(b)*(hero.z-a.z);
    const h=Math.abs(cos(b)*(hero.x-a.x)-sin(b)*(hero.z-a.z));
    // A lamp on a desk is no wall, but it would fill the picture.
@@ -342,10 +346,8 @@ export class Stage{
    const score=3.014*t-.75*abs(offset+.22)-(dot>0&&dot<t*d+.2&&h<.513?4:0)-(glare?1.6:0);
    if(score>best){best=score;bestView=[a.x+ex*t,1.585,a.z+ez*t];choice=b}
   }
-  // Someone behind bars is only ever seen from one place.
-  if(booths[id]){bestView=[...booths[id]];choice=Math.atan2(bestView[0]-a.x,bestView[2]-a.z)}
   // Interview composition reserves the right side for the text column.
-  const wide=innerWidth/innerHeight>1.16,small=(a.figure||id)==='kit',low=a.pose==='sit';this.talkFov=wide?31:53;
+  const wide=innerWidth/innerHeight>1.16,small=(a.figure||id)==='kit',low=seated;this.talkFov=wide?31:53;
   eye.set(...bestView);if(wide)eye.y=low?1.34:small?1.42:1.56;if(low)eye.y=min(eye.y,1.4);const side=wide?id==='price_docks'?.4:.262:0;
   this.gazeGoal.set(a.x+cos(choice)*side,!wide?(low?.86:1.021):low?1:small?1.16:1.38,a.z-sin(choice)*side);
   a.interview=choice;

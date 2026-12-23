@@ -35,7 +35,13 @@ ST. BRIGID · HAUSBUCH|ST. BRIGID · HOUSE BOOK|Milch|Milk|Hafer|Oats|Stiefel, 3
 KEHRBUCH|SWEEP’S BOOK|Schlot Brannock|Brannock stack|Lohnzettel|Wage slips|verheizt! Ruft|burnt! Calls the|jede Nacht die|next shift, night|nächste Schicht.|after night.|jeden Namen einmal|every name once|dann: Feierabend|then: go home
 GRÄBERREGISTER|REGISTER OF GRAVES|St. Ebba · Feld IV|St. Ebba · Plot IV|Bell, Enoch u. Ruth|Bell, Enoch and Ruth
 LINIE NORDTOR|NORTH GATE LINE|E. Bell, Heizer|E. Bell, stoker|nach St. Ebba|to St. Ebba|weck mich am Tor|wake me at the gate
-ARBEITSZETTEL|WORK SLIP|Orrin. Hinteres|Orrin. Back valve:|Ventil: Leck nur|only report|melden!|the leak!|Jeder Fehltag|Every day missed|neue Schuld|is a new debt|SCHICHTPLAN|SHIFT PLAN|Früh|Early|Spät|Late|Nacht|Night|Pause|Rest`.split(/\||\n/);
+ARBEITSZETTEL|WORK SLIP|Orrin. Hinteres|Orrin. Back valve:|Ventil: Leck nur|only report|melden!|the leak!|Jeder Fehltag|Every day missed|neue Schuld|is a new debt|SCHICHTPLAN|SHIFT PLAN|Früh|Early|Spät|Late|Nacht|Night|Pause|Rest
+Neumond|New moon|Spiegel ausrichten.|Align the mirrors.|Zwölf Fass Blut|Twelve barrels of|für den Kreis.|blood, the circle.|Er wird kommen.|He will come.|Er kommt immer.|He always comes.
+DIE ERNTE|THE HARVEST|DER HIMMEL|THE SKY|Licht|Light|Stimmen|Voices|Nordtor|North Gate|Glockenklang|Bell sound|Giesserei|Foundry|Schatten|Shadows|Träume|Dreams
+Fünffache Unterschlagung von|Fivefold embezzlement|Beweismitteln. Schwere Körper-|of evidence. Grievous bodily|verletzung an Prof. L. Starling.|harm to Prof. L. Starling.|FÜNFZIG|FIFTY|SCHILLING|SHILLINGS|WACHE KETTLEGATE|KETTLEGATE POLICE
+Die Ernte ist reif,|The harvest is ripe|wenn der neue|when the new|Ermittler kommt.|investigator comes.|Lass ihn gewinnen.|Let him win.|An F. D.|To F. D.|An L. M.|To L. M.|An I. W.|To I. W.|An M. V.|To M. V.
+war an jedem Tatort|was at every scene|als Erster|the first|verwahrt die Beute in|keeps the loot in|seinem Schrank|his cabinet|frag ihn nach dem Stern|ask him about the star
+3. KLASSE · EINFACH|3RD CLASS · SINGLE|Frag nach|Ask about|dem Licht.|the light.`.split(/\||\n/);
 const english=new Map();for(let i=0;i<pairs.length;i+=2)english.set(pairs[i],pairs[i+1]);
 let lang='de';const sheets=[];
 export const word=t=>lang==='en'&&english.get(t)||t;

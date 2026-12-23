@@ -5,7 +5,7 @@ import {createGasghost} from './gasghost.js';
 import {extraSide,rivalsSide} from './plans-side.js';
 import {places,views as clues,buildTraces} from './evidence-side.js';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
-export const builders={},endings={},poses={wren_zelle:'sit'},booths={wren_zelle:[8.9,1.34,15.05]};
+export const builders={},endings={},poses={};
 export const views={...clues};
 export const gates={
  schlotgeist:[[7.2,1.6,15.6],[3.1,1.3,13.7],44],schlotgeistwon:[[6.4,1.5,16.6],[2.6,.9,14.3],46],schlotgeistlost:[[7.4,1.5,18.4],[3,1.2,14.6],50],

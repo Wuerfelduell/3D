@@ -6,11 +6,12 @@ import {fourthStep} from './case4.js';
 import {fifthStep} from './case5.js';
 import {sixthStep} from './case6.js';
 import {seventhStep} from './case7.js';
-import {idleStep,isJob,sideStep,tracked} from './side.js';
+import {ninthStep} from './case9.js';
+import {idleStep,isJob,leisure,sideStep,tracked} from './side.js';
 export {db};
 export function tr(lang,value){return lang==='en'?(translations[value]||value):value}
 export const choose=(lang,de,en)=>lang==='en'?en:de;
-// The seventh case closes two files, so there is room for one ending more than there are cases.
+// The seventh case closes two files, so the endings are numbered like the original's cases.
 export function newCase(){
  return {version:3,map:'revier',stage:'intro',location:[20.8,7.8],yaw:2.08,flags:['einstieg_fall'],clues:[],links:[],quests:Object.fromEntries(db.start.quests.map(q=>[q,'active'])),ending:null,...Object.fromEntries(Array.from({length:lastCase},(_,i)=>['ending'+(i+2),null])),falls:0,seen:{},hp:40,nerves:100,honor:15,money:0,items:{...db.start.items},side:null,seconds:0,finish:false};
 }
@@ -114,7 +115,7 @@ export function loadCase(json){
 // What to do now: the side job that is followed, otherwise the case. Nothing comes before the end of a case.
 export function nextStep(s,lang='de'){
  const main=mainStep(s,lang);if(main.target==='finish')return main;
- return sideStep(s,lang)||s.finish&&idleStep(s,lang)||main;
+ return sideStep(s,lang)||(s.finish||leisure(s))&&idleStep(s,lang)||main;
 }
 // The guided order. Every step can be done earlier or skipped, except where the
 // original case asks for proof.
@@ -122,7 +123,7 @@ export function mainStep(s,lang='de'){
  const t=(de,en)=>choose(lang,de,en),have=k=>has(s,k),done=k=>s.flags.includes(k),go=(target,text,hint)=>({target,text,hint});
  if(s.finish)return go(null,t('Erkunde Kettlegate','Explore Kettlegate'),t('Alle Fälle sind abgeschlossen.','All cases are closed.'));
  if(!done('briefed_01'))return go('marlowe',t('Sprich mit Marlowe','Talk to Marlowe'),t('Sie wartet im Büro hinten rechts.','Her desk is at the back on the right.'));
- for(const [n,step] of [[7,seventhStep],[6,sixthStep],[5,fifthStep],[4,fourthStep],[3,thirdStep]])if(done('briefed_0'+n))return done('chapter_0'+n)?step(s,lang):go('finish','','');
+ for(const [n,step] of [[9,ninthStep],[7,seventhStep],[6,sixthStep],[5,fifthStep],[4,fourthStep],[3,thirdStep]])if(done('briefed_0'+n))return done('chapter_0'+n)?step(s,lang):go('finish','','');
  if(done('case_01_closed')){
   if(done('briefed_02'))return done('chapter_02')?secondStep(s,lang):go('finish','','');
   if(s.map==='ashgrove')return go('exit',t('Kehr ins Revier zurück','Return to the station'),t('Inspektorin Marlowe erwartet deinen Bericht. Die Stadtkarte öffnest du am Westende der Straße.','Inspector Marlowe expects your report. Open the city map at the west end of the street.'));

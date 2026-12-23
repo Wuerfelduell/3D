@@ -13,11 +13,12 @@ export const kits={hound:{verband:3},warden:{verband:3,bannsalz:3},zealots:{verb
  guard:{verband:4},eater:{verband:4},angel:{verband:4},miriam:{verband:3,tonikum:1},
  abzug:{verband:4},negativ:{verband:4},slime:{verband:4},guest:{verband:4,tonikum:1},
   drowned:{verband:4},weave:{verband:4},wren:{verband:3,tonikum:1},
+ sternlicht:{verband:4},starling:{verband:4,tonikum:1},halbgott:{verband:2,tonikum:2},
  schlotgeist:{verband:4,bannsalz:3},kanalgeist:{verband:4}};
 export function play(kind,skill,{seed=1,lore=true,items={verband:3},limit=400,obey=false}={}){
  const r=rnd(seed),how=skills[skill],log=[];
  const b=new Bout({kind,...arenas[kind],items:{...items},lore,random:r,event:(k,v)=>log.push([k,v,b?.time])});
- const items_=b.items,human=['zealots','rook','masked','felix','guard','eater','angel','miriam','abzug','negativ','slime','guest','drowned','weave','wren'].includes(kind);let plan=null,seen='',wait=0,block=0,fled='',away=false;
+ const items_=b.items,human=['zealots','rook','masked','felix','guard','eater','angel','miriam','abzug','negativ','slime','guest','drowned','weave','wren','sternlicht','starling','halbgott'].includes(kind);let plan=null,seen='',wait=0,block=0,fled='',away=false;
  while(!b.over&&b.time<limit){
   if(human){human_(b);continue}
   const {p,f}=b,d=flat(p,f),m=b.move,to=heading(p,f),dt=1/60;let x=0,z=0,run=false;wait-=dt;block-=dt;
@@ -80,6 +81,8 @@ export function play(kind,skill,{seed=1,lore=true,items={verband:3},limit=400,ob
    if((!coming||m.reach===0)&&d>2.6)b.press('heal');
    if(!coming&&d<4&&skill!=='masher'){x=-Math.sin(to);z=-Math.cos(to);run=true}
   }
+  // Whoever knows the names calls them, best in the middle of his wind-up.
+  if(b.def.names&&b.lore&&(b.named||0)<b.def.names&&how.lamp&&coming&&d<6&&p.nerve>24&&m.hits[g.hit][0]-g.t>.35&&r()<how.lamp*dt*2.5){b.press('lamp');plan=null}
   if(how.lamp&&p.nerve>(b.def.fork&&b.lore?50:40)&&d<4&&coming&&!plan&&r()<how.lamp*dt)b.press('lamp');
   if(coming&&g.t>m.hits[g.hit][0]-.5&&how.miss<.1&&!how.greed)x=z=0;
   b.tick(dt,{x,z,run,block:block>0});

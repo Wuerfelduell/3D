@@ -14,8 +14,8 @@ export const extraSide={
  waisenhaus:{at:{kg_kodizill_kopie:[11.9,4.35]},reach:{kg_kodizill_kopie:2},high:{kg_kodizill_kopie:1.4}}
 };
 // The station is measured in its old tiles, see nav.js.
-export const insideSide={aushang:[11.7,2.75],kg_tern_wunsch:[14.3,3.1],wren_zelle:[6.95,14.3]},facingSide={wren_zelle:'right'};
-export const heightsSide={aushang:1.75,kg_tern_wunsch:1.5},reachSide={aushang:2.3,kg_tern_wunsch:1.9,wren_zelle:3.6};
+export const insideSide={aushang:[11.7,2.75],kg_tern_wunsch:[14.3,3.1]},facingSide={};
+export const heightsSide={aushang:1.75,kg_tern_wunsch:1.5},reachSide={aushang:2.3,kg_tern_wunsch:1.9};
 // Things that stand in the way: kind -> [place, half width, height], and blocks by place.
 export const standsSide={kanalgeist:['gaskanaele',.7,.05]};
 export const thingsSide={giesserei:[[2.1,12.75,2.75,13.4,.5,'crate'],[23.5,19.2,25.5,19.75,.5,'bench']],kontor_thorne:[[4.05,9.2,4.65,9.8,.7,'table']],waisenhaus:[[11.55,3.5,12.25,4.05,1.2,'lectern']]};

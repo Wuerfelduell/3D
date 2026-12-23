@@ -10,7 +10,7 @@ const sees=(s,map,id)=>{const m=db.maps[map],o=[...m.npcs,...m.interactables].fi
 // Who gives a job, and for every step of its quest where to go: [place, target,
 // hint in German, hint in English], or a function of the state.
 const wren=s=>sees(s,'waisenhaus','gouvernante')?['waisenhaus','gouvernante','Miss Wren ist in der Stube. Frag sie nach dem Brenngeldfonds.','Miss Wren is in the common room. Ask her about the fuel fund.']:
- ['revier','wren_zelle','Miss Wren sitzt in der Zelle im Südwesten des Reviers. Frag sie nach dem Brenngeldfonds.','Miss Wren is in the cell in the south-west of the station. Ask her about the fuel fund.'];
+ ['zellen','zelle_wren','Miss Wren sitzt in der dritten Zelle des Gangs. Frag sie nach dem Brenngeldfonds.','Miss Wren is in the third cell along the corridor. Ask her about the fuel fund.'];
 export const jobs={
  lost_watch:{from:['ashgrove','halloway','Der Pfandleiher steht vor seiner Tür am Südufer. Frag nach Dingen, die nie abgeholt wurden.','The pawnbroker stands at his door on the south bank. Ask about things that were never collected.'],steps:[
   ['ashgrove','greta','Greta kennt jeden in der Straße. Zeig ihr die Uhr.','Greta knows everyone in the lane. Show her the watch.'],
@@ -69,10 +69,12 @@ export function sideStep(s,lang='de'){
  if(s.quests[id]!=='active'){const who=db.np[job.from[1]].name;return plan(job.from,choose(lang,'Sprich mit ','Talk to ')+tr(lang,who))}
  const i=stage(s,id);return i<0?null:plan(job.steps[i],tr(lang,db.quests[id].steps[i].text));
 }
+// Whoever chose the jobs on the title screen is led to them first, until Marlowe's next file is open.
+export const leisure=s=>s.flags.includes('from_side')&&!s.flags.includes('briefed_0'+lastCase);
 // When every case is closed, the board is what is left to do.
 export function idleStep(s,lang='de'){
- if(listed(s).length)return at(s,lang,'revier','aushang',choose(lang,'Sieh auf den Aushang im Revier','Look at the notice board at the station'),choose(lang,'Die Tafel hängt an der Nordwand, neben dem Schrank SEALED. Dort suchen Leute Hilfe.','The board is by the north wall, beside the SEALED cabinet. People are looking for help there.'));
- if(running(s).length)return {target:null,text:choose(lang,'Nimm einen Nebenauftrag wieder auf','Pick up a side job again'),hint:choose(lang,'Drück N, um einem Nebenauftrag zu folgen.','Press N to follow a side job.')};
+ if(listed(s).length)return {jobs:true,...at(s,lang,'revier','aushang',choose(lang,'Sieh auf den Aushang im Revier','Look at the notice board at the station'),choose(lang,'Die Tafel hängt an der Nordwand, neben dem Schrank SEALED. Dort suchen Leute Hilfe.','The board is by the north wall, beside the SEALED cabinet. People are looking for help there.'))};
+ if(running(s).length)return {jobs:true,target:null,text:choose(lang,'Nimm einen Nebenauftrag wieder auf','Pick up a side job again'),hint:choose(lang,'Drück N, um einem Nebenauftrag zu folgen.','Press N to follow a side job.')};
  return null;
 }
 // The next thing to follow in the round: the case, then every job.
@@ -106,7 +108,7 @@ export const talksSide={
 };
 // The evening after a well solved seventh case, for starting with the jobs directly.
 export function sideStart(){
- const s=seventhCase(),number=x=>typeof x==='number'&&x<9,after=lastCase>7?['chapter_08','chapter_09']:[];
+ const s=seventhCase(),number=x=>typeof x==='number'&&x<9,after=lastCase>7?['chapter_09']:[];
  return Object.assign(s,{location:[12.9,5.6],yaw:Math.PI-.2,stage:'free',honor:182,money:20,ending8:'c8_perfect',items:{...s.items,verband:4,tonikum:1,bannsalz:1},
   flags:[...new Set([...s.flags.filter(f=>!/^from_0/.test(f)),'briefed_07','travel_kontor_thorne','chapter_07','briefed_08','ertrunkener_defeated','case_78_showdown','traumfaden_defeated','wren_beaten','case_07_closed','case_08_closed','wren_arrested','benji_found','epilogue78_seen','epilogue7_seen',...after,'from_side'])],
   clues:Object.keys(db.clues).filter(k=>number(partOf(db.clues[k].fact))),links:db.deductions.filter(d=>number(partOfLink(d))&&(d.honor??2)>0).map(d=>d.id),

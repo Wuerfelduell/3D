@@ -6,6 +6,7 @@ import {foes4,arenas4} from './plans4.js';
 import {foes5,arenas5} from './plans5.js';
 import {foes6,arenas6} from './plans6.js';
 import {foes7,arenas7} from './plans7.js';
+import {foes9,arenas9} from './plans9.js';
 import {foesSide,arenasSide} from './plans-side.js';
 export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -25,7 +26,7 @@ export const arenas={
  warden:{arena:{...cryptRing},start:[13,16.6,13,11.4]},
  zealots:{arena:{...hallRing},start:[15,16.6,...choirStands.flat()]},
  rook:{arena:{...hallRing},start:[14.2,13.4,13.2,9]},
- ...arenas4,...arenas5,...arenas6,...arenas7,...arenasSide
+ ...arenas4,...arenas5,...arenas6,...arenas7,...arenas9,...arenasSide
 };
 export const foes={
  // Sergeant Holt teaches. He holds back and never knocks anyone out.
@@ -63,7 +64,7 @@ export const foes={
   feint:{damage:27,hits:[[1.9,2.02]],end:2.8,reach:2.4,arc:.75,lunge:2.6,range:[0,5],weight:2,pose:'feint',lead:.36,heavy:true},
   double:{damage:15,hits:[[.8,.94],[1.5,1.64]],end:2.2,reach:2.35,arc:1,lunge:1.5,range:[0,3.8],weight:2,pose:'attack'}
  }},
- ...foes4,...foes5,...foes6,...foes7,...foesSide
+ ...foes4,...foes5,...foes6,...foes7,...foes9,...foesSide
 };
 // What later foes can do on top, given with a move:
 // song {from, radius, drain}: until the blow, everyone near loses composure. A heavy blow cuts it off.
@@ -111,7 +112,7 @@ export class Bout{
    this.items.bannsalz--;this.go(p,'lamp');this.event('throw');return true;
   }
   if(this.take('lamp')){
-   const cost=(this.def.fork||this.glass)&&this.lore?22:34;if(p.nerve<cost){this.event('nerveless');return false}
+   const cost=(this.def.fork||this.def.names||this.glass)&&this.lore?22:34;if(p.nerve<cost){this.event('nerveless');return false}
    p.nerve-=cost;this.go(p,'lamp');this.event('lamp');return true;
   }
   return false;
@@ -196,6 +197,10 @@ export class Bout{
       if(near&&!this.over){p.hp=Math.max(1,p.hp-14);this.event('singed')}
      }else this.event('nogas');
     }else if(this.kind==='hound'&&inView&&!['howl','stagger','down'].includes(f.state)){this.go(f,'blind');f.blind=this.lore?1.7:.75;this.event('blind')}
+    // He is made of what he has stolen. Every light answers to its name once.
+    else if(this.def.names&&this.lore&&(this.named||0)<this.def.names){
+     if(sees(f)&&!['howl','stagger','open','down'].includes(f.state)){this.named=(this.named||0)+1;this.event('name',this.named);f.poise=0;this.go(f,'stagger')}else this.event('glare');
+    }
     // Hettie's fork: off by a hair, and no song holds against it.
     else if(this.def.fork&&this.lore){
      this.event('fork');

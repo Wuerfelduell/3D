@@ -6,7 +6,7 @@ import {launch} from './browser.mjs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
-const b=await launch(),url=pathToFileURL(resolve(process.env.PAGE||'Nebelakten-3D.html')).href,starts=(process.env.STARTS||'new second third fourth fifth sixth seventh side').split(' ');
+const b=await launch(),url=pathToFileURL(resolve(process.env.PAGE||'Nebelakten-3D.html')).href,starts=(process.env.STARTS||'new second third fourth fifth sixth seventh ninth side').split(' ');
 const page=async(save)=>{
  const p=await b.newPage({viewport:{width:480,height:270}}),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('console',e=>{if(e.type()==='error')errors.push(e.text())});
  await p.goto(url);if(save){await p.evaluate(save=>localStorage.setItem(save[0],save[1]),save);await p.reload()}

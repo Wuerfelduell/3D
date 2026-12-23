@@ -19,7 +19,7 @@ export function way(s,map){
  while(queue.length){
   const m=queue.shift(),things=db.maps[m]?.interactables||[];if(m===map)return from[m];
   for(const o of things)if(doors[o.id]&&meets(s,o.visible_if)&&meets(s,o.lock)&&!(doors[o.id].map in from)){from[doors[o.id].map]=from[m]||{door:o};queue.push(doors[o.id].map)}
-  if(things.some(o=>o.id==='exit'))for(const to of destinations(s))if(!(to in from)){from[to]=from[m]||{to};queue.push(to)}
+  if(things.some(o=>o.id==='exit'&&meets(s,o.visible_if)))for(const to of destinations(s))if(!(to in from)){from[to]=from[m]||{to};queue.push(to)}
  }
  return null;
 }

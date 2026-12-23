@@ -194,6 +194,8 @@ function minehelmet(c,p,b){
 
 // ---- Professor Starling ------------------------------------------------------------------
 function astronom(c,p,b,g){
+ // In his fights he carries more, so the trimmings are plainer.
+ const fights=!!p.duet;
  arms(c,p,b,[-1,1]);const blue=p.outer,edge=p.edge,cream=cloth(0xdcd2b6);
  c.bind(b.chest);
  // Waistcoat and jabot in the opening of a coat with brass edges.
@@ -205,18 +207,18 @@ function astronom(c,p,b,g){
   c.pipe(Array.from({length:11},(_,j)=>lap(j,1)),.0038,brass,4,false);
   // Shoulder caps like the rim of an instrument.
   const l=b.sides[s<0?0:1];c.bind(l.arm);
-  for(const [y,r,t] of [[1.452,.071,brass],[1.436,.0765,blue],[1.42,.0745,brass]])c.pipe(Array.from({length:17},(_,i)=>{const a=i/16*tau;return [s*.228+r*sin(a),y+.012*-s*sin(a),r*1.08*cos(a)]}),t===brass?.0036:.009,t,5,false);
+  const round=fights?12:16;if(p.duet!=='stars')for(const [y,r,t] of [[1.452,.071,brass],[1.436,.0765,blue],[1.42,.0745,brass]])c.pipe(Array.from({length:round+1},(_,i)=>{const a=i/round*tau;return [s*.228+r*sin(a),y+.012*-s*sin(a),r*1.08*cos(a)]}),t===brass?.0036:.009,t,fights?4:5,false);
   c.bind(l.elbow);c.band(s*.232,.965,0,.062,.064,.005,brass,12);
   c.bind(b.chest);
  }
  // High collar, piped, standing open.
  const col=(j,u)=>{const a=.62+u*(tau-1.24),k=1-cos(a),e=ramp(0,.16,min(u,1-u)),r=[.07,.086,.098,.108,.104,.085,.07][j],y=[1.492,1.515,1.555,1.6+.012*k,1.606+.012*k,1.56,1.5][j];return [r*1.04*sin(a),mix(1.505,y,.3+.7*e)-.012*max(0,cos(a)),r*cos(a)-.01,[.6,.9,1,1.1,1.15,.5,.35][j]]};
  c.grid(6,22,(j,i,u)=>col(j,u),j=>j>4?cloth(0x33291f):edge,false,true);c.pipe(Array.from({length:23},(_,i)=>col(3,i/22).slice(0,3)),.0036,brass,4,false);
- ruffle(c,b,cream,2,1.52);
+ ruffle(c,b,cream,fights?1:2,1.52);
  for(let k=0;k<5;k++){const s=(k-2)/2;strip(c,[[s*.012,1.5],[s*.032,1.46],[s*.04,1.41],[s*.03,1.355-.014*(1-abs(s))]].map(([x,y])=>vec(x,y,g.at(0,y,.018+.009*(1-abs(s)))[2])),.017,shade(cream,.8+.12*(k%2)+.06*(1-abs(s))))}
  // Lenses on chains.
  const glassy=(a,y,r,o=.034)=>{const q=g.at(a,y,o);c.pipe(Array.from({length:15},(_,i)=>{const e=i/14*tau;return [q[0]+r*sin(e)*cos(a),q[1]+r*cos(e),q[2]-r*sin(e)*sin(a)]}),.0036,brass,5,false);c.ball(q[0],q[1],q[2],r*.92*max(.5,cos(a)),r*.92,.004,lens,9,3);return q};
- for(const [a,y,r,A] of [[.5,1.21,.026,.9],[-.55,1.17,.022,-.95]]){glassy(a,y,r);c.pipe(Array.from({length:9},(_,i)=>{const t=i/8;return g.at(mix(A,a,t),mix(1.42,y+r,t),.03+.006*sin(PI*t))}),.0021,gilt,3,false)}
+ if(!fights)for(const [a,y,r,A] of [[.5,1.21,.026,.9],[-.55,1.17,.022,-.95]]){glassy(a,y,r);c.pipe(Array.from({length:9},(_,i)=>{const t=i/8;return g.at(mix(A,a,t),mix(1.42,y+r,t),.03+.006*sin(PI*t))}),.0021,gilt,3,false)}
  c.pipe(Array.from({length:12},(_,i)=>{const t=i/11;return g.at(mix(-.62,.62,t),1.32-.055*sin(PI*t),.034)}),.0024,gilt,4,false);
  c.bind(b.waist);const q=g.at(-.7,1.0,.045);c.pipe([[q[0]-.05,q[1]+.02,q[2]-.02,.013],[q[0]+.01,q[1]-.005,q[2]+.01,.013],[q[0]+.012,q[1]-.006,q[2]+.011,.0165],[q[0]+.06,q[1]-.03,q[2]+.03,.0165]],.015,j=>j%2?brass:umber,9);
  for(const s of [-1,1])button(c,g,s*.34,1.02,.009,brass,.012);
@@ -419,11 +421,11 @@ export const northWigs={
  astronom(o){
   const {c,p,base,rnd,lock,g}=o,tint=()=>rnd()<.28?.62+.2*rnd():.9+.28*rnd();
   whorl(c,g,base,18,.008,.02);
-  for(const s of [-1,1])for(let i=0;i<10;i++){const e0=s>0?.31:0,h=(i*.618+e0)%1,a=mix(1.05,2.8,(i*.377+e0*2)%1),y=mix(1.66,1.785,h),L=.085+.05*rnd(),lift=(h-.35)*.075,turn=.25+.25*rnd();
-   for(let k=0;k<2;k++){const l=L*(.72+.4*rnd()),e=(k-.5)*.08,v=(k-.5)*.03+.014*(rnd()-.5);lock([[s*a,y,.004],[s*(a+turn*.3+e*.4),y+lift*.5+v*.3,l*.42],[s*(a+turn*.75+e),y+lift*1.05+v,l*.8],[s*(a+turn*1.05+e*1.4),y+lift*.9+v*1.6-.01,l*1.05],[s*(a+turn*1.0+e*1.6),y+lift*1.2+v*2.2+.008,l*1.2]],.0145+.004*rnd(),tint(),.007,4)}}
+  for(const s of [-1,1])for(let i=0;i<10;i++){const e0=s>0?.31:0,h=(i*.618+e0)%1,a=mix(1.34,2.8,(i*.377+e0*2)%1),y=max(mix(1.66,1.785,h),1.735-.075*ramp(1.6,2.1,a)),L=.085+.05*rnd(),lift=(h-.35)*.075,turn=.25+.25*rnd();
+   for(let k=0;k<(p.spare?1:2);k++){const l=L*(.72+.4*rnd()),e=(k-.5)*.08,v=(k-.5)*.03+.014*(rnd()-.5);lock([[s*a,y,.004],[s*(a+turn*.3+e*.4),y+lift*.5+v*.3,l*.42],[s*(a+turn*.75+e),y+lift*1.05+v,l*.8],[s*(a+turn*1.05+e*1.4),y+lift*.9+v*1.6-.01,l*1.05],[s*(a+turn*1.0+e*1.6),y+lift*1.2+v*2.2+.008,l*1.2]],.0145+.004*rnd(),tint(),.007,4)}}
   for(let i=0;i<13;i++){const a=mix(-1.05,1.05,i/12),l=.03+.045*rnd(),d=.35*(rnd()-.5);lock([[a,1.776-.02*max(0,abs(a)-.5),.002],[a*1.05+d*.3,1.795,l*.6+.01],[a*1.25+d,1.806,l+.012],[a*1.5+d*1.7,1.8+.007*rnd(),l*1.35+.014],[a*1.7+d*2.2,1.806,l*1.55+.02]],.0165,tint()*1.04,.0075,5)}
   for(let i=0;i<12;i++){const a=PI+(i-5.5)*.28,q=.03+.03*rnd();lock([[a,1.78,.01],[a+.06,1.735,q],[a+.2*(rnd()-.5),1.675,q+.012],[a+.35*(rnd()-.5),1.625,q+.008],[a+.4*(rnd()-.5),1.59-.02*rnd(),q+.03]],.0175,tint()*.95,.008,4)}
-  nest(c,base,rnd,tint,7,.055,.03);
+  nest(c,base,rnd,tint,p.spare?4:7,.055,.03);
   beard(o,p.beard,.044,.0125,2);moustache(o,p.beard,.031,.012);
  }
 };

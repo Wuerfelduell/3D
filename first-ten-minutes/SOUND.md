@@ -52,3 +52,10 @@ Are the sung voices eerie or silly (Ash Warden, zealots, Rook's humming)? Do the
 - Places and cues: `src/sound7.js`. The office and St. Brigid play the original's own recordings; the cellar has no music, only the loom that beats like a heart and somebody humming. In the dormitory nine children breathe as one.
 - Cues: `flute threadcut loomfire marble wake`; `splash` is the common one.
 - Voices in `foes(audio)`: `drowned()` with `surge gurgle drag`; `weave()` with `spin lullaby tear nightmare`; `wren()` with `shears threads lullaby canal shield`. All have `hurt(heavy) stagger phase beaten hush`.
+
+## Case 9
+
+- Places and cues: `src/sound9.js`. The star rings like a bell the wrong way round: it swells and breaks off. In the dome it carries five stolen voices.
+- Cues: `starname mirror starbreak starfade transform trainwhistle trainin cellgate`. `trainin` lasts about eight seconds, the brakes come after 4.6.
+- Voices in `foes(audio)`: `starlight()` with `sparks voice whip glare`; `starling()` with `lens rain voice harvest shadow star`; `halbgott()` with `hand rain burn star`. All have `hurt(heavy) stagger phase beaten hush`.
+- Music: `halbgott` has its own piece, a score of the original.

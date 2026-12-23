@@ -5,22 +5,25 @@ import {createFight} from './fight.js';
 import {Sound} from './audio.js';
 import {paint,keys} from './menu.js';
 import {choose,db,tr,talk,flag,evidence,facts,link,nextStep,newCase,conclude,consequences,meets,loadCase,checkpoint} from './case.js';
-import {arrivals,chapter,destinations,doors,secondCase,lastCase} from './case2.js';
+import {arrivals,chapter,destinations,doors,secondCase,lastCase,order,following} from './case2.js';
 import {thirdCase} from './case3.js';
 import {fourthCase} from './case4.js';
 import {fifthCase} from './case5.js';
 import {sixthCase} from './case6.js';
 import {seventhCase} from './case7.js';
+import {ninthCase} from './case9.js';
 import {follow,isJob,listed,news,sideStart,talksSide,title,tracked} from './side.js';
 import {rivals} from './rivals.js';
 import {opening4} from './plans4.js';
 import {opening5} from './plans5.js';
 import {opening6} from './plans6.js';
 import {opening7} from './plans7.js';
+import {opening9} from './plans9.js';
 import {arrivalNotes4,scenes4,talks4} from './case4.js';
 import {arrivalNotes5,scenes5,talks5} from './case5.js';
 import {arrivalNotes6,scenes6,talks6} from './case6.js';
 import {arrivalNotes7,scenes7,talks7} from './case7.js';
+import {arrivalNotes9,scenes9,talks9} from './case9.js';
 import {extras,foes} from './voices.js';
 import {reach} from './nav.js';
 import {speak} from './tongue.js';
@@ -33,14 +36,15 @@ const slot='kettlegate.first-ten.1',prefs=slot+'.prefs';
 const pos=new T.Vector3(),direction=new T.Vector3(),zero=new T.Vector3(0,0,0);
 const trim=(x,a,b)=>Math.max(a,Math.min(x,b));
 // Doors that open before your eyes the first time: the flag they set, seconds, sounds.
-const opening={crypt_door:{flag:'crypt_open',time:2.9,run:g=>g.extra.slab(2.1)},door7:{flag:'raid_open',time:2.5,run:g=>{g.audio.play('whistle');setTimeout(()=>g.audio.play('burst'),700)}},...opening4,...opening5,...opening6,...opening7};
+const opening={crypt_door:{flag:'crypt_open',time:2.9,run:g=>g.extra.slab(2.1)},door7:{flag:'raid_open',time:2.5,run:g=>{g.audio.play('whistle');setTimeout(()=>g.audio.play('burst'),700)}},...opening4,...opening5,...opening6,...opening7,...opening9};
 // The title page can start every case directly.
-const arrivalNotes=[...arrivalNotes4,...arrivalNotes5,...arrivalNotes6,...arrivalNotes7],scenes={...scenes4,...scenes5,...scenes6,...scenes7},talks={...talks4,...talks5,...talks6,...talks7,...talksSide};
-const starts={second:secondCase,third:thirdCase,fourth:fourthCase,fifth:fifthCase,sixth:sixthCase,seventh:seventhCase,side:sideStart};
+const arrivalNotes=[...arrivalNotes4,...arrivalNotes5,...arrivalNotes6,...arrivalNotes7,...arrivalNotes9],scenes={...scenes4,...scenes5,...scenes6,...scenes7,...scenes9},talks={...talks4,...talks5,...talks6,...talks7,...talks9,...talksSide};
+const starts={second:secondCase,third:thirdCase,fourth:fourthCase,fifth:fifthCase,sixth:sixthCase,seventh:seventhCase,ninth:ninthCase,side:sideStart};
 // Where each case mostly takes place.
 const homes=[,'ashgrove','ebba','docks','nordtor','giesserei',
  'ballsaal',
  'kontor_thorne',
+ 'krater','krater',
 ];
 // Volume steps of the settings: full, half, quiet, off.
 const louder=v=>({1:.5,.5:.25,.25:0})[v]??1;
@@ -145,6 +149,9 @@ class Game{
   else if(this.mode==='read'||this.mode==='link')this.close();
   else if(this.mode==='hound')this.action('fight');
   else if(this.mode==='open')this.opening=9;
+  // Some fights go on at once, and one of them goes on even if you lose.
+  else if(this.mode==='won'&&rivals[this.rival]?.then){this.rival=rivals[this.rival].then;this.audio.play('transform');this.stage.cast(this.s);this.show('hound',this.rival)}
+  else if(this.mode==='lost'&&rivals[this.rival]?.story)this.free();
   else if(this.mode==='lost')this.action('retry');
   else if(this.mode==='ending'&&this.back){const [map,at]=this.back;this.back=null;this.audio.play('door');this.fade(()=>{this.arrive(map,at)})}
   else if(this.mode==='won'||this.mode==='ending')this.free();
@@ -217,14 +224,18 @@ class Game{
  }
  through(a){
   const {map,at}=doors[a.id];this.fade(()=>{this.arrive(map,at);
-   for(const [f,where,de,en,glyph='eye'] of arrivalNotes)if(where===map&&!this.s.flags.includes(f)&&meets(this.s,{requires_flags:['briefed_04']})){flag(this.s,f);this.popup(this.t(de,en),glyph,6800)}
+   this.greet(map);
    if(map==='crypt'&&!this.s.flags.includes('crypt_seen')){flag(this.s,'crypt_seen');this.popup(this.t('Etwas aus Asche steht vor Hester. An der Wand entlang kommst du unbemerkt zum Altar.','Something made of ash stands before Hester. Keep to the wall to reach the altar unnoticed.'),'eye',7200)}
    if(map==='warehouse'&&!this.s.flags.includes('hall_seen')){flag(this.s,'hall_seen');this.popup(this.t('Zwei in grauen Kutten singen vor dem Altar. Noch haben sie dich nicht bemerkt.','Two in grey robes are singing before the altar. They have not noticed you yet.'),'eye',6200)}});
+ }
+ // What strikes you the first time you enter a place.
+ greet(map){
+  for(const [f,where,de,en,glyph='eye',need='briefed_04'] of arrivalNotes)if(where===map&&!this.s.flags.includes(f)&&this.s.flags.includes(need)){flag(this.s,f);this.popup(this.t(de,en),glyph,6800)}
  }
  depart(to=this.course){
   this.audio.play('door');
   this.fade(()=>{
-   const s=this.s;this.arrive(to,arrivals[to]);
+   const s=this.s;this.arrive(to,arrivals[to]);this.greet(to);
    if(to==='ashgrove'&&!s.clues.length)this.popup(this.t('Finde Greta am Blumenstand.','Find Greta at the flower stall.'),'pin',4020);
   });
  }
@@ -243,7 +254,7 @@ class Game{
    if(a.done_flag&&!s.flags.includes(a.done_flag)){flag(s,a.done_flag);consequences(s,a.effects||{})}
    this.reading.found=s.clues.slice(old);this.audio.play(this.reading.found.length?'clue':'paper');
   }
-  this.show('read',a.id);this.save();
+  this.show('read',a.id);talks['read/'+a.id]?.(this);this.save();
  }
  interactNearby(){
   const a=this.stage.prompt(this.s,this.vision,this.objective.target);
@@ -260,7 +271,7 @@ class Game{
  }
  // The slab over the crypt slides aside once, before your eyes. So does the gate of warehouse 7.
  pass(a){
-  const o=opening[a.id];if(!o||this.s.flags.includes(o.flag)){this.audio.play('door');this.through(a);return}
+  const o=opening[a.id];if(!o||this.s.flags.includes(o.flag)){this.audio.play(a.id==='cells_door'?'cellgate':'door');this.through(a);return}
   flag(this.s,o.flag);this.vision=false;this.opening=0;this.door=a;o.run(this);this.show('open',a.id);
  }
  fight(kind){
@@ -283,7 +294,7 @@ class Game{
     this.fade(()=>{this.disposeFight();v.show('revier');this.begin('holt','training_nach_fall',this.travelAfterFight!==false?'travel':null)});
    },
    lost:()=>{
-    Object.assign(s.items,this.supplies);s.falls++;const back=rival.lost||rival;s.map=back.map;
+    if(rival.story){consequences(s,foe.on_lose);s.hp=40}else{Object.assign(s.items,this.supplies);s.falls++}const back=rival.lost||rival;s.map=back.map;
     this.fade(()=>{this.disposeFight();stage.set(back.map,...back.at);this.doorway();stage.cast(s);this.show('lost',kind);this.save()});
    }});
  }
@@ -294,7 +305,7 @@ class Game{
   const world=this.view.world,next=[];
   if(this.mode==='title'||this.mode==='confirm')next.push(this.saved?.map||this.s.map);
   else{
-   next.push(this.course,...(world.places||[]).filter(a=>doors[a.id]).map(a=>doors[a.id].map));
+   next.push(this.course,...(world.places||[]).filter(a=>doors[a.id]&&meets(this.s,a.visible_if)).map(a=>doors[a.id].map));
    // The report on one case ends with the way to the next.
    if(this.s.stage==='report'){const n=chapter(this.s);next.unshift(homes[n+this.s.flags.includes('case_0'+n+'_closed')])}
    else if(this.s.map==='revier'&&!this.s.flags.includes('training_done'))next.unshift('yard');
@@ -321,7 +332,7 @@ class Game{
   const scene=scenes[id];
   if(scene){
    const at=this.stage.at;this.back=scene.back||[this.s.map,[at.x,at.z,this.stage.yaw]];
-   this.fade(()=>{if(scene.at)this.stage.set(...scene.at);this.stage.cast(this.s,scene.keep??null);scene.show?.(this.stage);this.show('ending',id);this.save()});
+   this.fade(()=>{if(scene.at)this.stage.set(...scene.at);this.stage.cast(this.s,scene.keep??null);scene.show?.(this.stage,this);this.show('ending',id);this.save()});
    return;
   }
   if(end.case==='case_02'){
@@ -368,8 +379,8 @@ class Game{
  }
  // Between the cases, and at the end.
  result(){
-  const s=this.s;this.vision=false;this.closing=1;for(let n=2;n<=lastCase;n++)if(s.flags.includes('chapter_0'+n))this.closing=n;
-  if(this.closing===lastCase)s.finish=true;else flag(s,'chapter_0'+(this.closing+1));
+  const s=this.s;this.vision=false;this.closing=1;for(const n of order)if(n>1&&s.flags.includes('chapter_0'+n))this.closing=n;
+  if(this.closing===lastCase)s.finish=true;else flag(s,'chapter_0'+following(this.closing));
   this.audio.play('bell');this.show('result');this.save();
  }
  close(){

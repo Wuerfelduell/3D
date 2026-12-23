@@ -30,7 +30,7 @@ export function buildNordtor(material){
   const g=east;for(const x of [-3.2,0,3.2]){if(x)g.rod([x,0,2.3],[x,2.75,2.3],.07,timber,-2,6);beam(g,[x,3.5,0],[x,2.8,2.45],.13,.15)}for(let i=0;i<26;i++)g.rotate(-3.45+i*.276,3.62,0,.28,0,0,()=>g.box(0,(i%2)*.02,1.3,.29,.04,2.65,tint(0x4c4a48,.7+g.r()*.6),-2));g.rod([-3.2,2.62,2.1],[3.2,2.62,2.1],.035,iron,.6,7);for(let i=0;i<8;i++){const x=-2.8+i*.8;if(abs(x)<.3)continue;chain(g,x,2.6,2.38,2.1,.05);hookAt(g,x,2.42,2.1,.62)}}));
  walls.at(52.4,0,FRONT,0,()=>east.at(52.4,0,FRONT,0,()=>front(walls,east,6.6,7.6,2.4,{plain:true,rows:[1.2,4.4],cols:[-1.8,1.4],lit:.6,brick:0x5d5560})));
  block(-12,0,70,FRONT+.12,12);for(const x of [8.6,10.7,12.85,17.15,19.3,21.4])block(x-.36,FRONT,x+.36,FRONT+.72,4);for(const s of [-1,1])block(34+s*4.25-.5,FRONT,34+s*4.25+.5,FRONT+.78,8);for(const x of [42.3,48.7])block(x-.12,8.0,x+.12,8.3,3);
- sign(root,'N. PIKE  ·  SLAUGHTERER',45.5,4.05,FRONT+.3,4.6,.6,0,'','#2a2422');sign(root,'STAGE DOOR',7.55,2.6,FRONT+.4,.9,.3,0,'','#33201c');
+ sign(root,'B. OKES  ·  SLAUGHTERER',45.5,4.05,FRONT+.3,4.6,.6,0,'','#2a2422');sign(root,'STAGE DOOR',7.55,2.6,FRONT+.4,.9,.3,0,'','#33201c');
  for(const [t,s,x,y] of [['NOTICE','The north gate|closes at ten|by order',38.3,1.7],['TONIGHT','Madame Varenne|sings the|Nightingale',22.4,1.65],['LOST','Her voice.|A reward from|the management',28.9,1.65]])sign(root,t,x,y,FRONT+.26,.5,.7,0,s,'paper');
  // --- East: the old gate and the town wall ---
  walls.at(GX,0,GZ,-PI/2,()=>east.at(GX,0,GZ,-PI/2,()=>{oldGate(walls,east);

@@ -1,22 +1,24 @@
 import {choose,tr,db,facts,sources,mainStep,nextStep,certain,meets,refuted} from './case.js';
-import {chapter,destinations,partOf,partOfLink,lastCase,endingSlot} from './case2.js';
+import {chapter,destinations,partOf,partOfLink,lastCase,following,endingSlot} from './case2.js';
 import {rivals} from './rivals.js';
 import {spots4} from './plans4.js';
 import {spots5} from './plans5.js';
 import {spots6} from './plans6.js';
 import {spots7} from './plans7.js';
+import {spots9} from './plans9.js';
 import {notes4,results4} from './case4.js';
 import {notes5,results5} from './case5.js';
 import {notes6,results6} from './case6.js';
 import {notes7,results7} from './case7.js';
+import {notes9,results9} from './case9.js';
 import {coins,earned,listed,notesSide,running,tracked} from './side.js';
 import {icon,crest} from './icons.js';
 import atlas from '../data/Kettlegate.png';
 import {pictures} from './clue-pictures.js';
 const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'];
 // Where the places lie on the city map, in percent.
-const spots={revier:[40,48.88],ashgrove:[55.83,72.59],ebba:[67,43],docks:[19.17,75.56],...spots4,...spots5,...spots6,...spots7};
-const starters=['','','second','third','fourth','fifth','sixth','seventh'];
+const spots={revier:[40,48.88],ashgrove:[55.83,72.59],ebba:[67,43],docks:[19.17,75.56],...spots4,...spots5,...spots6,...spots7,...spots9};
+const starters=['','','second','third','fourth','fifth','sixth','seventh','','ninth'];
 const keys=(a,b,extra='')=>'<span class="guide '+extra+'"><kbd>'+a+'</kbd>'+b+'</span>';
 const time=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const button=(act,body,cls='',attrs='')=>'<button type="button" class="'+cls+'" data-act="'+act+'" '+attrs+'>'+body+'</button>';
@@ -31,7 +33,8 @@ export function paint(g){
  const s=g.s,lang=g.lang,t=(a,b)=>choose(lang,a,b),l=s=>tr(lang,s);
  const shown=g.mode==='title'&&g.saved?g.saved:s,part=g.mode==='result'?g.closing:g.mode==='ending'?Math.min(partOfLink(g.end),chapter(shown)):chapter(shown),titles={1:t('Die erloschene Laterne','The extinguished lamp'),2:t('Asche von St. Ebba','The Ashes of St. Ebba'),3:t('Der Chor singt woanders','The choir sings elsewhere'),4:t('Die gestohlenen Stimmen','The stolen voices'),5:t('Der Chor in der Glocke','The choir in the bell'),
   6:t('Der dreizehnte Gast','The thirteenth guest'),
-  7:t('Ertrunken im Trockenen','Drowned on Dry Land'),8:t('Die Schlafwandler von St. Brigid','The Sleepwalkers of St. Brigid')};
+  7:t('Ertrunken im Trockenen','Drowned on Dry Land'),8:t('Die Schlafwandler von St. Brigid','The Sleepwalkers of St. Brigid'),
+  9:t('Der Sternsammler','The Star Collector')};
  const en=lang==='en',resume=t('Fortsetzen','Continue'),start=t('Neues Spiel','New game'),menu=t('Hauptmenü','Main menu'),more=t('Weiter','Continue'),close=t('Schließen','Close'),hint=t('Hinweis','Hint'),talk=t('Sprechen','Talk'),caseTitle=titles[part],notebook=t('Notizbuch','Notebook'),number=n=>t('Fall ','Case ')+roman[n-1],fall=number(part),objective=nextStep(s,lang),spirit=t('Geistsicht','Spirit Sight'),approach=t('Zum Ziel','Follow lead'),play=g.mode==='play',home=g.mode==='title';
  const sound=g.audio.enabled,job=tracked(s),heading=job?t('Nebenauftrag','Side job')+' &nbsp; · &nbsp; '+l(db.quests[job].title):fall+' &nbsp; · &nbsp; '+caseTitle;
  g.tools.innerHTML=home||play?
@@ -58,7 +61,7 @@ export function paint(g){
    html('<section class="wash title fade"><div class="mast rise">'+crest()+'<h1>Nebelakten</h1><div class="subtitle">Kettlegate</div></div>'+
      '<div class="actions rise">'+cap(fall)+'<h3>'+caseTitle+'</h3>'+
      (saves?primary('continue',resume)+button('new',icon('note')+start,'action pale'):primary('new',start))+
-     '<div class="straight"><span>'+t('Direkt zu Fall','Straight to case')+'</span>'+starters.map((k,n)=>k&&n<=lastCase?button(k,roman[n-1],'jump','title="'+number(n)+': '+titles[n]+'" aria-label="'+t('Direkt zu ','Straight to ')+number(n)+': '+titles[n]+'"'):'').join('')+button('side',icon('note'),'jump','title="'+t('Nebenaufträge','Side jobs')+'" aria-label="'+t('Direkt zu den Nebenaufträgen','Straight to the side jobs')+'"')+'</div>'+
+     '<div class="straight"><span>'+t('Direkt zu Fall','Straight to case')+'</span>'+starters.map((k,n)=>k&&n<=lastCase?button(k,n===7&&lastCase>7?'VII · VIII':roman[n-1],'jump','title="'+number(n)+': '+titles[n]+'" aria-label="'+t('Direkt zu ','Straight to ')+number(n)+': '+titles[n]+'"'):'').join('')+button('side',icon('note'),'jump','title="'+t('Nebenaufträge','Side jobs')+'" aria-label="'+t('Direkt zu den Nebenaufträgen','Straight to the side jobs')+'"')+'</div>'+
      '</div><div class="edge">'+button('help',icon('hint')+t('Steuerung','Controls'),'action pale')+'</div><div class="corner">'+t('Fall I bis '+roman[lastCase-1],'Cases I to '+roman[lastCase-1])+'</div></section>');break;
   }
   case 'confirm':html(pane('paper-note',cap(g.wish==='side'?t('Nebenaufträge','Side jobs'):number(Math.max(1,starters.indexOf(g.wish||'-')))+' &nbsp;·&nbsp; '+titles[Math.max(1,starters.indexOf(g.wish||'-'))])+'<h2>'+start+'</h2>'+prose(t('Damit ersetzt du den Spielstand dieser 3D-Fassung.','This will replace your save for this 3D version.'))+primary('start',start)+button('cancel',t('Zurück','Back'),'action pale')));break;
@@ -81,6 +84,7 @@ export function paint(g){
    const dest=g.course,open=destinations(s),label=k=>t({revier:'Zum ',ebba:'Zur ',docks:'Zum ',nordtor:'Zum ',sternwarte:'Zur ',giesserei:'Zur ',
     ballsaal:'Zum ',atelier:'Zum ',
     kontor_thorne:'Zum ',
+    krater:'Zum ',gueterbahnhof:'Zum ',
     }[k]||'Nach ','Go to ')+l(db.maps[k].name);
    const pin=k=>'<button class="pin '+(k===dest?'dest ':'')+k+'" data-act="'+(open.includes(k)?'to-'+k:'close')+'" style="left:'+spots[k][0]+'%;top:'+spots[k][1]+'%"><i class="pin-dot"></i><span class="tag">'+l(db.maps[k].name).replace(/ (am Altmarkt|at the Old Market)$/,'')+'</span></button>';
    html('<section class="wash travel fade center"><article class="interactive rise">'+cap(t('Stadtkarte','City map'))+'<h2>Kettlegate</h2><div class="map"><img src="'+atlas+'" alt="Kettlegate">'+Object.keys(spots).filter(k=>k===s.map||open.includes(k)).map(pin).join('')+'</div>'+primary('depart',label(dest))+'<nav class="ways">'+open.filter(k=>k!==dest).map(k=>button('to-'+k,label(k),'action pale')).join('')+'</nav>'+button('close',keys('Esc',t('Bleiben','Stay')),'action pale')+'</article></section>');break;
@@ -104,6 +108,7 @@ export function paint(g){
    if(spot.clue||['crane_note','hymns','playbill','clockface','wall','shards','scope','charts','toys','tin',
     'plates',
     'marble',
+    'krater_rim','steckbrief','zettel9','nachtzug',
     ].includes(spot.id)||spot.near||spot.found?.length||spot.lock&&spot.note==='')html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+content+'</div></section>');else html(pane('paper-note',content));break;
   }
   case 'journal':{
@@ -145,9 +150,9 @@ export function paint(g){
      note:has('training_done')?null:t('Du hast Sergeant Holts Übungskampf ausgelassen. Er zeigt dir, wann ein Gegner die Deckung offen lässt.','You skipped Sergeant Holt’s sparring. He shows you when an opponent leaves himself open.')},
     rook:{key:'rook_fight',place:l(db.maps.warehouse.name),gain:'',
      note:has('rook_lore')?null:t('Rook hält die Deckung dicht. Sergeant Holt kennt ihn am besten, aber niemand hat ihn gefragt.','Rook keeps a tight guard. Sergeant Holt knows him best, but nobody asked him.')}
-   }[foe]||{key:rivals[foe].encounter,place:l(db.maps[rivals[foe].map].name),gain:'',note:null,...({...notes4,...notes5,...notes6,...notes7,...notesSide})[foe]?.(s,t)},e=db.encounters[key];
-   html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+cap(place)+'<h2>'+l(e.name)+'</h2>'+rule+prose(l(won?e.win_text:lost?e.lose_text||e.intro:e.intro)+(won||!note&&!e.weak_text?'':'\n\n'+(note||l(e.weak_text))))+
-    (won?(gain?'<div class="loot">'+icon('check')+gain+'</div>':'')+primary('advance',more):primary(lost?'retry':'fight',lost?t('Noch einmal','Try again'):t('Kämpfen','Fight'))+button('explore',lost?t('Später wiederkommen','Come back later'):t('Noch nicht','Not yet'),'action pale'))+
+   }[foe]||{key:rivals[foe].encounter,place:l(db.maps[rivals[foe].map].name),gain:'',note:null,...({...notes4,...notes5,...notes6,...notes7,...notes9,...notesSide})[foe]?.(s,t)},e=db.encounters[key];
+   html('<section class="wash scene-panel fade"><div class="conversation interactive rise">'+cap(place)+'<h2>'+l(e.name)+'</h2>'+rule+prose(l(won?e.win_text:lost?e.lose_text||e.intro:e.intro)+(won||lost&&rivals[foe].story||!note&&!e.weak_text?'':'\n\n'+(note||l(e.weak_text))))+
+    (won?(gain?'<div class="loot">'+icon('check')+gain+'</div>':'')+primary('advance',more):lost&&rivals[foe].story?primary('advance',more):primary(lost?'retry':'fight',lost?t('Noch einmal','Try again'):t('Kämpfen','Fight'))+(lost&&rivals[foe].story?'':button('explore',lost?t('Später wiederkommen','Come back later'):t('Noch nicht','Not yet'),'action pale')))+
     '</div></section>');break;
   }
   case 'ending':{
@@ -157,20 +162,20 @@ export function paint(g){
   case 'result':{
    const again=n=>t(' „Direkt zu Fall '+roman[n-1]+'“ im Hauptmenü gibt dir noch eine Chance.',' “Straight to Case '+roman[n-1]+'” in the main menu gives you another chance.');
    if(part>2){
-    const last=part===lastCase,id=s[endingSlot('case_0'+part)],more=({3:()=>[t('Das Lumen-Theater am Nordtor wartet auf dich.','The Lumen Theatre at the North Gate is waiting for you.'),id==='c3_perfect'?'':(id==='c3_good'?t('Die Glocke ist fort. Wer beweisen kann, wo sie steht, kann sie Vey nehmen.','The bell is gone. Whoever can prove where it stands can take it from Vey.'):t('Holt war unschuldig.','Holt was innocent.'))+again(3)],...results4(s,t,again),...results5(s,t,again),...results6(s,t,again),...results7(s,t,again)})[part](),direct=s.flags.includes('from_0'+(part+1)),new_='case_0'+(part+1);
-    html(pane('result',crest()+cap(direct?number(part+1):t('Ende von ','End of ')+number(part))+'<h2>'+(last?more[2]:l(db.quests[new_].title))+'</h2>'+
+    const last=part===lastCase,id=s[endingSlot('case_0'+part)],more=({3:()=>[t('Das Lumen-Theater am Nordtor wartet auf dich.','The Lumen Theatre at the North Gate is waiting for you.'),id==='c3_perfect'?'':(id==='c3_good'?t('Die Glocke ist fort. Wer beweisen kann, wo sie steht, kann sie Vey nehmen.','The bell is gone. Whoever can prove where it stands can take it from Vey.'):t('Holt war unschuldig.','Holt was innocent.'))+again(3)],...results4(s,t,again),...results5(s,t,again),...results6(s,t,again),...results7(s,t,again),...results9(s,t,again)})[part](),then=following(part),direct=s.flags.includes('from_0'+then),new_='case_0'+then;
+    html(pane('result',crest()+cap(direct?number(then):t('Ende von ','End of ')+number(part)+(part===7?t(' und VIII',' and VIII'):''))+'<h2>'+(last?more[2]:titles[then])+'</h2>'+
      prose((last?'':l(db.quests[new_].summary)+'\n\n')+more[0]+(more[1]&&!direct?'\n\n'+more[1]:''))+
-     (direct?'':stats())+primary('explore',last?t('Weiter erkunden','Keep exploring'):t('Weiter mit ','Continue with ')+number(part+1))+button('title',menu,'action pale')));break;
+     (direct?'':stats())+primary('explore',last?t('Weiter erkunden','Keep exploring'):t('Weiter mit ','Continue with ')+number(then))+button('title',menu,'action pale')));break;
    }
    if(part===2){
     const saved=s.flags.includes('hester_saved');
-    html(pane('result',crest()+cap(s.flags.includes('from_03')?t('Fall III','Case III'):t('Ende von Fall II','End of Case II'))+'<h2>'+l(db.quests.case_03.title)+'</h2>'+
+    html(pane('result',crest()+cap(s.flags.includes('from_03')?t('Fall III','Case III'):t('Ende von Fall II','End of Case II'))+'<h2>'+titles[3]+'</h2>'+
      prose(l(db.quests.case_03.summary)+'\n\n'+t('Dr. Fenwick wartet im Krankenzimmer des Reviers.','Dr. Fenwick is waiting in the station’s infirmary.')+(s.ending2==='c2_perfect'?'':'\n\n'+(saved?t('Vey hat die Spieldose noch. Du hättest sie zerstören können.','Vey still has the music box. You could have destroyed it.'):t('Hester hätte gerettet werden können.','Hester could have been saved.')+again(2))))+
      (s.flags.includes('from_03')?'':stats())+primary('explore',t('Weiter mit Fall III','Continue with Case III'))+button('title',menu,'action pale')));break;
    }
    const good=s.ending==='c1_good';
    const direct=s.flags.includes('from_02');
-   html(pane('result',crest()+cap(direct?t('Fall II','Case II'):t('Ende von Fall I','End of Case I'))+'<h2>'+l(db.quests.case_02.title)+'</h2>'+
+   html(pane('result',crest()+cap(direct?t('Fall II','Case II'):t('Ende von Fall I','End of Case I'))+'<h2>'+titles[2]+'</h2>'+
     prose(l(db.quests.case_02.summary)+'\n\n'+t('Die Spur führt zur Ruine von St. Ebba.','The trail leads to the ruins of St. Ebba.')+(good?'':'\n\n'+t('Elias hätte überleben können. Ein neues Spiel gibt dir noch eine Chance.','Elias could have survived. A new game gives you another chance.')))+
     (direct?'':stats())+primary('explore',t('Weiter mit Fall II','Continue with Case II'))+button('title',menu,'action pale')));break;
   }

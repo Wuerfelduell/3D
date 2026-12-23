@@ -2,7 +2,7 @@
 // through both. As before everything can be done earlier or skipped, except
 // where the original asks for proof.
 import {db,tr,choose,has,certain,meets} from './case.js';
-import {partOf,partOfLink} from './case2.js';
+import {partOf,partOfLink,lastCase} from './case2.js';
 import {way} from './case5.js';
 import {sixthCase} from './case6.js';
 import {directions} from './ways.js';
@@ -27,7 +27,7 @@ export function seventhStep(s,lang='de'){
   return go('exit',ways[w.to]||tr(lang,db.maps[w.to].name),exits[s.map]||t('Geh zum Ausgang. Dort öffnest du die Stadtkarte.','Go to the way out. Open the city map there.'),w.to);
  };
  const marlowe=(text,hint)=>at('revier','marlowe',text,hint||t('Sie wartet im Büro hinten rechts.','Her desk is at the back on the right.'));
- if(over(s))return go('finish','','');
+ if(over(s))return lastCase===7?go('finish','',''):marlowe(t('Sprich mit Marlowe','Talk to Marlowe'),t('Sie steht am Fenster und sieht nach oben.','She stands at the window, looking up.'));
  const seven=done('case_07_closed'),eight=done('case_08_closed');
  if(seven&&eight||done('c7_wrong')&&!done('epilogue7_seen')||done('c8_wrong')&&!done('epilogue8_seen'))return marlowe(t('Berichte Marlowe','Report to Marlowe'));
  // The night in the cellar.
@@ -97,7 +97,7 @@ export const talks7={
 // The closing screen of the case: [what comes next, what could have gone better, headline if nothing follows].
 export const results7=(s,t,again)=>({7:()=>{
  const e=s.ending8,good=e==='c8_perfect',wren=s.flags.includes('wren_arrested');
- return [
+ return [lastCase>7?t('Am hellen Mittag steht ein Stern über der Stadt.','In broad daylight a star stands over the city.'):
   good?t('Die Kinder von St. Brigid schlafen durch, und Benji hat keine Angst mehr im Dunkeln. Zwei Akten sind geschlossen.','The children of St. Brigid’s sleep through the night, and Benji is no longer afraid of the dark. Two files are closed.'):
   e==='c8_good'?t('Der Webstuhl ist verbrannt, und die Kinder wandern nicht mehr. Benji schweigt.','The loom has burned, and the children no longer walk. Benji does not speak.'):
   wren?t('Miss Wren sitzt in ihrer Zelle. Benji hat niemand gefunden.','Miss Wren sits in her cell. Nobody has found Benji.'):t('In Ashgrove geht ein Kind barfuß zum Kanal, und niemand sieht es.','In Ashgrove a child walks barefoot to the canal, and nobody sees it.'),

@@ -98,6 +98,16 @@ Object.assign(sets,{
  molly:{dock:'molly',cut:'dress',plain:true,coat:0x4f573d,accent:0x5f6749,pants:0x4a5139,apron:0x83835e,hair:0x742f27,skin:0xdcae88,lips:0xa4604e,stature:.705,bulk:1.1,lady:true,kid:true,young:1.24,sides:24,grip:0,crane:.006,sink:.024,nod:.04}
 });
 
+// Case 9, see cast-star.js. spare: carries so much that the cloth itself has to do with fewer triangles. duet 'lens': a burning glass, stolen voices, a borrowed shadow. duet 'stars': bare hands.
+Object.assign(sets,{
+ bram:{dock:'bram',cut:'vest',coat:0xc2b08a,accent:0xb09d78,pants:0x2f2723,hair:0x33211a,beard:0x35221a,skin:0xc98d66,sleeve:0xc2b08a,stature:1.13,bulk:1.32,belly:.03,rolled:true,crown:true,sides:26,crane:.022,sink:.02,nod:.05},
+ starling:{...sets.astronom,dock:'starling',duet:'lens',yields:1,grip:-1,spare:true,sides:22},
+ halbgott:{...sets.astronom,yields:1,dock:'halbgott',coat:0x1d5558,accent:0x2c7270,hair:0xf0eee4,beard:0xeceade,skin:0xd2b8a0,duet:'stars',stature:1.05,bulk:1.0,spare:true,sides:20,crane:.004,sink:0,nod:-.02},
+ // In the cell nobody has anything in their hands. seated: the skirt is cut to sit down in.
+ gouvernante_cell:{...sets.gouvernante,as:'gouvernante',duet:false,seated:true},
+ miriam_cell:{...sets.miriam,as:'miriam',duet:false,grip:0,bare:true}
+});
+
 export const flesh=(p,k)=>{const q=shade(p.skin,k,.62,0,4);return {...q,g:q.g*.9,b:q.b*.78}};
 const curve=rows=>{
  // Smooth through every row, so no tailoring line turns into a ridge.
@@ -157,7 +167,7 @@ function throat(c,p,b){
 
 function torso(c,p,b,g){
  if(p.cut==='night'||p.cut==='stage'){c.bind(b.chest);throat(c,p,b);return}
- const vest=p.vest?cloth(p.vest):p.outer,m=16,n=p.sides||34;
+ const vest=p.vest?cloth(p.vest):p.outer,m=p.spare?12:16,n=p.sides||34;
  const open={vest:1.27,jacket:1.2,loose:1.12}[p.cut],edge=y=>open?.62*ramp(open-.02,1.5,y)**.8+.02:-1;
  const angle=i=>{const t=2*i/n-1;return PI*(.62*t+.38*t**3)};
  c.bind(b.chest);
@@ -231,7 +241,7 @@ export function strip(c,path,w,color,profile=()=>1){
 
 // Coat skirts swing from the waist and are pushed forward by the thighs.
 function skirt(c,p,b,g){
- const o={...{great:{hem:.41,flare:.31,gap:.1},loose:{hem:.56,flare:.285,gap:.24},tunic:{hem:.79,flare:.238,gap:.03},jacket:{hem:.82,flare:.23,gap:.3},vest:{hem:.955,flare:.196,gap:.1}}[p.cut],...p.tail},m=o.hem<.7?8:4,n=o.hem<.7?20:13;
+ const o={...{great:{hem:.41,flare:.31,gap:.1},loose:{hem:.56,flare:.285,gap:.24},tunic:{hem:.79,flare:.238,gap:.03},jacket:{hem:.82,flare:.23,gap:.3},vest:{hem:.955,flare:.196,gap:.1}}[p.cut],...p.tail},m=o.hem<.7?8:4,n=o.hem<.7?p.spare?16:20:13;
  c.bind(b.waist);
  for(const s of [-1,1]){
   const tail=b.tails[s<0?0:1],leg=b.sides[s<0?0:1].thigh;
@@ -273,7 +283,7 @@ export function trousers(c,p,b){
   c.bind(l.thigh);
   // One leg, bent at the knee. Folds sit behind the knee and over the boot.
   const rows=[[.955,.086,.092,-.004],[.9,.09,.095],[.82,.086,.091],[.72,.079,.084],[.62,.072,.078],[.56,.069,.075],[.51,.068,.074,.004],[.46,.065,.071],[.4,.065,.072,-.006],[.34,.064,.07,-.008],[.3,.066,.071,-.008],[.27,.068,.073,-.006],[.262,.06,.065,-.006]];
-  c.grid(rows.length-1,12,(j,i,u)=>{const [y,rx,rz,z=0]=rows[j],a=u*tau,k=cos(a);
+  c.grid(rows.length-1,p.spare?9:12,(j,i,u)=>{const [y,rx,rz,z=0]=rows[j],a=u*tau,k=cos(a);
    const f=(.0035*sin(a*2+y*62)+.0028*sin(a*3-y*85))*(exp(-(((y-.5)/.07)**2))+1.3*exp(-(((y-.31)/.05)**2))+.25);
    return [x+(rx*wide+f)*sin(a)-(j===0?l.s*.006:0),y,(rz*wide+f)*k+z,(j>11?.5:1)*(1+f*38)-.22*exp(-(((y-.9)/.06)**2)),l.knee.index,1-ramp(.455,.565,y),b.waist.index,j<2?.45*(1-j*.6):0].map((v,q)=>q===5&&j<2?0:v)},p.breeches,true,true);
  }
@@ -284,7 +294,7 @@ export function sleeve(c,p,b,l){
  const w=p.cut==='great'?1.1:p.cut==='loose'?1.17:p.sleeve?(p.belly?1.12:p.slight?.93:1.08):p.lady?.8:p.belly?1.08:.98;
  const rows=[[1.49,.001,.001],[1.485,.032,.032],[1.471,.05,.05],[1.446,.06,.064],[1.41,.065,.0735],[1.365,.068,.0775],[1.31,.0655,.0725],[1.25,.064,.069],[1.2,.0615,.066],[1.165,.0605,.064],[1.13,.06,.063],[1.095,.059,.062],[1.05,.0575,.061],[1,.0555,.058],[.95,.053,.055],[.915,.0525,.054],[.89,.0535,.055],[.884,.045,.046],[.899,.001,.001]];
  c.bind(l.arm);const last=roll?13:rows.length-1;
- c.grid(last,14,(j,i,u)=>{
+ c.grid(last,p.spare?11:14,(j,i,u)=>{
   const [y,rx,rz]=rows[j],a=u*tau,near=exp(-(((y-1.145)/.075)**2)),cuff=exp(-(((y-.95)/.045)**2)),top=exp(-(((y-1.4)/.05)**2));
   const f=(.0042*sin(a*2+y*70)+.003*sin(a*3-y*97))*(near+cuff*.8+.3)+.0025*sin(a*4+y*40)*top;
   const puff=p.sleeve&&!roll?.009*exp(-(((y-1)/.07)**2)):0,k=j<2?.4:w;

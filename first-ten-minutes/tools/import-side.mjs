@@ -63,6 +63,9 @@ const words={
 const english=Object.fromEntries([...reworded.map(r=>r.slice(1)),...Object.values(jobs).map(j=>[j.de,j.en]),...Object.values(lost),...Object.values(words),[shop.laden.de,shop.laden.en],
  ...['verband','tonikum','bannsalz'].flatMap(k=>[shop[k].ask,[shop[k].de,shop[k].en]])]);
 const reword=o=>{for(const [k,v] of Object.entries(o))if(typeof v==='string'){const r=reworded.find(r=>v.startsWith(r[0]));if(r)o[k]=r[1]}else if(v&&typeof v==='object')reword(v);return o};
+// Who sits in the cells of case 9, and when Miss Wren can be asked about the fund there.
+const cells=[['zelle_felix','felix_arrested'],['zelle_mews','mews_arrested'],['zelle_wren','wren_arrested'],['zelle_vey','vey_arrested']];
+const held=['wren_arrested','case_78_showdown'].map(f=>({requires_quests_active:['kg_kodizill'],requires_flags:[f]}));
 let more,extra,spots,talks;
 export default {
  file:'packs/kg_nebenquests/case',
@@ -88,17 +91,20 @@ export default {
   kutscher_tor:'start '+'angebot annehmen stand nachher ankunft wahrheit'.replace(/\w+/g,'kg_letzte_fahrt_$&'),
   matrose:'angebot annehmen stand nachher anzeige ausloesen'.replace(/\w+/g,'kg_landgang_$&'),
   erbe:'angebot annehmen stand nachher offen vergleich'.replace(/\w+/g,'kg_kodizill_$&'),
-  gouvernante:'kg_wren_anspruch',wren_zelle:'kg_wren_besuch_start kg_wren_anspruch',
+  gouvernante:'kg_wren_anspruch',zelle_wren:'kg_wren_besuch_start kg_wren_anspruch',
   aushang:'brett '+Object.keys(jobs).map(k=>'zettel_'+k).join(' ')
  },
  people(npcs){
-  npcs.kutscher_tor=npcs.kutscher;npcs.wren_zelle=npcs.gouvernante;
+  npcs.kutscher_tor=npcs.kutscher;
   npcs.aushang={name:words.name[0],role:words.role[0]};npcs.kg_schlot={name:words.door[0],role:words.doorRole[0]};
  },
  talks(raw){
   // Greta's first words are about the night of the lamp. Later she has others.
   for(const k of ['watch_alive','watch_dead'])for(const c of raw.greta.nodes[k].choices)c.next='after';
-  raw.kutscher_tor=structuredClone(raw.kutscher);raw.kg_schlot=talks.kg_schlot;raw.wren_zelle=talks.kg_wren_besuch;
+  raw.kutscher_tor=structuredClone(raw.kutscher);raw.kg_schlot=talks.kg_schlot;
+  // The cells of case 9 are open for the fund, too. What their people know about the star waits for that case.
+  for(const [id,arrest] of cells){const n=raw[id].start.find(n=>n.node==='start');n.requires_flags=['briefed_09',arrest]}
+  Object.assign(raw.zelle_wren.nodes,talks.kg_wren_besuch.nodes);raw.zelle_wren.start.unshift({node:'kg_wren_besuch_start',requires_quests_active:['kg_kodizill'],hide_if_flags:['kg_wren_befragt']});
   for(const [id,from] of Object.entries({nachtwaechter:'nachtwaechter',kuenstler:'kuenstler',kaminkehrer:'kaminkehrer',fotografin:'fotografin',kutscher_tor:'kutscher',matrose:'matrose',erbe:'erbe',gouvernante:'gouvernante'})){
    const {choices_add,nodes_add}=structuredClone(extra[from]),start=raw[id].nodes.start,own=c=>packed.some(k=>String(c.next).startsWith(k))||['kg_fenster_maler','kg_wren_anspruch'].includes(c.next);
    Object.assign(raw[id].nodes,nodes_add);start.choices.splice(-1,0,...choices_add.filter(own));
@@ -139,8 +145,9 @@ export default {
   const also=(who,...more)=>{const n=map.npcs.find(n=>n.id===who);if(!n)throw Error('Nobody called '+who+' in '+id);n.visible_if={any:[n.visible_if,...more]}},over=job=>({requires_flags:[jobs[job].after],...(jobs[job].not?{hide_if_flags:jobs[job].not}:{})});
   if(id==='revier'){
    map.interactables.push({id:'aushang',dialogue:'aushang',talk:true,kind:'dialogue',title:words.name[0],prompt:words.name[0],tile:[9,12],visible_if:{requires_flags:['case_01_closed']}});
-   map.npcs.push({id:'wren_zelle',figure:'gouvernante',tile:[6,11],facing:'right',reach:36,visible_if:{requires_quests_active:['kg_kodizill'],any:[{requires_flags:['wren_arrested']},{requires_flags:['case_78_showdown']}]}});
+   const door=map.interactables.find(o=>o.id==='cells_door');door.visible_if={any:[door.visible_if,...held]};
   }
+  if(id==='zellen')also('zelle_wren',held[1]);
   if(id==='giesserei')also('nachtwaechter',over('kg_nachtschicht'));
   if(id==='docks')also('kaminkehrer',over('kg_schornstein'));
   if(id==='ashgrove')also('kuenstler',{requires_quests_active:['kg_nachtschicht']});

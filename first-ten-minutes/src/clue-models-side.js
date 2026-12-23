@@ -86,11 +86,6 @@ export function bench(g){
  for(const [x,z,a,c] of [[-.42,-.03,.4,0x9cb0b8],[-.02,.0,2,0xc8c0aa],[.36,-.04,4,0x8a5a4a]]){g.turn(x,.479,z,[[0,.026],[.004,.034],[.07,.038],[.074,.04],[.072,.035],[.012,.031]],c,1.1,14,0,true);g.turn(x,.479,z,[[.058,.0335],[.0585,0]],0x2e1a0c,1.6,14);g.tube([[.036,.06,0],[.062,.056,0],[.062,.026,0],[.034,.02,0]].map(([p,y])=>[x+p*cos(a),.479+y,z+p*sin(a)]),.0048,{steps:9,sides:5,hue:c,finish:1.1})}
  g.rotate(.06,.482,.03,0,.9,0,()=>{g.beam(.03,.002,0,.1,.003,.007,0xb8bcbe,2.65,{b:.0008});g.ball(-.03,.004,0,.018,0xb8bcbe,2.65,9,.004,.012)});
 }
-// The plank bed in the cell, with a folded blanket.
-export function cot(g){
- g.wear('wood',1.1,()=>{for(let i=0;i<3;i++)g.beam(0,.44,-.17+i*.17,1.62,.04,.16,[0x5e4432,0x6a4c38,0x584030][i],.25,{b:.006,edge:1.5});for(const x of [-.7,.7]){g.beam(x,.39,0,.07,.06,.5,0x4a3426,.2,{b:.006,edge:1.4});for(const z of [-.2,.2])g.beam(x,.18,z,.07,.36,.07,0x4a3426,.2,{b:.006,edge:1.4})}});
- for(let i=0;i<3;i++)g.wear('linen',3,()=>g.beam(-.58,.478+i*.03,-.02,.4-.012*i,.032,.44-.01*i,i%2?0x6a7278:0x5c646a,.05,{b:.013,edge:1.2}));
-}
 export function painted(g){
  const lit=(x,y,w,h,c,k)=>g.beam(x,y,.034,w,h,.004,c,k,{b:.001,edge:1.05});
  g.wear('grey',1.1,()=>{lit(.12,1.3,.86,.98,0x7a4e34,.2);lit(.12,1.3,.74,.86,0xe8d6a0,.3)});g.wear('grey',1.4,()=>{for(const x of [-.07,.31])for(const y of [1.09,1.51])g.beam(x,y,.0375,.33,.38,.002,[0xf0b85a,0xe8a848,0xf4c878,0xe0983c][(x>0?1:0)+(y>1.3?2:0)],.35,{b:.0006,edge:1})});

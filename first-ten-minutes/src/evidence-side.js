@@ -4,11 +4,11 @@ import {glassware} from './clue-craft6.js';
 import {Contact} from './clue-craft2.js';
 import {shot} from './evidence3.js';
 import {listed} from './side.js';
-import {pinned,deposit,sootDoor,vigil,crate,bundle,bundleAt,niche,bench,cot,painted,keepsake,lens,estate,fare,registerCase,pane,orrin,sideTable,tableTop,addendum,nightlight,lectern} from './clue-models-side.js';
+import {pinned,deposit,sootDoor,vigil,crate,bundle,bundleAt,niche,bench,painted,keepsake,lens,estate,fare,registerCase,pane,orrin,sideTable,tableTop,addendum,nightlight,lectern} from './clue-models-side.js';
 // The things of the side jobs in their places, and the close-ups that show them.
 // The positions belong to plans-side.js.
 const PI=Math.PI;
-export const places={board:[11.7,1.51,2.373],deposit:[14.3,1.06,2.85],door:[2.1,0,14.45],crate:[2.43,0,13.07],niche:[24.5,0,19.88],keepsake:[11.3,.95,3.42],estate:[31.62,1.036,10.2],fare:[16.35,.511,21.52],register:[29.48,1.62,39.29],cot:[6.85,0,14.3],orrin:[13.3,.9,4.2],table:[4.35,0,9.5],lectern:[11.9,0,3.78]};
+export const places={board:[11.7,1.51,2.373],deposit:[14.3,1.06,2.85],door:[2.1,0,14.45],crate:[2.43,0,13.07],niche:[24.5,0,19.88],keepsake:[11.3,.95,3.42],estate:[31.62,1.036,10.2],fare:[16.35,.511,21.52],register:[29.48,1.62,39.29],orrin:[13.3,.9,4.2],table:[4.35,0,9.5],lectern:[11.9,0,3.78]};
 export const views={
  aushang:shot([12.1,1.62,4.2],[12.27,1.5,2.45],44,.36),kg_tern_wunsch:shot([14.28,2.02,3.95],[14.3,1.34,3.06],27),
  kg_schlot:shot([4.75,1.55,15.15],[2.3,.72,14.4],45),kg_kehrbuch:shot([3.42,1.42,13.2],[2.43,.52,13.05],33),kg_pausennische:shot([24.9,1.6,16.5],[24.5,1.15,19.85],42),
@@ -29,10 +29,9 @@ function station(world){
  const root=new T.Group(),p=places;world.root.add(root);
  const parts=[],notes=put(root,'side_notes',p.board,0,24,g=>spots.forEach(([x,y,a],i)=>{const from=g.indices.length;g.rotate(x,y,.1+.004*i,0,0,a,()=>pinned(g,i));parts.push([from,g.indices.length])})),geometry=notes.levels[0].object.geometry,all=geometry.index.array.slice();
  let shown='';
- const drawer=put(root,'deposit',p.deposit,0,14,deposit),bed=put(root,'cot',p.cot,PI/2,24,cot);
+ const drawer=put(root,'deposit',p.deposit,0,14,deposit);
  return s=>{
   const open=s.flags.includes('case_01_closed')?listed(s):[],key=open.join();notes.visible=open.length>0;drawer.visible=active(s,'kg_totenbild');
-  bed.visible=active(s,'kg_kodizill')&&(done(s,'wren_arrested')||done(s,'case_78_showdown'));
   if(key!==shown){shown=key;let n=0;for(const k of open){const [a,b]=parts[jobsOnBoard.indexOf(k)];geometry.index.array.set(all.subarray(a,b),n);n+=b-a}geometry.index.needsUpdate=true;geometry.setDrawRange(0,n)}
  };
 }

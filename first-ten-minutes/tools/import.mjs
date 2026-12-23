@@ -7,6 +7,7 @@ import four from './import4.mjs';
 import five from './import5.mjs';
 import six from './import6.mjs';
 import seven from './import7.mjs';
+import nine from './import9.mjs';
 import side from './import-side.mjs';
 const root=path.resolve(process.argv[2]||'../../nebelakten');
 process.chdir(fileURLToPath(new URL('..',import.meta.url)));
@@ -27,7 +28,7 @@ const second=read('case_02');
 // So does case 3, with the side stories of its places: Barnaby and Nate Lowe.
 const third=read('case_03');
 // Every later case has a file of its own: import4.mjs and so on. See import5.mjs for what it may hold.
-const later=[four,five,six,seven,side].filter(x=>x.file);
+const later=[four,five,six,seven,nine,side].filter(x=>x.file);
 // The side jobs come from a pack of their own, beside the big files.
 for(const x of later)x.load?.(read);
 const every=k=>Object.assign(read(k),...later.map(x=>x.more?.[k]));
@@ -104,7 +105,7 @@ for(const x of later)for(const [id,keys] of Object.entries(x.spots))spots[id]=sp
 // Who appears under another name because they say something else there, and as which figure.
 const aside={kit_ebba:'kit',barnaby_free:'barnaby',hester_awake:'hester_bed',price_docks:'price_lamp',rook_final:'rook_bare',vey:'miriam',...Object.assign({},...later.map(x=>x.aside))};
 for(const [id,keys] of Object.entries(spots)){
- const m=read('maps/'+id);
+ const m=later.find(x=>x.maps?.[id])?.maps[id]||read('maps/'+id);
  m.npcs??=[];for(const n of m.npcs)if(n.id==='miriam')n.dialogue='vey';
  for(const n of m.npcs)if(aside[n.dialogue]){n.id=n.dialogue;n.figure=aside[n.dialogue];delete n.dialogue}
  for(const o of m.interactables)if(['musicbox','ghost'].includes(o.dialogue))o.talk=true;
@@ -130,18 +131,12 @@ function traverse(o){
  if(o&&typeof o==='object')Object.values(o).forEach(traverse);
 }
 traverse(db);
-const en={};
+const en={},dict={};
 const lang=path.join(root,'src/i18n/en');
-for(const f of fs.readdirSync(lang).filter(f=>/\.json$/i.test(f))){
- const contents=load('src/i18n/en/'+f);
- if(![...strings].some(s=>s.length>=5&&contents.includes(JSON.stringify(s))))continue;
- for(const [k,v] of Object.entries(JSON.parse(contents))){
-  if(strings.has(k)&&typeof v==='string'&&v) en[k]=v;
- }
-}
+for(const f of fs.readdirSync(lang).filter(f=>/\.json$/i.test(f)))for(const [k,v] of Object.entries(JSON.parse(load('src/i18n/en/'+f))))if(typeof v==='string'&&v){dict[k]=v;if(strings.has(k))en[k]=v}
 en[start.intro_fall]="You're new in town, a private investigator hired by the Kettlegate police when the constables run out of answers. Lately, that's been happening a lot.\n\nNo one here trusts you yet. Your standing with the police determines which files you can read and who will talk to you. Inspector Marlowe asked for you on a former colleague's recommendation. The rest of the station thinks you're a fraud.\n\nInspector Marlowe is waiting in her office at the back on the right. A lamplighter disappeared last night.";
 en['Die Laternen brennen wieder. Fast. Und Elias lebt. Er liegt im Hinterzimmer vom Revier und schimpft über das Bett.\n\nGreta drückt dir die Hand, fester, als du gedacht hättest. „Danke. Für meinen Bruder.“']="The lamps are burning again. Almost. And Elias is alive. He's in the station's back room, complaining about the bed.\n\nGreta squeezes your hand, harder than you expected. “Thank you. For my brother.”";
-for(const x of later)Object.assign(en,x.english);
+for(const x of later){Object.assign(en,x.english);x.translate?.(en,dict)}
 en['Jetzt ernst']='For real this time';en['Nate Lowe']='Nate Lowe';
 const missing=[...strings].filter(s=>!en[s]&&s.includes(' ')&&s.length>4);
 fs.copyFileSync(path.join(root,'public/sprites/ui/D_09_stadtkarte_gross.png'),'data/Kettlegate.png');

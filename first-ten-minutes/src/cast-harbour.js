@@ -8,6 +8,7 @@ import {bells,bellwear,bellWigs,bellstick,stole} from './cast-bells.js';
 import {ball,ballwear,ballWigs,sabre} from './cast-ball.js';
 import {brigid,brigidwear,brigidWigs} from './cast-brigid.js';
 import {kontor,kontorwear,kontorWigs} from './cast-kontor.js';
+import {star,starwear,starWigs,starGear} from './cast-star.js';
 import {side,sideWigs} from './cast-side.js';
 
 const silk=cloth(0xd9ceb2),nut=leather(0x5c361f),umber=leather(0x3a2519),ink=cloth(0x17161b),lining=cloth(0x1f1a1c);
@@ -30,15 +31,15 @@ function miriam(c,p,b,g){
  sleeve(c,p,b,right);sleeveLace(c,right,lace);
  // The baton she conducts with: pear wood, ivory, a cork grip.
  c.bind(right.hand);const x=-.232,z=.015;
- c.body([[.795,.0045,.0045],[.806,.0095,.0095],[.85,.0105,.0105],[.885,.0075,.0075],[.893,.002,.002]].map(r=>[...r,z,x]),leather(0x7a4c2e),8);
- c.pipe([[x,.8,z,.0036],[x,.6,z,.0029],[x,.44,z,.0014]],.003,shade(0xe6d9b8,1,.4),5);
+ if(!p.bare)c.body([[.795,.0045,.0045],[.806,.0095,.0095],[.85,.0105,.0105],[.885,.0075,.0075],[.893,.002,.002]].map(r=>[...r,z,x]),leather(0x7a4c2e),8);
+ if(!p.bare)c.pipe([[x,.8,z,.0036],[x,.6,z,.0029],[x,.44,z,.0014]],.003,shade(0xe6d9b8,1,.4),5);
  sleeve(c,p,b,left);sleeveLace(c,left,lace);wrist(c,p,left);wrist(c,p,right);
  // The score lies against her, a few pages loose. In a fight she lets it go.
- c.bind(b.book);const from=count(c);
+ if(!p.bare){c.bind(b.book);const from=count(c);
  for(const [t,s,o] of [[leather(0x3a3036),1,-.004],[cloth(0xd8c9a0),.95,.002],[cloth(0xcbb98d),.93,.006]]){const w=.17*s,h=.225*s;c.block(o*2,o*3,o,w,h,.003,t)}
  for(let k=0;k<6;k++)for(let l=0;l<3;l++)c.block(.012,.088-k*.029-l*.004+.018,.0082,.128,.0009,.0006,ink);
  for(let k=0;k<11;k++)c.block(-.044+(k*.618%1)*.112,.1-(k%6)*.029+.004*sin(k*3),.009,.0062,.0045,.0008,ink);
- place(c,from,[.197,.815,.05],[0,PI/2,PI/2+.1]);
+ place(c,from,[.197,.815,.05],[0,PI/2,PI/2+.1])}
  // High lace, a fall of silk, and the brooch with the eye.
  ruffle(c,b,lace,2,1.524);
  for(let k=0;k<5;k++){const s=(k-2)/2;strip(c,[[s*.012,1.5],[s*.03,1.462],[s*.036,1.42],[s*.024,1.378-.012*(1-abs(s))]].map(([X,y])=>vec(X,y,g.at(0,y,.014+.007*(1-abs(s)))[2])),.0145,shade(lace,.8+.11*(k%2)+.06*(1-abs(s))))}
@@ -89,7 +90,7 @@ export function bibapron(c,p,b,g,hide,{medical=true}={}){
  c.grid(6,12,(j,i,u)=>bib(j,u),hide,false,false);
  c.pipe([...Array.from({length:7},(_,j)=>bib(j,0)),...Array.from({length:6},(_,i)=>bib(6,(i+1)/6)),...Array.from({length:6},(_,j)=>bib(5-j,1))].map(q=>q.slice(0,3)),.0032,edge,4,false);
  for(const s of [-1,1]){
-harness(c,g,s,[.092,1.325],.118,[.05,1.08],nut,medical?.02:.0165,.0145);
+harness(c,g,s,[.092,1.325],.118,[.05,1.08],nut,medical?.02:.0165,p.dock==='bram'?.021:.0145);
   const q=g.at(s*.5,1.335,.03);c.pipe([[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([X,Y])=>[q[0]+X*.014,q[1]+Y*.012,q[2]+.002]),.0026,brass,4,false);
  }
  // The lower half follows both thighs.
@@ -260,7 +261,7 @@ export function seat(c,b){
 }
 
 const wear={miriam,tobias,fenwick,patrol,habit,nate};
-export function harbour(c,p,b,g){(wear[p.dock]||north[p.dock]||bells[p.dock]||ball[p.dock]||kontor[p.dock]||brigid[p.dock]||side[p.dock])(c,p,b,g);if(p.stole)stole(c,p,b,g);trail(c,p)}
+export function harbour(c,p,b,g){(wear[p.dock]||north[p.dock]||bells[p.dock]||ball[p.dock]||kontor[p.dock]||brigid[p.dock]||star[p.dock]||side[p.dock])(c,p,b,g);if(b.rays)starGear(c,p,b,g);if(p.stole)stole(c,p,b,g);trail(c,p)}
 export function finishing(c,p,b){if(p.ghost)drown(c,p.young?.075:0);if(p.seated&&!p.slouch)seat(c,b);if(p.slouch)sitOn(c,b)}
 // Coat tails in an armchair: he sits on the back, the front falls to both sides of the thighs.
 function sitOn(c,b){
@@ -320,6 +321,7 @@ export function headwear(c,p,b,f,g){
  if(ball[p.dock])ballwear(c,p,b,f,g);
  if(kontor[p.dock])kontorwear(c,p,b,f,g);
  if(brigid[p.dock])brigidwear(c,p,b,f,g);
+ if(star[p.dock])starwear(c,p,b,f,g);
 }
 
 // ---- Hair -----------------------------------------------------------------------------
@@ -411,4 +413,4 @@ const under={
   for(let i=0;i<10;i++){const a=rnd()*tau;lock([[a,1.795,.006],[a+.2,1.806,.022],[a+.5,1.797,.026]],.015,tint(),.007,5)}
  }
 };
-export const harbourWigs=id=>under[id]||northWigs[id]||bellWigs[id]||ballWigs[id]||kontorWigs[id]||brigidWigs[id]||sideWigs[id];
+export const harbourWigs=id=>under[id]||northWigs[id]||bellWigs[id]||ballWigs[id]||kontorWigs[id]||brigidWigs[id]||starWigs[id]||sideWigs[id];

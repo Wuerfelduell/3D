@@ -12,6 +12,8 @@ import tune_thorne from '../sound/tune_thorne.ogg';
 import tune_brigid from '../sound/tune_brigid.ogg';
 import tune_ashcombe from '../sound/tune_ashcombe.ogg';
 import tune_guest from '../sound/tune_guest.ogg';
+import tune_star from '../sound/tune_star.ogg';
+import starling_stern from '../sound/starling_stern.ogg';
 import tune_angel from '../sound/tune_angel.ogg';
 import tune_crypt from '../sound/tune_crypt.ogg';
 import tune_fight from '../sound/tune_fight.ogg';
@@ -106,6 +108,13 @@ import bh_ventil_drehen from '../sound/bh_ventil_drehen.ogg';
 import bh_dampf_austritt_1 from '../sound/bh_dampf_austritt_1.ogg';
 import bh_dampf_austritt_2 from '../sound/bh_dampf_austritt_2.ogg';
 import ui_foto_ausloeser from '../sound/ui_foto_ausloeser.ogg';
+import starling_verwandlung from '../sound/starling_verwandlung.ogg';
+import starling_ende from '../sound/starling_ende.ogg';
+import ds_zug_einfahrt from '../sound/ds_zug_einfahrt.ogg';
+import ds_zug_bremse from '../sound/ds_zug_bremse.ogg';
+import zug_pfeife from '../sound/zug_pfeife.ogg';
+import ds_zug_pfiff_fern from '../sound/ds_zug_pfiff_fern.ogg';
+import ds_zug_fern from '../sound/ds_zug_fern.ogg';
 import swing_1 from '../sound/swing_1.ogg';
 import swing_2 from '../sound/swing_2.ogg';
 import swing_3 from '../sound/swing_3.ogg';
@@ -146,6 +155,8 @@ export const sounds={
  tune_brigid:[tune_brigid,-14.2,25.30,[0.25,25.05283]],
  tune_ashcombe:[tune_ashcombe,-14.9,25.37,[0.25,25.12125]],
  tune_guest:[tune_guest,-14.8,23.00,[0.25,22.75]],
+ tune_star:[tune_star,-12.9,48.49,[0.25,48.23533]],
+ starling_stern:[starling_stern,-15.6,0.81],
  tune_angel:[tune_angel,-15.5,42.04,[0.25,41.78592]],
  tune_crypt:[tune_crypt,-11.7,24.45,[0.25,24.1965]],
  tune_fight:[tune_fight,-13.4,58.09,[16.07998,57.84498]],
@@ -240,6 +251,13 @@ export const sounds={
  bh_dampf_austritt_1:[bh_dampf_austritt_1,-14.2,1.10],
  bh_dampf_austritt_2:[bh_dampf_austritt_2,-15.1,1.10],
  ui_foto_ausloeser:[ui_foto_ausloeser,-22.3,0.20],
+ starling_verwandlung:[starling_verwandlung,-10.3,2.99],
+ starling_ende:[starling_ende,-15.1,2.40],
+ ds_zug_einfahrt:[ds_zug_einfahrt,-16.4,3.95],
+ ds_zug_bremse:[ds_zug_bremse,-11.7,2.84],
+ zug_pfeife:[zug_pfeife,-16.7,2.80],
+ ds_zug_pfiff_fern:[ds_zug_pfiff_fern,-11.7,3.62],
+ ds_zug_fern:[ds_zug_fern,-16.5,3.00],
  swing_1:[swing_1,-20.1,0.27],
  swing_2:[swing_2,-18.4,0.28],
  swing_3:[swing_3,-19.9,0.27],

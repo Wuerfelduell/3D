@@ -11,7 +11,9 @@ export const directions=t=>({
   giesserei:t('Reise zur Glockengießerei Brannock','Travel to Brannock’s bell foundry'),
   ballsaal:t('Reise zur Villa Ashcombe','Travel to the Ashcombe villa'),
   atelier:t('Reise zum Atelier Whitlock','Travel to the Whitlock studio'),
-  kontor_thorne:t('Reise zum Kontor Thorne','Travel to Thorne’s counting house')
+  kontor_thorne:t('Reise zum Kontor Thorne','Travel to Thorne’s counting house'),
+  krater:t('Fahr zum Kraterhügel','Drive to Crater Hill'),
+  gueterbahnhof:t('Geh zurück zum Güterbahnhof','Go back to the freight yard')
  },
  exits:{
   revier:t('Verlass das Revier durch die große Doppeltür.','Leave the station through the double doors.'),
@@ -23,7 +25,8 @@ export const directions=t=>({
   atelier:t('Die Haustür liegt im Süden des Ateliers.','The street door is at the south end of the studio.'),
   nordtor:t('Die Stadtkarte öffnest du am Westende des Platzes.','Open the city map at the west end of the square.'),
   kontor_thorne:t('Die Haustür liegt im Süden des Kontors.','The front door is in the south of the office.'),
-  sternwarte:t('Die Tür der Sternwarte liegt im Süden.','The door of the observatory is in the south.')
+  sternwarte:t('Die Tür der Sternwarte liegt im Süden.','The door of the observatory is in the south.'),
+  krater:t('Die Kutsche wartet am Tor im Südwesten des Hügels.','The coach waits at the gate in the south-west of the hill.')
  },
  through:{
   theater_door:[t('Betritt das Lumen-Theater','Enter the Lumen Theatre'),t('Die Doppeltür unter dem beleuchteten Vordach, im Norden des Platzes.','The double doors under the lit canopy, on the north side of the square.')],
@@ -49,6 +52,12 @@ export const directions=t=>({
   cellar_door:[t('Steig in den Keller hinab','Go down into the cellar'),t('Die schwere Tür liegt an der Westwand der Stube.','The heavy door is in the west wall of the common room.')],
   loom_up:[t('Steig wieder ins Waisenhaus hinauf','Climb back up to the orphanage'),t('Die Treppe liegt im Südwesten des Kellers.','The stairs are in the south-west of the cellar.')],
   crypt_door:[t('Steig in die Krypta hinab','Go down into the crypt'),t('Die Steinplatte vor dem Altar liegt über der Treppe.','The slab before the altar covers the stairs.')],
-  door7:[t('Betritt Lagerhaus 7','Enter warehouse 7'),t('Das Doppeltor mit der großen Sieben, nördlich vom Kai.','The double doors with the big seven, north of the quay.')]
+  door7:[t('Betritt Lagerhaus 7','Enter warehouse 7'),t('Das Doppeltor mit der großen Sieben, nördlich vom Kai.','The double doors with the big seven, north of the quay.')],
+  dome_door:[t('Betritt die Sternwarte','Enter the observatory'),t('Der Weg führt vom Tor den Hügel hinauf. Die Tür liegt im Süden des runden Baus.','The path leads up the hill from the gate. The door is on the south side of the round building.')],
+  dome_out:[t('Verlass die Sternwarte','Leave the observatory'),t('Die Tür liegt im Süden zwischen zwei Laternen.','The door is in the south, between two lanterns.')],
+  dome_night:[t('Betritt die Kuppel','Enter the dome'),t('Unter dem Stern steht die Tür offen.','Under the star the door stands open.')],
+  dome_down:[t('Geh hinaus auf den Hügel','Go out onto the hill'),t('Die Tür liegt im Süden.','The door is in the south.')],
+  cells_door:[t('Geh in den Zellengang','Go to the cells'),t('Die Doppeltür liegt in der Nordwand des Reviers, zwischen den Bannern.','The double door is in the north wall of the station, between the banners.')],
+  cells_out:[t('Geh zurück ins Revier','Go back to the station'),t('Die Tür liegt am Westende des Gangs.','The door is at the west end of the corridor.')]
  }
 });

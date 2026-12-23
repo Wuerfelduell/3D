@@ -63,6 +63,10 @@ const people={
  lehrling:{long:-.012,w:1.02,jaw:.84,nose:.66,wing:.86,brow:.2,slope:-.0022,thick:.85,open:1.14,iris:0x5f6f4a,lips:.88,eye:1.22,blush:1.2,gaunt:0,cheek:.9,chin:.7,ear:1.2,freckles:40,cols:36},
  gaswerker:{w:1.05,jaw:1.1,nose:1.3,wing:1.35,hump:.4,cheek:1.3,gaunt:.5,brow:1.4,slope:-.001,thick:1.6,lines:1,open:.8,iris:0x5b6a70,lips:.75,corner:-.0006,blush:1.35,age:.65,cols:40,shaggy:.5,chin:1},
  astronom:{w:.97,jaw:.95,long:.006,nose:1.3,wing:1.1,hump:.6,cheek:1.5,gaunt:1.3,brow:1.6,slope:-.0004,thick:1.9,lines:1,open:.8,iris:0x7aa0b0,lips:.6,corner:-.0014,blush:.55,stubble:1.4,age:1,cols:40,bend:.0012,bare:1.782,shaggy:.9},
+ // Case 9.
+ starling:{w:.97,jaw:.95,long:.006,nose:1.3,wing:1.1,hump:.6,cheek:1.5,gaunt:1.3,brow:1.6,slope:-.0004,thick:1.9,lines:1,open:.8,iris:0x7aa0b0,lips:.6,corner:-.0014,blush:.55,stubble:1.4,age:1,cols:30,bend:.0012,bare:1.782,shaggy:.9},
+ bram:{w:1.1,jaw:1.2,long:.002,nose:1.3,wing:1.35,hump:.3,cheek:1.2,gaunt:.5,brow:1.7,slope:-.0008,thick:1.7,lines:.7,open:.78,iris:0x4f4536,lips:.85,corner:-.0008,blush:1.1,stubble:.8,ear:.85,age:.4,cols:36,shaggy:.2},
+ halbgott:{w:.96,jaw:.95,long:.006,nose:1.3,wing:1.08,hump:.6,cheek:1.6,gaunt:1.5,brow:1.6,slope:.0002,thick:1.8,lines:1,open:1.02,iris:0x3fe0d0,lips:.6,corner:-.0004,blush:.15,stubble:1.2,age:.9,cols:28,bend:.0012,bare:1.782,shaggy:.6},
  // Case 7: the office, the docks and the lane before the orphanage.
  finch:{w:1.0,jaw:.92,long:.001,nose:1.28,wing:1.12,hump:.45,cheek:1.3,gaunt:.8,brow:.9,slope:-.0034,thick:1.2,lines:1,open:1,iris:0x6a5a3c,lips:.72,eye:1.06,corner:-.0012,blush:1.1,age:.7,ear:1.25,cols:36},
  erbe:{w:.945,jaw:.93,long:.001,nose:.98,wing:.88,hump:.2,cheek:1.3,gaunt:.75,brow:.65,slope:-.0006,thick:1.05,open:.8,iris:0x5f7f6c,lips:1,eye:1.1,corner:-.001,blush:.35,stubble:.2,cols:38,bend:.0006},
