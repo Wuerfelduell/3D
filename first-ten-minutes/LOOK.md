@@ -46,7 +46,8 @@ A new shader costs the laptop about half a second, and before `prepare.js` each 
 - Reuse `view.material` and existing materials. Don't create materials during play. A copy of a material takes over its `userData`, `onBeforeCompile` and `customProgramCacheKey`.
 - `Stage.make()` builds a place in pieces, so the next one gets ready while someone reads. Its `yield`s may stand anywhere nothing is half done.
 - "Automatic" follows the steps in `pace.js`: simpler above 20.5 ms a picture, richer again below 17.9.
-- The whole page may be up to 9 MB.
+- The whole page may be up to 12 MB. `build.mjs` squeezes the program to a third (German and English texts cost almost nothing) and puts sounds and pictures in once, as they are, plus a third. So sounds weigh most: a new case gets up to 900 KB of page. 3.5 MB more cost about 50 ms at the start.
+- Import `.ogg`, `.webp` and `.png` as before. The page unpacks the program first, so `nebelakten` exists a moment after the page has loaded: wait for `#boot` to be hidden.
 - Add your main place to `homes` in `main.js`, and your places and fights to `qa/loads.mjs`.
 
 ## Interfaces that must not change
@@ -65,7 +66,7 @@ Measured at 9c6d0f3, averaged per frame with shadows and reflections: street 698
 - One draw call per figure. At most 16k triangles for a talking figure, 14k for the hound.
 - At most 6 more textures of 1024 in all of the places. None larger. Figures: one shared 1024 atlas at most.
 - No new full-screen passes, no transparent layers that cover much of the screen, no new shadow lights. Detail belongs in vertex colours, in textures and in the existing shaders.
-- Everything stays generated in code or small files. The finished HTML stays under 6 MB.
+- Everything stays generated in code or small files. The finished HTML stays under 12 MB (see Loading).
 
 ## Before you say it is ready
 
