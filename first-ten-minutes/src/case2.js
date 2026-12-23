@@ -5,21 +5,24 @@ import {arrivals4,doors4,side4} from './plans4.js';
 import {arrivals5,doors5,side5} from './plans5.js';
 import {arrivals6,doors6,side6} from './plans6.js';
 import {arrivals7,doors7,side7} from './plans7.js';
+import {arrivals9,doors9,side9} from './plans9.js';
 // Counts up by itself as soon as Marlowe has the next file.
-export const lastCase=[7,6,5,4].find(n=>db.dialogues.marlowe.nodes['brief_0'+n]);
-export const chapter=s=>{for(let n=lastCase;n>1;n--)if(s.flags.includes('briefed_0'+n))return n;return 1};
+export const lastCase=[9,7,6,5,4].find(n=>db.dialogues.marlowe.nodes['brief_0'+n]);
+// Case 7 holds the original's cases 7 and 8, so 9 comes next.
+export const order=[1,2,3,4,5,6,7,9].filter(n=>n<=lastCase),following=n=>n===7?9:n+1;
+export const chapter=s=>order.findLast(n=>n>1&&s.flags.includes('briefed_0'+n))||1;
 // Cases are numbered from 1. The first ending is s.ending, the second s.ending2, and so on.
 export const caseNumber=id=>+(/^case_0(\d)$/.exec(id)?.[1]||0);
 export const endingSlot=id=>caseNumber(id)>1?'ending'+caseNumber(id):'ending';
 // Which case a fact belongs to in the notebook.
-const late={barnaby_thief:3,barnaby_innocent:3,cell_eye:3,...side4,...side5,...side6,...side7};
+const late={barnaby_thief:3,barnaby_innocent:3,cell_eye:3,...side4,...side5,...side6,...side7,...side9};
 export const partOf=fact=>caseNumber(db.facts[fact].case)||late[fact]||1;
 export const partOfLink=d=>caseNumber(d.case)||late[d.id]||1;
 // Where the city map can take you, and where you arrive: x, z, direction.
-export const arrivals={revier:[18.2,14.8,Math.PI-.361],ashgrove:[2,10,Math.PI*.5],ebba:[32,35.4,Math.PI],docks:[5,12.4,Math.PI*.5],...arrivals4,...arrivals5,...arrivals6,...arrivals7};
-export const destinations=s=>Object.keys(arrivals).filter(k=>k!==s.map&&(['revier','ashgrove'].includes(k)||s.flags.includes('travel_'+k)));
+export const arrivals={revier:[18.2,14.8,Math.PI-.361],ashgrove:[2,10,Math.PI*.5],ebba:[32,35.4,Math.PI],docks:[5,12.4,Math.PI*.5],...arrivals4,...arrivals5,...arrivals6,...arrivals7,...arrivals9};
+export const destinations=s=>Object.keys(arrivals).filter(k=>k!==s.map&&(['revier','ashgrove'].includes(k)||s.flags.includes('travel_'+k))&&!(k==='sternwarte'&&s.flags.includes('travel_krater')));
 // Doors that lead straight from one place into the next.
-export const doors={crypt_door:{map:'crypt',at:[13,15.4,Math.PI]},stairs:{map:'ebba',at:[32,11.7,0]},door7:{map:'warehouse',at:[15,17.6,Math.PI]},out:{map:'docks',at:[33,8.6,0]},...doors4,...doors5,...doors6,...doors7};
+export const doors={crypt_door:{map:'crypt',at:[13,15.4,Math.PI]},stairs:{map:'ebba',at:[32,11.7,0]},door7:{map:'warehouse',at:[15,17.6,Math.PI]},out:{map:'docks',at:[33,8.6,0]},...doors4,...doors5,...doors6,...doors7,...doors9};
 // The evening after a well solved first case, for starting here directly.
 export function secondCase(){
  const s=newCase();
