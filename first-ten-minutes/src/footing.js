@@ -38,3 +38,39 @@ export function createFooting(count,{near=.12,far=.5,lift=.05,quick=.15,slow=.27
   }
  };
 }
+
+// Height of the ankle and how far it moves ahead when a sole tips by pitch
+// over its heel (below zero) or over the ball of the foot (above zero).
+export const roll=(pitch,out=[0,0])=>{const z=pitch<0?-.085:.14,s=sin(pitch),c=cos(pitch);out[0]=.104*c+z*s;out[1]=z*(1-c)+.104*s;return out};
+// Holds what touches the ground. The pose says where a foot should be. As long
+// as it stands, it stays where it came down, and the difference is let go in the
+// air. A foot that the body has turned or run away from makes a small hop.
+export function createHolds(count){
+ const all=Array.from({length:count},()=>({on:false,seam:false,known:false,X:0,Z:0,Yaw:0,x:0,z:0,yaw:0,lift:0,hop:1,hx:0,hz:0,hyaw:0,tx:0,tz:0,vx:0,vz:0,vyaw:0}));
+ return {
+  clear(){for(const h of all)Object.assign(h,{on:false,seam:false,known:false,x:0,z:0,yaw:0,lift:0,hop:1})},
+  // The pose is about to jump: go on from where the feet are.
+  seam(){for(const h of all)h.seam=true},
+  // v: speed of the body. A pose never carries a foot much faster than that.
+  update(i,dt,stands,x,z,yaw,off,v=0){
+   const h=all[i];h.lift=0;if(h.known&&Math.hypot(x-h.tx,z-h.tz)>dt*(6+3*v))h.seam=true;h.tx=x;h.tz=z;
+   if(!dt||off||!h.known){h.x=h.z=h.yaw=0;h.hop=1;h.on=false;h.known=!off}
+   else{
+    if(h.seam){h.x=h.X-x;h.z=h.Z-z;h.yaw=wrap(h.Yaw-yaw);if(h.hop<1){h.hx=h.x;h.hz=h.z;h.hyaw=h.yaw}}
+    if(h.hop<1){
+     h.hop=min(1,h.hop+dt/.17);const u=h.hop,k=1-u*u*(3-2*u);h.x=h.hx*k;h.z=h.hz*k;h.yaw=h.hyaw*k;h.lift=.055*sin(PI*u);h.on=false;
+    }else if(stands){
+     if(h.on||h.seam){h.x=h.X-x;h.z=h.Z-z;h.yaw=wrap(h.Yaw-yaw)}
+     h.on=true;const far=Math.hypot(h.x,h.z);
+     if((far>.3||abs(h.yaw)>.8)&&!all.some(o=>o.hop<1)){h.hop=0;h.hx=h.x;h.hz=h.z;h.hyaw=h.yaw}
+     else if(far>.42){h.x*=.42/far;h.z*=.42/far}
+    }else{
+     if(h.on)h.vx=h.vz=h.vyaw=0;h.on=false;
+     for(let n=Math.ceil(dt/.01),q=dt/n;n--;)for(const [k,m] of [['x','vx'],['z','vz'],['yaw','vyaw']]){h[m]-=(h[k]*400+h[m]*40)*q;h[k]+=h[m]*q}
+     h.lift=.016*Math.hypot(h.vx,h.vz);
+    }
+   }
+   h.seam=false;h.X=x+h.x;h.Z=z+h.z;h.Yaw=yaw+h.yaw;return h;
+  }
+ };
+}

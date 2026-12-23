@@ -5,7 +5,7 @@ import {visage} from './cast-heads.js';
 import {trim} from './cast-trim.js';
 import {finishing,wicks} from './cast-harbour.js';
 import {phialAt} from './cast-north.js';
-import {createFooting} from './footing.js';
+import {createFooting,createHolds,roll} from './footing.js';
 import {trained,weigh,fighter} from './cast-foes.js';
 import {coatBones,createCoat} from './cast-coat.js';
 
@@ -61,12 +61,14 @@ function steady(memory,turn,dir,ease){
 const aq=Q(),bq=Q(),cq=Q(),wq=Q(),rq=Q(),armQ=Q();
 const rel=(bone,parent,world)=>{bone.quaternion.copy(parent).invert().multiply(world)};
 const spin=(t,x,y,z)=>t.setFromEuler(E.set(x,y,z,'YXZ'));
-function limbs(parentQ,upper,lower,end,target,pole,endQ,memory=null,ease=1){
+function limbs(parentQ,upper,lower,end,target,pole,endQ,memory=null,ease=1,soft=0){
  // Solve the elbow or knee from two sphere radii. Keep a little flex even
  // when the target is beyond full extension so the hinge cannot flip.
  const a=-lower.position.y,b=-end.position.y;
  d.subVectors(target,o);
- const dist=clamp(d.length(),abs(a-b)+.006,a+b-.001);
+ // soft: a stretched knee straightens gently instead of hitting its stop.
+ let far=d.length();if(soft){const L=a+b,over=far/L-.95;if(over>0)far=mix(far,L*(.95+.045*(1-Math.exp(-over/.045))),soft)}
+ const dist=clamp(far,abs(a-b)+.006,a+b-.001);
  d.normalize();u.copy(pole).addScaledVector(d,-pole.dot(d)).normalize();
  const t=(a*a+dist*dist-b*b)/(2*dist);
  h.copy(d).multiplyScalar(t).addScaledVector(u,sqrt(max(0,a*a-t*t))).normalize();
@@ -280,14 +282,14 @@ function rig(c,p,b,mesh,id){
   return s.x;
  };
  // The figure reads its own way through the world: speed, turning, braking.
- const way={known:false,real:false,x:0,z:0,yaw:0,given:0,phase:0,v:0,side:0,ahead:0,pushX:0,pushZ:0,turn:0,dirX:0,dirZ:1,sign:1,share:.5,A:.36,falls:0};
+ const way={known:false,real:false,x:0,z:0,yaw:0,given:0,phase:0,v:0,side:0,ahead:0,pushX:0,pushZ:0,turn:0,dirX:0,dirZ:1,sign:1,slip:0,share:.5,A:.36,falls:0};
  // Length of a full cycle of two steps in metres, and how far a foot reaches.
  const paces=[[0,1.02],[1.5,1.46],[2.8,2.02],[4,2.55],[6,3.2]],tall=p.stature;
  function pace(v){
   let i=0;while(i<paces.length-2&&paces[i+1][0]<v)i++;
   const [a,b]=[paces[i],paces[i+1]],sideways=v>.2?max(abs(way.side)/v,way.sign<0?.8:0):0;
-  const cycle=mix(a[1],b[1],clamp((v-a[0])/(b[0]-a[0])))*mix(1,.68,clamp(sideways))*tall;
-  way.A=mix(.345,.385,ramp(1,4,v))*mix(1,.78,clamp(sideways));
+  const cycle=mix(a[1],b[1],clamp((v-a[0])/(b[0]-a[0])))*mix(1,.62,clamp(sideways))*tall;
+  way.A=mix(.345,.385,ramp(1,4,v))*mix(1,.68,clamp(sideways));
   way.share=min(.6,2*way.A*tall/cycle);return cycle;
  }
  function feel(dt,given,wish){
@@ -328,7 +330,7 @@ function rig(c,p,b,mesh,id){
   }
   return foot;
  }
- const grips=[Q(),Q(),Q()],elbowOut=vec(.8,-.8,.3),palm=Q(),wrists=[Q(),Q()],freeAt=vec(),footing=createFooting(2),homes=[{x:0,z:0,yaw:0},{x:0,z:0,yaw:0}],soles=b.sides.map(()=>({x:0,y:0,z:0,pitch:0,yaw:0,lift:0}));
+ const grips=[Q(),Q(),Q()],elbowOut=vec(.8,-.8,.3),palm=Q(),wrists=[Q(),Q()],freeAt=vec(),footing=createFooting(2),homes=[{x:0,z:0,yaw:0},{x:0,z:0,yaw:0}],soles=b.sides.map(()=>({x:0,y:0,z:0,pitch:0,yaw:0,lift:0,flatX:0,flatZ:0})),holds=createHolds(2);
  const [SX,SZ]=[mesh.scale.x,mesh.scale.z];
  const packAt=b.pack.position.clone();
  let walking=0,strode=false,loose=0,lastFall=0;
@@ -347,7 +349,9 @@ function rig(c,p,b,mesh,id){
    const vMove=action==='walk'||action==='run';
    const delta=clamp(dt,0,.1);
    const follow=k=>delta?1-Math.exp(-delta*k):1,ease=follow(15);
-   const wish=clamp(speed||(vMove?(action==='run'?1:.45):0)),was={x:way.x,z:way.z,yaw:way.yaw},jumped=feel(delta,given,wish),stride=way.phase;
+   const wish=clamp(speed||(vMove?(action==='run'?1:.45):0)),was={x:way.x,z:way.z,yaw:way.yaw},jumped=feel(delta,given,wish);
+   // Arms, hips and stick keep their beat when the feet start a new one.
+   way.slip=jumped||!delta?0:way.slip*Math.exp(-delta*6);const stride=way.phase+way.slip;
    const free=['idle','walk','run','talk'].includes(action),key=free?'free':hit?action+variant:action;
    const fresh=key!==lastKey||!free&&progress<lastProgress-.3;
    // Hand over from the last pose. A blow is free of it well before it lands.
@@ -435,8 +439,8 @@ function rig(c,p,b,mesh,id){
    // Feet first. Three ways to move them: walking, standing and stepping where
    // needed, or carried by the body in a roll, a leap back or a fall.
    const carried=action==='roll'||action==='dodge'||action==='down'&&F>.12||pose==='sit'||pose==='kneel',r0=xform.position,cy=cos(xform.rotation.y),sy=sin(xform.rotation.y);
-   const v=way.real?way.v:wish*4.1,braking=way.real&&v<2.4&&way.pushX*way.side+way.pushZ*way.ahead<-4*v*v/max(v,.6);
-   const goes=!hit&&!hurtW&&!carried&&action!=='hurt'&&!braking&&v>(walking?.3:.55)&&(v>2.1||abs(way.turn)<5);
+   const v=way.real?way.v:wish*4.1,braking=way.real&&v<1.7&&way.pushX*way.side+way.pushZ*way.ahead<-4*v*v/max(v,.6);
+   const goes=!hit&&!hurtW&&!carried&&action!=='hurt'&&!braking&&v>(walking?.3:.55)&&(v>1.3||abs(way.turn)<5);
    const narrow=p.duet==='conductor'?.2:1,wide=stance*(1-.75*walkMix)*narrow,toe=b.sides.map(l=>.102*l.s*(1-.5*walkMix)+.173*l.s*wide+.139*l.s*knock);
    const strideIn=hit?ramp(.24,.5,G)*(1-ramp(.76,.98,G))*narrow:0;
    b.sides.forEach((l,i)=>{
@@ -445,31 +449,33 @@ function rig(c,p,b,mesh,id){
    });
    const hop=action==='dodge'?sin(PI*clamp((F-.2)/.5)):0,sink=height-.3;
    const loosen=mix(loose,carried?1:0,follow(carried?24:16));
+   let seam=false;
    if(!delta||jumped){
-    walking=goes?1:0;strode=goes;loose=carried?1:0;b.sides.forEach((l,i)=>footing.place(i,homes[i].x,homes[i].z,homes[i].yaw));
+    walking=goes?1:0;holds.clear();strode=goes;loose=carried?1:0;b.sides.forEach((l,i)=>footing.place(i,homes[i].x,homes[i].z,homes[i].yaw));
    }else{
     if(goes&&!strode&&way.real){
      // Set off with the foot that is behind, over the one that stands.
      const along=soles.map(q=>q.x*way.side+q.z*way.ahead),right=along[1]<along[0];
-     way.phase=right?-PI:0;
+     const old=way.phase+way.slip;way.phase=right?-PI:0;way.slip=walkMix>.03?Math.atan2(sin(old-way.phase),cos(old-way.phase)):0;seam=true;
     }
-    if(!goes&&strode||loose>.5&&loosen<=.5)b.sides.forEach((l,i)=>{const q=soles[i];const oc=cos(was.yaw),os=sin(was.yaw);footing.place(i,was.x+q.x*SX*oc+q.z*SZ*os,was.z-q.x*SX*os+q.z*SZ*oc,was.yaw+q.yaw,q.lift);walking=0});
+    if(!goes&&strode||loose>.5&&loosen<=.5)b.sides.forEach((l,i)=>{const q=soles[i];const oc=cos(was.yaw),os=sin(was.yaw);footing.place(i,was.x+q.flatX*SX*oc+q.flatZ*SZ*os,was.z-q.flatX*SX*os+q.flatZ*SZ*oc,was.yaw+q.yaw,q.lift);walking=0;seam=true});
     strode=goes;loose=loosen;walking=goes?min(1,walking+delta/.2):0;
     const push=action==='delay'||action==='feint'||action==='finale'?.4:.2;if(hit&&F>=push&&lastProgress<push){const rate=(F-lastProgress)/delta;footing.step(0,clamp(.3/max(rate,.2),.12,.34))}
     footing.update(delta,homes,way.side*cy+way.ahead*sy,-way.side*sy+way.ahead*cy);
    }
+   if(seam)holds.seam();
    const pull=ramp(0,1,walking),beatNow=Math.floor((way.phase+PI*way.share*way.sign)/PI);
    if(delta&&beatNow!==lastFall&&walking)way.falls++;lastFall=beatNow;
    let midX=0,midZ=0,reachable=9;
    b.sides.forEach((l,i)=>{
-    const s=l.s,q=soles[i],e=footing.feet[i],ex=e.x-r0.x,ez=e.z-r0.z;gait(stride+(s>0?0:PI),run);
+    const s=l.s,q=soles[i],e=footing.feet[i],ex=e.x-r0.x,ez=e.z-r0.z;gait(way.phase+(s>0?0:PI),run);
     const go=foot.z*walkMix,w=foot.pitch*walkMix;
     let x=(ex*cy-ez*sy)/SX,z=(ex*sy+ez*cy)/SZ,yaw=Math.atan2(sin(e.yaw-xform.rotation.y),cos(e.yaw-xform.rotation.y)),lift=e.lift,pitch=e.pitch+clamp((-z-.3)*1.7,0,.6)*(e.t>=1?1:0);
     midX+=(x-s*((p.lady?.108:.134)+.07*wide))*.5*(1-pull);midZ+=(z-s*.05+wide*s*.202)*.5*(1-pull);
     if(pull){
-     x=mix(x,s*((p.lady?.108:.134)+.085*abs(way.dirX)*walkMix-.05*walkMix*(1-stance*.5)+.07*wide)+go*way.dirX*SZ/SX,pull);
-     z=mix(z,s*.05*(1-walkMix)+go*way.dirZ+wide*(-s*.202),pull);
-     yaw=mix(yaw,toe[i]+.4*way.dirX*walkMix*max(0,way.dirZ),pull);lift=mix(lift,foot.lift*walkMix,pull);pitch=mix(pitch,w*way.dirZ,pull);
+     x=mix(x,s*((p.lady?.108:.134)+.085*abs(way.dirX)*walkMix-.05*walkMix*(1-stance*.5)+.07*wide)+go*way.dirX*SZ/SX,1);
+     z=mix(z,s*.05*(1-walkMix)+go*way.dirZ+wide*(-s*.202),1);
+     yaw=mix(yaw,toe[i]+.4*way.dirX*walkMix*max(0,way.dirZ),1);lift=mix(lift,foot.lift*walkMix,pull);pitch=mix(pitch,w*way.dirZ,pull);
     }
     if(loose>.002){
      const kick=hop*(s*side>0?1:.7);
@@ -481,8 +487,13 @@ function rig(c,p,b,mesh,id){
      if(down){x=mix(x,s*.125,down);z=mix(z,narrow<1?-.27:-.42,down);yaw=mix(yaw,-s*.06,down);pitch=mix(pitch,1.42,down)}else if(knees){x=mix(x,s*.17,knees);z=mix(z,.27,knees);pitch=mix(pitch,0,knees)}
     }
     if(toes)pitch+=toes*7.5*(1-knees);
-    q.x=x;q.z=z;q.yaw=yaw;q.lift=lift;q.pitch=pitch;
-    q.y=mix(.104+.115*sin(max(0,pitch))+.06*sin(max(0,-pitch))+lift,sink,tuck*loose);
+    // A sole on the ground stays where it came down, whatever the pose wants.
+    const held=holds.update(i,delta,lift<.004&&!tuck&&hop<.02&&!laid&&!knees&&!p.bell,r0.x+x*SX*cy+z*SZ*sy,r0.z-x*SX*sy+z*SZ*cy,xform.rotation.y+yaw,sat||knees||p.bell,v);
+    x+=(held.x*cy-held.z*sy)/SX;z+=(held.x*sy+held.z*cy)/SZ;yaw+=held.yaw;lift+=held.lift;
+    q.flatX=x;q.flatZ=z;q.yaw=yaw;q.lift=lift;q.pitch=pitch;
+    // It rolls over the heel or the ball of the foot.
+    const [up,on]=roll(pitch),along=on*(1-loose);x+=along*sin(yaw)*SZ/SX;z+=along*cos(yaw);q.x=x;q.z=z;
+    q.y=mix(up+lift,sink,tuck*loose);
     if(knees&&!(s>0&&single))q.y=mix(q.y,.09,knees*loose);
     if(!tuck&&!knees&&!sat)reachable=min(reachable,q.y+3*lift+sqrt(max(.1,.822**2-(x-s*.096)**2-z*z))+.019);
    });
@@ -556,10 +567,10 @@ function rig(c,p,b,mesh,id){
    if(!hit){values[1]-=.05*jolt;values[2]-=.07*jolt}
    for(const l of b.sides){
      const s=l.s,footPhase=-s*step;
-     const sole=soles[s<0?0:1];gait(stride+(s>0?0:PI),run);
+     const sole=soles[s<0?0:1];gait(way.phase+(s>0?0:PI),run);
      o.copy(l.thigh.position).applyQuaternion(wq).add(b.waist.position);
      dest.set(sole.x,sole.y,sole.z);spin(rq,sole.pitch,sole.yaw,0);
-     limbs(wq,l.thigh,l.knee,l.foot,dest,f.set(.23*s*(1-.5*walkMix)+sin(sole.yaw)*.4,0,1),rq);
+     limbs(wq,l.thigh,l.knee,l.foot,dest,f.set(.23*s*(1-.5*walkMix)+sin(sole.yaw)*.4,0,1),rq,null,1,max(walkMix,loose));
      const n=s<0?0:1,tail=b.tails[n];
      if(p.lady)tail.rotation.set(.01*sin(t*1.7)+.3*leanZ,.018*sin(t*1.9)+spring('gown',-way.turn*.06,30,6,delta)*.5,.006*sin(t*1.42)+.3*leanX);
      else tail.rotation.set(
@@ -746,7 +757,7 @@ function rig(c,p,b,mesh,id){
  function stick(F,run,healing,free){
   const plant=free*(1-run);
   if(plant>.01){
-   gait(way.phase,run);
+   gait(way.phase+way.slip,run);
    const on=ramp(0,.29,walk),go=foot.z*on*max(0,way.dirZ),up=1.3*foot.lift*on+min(.07,abs(way.turn)*.035)*(1-on);
    f.set(dest.x-.045,.024+up,dest.z+.075*(1-on)+.03+.12*on);f.z=mix(f.z,.2+go,on);
    const dx=f.x-dest.x,dz=f.z-dest.z,y=f.y+sqrt(max(.2,LENGTH**2-dx*dx-dz*dz));
