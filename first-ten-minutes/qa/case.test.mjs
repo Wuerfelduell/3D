@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newCase,db,talk,link,facts,checkpoint,loadCase,sources,flag,nextStep,evidence,meets,certain,consequences,conclude,nodeId} from '../src/case.js';
 import {Walk,places,solids} from '../src/nav.js';
-import {secondCase,destinations,doors,arrivals,lastCase,following} from '../src/case2.js';
+import {secondCase,destinations,doors,arrivals,lastCase,following,partOf} from '../src/case2.js';
 import {thirdCase} from '../src/case3.js';
 import {fifthCase} from '../src/case5.js';
 import {sixthCase} from '../src/case6.js';
@@ -246,6 +246,15 @@ test('An old save from the end of the third case goes on with the fourth',()=>{
  const s=thirdCase();s.flags.push('briefed_03','chapter_03','case_03_raid','case_03_closed','rook_arrested','epilogue3_seen');s.quests.case_03='done';s.ending3='c3_good';s.finish=true;for(const k of ['ending4','ending5'])delete s[k];
  const old=loadCase(JSON.stringify(s));assert.equal(old.finish,false);assert.equal(nextStep(old).target,'marlowe');assert.equal(old['ending'+lastCase],null);
  assert.equal(talk(old,'marlowe').key,'brief_04');assert.equal(nextStep(old).target,'finish');
+});
+test('An old save from the end of the seventh case goes on with the ninth',()=>{
+ for(const from of [0,4]){
+  const s=seventhCase();talk(s,'marlowe');flag(s,'chapter_07');guided(s,from,7);
+  // As the version with seven cases left it: finished, and no ninth case begun.
+  s.flags=s.flags.filter(f=>!/_09$|krater/.test(f));s.clues=s.clues.filter(k=>partOf(db.clues[k].fact)<9);s.finish=true;delete s.ending9;delete s.quests.case_09;
+  const old=loadCase(JSON.stringify(s));assert.equal(old.finish,false);assert.equal(old.ending9,null);assert.equal(nextStep(old).target,'marlowe');
+  assert.equal(talk(old,'marlowe').key,'brief_09');assert.equal(nextStep(old).target,'finish');
+ }
 });
 test('Every place of the second to the ninth case can be reached on foot',async()=>{
  const {default:THREE}=await import('three').then(m=>({default:m}));const material=new THREE.MeshPhongMaterial();material.userData.clock={value:0};
