@@ -250,3 +250,20 @@ test('Assisted movement remains on dry land',()=>{
  }
  assert(!w.valid(33,21));assert(w.valid(39,20));
 });
+
+test('From every place you can stray to, the guidance leads back to the case',()=>{
+ for(const begin of [newCase,secondCase,thirdCase,fourthCase,fifthCase,sixthCase,seventhCase]){
+  const s=begin(),home=s.map,seen=new Set([home]),queue=[home];if(begin===newCase)talk(s,'marlowe');
+  while(queue.length){
+   const m=queue.shift(),on=[],things=db.maps[s.map=m].interactables;
+   for(const o of things)if(doors[o.id]&&meets(s,o.visible_if)&&meets(s,o.lock))on.push(doors[o.id].map);
+   if(things.some(o=>o.id==='exit'))on.push(...destinations(s));
+   for(const k of on)if(!seen.has(k)){seen.add(k);queue.push(k)}
+  }
+  for(const m of seen){
+   let at=m,n=0;
+   for(;n<12;n++){s.map=at;const g=nextStep(s);assert(g.text&&g.hint,`${begin.name}: no words for the way in ${at}`);const to=g.target==='exit'?g.to:doors[g.target]?.map;if(!to)break;at=to}
+   assert(n<12,`${begin.name}: the guidance runs in circles from ${m}`);
+  }
+ }
+});

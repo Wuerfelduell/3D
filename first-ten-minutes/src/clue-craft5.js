@@ -1,4 +1,5 @@
-import {TAU,canvas,rnd} from './carve.js';
+import {TAU,rnd} from './carve.js';
+import {painted} from './tongue.js';
 import {reliefSkin,write,sign,pen} from './clue-craft2.js';
 import {rag} from './clue-craft3.js';
 import {Prop,say,soft,three} from './clue-craft4.js';
@@ -58,7 +59,7 @@ export function orderBook(c,w,h){
  const g=c.createLinearGradient(m-24,0,m+24,0);g.addColorStop(0,'rgba(60,40,16,0)');g.addColorStop(.5,'rgba(46,28,10,.7)');g.addColorStop(1,'rgba(60,40,16,0)');c.fillStyle=g;c.fillRect(m-24,0,48,h);c.restore();
 }
 function sheet(){
- return canvas(SHEET,SHEET,c=>{
+ return painted(SHEET,SHEET,c=>{
   const r=rnd(1851),cell=(id,fn)=>{const [x,y,w,h]=cells[id];c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.translate(x,y);fn(w,h);c.restore()};
   const flat=(w,h,b)=>{c.fillStyle=b;c.fillRect(0,0,w,h)},blots=(n,w,h,a,b,dark,light,k=.2)=>times(n,i=>soft(c,r()*w,r()*h,a+r()*b,a*.7+r()*b*.7,i%3?dark:light,.05+r()*k));
   const specks=(n,w,h,dark,light,s=1.6)=>times(n,i=>{c.fillStyle='rgba('+(i%2?dark:light)+','+(.08+r()*.3)+')';c.fillRect(r()*w,r()*h,.6+r()*s,.6+r()*s)});

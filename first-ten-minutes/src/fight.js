@@ -16,7 +16,7 @@ import {fightHud} from './fight-hud.js';
 import {Walk} from './nav.js';
 const mix=(a,b,t)=>a+(b-a)*t,ramp=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 // Where the camera may stand: inside the walls, never behind the barrier.
-const room={holt:{x0:-8.8,x1:8.8,z0:-7.6,z1:8.8},hound:{x0:58.4,x1:84.4,z0:6.6,z1:19},warden:{x0:4.8,x1:21.2,z0:3.6,z1:18.7},zealots:{x0:4.5,x1:25.5,z0:4,z1:19},rook:{x0:4.5,x1:25.5,z0:4,z1:19},...rooms4,...rooms5,...rooms6,...rooms7};
+const room={holt:{x0:-8.8,x1:8.8,z0:-7.6,z1:8.8},hound:{x0:58.4,x1:84.4,z0:6.6,z1:19},warden:{x0:4.8,x1:21.2,z0:3.6,z1:18.7,posts:[6.2,19.8].flatMap(x=>[6.75,11,15.25].map(z=>[x,z]))},zealots:{x0:4.5,x1:25.5,z0:4,z1:19},rook:{x0:4.5,x1:25.5,z0:4,z1:19},...rooms4,...rooms5,...rooms6,...rooms7};
 // Tall things in the yard that the camera must not look through: the two
 // leather bags, the training dummies and the lamp posts.
 const props=new Walk([[-8.2,.2,-6.6,1,3.1],[6.35,-2.95,7.95,-2.15,3.1],...[-1,1].flatMap(s=>[[s*5.75-1.65,-6.45,s*5.75+1.65,-5.35,2.3],[s*3.76-.15,-7.3,s*3.76+.15,-6.95,4],[s*8.22-.15,2.3,s*8.22+.15,2.65,4]])],true);
@@ -223,10 +223,13 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   near=mix(near,over==='won'?3.4:clamp(3.35+d*.13,3.55,4.6)+.7*beside,snap?1:1-Math.exp(-dt*3));
   const side=lean*mix(warden?2.35:2+.6*beside,warden?1.7:1.2+.35*beside,clamp((d-2)/6,0,1)),high=foes[kind].high||(hound?2.42:warden?2.55:2.34);
   at.set(p.x,1.5,p.z);
+  // Round the heads of the pillars, which stand out as high as the camera flies.
+  const around=v=>{for(const [x,z] of shots.posts||[]){const u=v.x-x,w=v.z-z,m=Math.hypot(u,w);if(m<.9&&m>.01){v.x=x+u/m*.9;v.z=z+w/m*.9}}};
   let s,c,free;
   const place=b=>{
    s=Math.sin(yaw+b);c=Math.cos(yaw+b);goal.set(p.x-s*near-c*side,high,p.z-c*near+s*side);
    goal.x=clamp(goal.x,shots.x0,shots.x1);goal.z=clamp(goal.z,shots.z0,shots.z1);
+   around(goal);
    const q=look.copy(goal).sub(at);free=(kind!=='holt'?world.walk:props).ray(at.x,at.y,at.z,q.x,q.y,q.z,null,.2);
    goal.copy(at).addScaledVector(q,Math.max(.22,free));return Math.hypot(goal.x-p.x,goal.z-p.z);
   };
@@ -240,7 +243,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   // The closer the camera has to stand, the more it looks at the hero, so he never drops out of the picture.
   const w=clamp(.5-d*.012,.34,.5)*clamp((gap-.2)/2.7,.3,1);
   look.set(mix(p.x,g.x,w)-c*.3*lean,(hound?.92:warden?1.12:1.06)+f.air*.25,mix(p.z,g.z,w)+s*.3*lean);
-  const back=clamp((near-Math.hypot(eye.x-p.x,eye.z-p.z))*1.5,0,1),k=snap?1:1-Math.exp(-dt*(10+9*back));eye.lerp(goal,k);aim.lerp(look,snap?1:1-Math.exp(-dt*(9+7*back)));
+  const back=clamp((near-Math.hypot(eye.x-p.x,eye.z-p.z))*1.5,0,1),k=snap?1:1-Math.exp(-dt*(10+9*back));eye.lerp(goal,k);around(eye);aim.lerp(look,snap?1:1-Math.exp(-dt*(9+7*back)));
   shake*=Math.exp(-dt*9);const j=calm?0:shake*.13;
   camera.position.set(eye.x+Math.sin(clock*91)*j,eye.y+Math.cos(clock*77)*j,eye.z+Math.sin(clock*63)*j);
   camera.lookAt(aim);camera.fov=52+wide;camera.updateProjectionMatrix();camera.updateMatrixWorld();snap=false;

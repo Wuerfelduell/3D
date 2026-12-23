@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {TAU,canvas,rnd} from './carve.js';
+import {painted} from './tongue.js';
 import {reliefSkin,write} from './clue-craft2.js';
 import {rag} from './clue-craft3.js';
 import {say,soft} from './clue-craft4.js';
@@ -65,7 +66,7 @@ function wicker(c,w,h){
  c.fillStyle='#4a3018';c.fillRect(0,0,w,h);const X=14,Y=12;for(let j=0;j*Y<h;j++)for(let i=0;i*X<w+X;i++){const up=(i+j)%2,x=i*X-X/2,y=j*Y,g=c.createLinearGradient(0,y,0,y+Y);g.addColorStop(0,'#7a5630');g.addColorStop(.4,up?'#e0ba80':'#8a6438');g.addColorStop(1,'#4c321a');c.fillStyle=g;if(up){c.beginPath();c.ellipse(x+X/2,y+Y/2,X*.72,Y*.47,0,0,TAU);c.fill()}}
 }
 function sheet(){
- return canvas(SHEET,SHEET,c=>{
+ return painted(SHEET,SHEET,c=>{
   const r=rnd(1871),cell=painter(c,cells);c.fillStyle='#fff';c.fillRect(0,0,SHEET,SHEET);
   stuffs(cell,r,['wood','leaf','linen','tin','leather','brass','wool','grey','plain']);
   cell('account',account);cell('letter',eviction);cell('leaflet',leaflet);cell('tea',tea);cell('sign',sign);cell('gown',gown);cell('wicker',wicker);

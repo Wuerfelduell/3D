@@ -54,7 +54,7 @@ export function buildDreamCellar(material){
    if(door)for(let i=0;i<9;i++)g.block(x,.1+i*.2,-.35-i*.3,w*2-.04,.2+.02*i,.34,tint(pale,.8-.05*i),.05,.01)});
   for(const x of [-3,3])shaft(g,x);for(const x of [-8.98,8.98])shaft(g,x,.8);chips(g,-8.8,8.8,(x,y)=>N.every(([a,w,h])=>abs(x-a)>w+.5||y>h+w+.5)&&abs(abs(x)-3)>.5);
   g.rod([dx-.95,1.1,.02],[dx-.95,1.1,.1],.02,iron,.6,5);
-  for(const s of [-1,1])lampAt(g,s*3,2.62,.2,LX-s*3,Z1-.75,2.4);
+  for(const s of [-1,1])lampAt(g,s*3,3.2,.2,LX-s*3,Z1-.75,2.4);
  });
  // --- The loom ---
  frame.at(LX,0,LZ,0,()=>signs.at(LX,0,LZ,0,()=>loom(frame,signs)));block(LX-3.05,Z0,LX+3.05,5.9,3.9,'webstuhl8');

@@ -14,7 +14,7 @@ export const places={thorne_desk:[8.95,.8,5.75],thorne_letter:[13.05,1.2,8.1],ma
 export const path=[[20.4,5.6],[19.7,6.9],[18.6,8],[17.1,9.7],[15.6,10.6],[13.8,10.7],[12,10.4],[10.9,9],[10.1,7.55]];
 export const beds=[15.6,18,20.4,22.8,25.2].flatMap(x=>[[x,3.75,1],[x,15.25,-1]]);
 export const views={
- thorne_desk:shot([8.86,1.32,6.5],[8.8,.84,5.74],29,.36),thorne_letter:shot([12.3,1.98,8.1],[13.03,1.2,8.1],26),chute:shot([17.9,1.75,11.6],[18.7,.05,7.7],40,.32),marble:shot([15.98,.42,13.32],[16,.02,12.8],21),
+ thorne_desk:shot([8.86,1.32,6.5],[8.8,.84,5.74],29,.36),thorne_letter:shot([12.3,1.98,8.1],[13.03,1.2,8.1],26),chute:shot([17.7,1.5,9.7],[19.3,.02,7.4],44,.36),marble:shot([16.02,.42,12.28],[16,.02,12.8],21),
  tea_tin:shot([5.03,1.68,4.05],[5,1.42,3.26],24),gowns:shot([24.9,1.35,10.0],[26.4,.24,9.62],36),benji_bed:shot([24.2,1.95,6.3],[25.2,.5,4.45],38),dream_threads:shot([25.6,2.2,12.6],[19.5,2.0,7.6],56,.2)
 };
 // What drips from the laundry: a wet patch with a soft, frayed edge that shines a little.
@@ -47,7 +47,7 @@ function office(world){
  // Where the trail ends, two feet stand side by side, turned to the man in the chair.
  const [ex,ez]=path.at(-1);for(const s of [-1,1])steps.push([ex-.02+s*.062,0,ez-.26,PI+.18+s*.07,s>0,1]);
  const floor=new T.Group();floor.position.y=.013;root.add(floor);const trail=prints(floor,steps,{wet:0});
- put(root,'coal',p.marble,0,26,coal);const ball=put(root,'marble',p.marble,0,20,marble),glint=lights(ball,3,26,`p=vec3(.007*sin(position.x*9.),${(marbleR*1.7).toFixed(4)},.008*cos(position.y*9.));a=pow(max(0.,sin(time*(1.1+position.z*.7)+position.x*20.)),10.);`,'float s=max(0.,1.-d*2.),c=max(0.,1.-abs(q.x)*abs(q.y)*260.)*s;gl_FragColor=vec4(vec3(.75,1.,.8)*(s*s*.5+c*c)*a*force,1.);',26);glint.u.force.value=1;
+ put(root,'coal',p.marble,PI,26,coal);const ball=put(root,'marble',p.marble,PI,20,marble),glint=lights(ball,3,26,`p=vec3(.007*sin(position.x*9.),${(marbleR*1.7).toFixed(4)},.008*cos(position.y*9.));a=pow(max(0.,sin(time*(1.1+position.z*.7)+position.x*20.)),10.);`,'float s=max(0.,1.-d*2.),c=max(0.,1.-abs(q.x)*abs(q.y)*260.)*s;gl_FragColor=vec4(vec3(.75,1.,.8)*(s*s*.5+c*c)*a*force,1.);',26);glint.u.force.value=1;
  return (state,vision,time,dt=0,reading=null)=>{
   trail.material.emissiveIntensity=vision*.55;glint.u.time.value=time;ball.visible=reading==='marble'||!state.flags.includes('murmel_found');
  };

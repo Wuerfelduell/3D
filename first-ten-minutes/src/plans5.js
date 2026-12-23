@@ -35,8 +35,8 @@ export const moved5={vey_door:[33.42,6.5],waescherin:[36.6,29.2],kuenstler:[33.9
 export const arrivals5={giesserei:[15,17.2,PI]},spots5={giesserei:[26.67,79.26]};
 // Doors straight from one place into the next, and those that open before your eyes.
 export const doors5={
- vey_door:{map:'haus_vey',at:[7.2,13.1,PI]},vey_out:{map:'ashgrove',at:[33.5,8.3,.35]},
- kammer:{map:'resonanzkammer',at:[13,18.4,PI]},up:{map:'giesserei',at:[24.2,16.3,PI+.6]}
+ vey_door:{map:'haus_vey',at:[7.2,11.9,PI]},vey_out:{map:'ashgrove',at:[33.8,9.2,.35]},
+ kammer:{map:'resonanzkammer',at:[13,16.9,PI]},up:{map:'giesserei',at:[24.2,16.3,PI+.6]}
 },opening5={};
 // The vault: a ring of floor in front of the bell, and its middle.
 export const vault={x:13,z:11,r:9.6},ring5={x:13,z:12.4,r:6.1};
@@ -45,7 +45,7 @@ const hatch={map:'giesserei',at:[24.2,16.3,-1.2]};
 export const rivals5={
  guard:{encounter:'chorwaechter',map:'giesserei',at:[11.6,15.4,-2.2],back:[14.4,16.8,-1.9]},
  eater:{encounter:'stimmenfresser',map:'haus_vey',at:[16.2,10.6,1.7],back:[14.4,9.7,1.6]},
- angel:{encounter:'bronzeengel',map:'resonanzkammer',at:[13,15.6,PI],lost:hatch,back:[13,18.4,PI],line:p=>p.z<15.4},
+ angel:{encounter:'bronzeengel',map:'resonanzkammer',at:[13,15.6,PI],lost:hatch,back:[13,16.9,PI],line:p=>p.z<15.4},
  miriam:{encounter:'miriam',map:'resonanzkammer',at:[13,9.9,PI],lost:hatch,back:[13,14.4,PI]}
 };
 export const arenas5={

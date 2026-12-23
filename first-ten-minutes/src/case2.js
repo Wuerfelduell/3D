@@ -19,7 +19,7 @@ export const partOfLink=d=>caseNumber(d.case)||late[d.id]||1;
 export const arrivals={revier:[18.2,14.8,Math.PI-.361],ashgrove:[2,10,Math.PI*.5],ebba:[32,35.4,Math.PI],docks:[5,12.4,Math.PI*.5],...arrivals4,...arrivals5,...arrivals6,...arrivals7};
 export const destinations=s=>Object.keys(arrivals).filter(k=>k!==s.map&&(['revier','ashgrove'].includes(k)||s.flags.includes('travel_'+k)));
 // Doors that lead straight from one place into the next.
-export const doors={crypt_door:{map:'crypt',at:[13,15.4,Math.PI]},stairs:{map:'ebba',at:[32,11.7,0]},door7:{map:'warehouse',at:[15,17.6,Math.PI]},out:{map:'docks',at:[33,8.6,0]},...doors4,...doors5,...doors6,...doors7};
+export const doors={crypt_door:{map:'crypt',at:[13,15.4,Math.PI]},stairs:{map:'ebba',at:[32,11.7,0]},door7:{map:'warehouse',at:[15,16.7,Math.PI]},out:{map:'docks',at:[33,9.6,0]},...doors4,...doors5,...doors6,...doors7};
 // The evening after a well solved first case, for starting here directly.
 export function secondCase(){
  const s=newCase();

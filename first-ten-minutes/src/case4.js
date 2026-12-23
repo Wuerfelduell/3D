@@ -4,6 +4,7 @@
 import {db,choose,has,sources,certain} from './case.js';
 import {partOf,partOfLink,lastCase} from './case2.js';
 import {thirdCase} from './case3.js';
+import {directions} from './ways.js';
 // The evening after a well solved third case, for starting here directly.
 export function fourthCase(){
  const s=thirdCase();
@@ -14,18 +15,7 @@ export function fourthCase(){
 }
 export function fourthStep(s,lang='de'){
  const t=(de,en)=>choose(lang,de,en),have=k=>has(s,k),done=k=>s.flags.includes(k),linked=k=>s.links.includes(k),active=k=>s.quests[k]==='active',go=(target,text,hint,to)=>({target,text,hint,to});
- const under=have('trapdoor_marks'),doors={
-  theater_door:[t('Betritt das Lumen-Theater','Enter the Lumen Theatre'),t('Die Doppeltür unter dem beleuchteten Vordach, im Norden des Platzes.','The double doors under the lit canopy, on the north side of the square.')],
-  tower_door:[t('Betritt den Uhrturm','Enter the clock tower'),t('Die Bogentür am Fuß des Turms, östlich vom Theater.','The arched door at the foot of the tower, east of the theatre.')],
-  manhole:[t('Steig in die alten Gaskanäle','Climb down into the old gas mains'),t('Der offene Kanaldeckel liegt im Südosten des Platzes, bei Mott.','The open manhole is in the south-east of the square, beside Mott.')],
-  theater_out:[t('Verlass das Theater','Leave the theatre'),t('Die Bühnentür liegt ganz im Westen.','The stage door is at the far west end.')],
-  trapdoor_down:[t('Steig durch die Falltür','Go down through the trapdoor'),t('Sie liegt in der Mitte der Bühne.','It is in the middle of the stage.')],
-  tower_out:[t('Verlass den Uhrturm','Leave the clock tower'),t('Die Treppe liegt im Süden der Uhrkammer.','The stairs are at the south end of the clock room.')],
-  cellar:[t('Steig in den Keller hinab','Go down into the cellar'),t('Die Kellertür liegt in der Südostecke der Uhrkammer.','The cellar door is in the south-east corner of the clock room.')],
-  ladder:[t('Steig wieder hinauf','Climb back up'),t('Die Leiter ist am Westende des Kanals.','The ladder is at the west end of the main.')],
-  to_theater:[t('Steig hinauf zur Bühne','Climb up to the stage'),t('Unter der Falltür, im Westen des Kanals.','Below the trapdoor, in the west of the main.')],
-  to_tower:[t('Folge dem Gang zum Uhrturm','Follow the passage to the clock tower'),t('Die Eisentür liegt am Ostende des Kanals.','The iron door is at the east end of the main.')]};
- const ways={revier:t('Kehr ins Revier zurück','Return to the station'),nordtor:t('Reise zum Nordtor','Travel to the North Gate'),sternwarte:t('Reise zur Sternwarte','Travel to the observatory')};
+ const under=have('trapdoor_marks'),{ways,exits,through:doors}=directions(t);
  // Which door leads on, from the place you are in to the place you need.
  const hop={nordtor:{theater:'theater_door',uhrturm:'tower_door',gaskanaele:'manhole'},theater:{gaskanaele:under?'trapdoor_down':'theater_out',else:'theater_out'},
   uhrturm:{gaskanaele:under||have('mott_plan')?'cellar':'tower_out',else:'tower_out'},gaskanaele:{theater:'to_theater',uhrturm:'to_tower',else:'ladder'}};
@@ -35,9 +25,7 @@ export function fourthStep(s,lang='de'){
   const way=hop[s.map],door=way&&(way[map]||way.else);if(door)return go(door,...doors[door]);
   if(s.map==='crypt')return go('stairs',t('Steig wieder hinauf','Climb back up'),t('Die Treppe liegt am Südende der Krypta.','The stairs are at the south end of the crypt.'));
   const to=['theater','uhrturm','gaskanaele'].includes(map)?'nordtor':map;
-  return go('exit',ways[to],{revier:t('Verlass das Revier durch die große Doppeltür.','Leave the station through the double doors.'),ebba:t('Das Friedhofstor liegt im Süden. Dort öffnest du die Stadtkarte.','The graveyard gate is in the south. Open the city map there.'),
-   nordtor:t('Die Stadtkarte öffnest du am Westende des Platzes.','Open the city map at the west end of the square.'),docks:t('Die Stadtkarte öffnest du am Westende des Kais.','Open the city map at the west end of the quay.'),
-   sternwarte:t('Die Tür der Sternwarte liegt im Süden.','The door of the observatory is in the south.')}[s.map]||t('Die Stadtkarte öffnest du am Westende der Straße.','Open the city map at the west end of the street.'),to);
+  return go('exit',ways[to],exits[s.map]||exits.ashgrove,to);
  };
  const starling=()=>at('sternwarte','astronom',t('Bring Starling seine Splitter','Bring Starling his shards'),t('Er wartet unter der Kuppel neben dem Teleskop.','He is waiting under the dome beside the telescope.'));
  if(done('case_04_closed')){
