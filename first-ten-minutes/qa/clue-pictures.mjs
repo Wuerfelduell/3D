@@ -21,6 +21,9 @@ import * as sixth from '../src/clue-models6.js';
 import {coldSpots,floating} from '../src/evidence6.js';
 import {Trove,prints,walk} from '../src/clue-craft7.js';
 import * as seventh from '../src/clue-models7.js';
+import {Orbit,star,watermark} from '../src/clue-craft9.js';
+import * as ninth from '../src/clue-models9.js';
+import {ghostBook,eyepiece} from '../src/evidence9.js';
 import {threads,wet} from '../src/evidence7.js';
 import * as own from '../src/clue-models.js';
 import {appendProp} from '../props-codex/index.js';
@@ -236,6 +239,29 @@ const sevenths={
  thread_vision(g,now){planks(g,0x2c2430);seventh.cots(g);
   const line=(x,seed,to)=>({seed,points:[[x,.62,-.62],[x+.07,.95,-.6],[x-.06,1.3,-.5],[x+.03,1.62,-.35],...to]}),w=threads(now,[line(-.62,.2,[[-.2,1.86,-.1],[.6,1.95,.3],[1.8,2.05,.8]]),line(.62,.7,[[.9,1.8,-.1],[1.3,1.95,.3],[2.0,2.05,.8]])]);w.mesh.visible=true;w.u.force.value=1.5;w.u.time.value=1.3}
 };
+// --- Case 9 ---
+// A picture that shines by itself, upright, W wide and H high.
+const shown=(now,W,H,w,h,paint,z=0)=>{const map=canvas(w,h,paint);map.colorSpace=T.SRGBColorSpace;const m=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({map,toneMapped:false}));m.position.z=z;now.add(m);return m};
+const spark=(c,x,y,q,a=1)=>{grown(c,x,y,q*2.6,'150,235,240',.5*a);grown(c,x,y,q*1.1,'240,255,250',.9*a);star(c,x,y,q*1.5,'rgba(255,255,248,'+a+')',.1)};
+const trail=(c,[x0,y0,x1,y1,x2,y2],w0,w1,ink)=>{const n=260;for(let i=0;i<=n;i++){const t=i/n,u=1-t,x=u*u*x0+2*u*t*x1+t*t*x2,y=u*u*y0+2*u*t*y1+t*t*y2,q=w0+(w1-w0)*t;if(i%3===0)grown(c,x,y,q*3.4,ink,.12+.2*t);c.fillStyle='rgba(248,255,250,'+(.35+.6*t)+')';c.beginPath();c.arc(x,y,q*.55,0,7);c.fill()}};
+const roofs=(c,w,h,base,ink,lit,seed)=>{const r=rnd(seed);c.fillStyle=ink;for(let x=-20;x<w;){const q=w*(.06+r()*.08),y=h*(base+r()*.09);c.beginPath();c.moveTo(x-6,h);c.lineTo(x-6,y+q*.4);c.lineTo(x+q/2,y);c.lineTo(x+q+6,y+q*.4);c.lineTo(x+q+6,h);c.fill();const k=x+q*(.15+r()*.6);c.fillRect(k,y-h*.035,q*.16,h*.12);for(let i=0;i<3;i++)c.fillRect(k+i*q*.055,y-h*.05,q*.035,h*.03);if(lit&&r()<.75){c.fillStyle='#f0b45a';c.fillRect(x+q*.38,y+q*.42,q*.1,q*.14);c.fillRect(x+q*.54,y+q*.42,q*.1,q*.14);c.fillStyle=ink}x+=q}};
+const dome=(c,x,y,s,ink)=>{c.fillStyle=ink;c.beginPath();c.arc(x,y,s,Math.PI,0);c.fill();c.fillRect(x-s*1.15,y,s*2.3,s*.7);c.save();c.translate(x-s*.35,y-s*.7);c.rotate(.5);c.fillRect(-s*1.1,-s*.14,s*1.3,s*.28);c.restore()};
+const ninths={
+ packed_lenses(g){planks(g,0x5c3a24);ninth.lenses(g)},letters9(g){planks(g,0x6a4428);ninth.letters(g)},blotter9(g){planks(g,0x5a3a26);ninth.blotter(g)},sternkarte9(g){g.grid(1,1,(u,v)=>[(u-.5)*4,(v-.5)*3,-.06],{cell:'plain',hue:0x1a222c,finish:.05});ninth.chart(g)},
+ ledger9(g,now){const b=ghostBook();b.mesh.visible=true;b.u.force.value=1.15;b.u.time.value=1.6;now.add(b.mesh);
+  for(let i=0;i<13;i++){const x=(i-6)*.07+.01*Math.sin(i*5);if(Math.abs(x)<.0)continue;const h=.3+.07*Math.sin(i*2.3);g.wear('leather',3,()=>g.beam(x,-.2+h/2,-.12,.062,h,.12,[0x2a3640,0x3a2622,0x24382f,0x3a3224][i%4],.35,{b:.006,edge:1.6}));for(const y of [.18,.8])g.beam(x,-.2+h*y,-.0595,.063,.006,.004,0x9a7a3c,2.6,{b:.001})}g.wear('wood',2,()=>g.beam(0,-.215,-.06,1.1,.03,.32,0x3c2818,.3,{b:.004}))},
+ scope9(g,now){const e=eyepiece();e.mesh.visible=true;e.u.time.value=2;now.add(e.mesh)},
+ ada_plate(g,now){planks(g,0x3a2a24);g.wear('wood',3,()=>{for(const s of [-1,1]){g.beam(0,.008,s*.128,.39,.018,.02,0x2a1c14,.5,{b:.003,edge:1.6});g.beam(s*.185,.008,0,.02,.018,.24,0x2a1c14,.5,{b:.003,edge:1.6})}});
+  const p=shown(now,.352,.238,704,476,(c,w,h)=>{const q=c.createLinearGradient(0,0,0,h);q.addColorStop(0,'#16242e');q.addColorStop(1,'#45606a');c.fillStyle=q;c.fillRect(0,0,w,h);const r=rnd(951);for(let i=0;i<70;i++){const R=60+i*11;c.strokeStyle='rgba(200,224,228,'+(.05+r()*.16)+')';c.lineWidth=.8+r();const a=r()*6;c.beginPath();c.arc(w*.55,-30,R,a,a+.45);c.stroke()}
+   const X=w*.55,Y=h*.3;for(const [x,y,a,b] of [[w*.03,h*.72,w*.12,h*.2],[w*.24,h*.78,w*.3,h*.42],[w*.5,h*.8,w*.62,h*.55],[w*.78,h*.76,w*.76,h*.4],[w*.98,h*.7,w*.92,h*.18]])trail(c,[x,y,a,b,X,Y],3,6.5,'190,235,235');spark(c,X,Y,40);roofs(c,w,h,.76,'#101a20',false,3);dome(c,X,h*.72,34,'#0a1216');c.strokeStyle='rgba(8,14,18,.9)';c.lineWidth=10;c.strokeRect(0,0,w,h);c.fillStyle='rgba(255,255,255,.07)';c.beginPath();c.moveTo(w*.1,0);c.lineTo(w*.28,0);c.lineTo(w*.05,h);c.lineTo(-w*.1,h);c.fill()});p.rotation.x=-Math.PI/2;p.position.y=.0105;p.position.z=0},
+ marlowe_letters(g,now){planks(g,0x4a3426);const p=sheet(700,900,.22,.283,(c,w,h)=>{rag(c,w,h,'#ece4cc',rnd(952),.5);watermark(c,w*.5,h*.52,190);['Du warst bei jedem','Fall als Erster','am Tatort. Du','wusstest Dinge, die','nur der Täter wissen','konnte.'].forEach((t,i)=>write(c,t,56,150+i*88,29,'#1a1c30',5));write(c,'Frag ihn nach dem Stern.',56,740,25,'#7c1a14',5)},.0016);p.position.y=.003;now.add(p);
+  g.rotate(-.17,.001,-.05,0,.5,0,()=>{g.beam(0,.0014,0,.19,.0024,.11,0xdccfae,.05,{b:.0004});g.facet([[-.095,.003,-.054],[.095,.003,-.054],[.012,.0055,.012],[-.012,.0055,.012]],[0,-1,0],0xcabb96,.05)});g.ball(-.168,.006,-.045,.013,0x1c4a4c,.9,10,.004,.012)},
+ bram9(g,now){planks(g,0x5a4030);for(const [x,z,a,n] of [[.13,.035,-.2,'Drei Fass'],[-.14,.03,.17,'Zwei Fass']]){const q=sheet(480,640,.17,.227,(c,w,h)=>{rag(c,w,h,'#cdbb92',rnd(960+x*100|0),.9);say(c,'WEXMOOR',w/2,80,'600 42px Cinzel,serif','#3a2a18');write(c,n,x>0?200:46,200,34,'#3a2f38',5);write(c,'L.',x>0?330:60,520,80,'#3a2f38',8)},.002);q.position.set(x,.002,z);q.rotation.y=a;now.add(q)}
+  board(g,now,.2,.27,640,860,953,'#dccb9c',(c,w,h)=>{const ink='#241a10',b='#2a2440';say(c,'KNOX',w/2,84,'700 60px Cinzel,serif',ink);say(c,'LIEFERSCHEIN',w/2,142,'600 34px Cinzel,serif',ink);c.fillStyle=ink;c.fillRect(50,176,w-100,3);write(c,'Zwölf Fass',70,280,40,b,7);write(c,'Ochsenblut',70,372,34,b,6);write(c,'An: Prof. Starling',70,470,30,b,5.5);write(c,'Sternwarte',70,552,30,b,5.5);write(c,'Neumond',70,662,38,'#8a1c14',7);c.strokeStyle='#8a1c14';c.lineWidth=6;c.beginPath();c.ellipse(205,650,170,52,-.04,0,6.5);c.stroke();write(c,'Knox',400,780,40,b,7);grown(c,500,250,60,'110,20,16',.55);grown(c,540,300,34,'110,20,16',.6)});for(const [x,z] of [[-.2,-.1],[-.27,.02],[.2,-.11],[.31,-.06],[.24,.05]])ninth.barrel(g,x,z)},
+ felix9(g){planks(g,0x3a3236);ninth.gift(g)},mews9(g){planks(g,0x3a3440);ninth.silver(g);ninth.shadowIn(g)},wren9(g){planks(g,0x4a3a4a);ninth.yarn(g)},vey9(g){planks(g,0x33283a);ninth.bellMouth(g)},
+ ezra_lights(g,now){shown(now,1.5,1,960,640,(c,w,h)=>{const q=c.createLinearGradient(0,0,0,h);q.addColorStop(0,'#0e1830');q.addColorStop(.55,'#2c4a5e');q.addColorStop(1,'#48707a');c.fillStyle=q;c.fillRect(0,0,w,h);const r=rnd(954);for(let i=0;i<26;i++){c.save();c.translate(r()*w,r()*h*.5);c.rotate(-.12);c.scale(5,1);grown(c,0,0,30+r()*30,'120,150,170',.1);c.restore()}for(let i=0;i<130;i++){c.fillStyle='rgba(230,240,255,'+(.2+r()*.6)+')';c.fillRect(r()*w,r()*h*.5,1.6,1.6)}
+   roofs(c,w,h,.6,'#24404e',false,5);c.fillStyle='#1a303c';c.beginPath();c.moveTo(w*.3,h);c.quadraticCurveTo(w*.52,h*.5,w*.62,h*.5);c.quadraticCurveTo(w*.74,h*.5,w*.98,h);c.fill();dome(c,w*.62,h*.47,46,'#1a303c');roofs(c,w,h,.72,'#13222c',true,8);const X=w*.62,Y=h*.2;for(const [x,y,a,b,e,f] of [[w*.08,h*.74,w*.05,h*.24,w*.4,h*.14],[w*.27,h*.78,w*.24,h*.36,w*.47,h*.25],[w*.46,h*.8,w*.5,h*.5,w*.56,h*.32],[w*.78,h*.76,w*.84,h*.4,w*.72,h*.27],[w*.94,h*.72,w*.98,h*.26,w*.78,h*.13]]){trail(c,[x,y,a,b,e,f],2,4.6,'170,235,240');spark(c,e,f,17)}spark(c,X,Y,30);roofs(c,w,h,.87,'#0a141c',true,12)})}
+};
 const specks=(now,n,at,size)=>{const map=canvas(64,64,c=>{c.clearRect(0,0,64,64);grown(c,32,32,31,'70,240,220',.9);grown(c,32,32,12,'240,255,250',1)});for(let i=0;i<n;i++){const s=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthTest:false,blending:T.AdditiveBlending}));s.position.set(...at(i));s.scale.setScalar(size*(.7+.5*Math.abs(Math.sin(i*5))));now.add(s)}};
 // Two pages that swell from the spine, over the leaves of an open book.
 const page3=(w,h,W,H,paint)=>{const m=sheet(w,h,W,H,paint,0),p=m.geometry.attributes.position,soft3=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};for(let i=0;i<p.count;i++){const x=p.getX(i)/(W/2),t=Math.abs(x);p.setY(i,.0095+(x<0?.0208:.026)*soft3(0,.22,t)-(x<0?.005:.009)*soft3(.3,1,t))}m.geometry.computeVertexNormals();return m};
@@ -250,6 +276,7 @@ window.picture=(id,{light=[-1.2,2.2,1.1],model,codex,dir,crop=1,shift=[0,0,0],fl
   const g=new Mold();g.box(0,-.05,0,4,.1,4,0x2c3b42);g.make(old,now);
   for(let i=0;i<5;i++){const s=i%2?1:-1,m=new T.Mesh(new T.PlaneGeometry(.224,.43),new T.MeshBasicMaterial({map:print(),color:0x5ce0ca,transparent:true,side:T.DoubleSide,opacity:.95}));m.rotation.x=-Math.PI/2;m.rotation.z=-.5+s*.12;m.scale.x=-s;const a=.5,u=s*.125,v=(1.6-i)*.36;m.position.set(u*Math.cos(a)-v*Math.sin(a),.004,u*Math.sin(a)+v*Math.cos(a));now.add(m)}
  }
+ else if(ninths[id]){const g=new Orbit();ninths[id](g,now);if(g.pos.length)g.build(id,now)}
  else if(sevenths[id]){const g=new Trove();sevenths[id](g,now);g.build(id,now)}
  else if(sixths[id]){const g=new Plate();sixths[id](g,now);g.build(id,now)}
  else if(fifths[id]){const g=new Find();fifths[id](g,now);g.build(id,now)}
@@ -345,7 +372,21 @@ const views={
  piper_home:{dir:[.08,1.3,1],flat:true,centre:[0,.02,0],span:[.5,.05,.26],crop:.8,exposure:1.4},
  clara_protest:{dir:[.06,1.7,1],flat:true,centre:[0,.005,-.01],span:[.46,.02,.27],crop:.82,exposure:1.15},
  muddy_gowns:{dir:[.16,.6,1],flat:true,centre:[0,.24,.12],span:[1.1,.5,.7],crop:.74,exposure:1.15},
- thread_vision:{dir:[.06,.3,1],flat:true,centre:[.3,1.12,-.2],span:[2.3,1.9,1.2],crop:.8,exposure:.75,light:[1.4,1.2,1.2]}
+ thread_vision:{dir:[.06,.3,1],flat:true,centre:[.3,1.12,-.2],span:[2.3,1.9,1.2],crop:.8,exposure:.75,light:[1.4,1.2,1.2]},
+ packed_lenses:{dir:[.1,.72,1],flat:true,centre:[.02,.16,-.08],span:[1.3,.4,.5],crop:.74,exposure:1.35,light:[-.7,1.7,2]},
+ letters9:{dir:[.04,1.35,1],flat:true,centre:[0,.05,.01],span:[.58,.08,.3],crop:.74,exposure:1.15},
+ blotter9:{dir:[.05,.85,1],flat:true,centre:[0,.07,-.07],span:[.42,.2,.36],crop:.76,exposure:1.15},
+ sternkarte9:{dir:[.1,.02,1],flat:true,centre:[.02,0,0],span:[1.1,1.3,.1],crop:.86,exposure:1.6,light:[-.6,.9,2.4]},
+ ledger9:{dir:[.12,.08,1],flat:true,centre:[0,-.005,0],span:[.6,.42,.1],crop:.7,exposure:.8},
+ scope9:{dir:[0,0,1],flat:true,centre:[0,0,0],span:[1,.9,.02],crop:.68},
+ ada_plate:{dir:[.06,1.9,1],flat:true,centre:[0,.01,0],span:[.4,.02,.27],crop:.72,exposure:1.2},
+ marlowe_letters:{dir:[.06,1.8,1],flat:true,centre:[-.03,.005,0],span:[.36,.02,.3],crop:.74,exposure:1.1},
+ bram9:{dir:[.05,1.05,1],flat:true,centre:[.02,.04,-.01],span:[.62,.12,.3],crop:.68,exposure:1.2},
+ felix9:{dir:[-.1,.9,1],flat:true,centre:[-.035,.02,.0],span:[.4,.04,.24],crop:.78,exposure:1.15},
+ mews9:{dir:[.05,1.3,1],flat:true,centre:[0,.02,0],span:[.34,.03,.26],crop:.76,exposure:1.2},
+ wren9:{dir:[.1,.75,1],flat:true,centre:[.04,.05,.0],span:[.38,.13,.2],crop:.76,exposure:1.2},
+ vey9:{dir:[.12,.3,1],flat:true,centre:[0,.12,0],span:[.36,.28,.2],crop:.76,exposure:1.3,light:[-.5,.8,2.4]},
+ ezra_lights:{dir:[0,0,1],flat:true,centre:[0,0,0],span:[1.4,.93,.01],crop:.56}
 };
 const only=process.argv[2]?.split(',');
 const {readFileSync}=await import('node:fs');

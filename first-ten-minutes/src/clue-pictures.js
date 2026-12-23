@@ -73,10 +73,25 @@ import piper_home from '../data/clues/piper_home.webp';
 import clara_protest from '../data/clues/clara_protest.webp';
 import muddy_gowns from '../data/clues/muddy_gowns.webp';
 import thread_vision from '../data/clues/thread_vision.webp';
+import packed_lenses from '../data/clues/packed_lenses.webp';
+import letters9 from '../data/clues/letters9.webp';
+import blotter9 from '../data/clues/blotter9.webp';
+import sternkarte9 from '../data/clues/sternkarte9.webp';
+import ledger9 from '../data/clues/ledger9.webp';
+import scope9 from '../data/clues/scope9.webp';
+import ada_plate from '../data/clues/ada_plate.webp';
+import marlowe_letters from '../data/clues/marlowe_letters.webp';
+import bram9 from '../data/clues/bram9.webp';
+import felix9 from '../data/clues/felix9.webp';
+import mews9 from '../data/clues/mews9.webp';
+import wren9 from '../data/clues/wren9.webp';
+import vey9 from '../data/clues/vey9.webp';
+import ezra_lights from '../data/clues/ezra_lights.webp';
 export const pictures={frosted_lamp,wax_seal,dropped_pole,wall_scratches,footprints,wet_coat,gin_bottle,kit_coins,pawn_ledger,lamp_logbook,
  open_grave,moll_shovel,vey_payment,hymn_sheet,cold_draft,anselm_book,medallion,music_box,box_engraving,hester_diary,fire_report,church_plan,choir_members,
  cell_sigil,ash_boots,duty_roster,planted_note,pimm_ledger,rook_locker,fenwick_fibres,bell_missing,police_report_barnaby,halloway_candles,halloway_oil,
  police_mask,fenwick_throat,diva_singing,mirror_frost,prompter_box,diva_felix,trapdoor_marks,mott_plan,hettie_gears,tower_vial,starling_glass,rack_coat,police_finn,finn_mask,
  giessform_seen,ledger_mv,chorliste_seen,diary_lilian,ben_slag,martha_robes,emil_fog,hettie_flaw,police_rost,
  list_seen,no_shadows,plate_vision,silver_bath,mirrors_scraped,police_seer,ashcombe_shadow,orsolya_mews,
- finch_found,water_glass,chute_prints,pfaendung_letter,tea_tin,piper_home,clara_protest,muddy_gowns,thread_vision};
+ finch_found,water_glass,chute_prints,pfaendung_letter,tea_tin,piper_home,clara_protest,muddy_gowns,thread_vision,
+ packed_lenses,letters9,blotter9,sternkarte9,ledger9,scope9,ada_plate,marlowe_letters,bram9,felix9,mews9,wren9,vey9,ezra_lights};
