@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync,statSync,readdirSync} from 'node:fs';
 const read=f=>readFileSync(new URL('../src/'+f,import.meta.url),'utf8'),made=[...read('sounds.js').matchAll(/^ (\w+):\[\w+,(-?[\d.]+),([\d.]+)(?:,\[([\d.]+),([\d.]+)\])?\]/gm)].map(([,name,loud,sec,a,b])=>({name,loud:+loud,sec:+sec,a:+a,b:+b}));
-const names=new Set(made.flatMap(({name})=>/_\d$/.test(name)?[name,name.slice(0,-2)]:[name])),code=read('audio.js')+read('sound4.js')+read('sound5.js')+read('sound6.js')+read('sound7.js')+read('samples.js')+read('voices.js');
+const names=new Set(made.flatMap(({name})=>/_\d$/.test(name)?[name,name.slice(0,-2)]:[name])),code=read('audio.js')+read('sound4.js')+read('sound5.js')+read('sound6.js')+read('sound7.js')+read('sound9.js')+read('samples.js')+read('voices.js');
 const asked=new Set([...code.matchAll(/(?:sample|hit|loop|interlude)\('(\w+)'|\['([a-z]\w*)',-?\d|(tune_\w+|bed_\w+)/g)].map(m=>m[1]||m[2]||m[3]));
 for(const m of read('samples.js').match(/const list=\{[^;]*\}/)[0].matchAll(/(\w+):\[/g))if(m[1]!=='hound_far')asked.add(m[1]);
 test('every sound that is asked for exists',()=>{for(const n of asked)assert.ok(names.has(n),n)});

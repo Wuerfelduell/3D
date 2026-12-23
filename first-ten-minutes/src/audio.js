@@ -47,7 +47,7 @@ const cues={
 };
 const calm=['talk','read','journal','link','travel','intro','open','hound','lost','won'];
 // Fight music that covers more than the rest.
-const loudness={tune_rook:-25,tune_angel:-28,tune_guest:-28};
+const loudness={tune_rook:-25,tune_angel:-28,tune_guest:-28,tune_star:-27};
 export class Sound{
  constructor(enabled=true,level={}){this.enabled=enabled;this.level={music:1,world:1,...level};this.buffers=new Map();this.boxed=0;this.muted=new Set();this.mute=0;this.scene='title';this.at={x:0,z:0};this.yaw=0;this.reset()}
  // Forgets what is playing. The next activate() starts afresh.
