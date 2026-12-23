@@ -98,22 +98,22 @@ function atmosphere(w,noise){
   else for(let i=0;i<count;i++)clouds.push(w.yard?(r()-.5)*19:r()*96-8,w.yard?.4+r()*.25:.66+r()*.714,w.yard?(r()-.5)*18:(i%4?18.9+r()*2.9:8.6+r()*21),r()*23.94);
   a.setAttribute('fumes',new T.InstancedBufferAttribute(new Float32Array(clouds),4));
   const mist=new T.Mesh(a,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...u,grain:{value:noise},thick:{value:w.yard?.5:1}},
-   vertexShader:`attribute vec4 fumes;varying vec3 v,hue;varying float far;uniform float time,thick;${lamplight.code}
+   vertexShader:`attribute vec4 fumes;varying vec3 v,hue;varying float far,ground;uniform float time,thick;${lamplight.code}
     void main(){
      // Each bank wanders on its own, swells and thins out, and takes the colour
      // of the lamp it drifts past.
      float s=fumes.w,breath=.5+.5*sin(time*(.09+.03*sin(s*3.))+s*2.);v=vec3(uv,s);vec3 p=fumes.xyz;p.x+=sin(time*.11+s)*2.7;p.z+=sin(time*.07+s*2.3)*.6;
      vec4 mv=modelViewMatrix*vec4(p,1.);mv.xy+=position.xy*vec2(11.+2.4*breath,(2.7+.8*breath)*thick);
-     vec3 at=cameraPosition+mv.xyz*mat3(viewMatrix);
+     vec3 at=cameraPosition+mv.xyz*mat3(viewMatrix);ground=at.y;
      far=smoothstep(2.,11.,-mv.z)*(.62+.5*breath)*mix(.4,1.,thick);hue=vec3(.092,.165,.205)+lamplight(vec3(at.x,clamp(at.y,1.5,2.7),at.z))*.085;
      gl_Position=projectionMatrix*mv;}`,
-   fragmentShader:`varying vec3 v,hue;varying float far;uniform sampler2D grain;uniform float time;
+   fragmentShader:`varying vec3 v,hue;varying float far,ground;uniform sampler2D grain;uniform float time;
     void main(){vec2 p=v.xy-.5;
      float n=texture2D(grain,vec2(p.x*.031+v.z+time*.0011,p.y*.014+v.z)).r;
      float f=n*.62+.38*texture2D(grain,vec2(p.x*.083-v.z-time*.0006,p.y*.031+n*.012+time*.0013)).g;
-     // Torn along the top, lying close to the ground.
+     // Torn along the top, lying close to the ground, thinning out before it cuts the floor.
      float s=smoothstep(.5,.06,length(p*vec2(1.,1.+.35*step(0.,p.y)))+(.5-f)*.34);
-     gl_FragColor=vec4(hue*(.78+.5*f),s*far*.36*smoothstep(.24,.8,f));}`}));
+     gl_FragColor=vec4(hue*(.78+.5*f),s*far*.36*smoothstep(.24,.8,f)*smoothstep(.02,.5,ground));}`}));
   mist.name='Ground fog';mist.frustumCulled=false;w.root.add(mist);
  }
  return time=>{u.time.value=time};
