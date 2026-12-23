@@ -74,7 +74,7 @@ export function coatMaterial(){
     float edge=(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.))*(card?.1+.6*vWeave.y*vWeave.y:1.);vec3 upward=normal*mat3(viewMatrix);
     vec3 teal=vec3(.1,.62,.5);
     // Wet hair takes the light of the sky along every edge.
-    if(card||fur)outgoingLight+=vec3(.045,.08,.09)*(edge*edge*(.5+.5*upward.y)*(.2+1.3*strand)+.03*max(0.,upward.y)*strand*strand);
+    if(card||fur)outgoingLight+=vec3(.085,.155,.17)*(edge*edge*(.5+.5*upward.y)*(.2+1.3*strand)+.03*max(0.,upward.y)*strand*strand);
     // Between the ribs it is hollow, and what is in there glows.
     if(fur){float gap=clamp((kind-5.)*2.3,0.,1.);outgoingLight+=teal*gap*gap*(.035+(rage*.85+charge*.3)*(.7+.3*sin(drift*5.+vRest.z*9.)))*(.4+.6*strand);}
     // Deep in the throat it is brightest, the teeth stand dark and white in front of it.

@@ -21,6 +21,12 @@ export const cloth=(color,t=1)=>shade(color,t,.84,0,2);
 export const tweed=(color,t=1)=>shade(color,t,.91,0,3);
 export const bulb=(color,t=2)=>shade(color,1,.35,.03,0,t);
 let material;
+// How wide a line must at least be on screen: half of it, as a share of the picture at distance 1.
+// view.js sets it with the resolution. Wires, strands and lids narrower than that grow to it,
+// otherwise they fall apart into dots on Low. Folds in the skin (point.thin with a negative width)
+// go the other way: too thin to be drawn whole, they sink away and leave the painted shading.
+export const fine={value:0};
+export const slim=(p,x,y,z,w,fold=false)=>{p.thin=[x/w,y/w,z/w,fold?-w:w];return p};
 function costume(){
  if(material)return material;
  // Red channel controls worn leather, green controls twill, blue controls
@@ -52,9 +58,18 @@ function costume(){
  material=new T.MeshStandardMaterial({vertexColors:true,metalness:0,roughness:.7,envMapIntensity:1.04});
  material.name='Kettlegate · wool, brass & oilskin';
  material.onBeforeCompile=shader=>{
-   shader.uniforms.castFibre={value:pattern};shader.uniforms.castCrease={value:creases};
-   shader.vertexShader='attribute vec4 tailoring; varying vec4 vTrim; varying vec2 vWeave;\n'+shader.vertexShader
-    .replace('#include <begin_vertex>','#include <begin_vertex>\n vTrim=tailoring; vWeave=uv;');
+   shader.uniforms.castFibre={value:pattern};shader.uniforms.castCrease={value:creases};shader.uniforms.castFine=fine;
+   shader.vertexShader='attribute vec4 tailoring,slim; uniform float castFine; varying vec4 vTrim; varying vec2 vWeave;\n'+shader.vertexShader
+    .replace('#include <begin_vertex>','#include <begin_vertex>\n vTrim=tailoring; vWeave=uv;')
+    .replace('#include <skinning_vertex>',`#include <skinning_vertex>
+     if(slim.w!=0.){
+      float far=-(modelViewMatrix*vec4(transformed,1.)).z,wide=abs(slim.w)*.004,need=far*castFine/projectionMatrix[1][1];
+      vec3 outward=slim.xyz;
+      #ifdef USE_SKINNING
+       outward=(skinMatrix*vec4(outward,0.)).xyz;
+      #endif
+      transformed+=outward*(slim.w>0.?max(0.,min(need,wide+.0021)-wide):-wide*smoothstep(.4,.6,need/wide));
+     }`);
    shader.fragmentShader='uniform sampler2D castFibre,castCrease; varying vec4 vTrim; varying vec2 vWeave;\n'+shader.fragmentShader
     .replace('#include <color_fragment>',`#include <color_fragment>
       // 1 leather and metal, 2 cloth, 3 tweed, 4 skin, 5 hair combed along v,
@@ -143,7 +158,7 @@ function kindled(){
 // All parts bind into one draw call. Ordinarily a vertex follows one bone.
 export class Cutter{
  constructor(){
-   this.bones=[];this.pos=[];this.colors=[];this.trim=[];this.uv=[];this.indices=[];
+   this.bones=[];this.pos=[];this.colors=[];this.trim=[];this.slim=[];this.uv=[];this.indices=[];
    this.skin=[];this.weights=[];this.welded=[];this.weld=false;this.origins=[];this.active=0;this.joint(null,0,0,0,'root');
  }
  joint(parent,x,y,z,name=''){
@@ -162,6 +177,7 @@ export class Cutter{
    this.pos.push(x,y,z);
    this.colors.push(a.r*tint,a.g*tint,a.b*tint);
    this.trim.push(a.rough,a.metal,a.surface,a.emit);
+   const w=point.thin;if(w&&abs(w[3])<.004)this.slim.push(...w.slice(0,3).map(v=>clamp(v,-1,1)*127),w[3]/.004*127);else this.slim.push(0,0,0,0);
    this.uv.push(...(uv||[(x+.55*z)*3.25,(y-.35*z)*3.25]));
    this.skin.push(base,other,third,fourth);this.weights.push(1-h-h3-h4,h,h3,h4);
    return i;
@@ -220,7 +236,7 @@ export class Cutter{
    this.body(rows,t,n,warp,false);
  }
  // Tubes with a parallel-transport frame. Each point can override the radius.
- pipe(points,r,t,n=6,cap=true){
+ pipe(points,r,t,n=6,cap=true,fold=false){
    let basis;
    const rings=points.map((p,j)=>{
       const [x,y,z,w=r,l=1,...bone]=p;
@@ -230,7 +246,7 @@ export class Cutter{
       basis=vec().crossVectors(b,dir).normalize();
       return Array.from({length:n},(_,i)=>{
         const u=cos(tau*i/n)*w,v=sin(tau*i/n)*w;
-        return [x+u*basis.x+v*b.x,y+u*basis.y+v*b.y,z+u*basis.z+v*b.z,l,...bone];
+        const X=u*basis.x+v*b.x,Y=u*basis.y+v*b.y,Z=u*basis.z+v*b.z;return slim([x+X,y+Y,z+Z,l,...bone],X,Y,Z,w,fold);
       });
    });
    this.grid(points.length-1,n,(j,i)=>rings[j][i],t);
@@ -278,6 +294,7 @@ export class Cutter{
    for(const [k,a,n] of [['position',this.pos,3],['color',this.colors,3],['uv',this.uv,2],['tailoring',this.trim,4],['skinWeight',this.weights,4]]){
      geo.setAttribute(k,new T.Float32BufferAttribute(a,n));
    }
+   geo.setAttribute('slim',new T.Int8BufferAttribute(this.slim.map(Math.round),4,true));
    geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(this.skin,4));
    geo.setIndex(this.indices);geo.computeVertexNormals();this.join(geo.attributes.normal);
    const mesh=new T.SkinnedMesh(geo,ghost?spectre():lit?kindled():costume());
