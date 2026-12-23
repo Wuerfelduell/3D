@@ -1,7 +1,7 @@
 // The people of case 3: the canal docks, warehouse 7 and the choir. Clothes,
 // hats, hair and what they carry. Shapes follow the original portraits.
 import {PI,sin,cos,tau,abs,max,min,sqrt,exp,clamp,shade,brass,gilt,bronze,iron,pewter,coal,cloth,leather,tweed,bulb,mix,ramp,vec} from './cast-mesh.js';
-import {strap,button,strip,over,wrist,place,count,soil,grain,sleeve,hand,flesh,longskirts,epaulettes,belt,trail} from './cast-outfit.js';
+import {harness,strap,button,strip,over,wrist,place,count,soil,grain,sleeve,hand,flesh,longskirts,epaulettes,belt,trail} from './cast-outfit.js';
 import {strand,whorl} from './cast-heads.js';
 import {rapier,north,northwear,northWigs} from './cast-north.js';
 import {bells,bellwear,bellWigs,bellstick,stole} from './cast-bells.js';
@@ -86,8 +86,8 @@ export function bibapron(c,p,b,g,hide,{medical=true}={}){
  c.grid(6,12,(j,i,u)=>bib(j,u),hide,false,false);
  c.pipe([...Array.from({length:7},(_,j)=>bib(j,0)),...Array.from({length:6},(_,i)=>bib(6,(i+1)/6)),...Array.from({length:6},(_,j)=>bib(5-j,1))].map(q=>q.slice(0,3)),.0032,edge,4,false);
  for(const s of [-1,1]){
-  strap(c,g,[[s*.56,1.325,.03],[s*.56,1.41,.041],[s*.62,1.468,.046],[s*.9,1.499,.034],[s*1.5,1.5,.022]],nut,.0125,.004,10);strap(c,g,[[s*1.5,1.5,.022],[s*2.15,1.497,.022],[s*2.5,1.462,.02],[s*2.9,1.3,.018],[s*3.5,1.1,.02]],nut,.0125,.004,10);
-  const q=g.at(s*.56,1.335,.036);c.pipe([[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([X,Y])=>[q[0]+X*.014,q[1]+Y*.012,q[2]+.002]),.0026,brass,4,false);
+  harness(c,g,s,[.092,1.325],.118,[.05,1.08],nut,medical?.02:.0165,.0145);
+  const q=g.at(s*.5,1.335,.03);c.pipe([[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([X,Y])=>[q[0]+X*.014,q[1]+Y*.012,q[2]+.002]),.0026,brass,4,false);
  }
  // The lower half follows both thighs.
  c.bind(b.waist);const legs=b.sides.map(l=>l.thigh.index);
