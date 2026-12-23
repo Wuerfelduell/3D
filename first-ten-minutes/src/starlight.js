@@ -202,7 +202,7 @@ function running(m){
     float run_=smoothstep(.16,.8,one_*1.1+two_*.75),edge_=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);
     // It is made of light: little of the lamps, much of its own, warm where you look into it, cold at the rim.
     float in_=1.-edge_;outgoingLight*=.32;
-    outgoingLight+=diffuseColor.rgb*mix(vec3(.42,.68,1.),vec3(1.5,1.08,.62),run_*in_)*runRobe*(.35+2.3*run_*run_)*(.35+.9*in_*in_);
+    outgoingLight+=diffuseColor.rgb*mix(vec3(.55,.76,1.),vec3(1.5,1.12,.7),run_*in_)*runRobe*(.35+2.3*run_*run_)*(.35+.9*in_*in_);
     outgoingLight+=vec3(.2,.36,.55)*edge_*(.08+.5*runRobe)*(.3+lit_);
     float col_=floor(round_*46.),h_=fract(sin(col_*91.7)*4375.85),y_=(fract(vRest.y*.8-runClimb*(.3+.35*h_)+h_*7.)-.5)*1.25,x_=(fract(round_*46.)-.5)*.137*max(.12,out_);
     outgoingLight+=vec3(1.,.86,.6)*smoothstep(.013,.002,length(vec2(x_,y_*.42)))*step(.56,h_)*(1.4+2.6*runRobe)*(1.-runHush);
@@ -213,7 +213,7 @@ function running(m){
     float web_=texture2D(castCrease,on_*1.5+off_*.35+vec2(0.,runFlow*.014)).b*.6+texture2D(castCrease,on_.yx*2.3-off_*.5+vec2(runFlow*.02,0.)).b*.6;
     float well_=exp(-far_*far_*7.),skin_=smoothstep(.86,.965,far_)*(1.-smoothstep(.985,1.,far_)*.5),ring_=pow(.5+.5*sin(far_*17.+off_.x*3.-runRing.x),9.)*abs(runRing.y)*(1.-far_*.75)*(.35+.6*web_);
     float light_=well_*(.35+web_)+smoothstep(.55,1.05,web_)*.55*(1.-.5*far_)+skin_*(.35+.6*web_)+ring_;
-    outgoingLight=outgoingLight*.55+mix(vec3(.12,.27,.46),vec3(1.25,.98,.62),clamp(light_*.85,0.,1.))*light_*castGlow*.95;
+    outgoingLight=outgoingLight*.5+mix(vec3(.13,.23,.33),vec3(1.25,1.02,.7),clamp(light_*.9,0.,1.))*light_*light_*castGlow*1.15+vec3(.012,.024,.036)*castGlow;
    }else if(vTrim.z>20.5){
     float into_=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
     // No face. Only while it sings somebody else's looks out through the light.
@@ -241,8 +241,9 @@ const SHOWER={wind:pose({y:.12,z:-.12,pitch:-.18,bend:-.12,face:.05,R:[-.4,1.98,
 const SING={ready:.24,wind:pose({y:.06,z:-.04,pitch:-.05,bend:.02,face:-.12,R:[-.44,1.24,.42],RD:[-.45,.35,.8],L:[.44,1.24,.42],LD:[.45,.35,.8]}),strike:pose({y:.16,pitch:-.2,bend:-.22,face:-.5,R:[-.78,1.6,.3],RD:[-.75,.55,.3],L:[.78,1.6,.3],LD:[.75,.55,.3]}),after:pose({y:.02,pitch:.05,bend:.2,face:.3})};
 const LASHING={ready:.72,wind:pose({y:.06,z:-.14,twist:-.72,yaw:-.12,pitch:-.1,bend:.04,face:.15,R:[-.7,1.72,-.24],RD:[-.45,.7,-.5],L:[.12,1.2,.5],LD:[-.35,.15,.9]}),strike:pose({y:-.04,z:.2,twist:.62,pitch:.22,bend:.3,face:.25,R:[.18,1.08,.82],RD:[.35,-.15,.9],L:[.5,.9,.0],LD:[.4,-.6,.1]}),arc:[-.3,.12,.4,0,0,0]};
 const GLARE={ready:.7,wind:pose({y:-.12,z:-.16,pitch:.16,bend:.52,face:.35,R:[-.17,1.12,.46],RD:[.55,.1,.8],L:[.17,1.12,.46],LD:[-.55,.1,.8],a:.5,b:.56,c:1.13}),strike:pose({y:.06,z:.42,pitch:.1,bend:.02,face:-.1,R:[-.56,1.42,.74],RD:[-.5,.35,.8],L:[.56,1.42,.74],LD:[.5,.35,.8],a:1.75,b:1.05,c:1.3}),after:pose({y:-.1,z:.3,pitch:.26,bend:.5,face:.6,R:[-.36,.8,.5],RD:[-.1,-.8,.5],L:[.36,.8,.5],LD:[.1,-.8,.5],a:0,b:1.12,c:1.2})};
+const UNREST={ready:.75,wind:pose({y:-.2,z:-.04,pitch:.2,bend:.72,face:.75,R:[-.12,1.36,.4],RD:[.45,.75,.35],L:[.12,1.36,.4],LD:[-.45,.75,.35]}),strike:pose({y:.2,pitch:-.12,bend:-.3,face:-.5,R:[-.74,1.72,.12],RD:[-.8,.5,.1],L:[.74,1.72,.12],LD:[.8,.5,.1]}),after:pose({y:.04,pitch:.05,bend:.2,face:.2})};
 const SLACK=pose({y:-.1,z:-.06,roll:.12,twist:.2,pitch:.04,bend:.34,tilt:.4,face:.85,R:[-.52,.84,.2],RD:[-.4,-.8,.2],L:[.4,.72,.34],LD:[.1,-.95,.2]}),SPILT=pose({y:-.06,z:.02,pitch:.04,bend:-.08,tilt:.16,face:-.55,R:[-.3,1.98,.34],RD:[-.1,.9,.35],L:[.42,1.72,.42],LD:[.25,.75,.6]});
-const moves={sparks:[THROW,BACK,THROW,SHOWER],voice:[SING],whip:[LASHING],glare:[GLARE]};
+const moves={sparks:[THROW,BACK,THROW,SHOWER],voice:[SING],whip:[LASHING],glare:[GLARE],unrest:[UNREST]};
 function states({kind,wind},set,add,idle){
  if(kind==='rise'){set(LYING,idle,ramp(.68,1,wind));return 5}
  if(kind==='stagger'){set(idle,SLACK,ramp(0,.9,wind));return 9}
@@ -263,7 +264,7 @@ export function createStarlight(){
   const was=p.act.hit,wasBeat=p.act.beat;
   wild=ease(wild,down?-.5:limp?-.3:kind==='glare'?(p.act.spent?.1:strike>.02?.9:-.55*wind):list?.35+.4*wind:.3*rage,5);
   chains.forEach((l,i)=>{l.air=airs[i]*(1+1.2*max(0,wild)+.5*min(0,wild));l.fall=falls[i]-(l.floor===false?.45*wild:0)});
-  p.update(dt,o,{bob:.018*breath*(down?0:1),lean:.09,limp:down||limp?.25:.9,shake:kind==='glare'&&strike<.1?.035*ramp(.55,1,wind):0,loose:!down||ash<.35},cur=>{
+  p.update(dt,o,{bob:.018*breath*(down?0:1),lean:.09,limp:down||limp?.25:.9,shake:(kind==='glare'||kind==='unrest')&&strike<.1?.035*ramp(.55,1,wind):0,loose:!down||ash<.35},cur=>{
    if(kind==='voice'&&strike<.05){const k=ramp(.1,.4,wind);parts.chest.rotation.z+=.07*k*sin(time*2.4);parts.head.rotation.z+=.1*k*sin(time*2.4-.7)}
    // Left alone it listens to one of its voices, then to another.
    else if(!list&&!down&&!limp){const w=sin(time*.7)+sin(time*1.13+2);parts.head.rotation.z+=.09*w;parts.head.rotation.x+=.05*sin(time*.9+1);parts.chest.rotation.z+=.03*sin(time*.7-.6)}
@@ -272,7 +273,7 @@ export function createStarlight(){
   });
   const hit=p.act.hit&&!p.act.spent;
   // Crown: turns slowly, draws its rays in before the great blow and throws them out with it.
-  spin+=dt*(.16+.5*rage*.3+(kind==='voice'?.7:0));flare=ease(flare,down?-.4*wind:limp?-.35:kind==='glare'?(hit?1.5:-.45*wind):list?.55*wind+.7*strike:.08*breath,hit?30:6);
+  spin+=dt*(.16+.5*rage*.3+(kind==='voice'?.7:0));flare=ease(flare,down?-.4*wind:limp?-.35:kind==='glare'?(hit?1.5:-.45*wind):kind==='unrest'?(hit?1.7:-.6*wind):list?.55*wind+.7*strike:.08*breath,hit?30:6);
   crown.rotation.z=down?spin+.5*wind:spin;crown.rotation.x=-.12+.05*breath-(down?.25*wind:0);const apart=down?ramp(.0,.4,ash):0;
   halves.forEach((b,i)=>{b.position.set((i?-1:1)*.11*apart,-.03*apart*i,0);b.rotation.z=(i?1:-1)*.5*apart});rays.forEach((b,i)=>{const k=max(NONE,1+flare*(i?.55:.32)+.03*sin(time*3.1+i*2));b.scale.set(k,k,1);b.rotation.z=apart*(i?.25:-.2)});
   // Its mouths open one after the other and sing.
@@ -290,8 +291,9 @@ export function createStarlight(){
   }
 
   // Sparks: one grows at the fingertips, then a handful of them flies.
-  const cast=kind==='sparks',both=beat===3,a=arms[beat%2];
+  const all=kind==='unrest',cast=kind==='sparks',both=beat===3,a=arms[beat%2];
   if(cast&&p.act.hit&&(!was||wasBeat!==beat))thrown=-1;
+  if(all&&p.act.hit&&!was)shots.forEach((s,i)=>{const u=(i+.5)/STARS*tau;s.from.set(.2*sin(u),1.25,.2*cos(u));s.to.set(2.7*sin(u),.5+.5*((i*5)%4)/4,2.7*cos(u));s.t=0});
   shots.forEach((s,i)=>{
    if(cast&&!p.act.hit&&(both?i<2:i===0)){palm(both?arms[i]:a,.24,s.b.position);const k=max(NONE,1.5*ramp(.1,.9,wind));s.b.scale.setScalar(k);s.b.rotation.set(0,0,time*5);s.t=9;return}
    if(cast&&thrown===-1&&i<(both?STARS:6)){const h=both?arms[i%2]:a,u=both?(i/(STARS-1)-.5)*1.5:((i/5)-.5)*1.05;palm(h,.24,s.from);s.to.set(sin(u)*2.75,.3+.35*((i*7)%5)/5,cos(u)*2.75);s.t=0}
@@ -307,14 +309,14 @@ export function createStarlight(){
   // It dies by running out: it goes down in its own puddle with its hands up, the crown
   // last, and out of the light that closes over it one star climbs up and is gone.
   const sunk=down?1.22*ramp(.22,1,wind)+1.2*ramp(0,.5,ash):kind==='rise'?1.32*(1-ramp(.56,.9,wind)):0,under=sunk/TALL;p.figure.position.y=-sunk;lost.value=down?ramp(.26,.56,ash):0;
-  const ahead=clamp(p.way.ahead*.2,-.42,.42),aside=clamp(p.way.side*.2,-.42,.42),wide=(down?1+.34*ramp(.2,1,wind)-ramp(.42,1,ash)*1.3:kind==='rise'?1.4-.4*ramp(.4,1,wind):1+.03*breath+.12*rage)*(hit&&kind==='glare'?1.12:1);
+  const ahead=clamp(p.way.ahead*.2,-.42,.42),aside=clamp(p.way.side*.2,-.42,.42),wide=(down?1+.34*ramp(.2,1,wind)-ramp(.42,1,ash)*1.3:kind==='rise'?1.4-.4*ramp(.4,1,wind):1+.03*breath+.12*rage)*(hit&&(kind==='glare'||kind==='unrest')?1.18:1);
   drag.x=ease(drag.x,-aside,6);drag.z=ease(drag.z,-ahead,6);pool.scale.set(max(.02,wide+.5*abs(drag.x)),1,max(.02,wide+.7*abs(drag.z)));pool.position.set(drag.x,under,drag.z);pool.rotation.y=.05*sin(time*.4);
   // Rings run out from it when it sinks, and in to it when it draws the light together.
-  ring.value.y=ease(ring.value.y,down?1-ramp(.5,1,ash):kind==='rise'?.8*(1-ramp(.8,1,wind)):kind==='glare'&&!hit?-wind:hit?.7:.12,8);ring.value.x+=dt*(ring.value.y<0?-9:7);
+  ring.value.y=ease(ring.value.y,down?1-ramp(.5,1,ash):kind==='rise'?.8*(1-ramp(.8,1,wind)):(kind==='glare'||kind==='unrest')&&!hit?-wind:hit?.8:.12,8);ring.value.x+=dt*(ring.value.y<0?-9:7);
   if(down){const k=ramp(.34,1,ash),b=stars[0];b.position.set(.05*sin(time*2.1),under+.1+2.5*k*k,.05*cos(time*1.7));b.scale.setScalar(max(NONE,1.7*ramp(.28,.5,ash)*(1-ramp(.82,1,ash))));b.rotation.set(0,time*1.5,0)}
   flash=hurt>flash?hurt:max(0,flash-dt*6);
   // The robe goes dark while the light gathers in its hands.
-  const spent=p.act.spent?.35:1,want=down?.8*(1-ramp(.45,1,ash)*.75):limp?.3+.4*(sin(time*23)+sin(time*13.7)>.4?1:0):.62+.1*breath+.18*rage+(list?.45*wind*spent+.5*strike:0),dress=down?.6*(1-.7*ash):limp?.2+.2*(sin(time*19)>.3?1:0):kind==='glare'?(hit?1.7:mix(.5,.07,ramp(.1,.85,wind))*(p.act.spent?1.4:1)):.5+.09*breath+.16*rage+(kind==='voice'?.3*ramp(.1,.5,wind)*(1+.3*sin(time*7.3)):list?-.12*wind*spent:0);
+  const spent=p.act.spent?.35:1,want=down?.8*(1-ramp(.45,1,ash)*.75):limp?.3+.4*(sin(time*23)+sin(time*13.7)>.4?1:0):.62+.1*breath+.18*rage+(list?.45*wind*spent+.5*strike:0),dress=down?.6*(1-.7*ash):limp?.2+.2*(sin(time*19)>.3?1:0):kind==='glare'||kind==='unrest'?(hit?1.7:mix(.58,.07,ramp(.1,.85,wind))*(p.act.spent?1.4:1)):.58+.1*breath+.16*rage+(kind==='voice'?.3*ramp(.1,.5,wind)*(1+.3*sin(time*7.3)):list?-.12*wind*spent:0);
   shine=ease(shine,want,9);cloth=ease(cloth,dress,hit?26:8);glow.value=shine;robe.value=cloth;hush.value=ease(hush.value,kind==='glare'&&!hit?wind:down?wind:0,8);
   flow.value=(flow.value+dt*(1+1.6*(limp||down?1:0)+.6*rage+(kind==='voice'?.8:0)))%1000;climb.value=(climb.value+dt*(limp||down?.2:1+.7*rage+(list?1.4*wind:0)))%1000;
   m.emissive.setRGB(.16*flash,.13*flash,.09*flash);

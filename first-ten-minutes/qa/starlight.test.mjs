@@ -8,7 +8,7 @@ const survey=(root,floor=-.6)=>{const [mesh]=meshes(root),p=new T.Vector3(),box=
 test('Fallen Starlight: small, whole and announced',()=>{
  const foe=createStarlight(),[mesh,...more]=meshes(foe.root);assert.equal(more.length,0);assert(mesh.geometry.index.count/3<=16000,mesh.geometry.index.count/3+' triangles');
  foe.update(0,{time:1});const rest=survey(foe.root),tip=new T.Vector3();assert(rest.max.y>2&&rest.max.y<2.6,rest.max.y.toFixed(2)+' m tall');
- for(const [kind,beats] of [['sparks',4],['voice',1],['whip',1],['glare',1]])for(let beat=0;beat<beats;beat++){
+ for(const [kind,beats] of [['sparks',4],['voice',1],['whip',1],['glare',1],['unrest',1]])for(let beat=0;beat<beats;beat++){
   foe.update(0,{time:1});for(let i=1;i<=40;i++)foe.update(1/60,{kind,beat,wind:i/40,strike:0,time:1+i/60});
   const wound=survey(foe.root);foe.weaponTip.getWorldPosition(tip);assert(Number.isFinite(tip.x));assert(wound.min.distanceTo(rest.min)+wound.max.distanceTo(rest.max)>.12,kind+' '+beat+' can be seen coming');
   for(let i=1;i<=9;i++)foe.update(1/60,{kind,beat,wind:1,strike:Math.min(1,i/7),time:2+i/60});survey(foe.root);for(let i=1;i<=20;i++)foe.update(1/60,{kind,beat,wind:1-i/20,strike:Math.max(0,1-i/12),time:2.2+i/60});survey(foe.root);

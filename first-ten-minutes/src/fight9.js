@@ -16,7 +16,8 @@ export const styles={
  // What dripped from the eyepiece. Its light is borrowed, and so is every voice.
  sternlicht(ctx){
   const {bout,audio,world,say,burst,fx}=ctx,cry=voiceOf(ctx,'starlight','gasghost'),s=song(ctx,{sparks:{half:.55,dur:.13,color:white,power:.6,rows:2},whip:{half:.42,dur:.15,color:teal,power:.8,rows:2},glare:{half:.62,dur:.24,color:white,rows:3,field:.6}}),hum=breath(s,{every:.62,color:teal,reach:5.4}),over=sky(world);
-  const pose=creature(ctx);let told=0;
+  // Half beaten it draws itself together and throws its light out on all sides. That hurts nobody.
+  const pose=creature(ctx,f=>f.state==='howl'&&!f.intro?{kind:'unrest',wind:ramp(0,.6,f.t)*(1-ramp(1.3,1.85,f.t)),strike:ramp(.66,.76,f.t)*(1-ramp(1.05,1.6,f.t)),beat:0}:null);let told=0,flash=0,late=0;
   return {
    event(id,v,list){
     switch(id){
@@ -26,7 +27,13 @@ export const styles={
     }
    },
    pose(dt,time,f,body,m){body.root.position.set(f.x,.006,f.z);body.root.rotation.y=f.yaw;return pose(dt,time,f,body,m)},
-   update(dt){s.update(dt);const f=bout.f;hum(dt,f,f.state==='voice'&&f.t<2.5);over.step(dt,bout.over==='won'?.5:f.state==='glare'?1:.65)},
+   update(dt){
+    s.update(dt);const f=bout.f,k=f.state,passed=at=>f.t>=at&&late<at;if(f.t<late)late=0;
+    if(k==='glare'&&passed(bout.def.moves.glare.hits[0][0]))flash=.8;
+    if(k==='howl'&&!f.intro&&passed(.68)){flash=.6;burst(.35);for(let i=0;i<3;i++)s.air.wave({x:f.x,z:f.z,r0:.4,r1:2.4+i*1.3,dur:.4+i*.16,fade:.35,color:i%2?teal:white,power:.45})}
+    late=f.t;flash=Math.max(0,flash-dt*1.6);ctx.view.blaze=Math.max(ctx.view.blaze||0,flash*.7);
+    hum(dt,f,k==='voice'&&f.t<2.5);over.step(dt,bout.over==='won'?.5:k==='glare'?1:.65);
+   },
    dispose:()=>s.dispose()};
  },
  // Professor Starling with his burning glass. He is an old man, and he enjoys this.
