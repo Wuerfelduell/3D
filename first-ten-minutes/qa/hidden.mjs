@@ -43,6 +43,9 @@ function views(id){
  // Gestures only come with time, so talks are played up to each of them.
  for(const t of [1.55,4.85,8.15])add('talk',0,t,{talk:true,play:t},[near[1],near[2],near[3],far[0],far[1]]);
  add('idle',0,1,{},[...far,...near]);
+ // Listening with the head to one side, and the small habit of each person.
+ if(id!=='player'){add('talk',0,9.4,{talk:true,play:9.4,said:{age:9,lasts:1,phrases:[{time:1}]}},[...near,far[0]]);
+ for(const look of [-.9,.9])add('idle',0,2,{idly:true,play:2,look},[...near,far[0],far[1]])}
  for(const s of [.4,1.6,2.7,3.8,5,6])add('walk',0,s,{speed:.4,stride:s},far);
  if(id==='player')for(const s of [.4,1.6,2.7,3.8,5,6])add('run',0,s,{speed:1,stride:s},far);
  if(fights){for(const a of ['attack','heavy','lunge'])for(const p of [.2,.35,.58,.75])add(a,p,1,{},far);

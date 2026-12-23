@@ -150,6 +150,11 @@ const open=[.3,1.13,.33],talks={
  rattenfaenger:[{hands:[[-1,[.015,1.475,.23],[.0,-.6,.8],0],[1,[.05,1.405,.3],[-.75,.5,.2],.6]],up:.6,slant:.3,s:1},{hands:[[1,[.34,1.16,.33],[.35,.2,.95],1.2]],up:.7,smile:.3,s:1},{hands:[[-1,[.3,1.2,.4],[.2,.55,.8],0]],slant:.5,tilt:.07,s:-1}],
  holt:[{hands:[[1,[.3,1.16,.33],[.25,.12,1],1.3]],up:.6,smile:.4,s:1},{hands:[[1,[.19,1.32,.36],[-.1,.5,1],0]],slant:-.4,s:1},{hands:[[1,[.17,1.05,.24],[-.85,-.1,.3],0]],smile:.3,s:1}]
 };
+// Small habits while nobody speaks: a hand to the own face, a look at what the
+// hands hold. dip: how far the head goes down. Most take theirs from the list above.
+const habits={marlowe:{hands:[],dip:.24},pimm:{hands:[],dip:.26,up:.3},greta:{hands:[],dip:.2,tilt:.09},pip:{hands:[],dip:.2},kit:talks.kit[2],holt:talks.holt[2],
+ uhrmacherin:{hands:[],dip:.22,smile:.2},agnes:{hands:[],dip:.14,tilt:.1},hester:{hands:[],dip:.1,tilt:-.1},hester_awake:{hands:[],dip:.16,tilt:.08},miriam:{hands:[],tilt:-.1,up:.3,smile:.3},crabb:{hands:[],tilt:.1,up:.6},rook_bare:talks.rook_bare[1]};
+const touching=a=>a.hands.some(h=>h[1][0]<.2&&h[1][2]<.29&&h[1][1]>1.28);
 // Where free hands rest while standing: place, finger direction, turn, by side.
 const rests={
  fenwick:{1:[[.125,1.205,.215],[-.5,.72,-.12],.35]},
@@ -338,19 +343,20 @@ function rig(c,p,b,mesh,id){
  // had and lets go of both quickly.
  const legs=new Set(b.sides.flatMap(l=>[l.thigh,l.knee,l.foot])),joints=[b.waist,b.chest,...c.bones.filter(o=>![c.bones[0],b.waist,b.chest,b.cap,b.mask,b.phial,b.lens,b.book,b.bell,b.clapper,...b.flames,...b.coat?.nodes||[],b.wrap,...b.scarf].includes(o))],shown=joints.map(b=>({q:b.quaternion.clone(),p:b.position.clone(),lastQ:Q(),lastP:vec()})),drift=joints.map(()=>({q:Q(),p:vec(),spin:vec(),v:vec()}));
  const still=Q(),turnQ=Q();
- let lastFlash=0,lastDelta=0,lastKey='',lastProgress=0,age=9,span=.2,flipShown=0,flipDrift=0,hits=0,talkAge=0;
+ let lastFlash=0,lastDelta=0,lastKey='',lastProgress=0,age=9,span=.2,flipShown=0,flipDrift=0,hits=0,talkAge=0,told=0,turns=0,heed=0,met=9,acting=null,shownAct=0,engaged=0;
+ const acts=talks[id]||talks[p.id]||talks.anyone,habit=p.hero?null:habits[id]||habits[p.id]||acts.find(touching)||null;
  const hash=n=>{const v=sin(n*127.1+phase*31.7)*43758.5453;return v-Math.floor(v)};
  function update(dt=1/60,state={}){
    // Who has not learned to reel or to shade the eyes just flinches.
    if(!foe&&(state.action==='reel'||state.action==='blind')){const q=state.progress||0;state={...state,action:'hurt',progress:state.action==='reel'?.2+.1*sin(q*20)*(1-q)+.75*ramp(.73,1,q):.3+.12*sin((state.time||0)*17)}}
-   const {action='idle',progress=0,variant=0,speed=0,look:turn=0,time=0,stride:given=0,talk=false,flinch=0,flash=0,pose=p.seated?'sit':''}=state;
+   const {action='idle',progress=0,variant=0,speed=0,look:turn=0,time=0,stride:given=0,talk=false,flinch=0,flash=0,said=null,greet=false,cut=false,idly=false,pose=p.seated?'sit':''}=state;
    const art=arts?.[action],hit=!!art||action==='attack'||action==='heavy'||action==='lunge',strokes=art&&art[abs(variant)%art.length];
    const ready=hit||['ready','hurt','heal','parry','dodge','roll','down','victory','guard','open','reel','blind'].includes(action)||!!p.duet&&action in scoreOf(p);
    const part=p.duet?perform(scoreOf(p),action,variant,clamp(progress)):null;
    const vMove=action==='walk'||action==='run';
    const delta=clamp(dt,0,.1);
    const follow=k=>delta?1-Math.exp(-delta*k):1,ease=follow(15);
-   const wish=clamp(speed||(vMove?(action==='run'?1:.45):0)),was={x:way.x,z:way.z,yaw:way.yaw},jumped=feel(delta,given,wish);
+   const wish=clamp(speed||(vMove?(action==='run'?1:.45):0)),was={x:way.x,z:way.z,yaw:way.yaw},jumped=feel(delta,given,wish)||cut;
    // Arms, hips and stick keep their beat when the feet start a new one.
    way.slip=jumped||!delta?0:way.slip*Math.exp(-delta*6);const stride=way.phase+way.slip;
    const free=['idle','walk','run','talk'].includes(action),key=free?'free':hit?action+variant:action;
@@ -378,9 +384,14 @@ function rig(c,p,b,mesh,id){
    walk=mix(walk,wish,follow(wish<walk?10:15));
    const requestedStance=ready&&action!=='victory'?1:0;
    stance=hit||action==='parry'||action==='dodge'?mix(stance,1,follow(26)):mix(stance,requestedStance,follow(9));
-   const talking=talk||action==='talk';
-   speech=mix(speech,talking?1:0,follow(8));talkAge=talking||speech>.02&&delta?talkAge+delta:0;
-   look=mix(look,clamp(turn,-.91,.91),follow(8));
+   // idly shows the small habit at once, for films and checks.
+   // said: {age,lasts,phrases}, one line of a conversation. Who has said it all
+   // listens until the next one, which begins with a short breath.
+   const asked=talk||action==='talk',heard=asked&&!!said&&said.age>said.lasts,talking=asked&&!heard;
+   if(said&&said.age<told-.05){talkAge=delta?-.3:said.age;turns+=2}told=said?said.age:0;
+   speech=mix(speech,talking?1:0,follow(heard?5:8));talkAge=talking||speech>.02&&delta?talkAge+delta:0;heed=mix(heed,heard?1:0,follow(3.5));
+   met=greet?0:met+delta;
+   const seen=clamp(turn,-.91,.91);look=spring('look',seen,62,14.5,delta);
    const t=time+phase,F=clamp(progress);
    // Lasting poses: on a seat, on both knees, singing.
    sat=mix(sat,pose==='sit'?1:0,follow(8));knelt=mix(knelt,pose==='kneel'?1:0,follow(6));sung=mix(sung,pose==='sing'?1:0,follow(4));
@@ -427,18 +438,28 @@ function rig(c,p,b,mesh,id){
    // Nobody stands like a post: weight goes from leg to leg, eyes wander.
    const calm=(1-walkMix)*(1-speech*.6)*(1-stance)*(examining?0:1)*(1-sat)*(1-knees)*(1-.7*sung),restless=mind.nerves?1.7:1;
    const turnAt=Math.floor(t*restless/5.7),leg=spring('leg',(hash(turnAt+11)>.5?1:-1)*(.6+.4*hash(turnAt+12)),9,5,delta)*calm*(p.lady?.8:1);
-   const glanceAt=Math.floor(t*restless/3.9),wander=spring('wander',hash(glanceAt+31)>.5?(hash(glanceAt+32)-.5)*1.25:0,26,9.5,delta)*calm*(1-speech);
+   const glanceAt=Math.floor(t*restless/3.9),wander=spring('wander',hash(glanceAt+31)>.5?(hash(glanceAt+32)-.5)*1.25:0,26,9.5,delta)*calm*(1-speech)*(1-.8*heed);
    // Now and then the detective lifts the lantern and looks into the dark.
    const seek=p.hero?spring('seek',hash(glanceAt+61)>.72?1:0,16,8,delta)*calm:0;
    // In a fight the knees stay springy.
    const spry=stance*(1-walkMix)*(hit||knock||tuck||hurtW?0:1),pulse=spring('spry',spry,60,14,delta)*sin(t*4.4);
 
    // What is said: phrases with pauses, a gesture for most of them.
-   const verse=talkAge/3.3,line=Math.floor(verse),r=verse-line,busy=line<3?.72:.42;
-   const voice=speech*ramp(0,.05,r)*(1-ramp(busy,busy+.07,r))*(talkAge?1:0);
+   // With the words known, phrases and pauses follow the sentences.
+   let line=Math.floor(talkAge/3.3),r=talkAge/3.3-line,busy=line<3?.72:.42,open=.05,asks=0;
+   if(said&&talkAge>0){let from=0;line=0;const list=said.phrases;while(line<list.length-1&&talkAge>from+list[line].time)from+=list[line++].time;const q=list[line];r=min(1,(talkAge-from)/q.time);busy=1-.5/q.time;open=.16/q.time;asks=q.asks?ramp(.35,.8,r):0}
+   const voice=speech*ramp(0,open,r)*(1-ramp(busy,busy+.07,r))*(talkAge>0?1:0);
    const syllable=abs(sin(t*8.3+1.3*sin(t*2.7)))**.8*(.6+.4*sin(t*3.9+2));
-   const acts=talks[id]||talks[p.id]||talks.anyone,act=talkAge&&line%4!==3?acts[(line+Math.floor(phase))%acts.length]:null;
-   const show=act?speech*ramp(.03,.27,r)*(1-ramp(.62,.95,r)):0;
+   // One gesture at a time: the next one waits until the hand is back.
+   const pastime=(t+phase*3)/11.7,round=Math.floor(pastime);if(asked||action!=='idle')engaged=round;
+   const idling=habit&&idly?calm:habit&&round!==engaged&&!p.duet&&!hum&&hash(round+140)>.3?calm*ramp(.1,.2,pastime-round)*(1-ramp(.36,.46,pastime-round)):0;
+   const next=talkAge>0&&speech>.02?line%4!==3?acts[(line+turns+Math.floor(phase))%acts.length]:null:idling?habit:null,wanted=!next?0:next===habit&&!asked?idling:speech*ramp(.03,.27,r)*(1-ramp(.62,.95,r));
+   if(!delta||next&&shownAct<.02)acting=next;
+   shownAct=clamp(spring('act',acting===next?wanted:0,110,21,delta));
+   const act=acting,show=shownAct>.002?shownAct:0;
+   // Listening: the head a little to one side, eyes on the other, a nod now and then.
+   const ear=Math.floor(t/3.1),since3=t-ear*3.1,agree=heed*(hash(ear+77)>.42?1:0)*sin(PI*clamp(since3/.95))*sin(tau*1.5*clamp(since3/.95)),cock=spring('cock',(hash(Math.floor(t/6.3)+88)-.5)*.22,14,7,delta)*heed;
+   const greeting=p.hero?0:sin(PI*clamp((met-.22)/.8));
    const stress=voice*sin(t*4.1)*(.6+.4*sin(t*1.7));
 
    let height=.942+bounce-.034*walkMix-.024*run-.069*stance-.205*dodge-.052*hurtW-.109*examining-.41*knock-.4*tuck-low-.035*load-.03*drive-.03*jolt-.013*pulse-.012*abs(leg)-.03*gasp-mass*(.045*drive+.022*load)-(p.hero?.04*parry+.05*dodge+.03*hurtW+.03*healing:0);
@@ -526,20 +547,20 @@ function rig(c,p,b,mesh,id){
    if(slack){b.chest.rotation.x+=.06*slack;b.chest.rotation.z-=.15*slack}
    settle(1,b.chest);cq.copy(wq).multiply(b.chest.quaternion);
    // The head stays level and arrives a little after the shoulders.
-   const nod=voice*(.045*sin(t*5.1)+.03*sin(t*2.3))+speech*(1-voice)*.05*max(0,sin(t*1.9))**6;
+   const nod=voice*(.045*sin(t*5.1)+.03*sin(t*2.3))+speech*(1-voice)*.05*max(0,sin(t*1.9))**6+.085*agree+.17*greeting+(act?.dip||0)*show-.05*asks;
    const whip=spring('whip',jolt,95,9,delta),turnHead=spring('head',clamp(way.turn*.09,-.35,.35)*(1-stance*.6),60,12,delta);
    b.head.rotation.set(.018*cos(t*2.152)+nod-.15*run+.19*examining-.146*hurtW-.126*dodge+.42*knock+.62*tuck+.052*stance+.032*(p.warden?1:0)-.55*leanZ+.2*jolt-.42*whip-bounce*.9-.1*attackLean+.1*gasp+(p.dock==='patrol'?.3:.12)*sat+(single?.18:.42)*knees-.1*sung-.12*(p.dock==='habit'?load:0)-mass*(.13*attackLean-.08*load)+(p.hero?.06*healing-.085*run-.08*parry-.12*hurtW+.12*knock:0),
-     look*.798+wander*.75+.122*late-(.65+.22*mass)*twist+.127*stance+.05*sin(t*.718)*(1-.6*speech)+.05*speech*sin(t*1.45)*sin(t*.61)+turnHead-.3*whip*hitSide+(p.hero?.3*tuck+.1*healing-.2*hurtW*hitSide:0),.018*sway-.02*lift+.187*dodge*side+.045*speech*sin(1.31*t+line)+.5*leanX+(act?.tilt||0)*show-.03*song,'YXZ');
+     look*.798+wander*.75+.122*late-(.65+.22*mass)*twist+.127*stance+.05*sin(t*.718)*(1-.6*speech)+.05*speech*sin(t*1.45)*sin(t*.61)+turnHead-.3*whip*hitSide+(p.hero?.3*tuck+.1*healing-.2*hurtW*hitSide:0),.018*sway-.02*lift+.187*dodge*side+.045*speech*sin(1.31*t+phase)+cock+.05*asks*speech+.5*leanX+(act?.tilt||0)*show-.03*song,'YXZ');
    b.head.rotation.x+=bodily[3]-.34*singing;if(p.duet&&hum)b.head.rotation.z+=.1*hum*sin(time*1.7);b.head.rotation.y-=(shaded?-.3:.7)*bodily[2];b.head.rotation.z+=.45*aside;
    if(slack){b.head.rotation.x+=.25*slack;b.head.rotation.z-=.1*slack}
 
    // Faces: brows, eyes and the corners of the mouth.
    const bother=mind.nerves||0,think=sin(t*.83)*sin(t*.37+1);
    const pain=clamp(hurtW+jolt*1.2),effort=max(drive,load*.6,parry);
-   const up=spring('up',(mind.up||0)+.35*think+.9*max(0,stress)+(act?.up||0)*show-.7*effort+.3*pain,80,15,delta);
+   const up=spring('up',(mind.up||0)+.35*think+.9*max(0,stress)+(act?.up||0)*show+.7*asks*speech+.25*heed+.6*greeting-.7*effort+.3*pain,80,15,delta);
    const slant=spring('slant',(mind.slant||0)-1.1*effort+.9*pain-.35*stance+(act?.slant||0)*show,70,14,delta);
    b.brows.forEach((o,i)=>{const s=i?1:-1;o.position.y=browY+.0026*up+(i?.0009:-.0009)*think;o.rotation.z=-s*(.13*slant)});
-   const smile=spring('smile',(mind.smile||0)*(1-.5*stance)+(act?.smile||0)*show-.9*pain-.4*effort,60,14,delta);
+   const smile=spring('smile',(mind.smile||0)*(1-.5*stance)+(act?.smile||0)*show+(mind.smile>-.2?.35*greeting:0)-.9*pain-.4*effort,60,14,delta);
    b.smile.position.y=smileY+.0024*smile;b.smile.scale.x=1+.05*smile+voice*(.09*sin(t*6.7)-.05);
    b.jaw.rotation.x=(.014+.118*syllable)*voice+.13*hurtW+.1*clamp(jolt)+.055*phaseLean*(action==='heavy'||action==='lunge'?1.6:1)+.02*run*(1+breath)+.12*gasp*(1+.4*sin(time*7.5))+sung*(.115+.07*sin(time*2.1)+.035*sin(time*3.3))+.2*singing*(1+.12*sin(time*11))+(action==='chorus'?.17*ramp(.05,.3,F)*(1-ramp(.7,1,F)):0);
    if(part&&stance>.1){const cry={aria:.13,choir:.2,high:.27,whisper:.05,voices:.17,toll:.22}[action];if(cry)b.jaw.rotation.x+=cry*ramp(.47,.55,F)*(1-ramp(.72,.95,F))+(action==='high'?.1*ramp(.14,.26,F)*(1-ramp(.72,.95,F)):0)}
@@ -548,8 +569,8 @@ function rig(c,p,b,mesh,id){
    const rhythm=mind.nerves?1.9:3.3,beat=Math.floor(t/rhythm),since=t-(beat+.15+.7*hash(beat))*rhythm,double=hash(beat+50)>.74?1-ramp(0,.075,abs(since-.24)):0;
    const blink=max(1-ramp(.015,.085,abs(since)),double);
    b.eyes.scale.y=max(.034,(1-.17*effort-.3*pain+.05*up-.05*smile)*(1-blink)-.932*knock-.42*sung*(1-blink)-.93*hum*(1-blink)*(p.duet?1:.8)-.35*sat*(p.dock?1:.3)*(1-blink)-.3*knees);
-   const glance=Math.floor(t*(.55+bother*.7)),dart=(hash(glance+7)-.5)*(speech?1.1+bother*1.6:1.5)*(hash(glance+90)>(speech?.62-bother*.35:.4)?1:.12);
-   b.gaze.position.x=spring('gaze',.0021*clamp(dart+turnHead*2.5,-1,1),420,34,delta);b.gaze.position.y=.0006*sin(glance*2.3)-.0008*examining;
+   const glance=Math.floor(t*(.55+bother*.7)),dart=(hash(glance+7)-.5)*(speech?1.1+bother*1.6:1.5)*(hash(glance+90)>(speech?.62-bother*.35:.4)?1:.12)*(1-.75*heed);
+   b.gaze.position.x=spring('gaze',.0021*clamp(dart+turnHead*2.5+2.2*(seen-look),-1,1),420,34,delta);b.gaze.position.y=.0006*sin(glance*2.3)-.0008*examining;
    // The case lies on the hip and goes along when the cloth under it billows.
    const puff=coat?clamp(coat.swell,-.075,.1):0;
    b.pack.rotation.set(.043+spring('packX',.05*abs(step)+.033*sway+.15*run*(1+.5*cos(2*stride))+way.pushZ*.02+(coat?clamp(1.5*puff,-.04,.15)-.06:0),85,7,delta),(coat?.56:0)+.022*step,spring('packZ',.06*step-way.turn*.05+way.pushX*.012,85,7,delta),coat?'YXZ':'XYZ');
@@ -734,7 +755,7 @@ function rig(c,p,b,mesh,id){
      }
      f.set(s*mix(mix(.289,.95,bent),1.25,over),mix(-.73,-.3,over),mix(mix(-1,-.45,bent),.15,over)).lerp(p.duet?axis.set(s*1.15,-.65,-.3):elbowOut,p.duet?stance:s>0&&p.tool==='rapier'?stance:s>0&&twohanded?gripped:0);if(p.slouch&&s>0)f.lerp(axis.set(.42,-1,.12),sat);
      if(p.hero&&healing)f.lerp(g.set(s*.85,-.75,.3),healing);
-     limbs(cq,l.arm,l.elbow,l.hand,dest,f,armQ,p.tool||p.duet||p.longarm||p.hero&&s<0?grips[s<0?1:2]:null,delta?1-Math.exp(-delta*7):1,p.hero?hit?0:1:p.duet||p.tool?0:1-ramp(0,.3,stance));
+     limbs(cq,l.arm,l.elbow,l.hand,dest,f,armQ,p.hero&&s>0?null:grips[s<0?1:2],delta?1-Math.exp(-delta*7):1,p.hero?hit?0:1:p.duet||p.tool?0:1-ramp(0,.3,stance));
      if(p.hero&&s>0){fore[0].copy(h).multiplyScalar(-l.elbow.position.y).add(o);fore[1].copy(dest)}
      if(activeHand)b.flames.forEach(torch=>upright(torch,armQ));
      if(activeHand&&b.clapper)rel(b.clapper,armQ,spin(rq,1.5*lean.x+.05*sin(t*2.3),0,1.5*lean.z+.06*sin(t*1.9)));
