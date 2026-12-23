@@ -1,4 +1,5 @@
-import {TAU,canvas,rnd} from './carve.js';
+import {TAU,rnd} from './carve.js';
+import {painted,word} from './tongue.js';
 import {reliefSkin,write} from './clue-craft2.js';
 import {rag} from './clue-craft3.js';
 import {say,soft} from './clue-craft4.js';
@@ -37,7 +38,7 @@ export function harvestBook(c,w,h){
  for(const s of [0,1]){const x=s*m;c.strokeStyle=ink;c.lineWidth=1.8;c.strokeRect(x+14,14,m-28,h-28);c.lineWidth=.7;c.strokeRect(x+18,18,m-36,h-36);for(const q of [[x+24,24],[x+m-24,24],[x+24,h-24],[x+m-24,h-24]])star(c,...q,8,ink)}
  // Left the sky as a table, a star in every field. Right what he has brought in.
  c.lineWidth=.8;times(6,i=>{c.beginPath();c.moveTo(20,50+i*42);c.lineTo(m-20,50+i*42);c.stroke()});times(5,i=>{c.beginPath();c.moveTo(20+i*50,50);c.lineTo(20+i*50,260);c.stroke()});times(20,i=>star(c,45+(i%4)*50+r()*8-4,71+Math.floor(i/4)*42+r()*8-4,5+r()*9,ink));say(c,'DIE ERNTE',m*1.5,36,'700 14px Cinzel,serif',ink);say(c,'DER HIMMEL',m*.5,36,'600 12px Cinzel,serif',ink);
- harvests.forEach(([a,b],i)=>{const y=54+i*49;c.beginPath();c.moveTo(m+20,y+44);c.lineTo(w-20,y+44);c.stroke();write(c,(i+1)+'  '+a,m+26,y+17,9,ink,1.8);write(c,b,m+44,y+36,7.6,ink,1.4);soft(c,w-48,y+20,34,30,'255,255,255',.75);star(c,w-48,y+20,21,'#ffffff',.17);star(c,w-48,y+20,21,'#ffffff',.17);times(6,()=>star(c,w-48+r()*56-28,y+20+r()*36-18,2+r()*3,'#ffffff'))});
+ harvests.forEach(([a,b],i)=>{const y=54+i*49;c.beginPath();c.moveTo(m+20,y+44);c.lineTo(w-20,y+44);c.stroke();write(c,(i+1)+'  '+word(a),m+26,y+17,9,ink,1.8);write(c,b,m+44,y+36,7.6,ink,1.4);soft(c,w-48,y+20,34,30,'255,255,255',.75);star(c,w-48,y+20,21,'#ffffff',.17);star(c,w-48,y+20,21,'#ffffff',.17);times(6,()=>star(c,w-48+r()*56-28,y+20+r()*36-18,2+r()*3,'#ffffff'))});
  const q=c.createLinearGradient(m-24,0,m+24,0);q.addColorStop(0,'rgba(10,24,34,0)');q.addColorStop(.5,'rgba(10,24,34,.75)');q.addColorStop(1,'rgba(10,24,34,0)');c.fillStyle=q;c.fillRect(m-24,0,48,h);c.restore();
 }
 // The investigator as the engraver saw him: dark hair, high collar, tired eyes.
@@ -70,7 +71,7 @@ function ticket(c,w,h){
  const r=rnd(906),ink='#2a1a10';rag(c,w,h,'#c8a468',r,.6);c.strokeStyle=ink;c.lineWidth=2;c.strokeRect(7,7,w-14,h-14);say(c,'NORTHMOOR RAILWAY',w/2,21,'600 11px Cinzel,serif',ink);say(c,'WEXMOOR',w/2,46,'700 29px Cinzel,serif',ink);c.fillStyle=ink;c.fillRect(18,64,w-36,1.4);say(c,'3. KLASSE · EINFACH',w/2,77,'600 10px Cinzel,serif',ink);write(c,'A. Lark',20,99,9,'#26305c',1.7);say(c,'No 4417',w-46,95,'600 11px Cinzel,serif','#7c1a14');c.globalCompositeOperation='source-over';c.fillStyle='#2c2018';c.beginPath();c.arc(w-22,h/2+6,6,0,TAU);c.fill();
 }
 function sheet(){
- return canvas(SHEET,SHEET,c=>{
+ return painted(SHEET,SHEET,c=>{
   const r=rnd(1889),cell=painter(c,cells);c.fillStyle='#fff';c.fillRect(0,0,SHEET,SHEET);
   stuffs(cell,r,['wood','leather','brass','tin','linen','grey','wool','leaf','plain']);
   cell('chart',chart);cell('ledger',harvestBook);cell('poster',poster);cell('draft',(c,w,h)=>draftPage(c,w,h));cell('lines',(c,w,h)=>draftPage(c,w,h,'',911));cell('blotter',mirrored);cell('ticket',ticket);

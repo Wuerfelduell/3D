@@ -94,7 +94,7 @@ Finished: playable from the title page and straight on from case 7, to all four 
 | Part | State |
 | --- | --- |
 | Story, guidance, notebook with its pictures, city map, saves | done, every ending played through, from every ending of case 7 |
-| Crater hill `crater.js` | two visits: grey evening with the small star, night of the new moon with the huge one. `w.gaze` tilts the view up on arriving, so the star is in the picture |
+| Crater hill `crater.js` | two visits: grey evening with the small star, night of the new moon with the huge one. Coming through the gate the view is tilted up, so the star is in the picture (`cast` in `scene9.js`) |
 | Dome `dome.js`, built from `observatory.js` | the sky is made of points, the east and west halves throw no shadow |
 | Cells `cells.js` | only whoever is near is drawn, none of the prisoners throws a shadow; in a talk the bars of that cell are left out of the picture |
 | Goods yard `goodsyard.js` | the night train rolls in while the last page is read |

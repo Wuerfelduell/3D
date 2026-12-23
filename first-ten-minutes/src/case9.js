@@ -5,6 +5,7 @@
 import {db,tr,choose,has,certain,meets} from './case.js';
 import {partOf,partOfLink} from './case2.js';
 import {way} from './case5.js';
+import {directions} from './ways.js';
 import {seventhCase} from './case7.js';
 // The evening after a well solved seventh case, for starting here directly.
 export function ninthCase(){
@@ -18,21 +19,13 @@ export function ninthCase(){
 const cells=[['zelle_felix','felix9','felix_arrested'],['zelle_mews','mews9','mews_arrested'],['zelle_wren','wren9','wren_arrested'],['zelle_vey','vey9','vey_arrested']];
 export function ninthStep(s,lang='de'){
  const t=(de,en)=>choose(lang,de,en),have=k=>has(s,k),done=k=>s.flags.includes(k),linked=k=>s.links.includes(k),go=(target,text,hint,to)=>({target,text,hint,to});
- const ways={revier:t('Kehr ins Revier zurück','Return to the station'),ashgrove:t('Reise zur Ashgrove Lane','Travel to Ashgrove Lane'),nordtor:t('Reise zum Nordtor','Travel to the North Gate'),atelier:t('Reise zum Atelier','Travel to the studio'),krater:t('Fahr zum Kraterhügel','Drive to Crater Hill'),gueterbahnhof:t('Geh zurück zum Güterbahnhof','Go back to the freight yard')};
- const exits={revier:t('Verlass das Revier durch die große Doppeltür.','Leave the station through the double doors.'),ashgrove:t('Die Stadtkarte öffnest du am Westende der Straße.','Open the city map at the west end of the street.'),
-  nordtor:t('Die Stadtkarte öffnest du am Westende des Platzes.','Open the city map at the west end of the square.'),krater:t('Die Kutsche wartet am Tor im Südwesten des Hügels.','The coach waits at the gate in the south-west of the hill.'),atelier:t('Die Stadtkarte öffnest du an der Tür des Ateliers.','Open the city map at the door of the studio.')};
- const through={dome_door:[t('Betritt die Sternwarte','Enter the observatory'),t('Der Weg führt vom Tor den Hügel hinauf. Die Tür liegt im Süden des runden Baus.','The path leads up the hill from the gate. The door is on the south side of the round building.')],
-  dome_out:[t('Verlass die Sternwarte','Leave the observatory'),t('Die Tür liegt im Süden zwischen zwei Laternen.','The door is in the south, between two lanterns.')],
-  dome_night:[t('Betritt die Kuppel','Enter the dome'),t('Unter dem Stern steht die Tür offen.','Under the star the door stands open.')],
-  dome_down:[t('Geh hinaus auf den Hügel','Go out onto the hill'),t('Die Tür liegt im Süden.','The door is in the south.')],
-  cells_door:[t('Geh in den Zellengang','Go to the cells'),t('Die Doppeltür liegt in der Nordwand des Reviers, zwischen den Bannern.','The double door is in the north wall of the station, between the banners.')],
-  cells_out:[t('Geh zurück ins Revier','Go back to the station'),t('Die Tür liegt am Westende des Gangs.','The door is at the west end of the corridor.')]};
+ const {ways,exits,through}=directions(t);
  // A step in another place starts with the way there.
  const at=(map,target,text,hint)=>{
   if(s.map===map)return go(target,text,hint);
-  const w=way(s,map);if(!w)return go('exit',ways[map]||tr(lang,db.maps[map].name),exits[s.map]||'',map);
-  if(w.door){const [a,b]=through[w.door.id]||[tr(lang,w.door.prompt),t('Dort geht es weiter.','That is the way on.')];return go(w.door.id,a,b)}
-  return go('exit',ways[w.to]||tr(lang,db.maps[w.to].name),exits[s.map]||t('Geh zum Ausgang. Dort öffnest du die Stadtkarte.','Go to the way out. Open the city map there.'),w.to);
+  const w=way(s,map);if(!w)return go('exit',ways[map],exits[s.map],map);
+  if(w.door)return go(w.door.id,...through[w.door.id]);
+  return go('exit',ways[w.to],exits[s.map],w.to);
  };
  const marlowe=(text,hint)=>at('revier','marlowe',text,hint||t('Sie wartet im Büro hinten rechts.','Her desk is at the back on the right.'));
  if(done('epilogue9_seen'))return go('finish','','');

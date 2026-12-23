@@ -1,4 +1,5 @@
-import {TAU,canvas,rnd} from './carve.js';
+import {TAU,rnd} from './carve.js';
+import {painted,word} from './tongue.js';
 import {Relic,reliefSkin,pen,write,sign} from './clue-craft2.js';
 import {rag} from './clue-craft3.js';
 // Surfaces for the clues of the fourth case: the frosted mirror, the poster, the
@@ -42,7 +43,7 @@ export function poster(c,w,h){
  // A nightingale in front of a sunburst of rays.
  c.save();c.translate(w/2,170);times(28,i=>{c.save();c.rotate(i*TAU/28);c.fillStyle=i%2?'rgba(176,112,40,.55)':'rgba(230,186,96,.65)';c.beginPath();c.moveTo(0,0);c.lineTo(-10,-88);c.lineTo(10,-88);c.fill();c.restore()});c.fillStyle='#e6cf98';c.beginPath();c.arc(0,0,57,0,TAU);c.fill();c.strokeStyle=red;c.lineWidth=3;c.stroke();
  c.fillStyle=teal;c.beginPath();c.moveTo(-50,30);c.quadraticCurveTo(-20,12,-18,-6);c.quadraticCurveTo(-14,-34,12,-36);c.quadraticCurveTo(26,-36,28,-27);c.lineTo(44,-30);c.lineTo(29,-19);c.quadraticCurveTo(30,16,-4,24);c.quadraticCurveTo(-26,28,-50,30);c.fill();c.fillStyle='#123234';c.beginPath();c.moveTo(-34,22);c.quadraticCurveTo(-8,14,6,-10);c.quadraticCurveTo(10,14,-34,22);c.fill();c.fillStyle='#e6cf98';c.beginPath();c.arc(18,-27,2.6,0,TAU);c.fill();c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.moveTo(-40,42);c.quadraticCurveTo(0,28,46,40);c.moveTo(-2,24);c.lineTo(-2,36);c.moveTo(6,22);c.lineTo(8,36);c.stroke();c.restore();
- say(c,'Die Nachtigall',w/2,280,'600 31px Cinzel,serif',ink);say(c,'von Kettlegate',w/2,311,'600 27px Cinzel,serif',ink);say(c,'mit Madame',w/2,340,'19px Garamond,serif',ink);say(c,'ODILE VARENNE',w/2,366,'600 25px Cinzel,serif',red);three(c,34,398,9,'#16191f');
+ say(c,'Die Nachtigall',w/2,280,word('Die Nachtigall')==='Die Nachtigall'?'600 31px Cinzel,serif':'600 27px Cinzel,serif',ink);say(c,'von Kettlegate',w/2,311,'600 27px Cinzel,serif',ink);say(c,'mit Madame',w/2,340,'19px Garamond,serif',ink);say(c,'ODILE VARENNE',w/2,366,'600 25px Cinzel,serif',red);three(c,34,398,9,'#16191f');
  // The slip, pasted across in a hurry.
  c.save();c.translate(w/2+4,226);c.rotate(-.13);c.fillStyle='rgba(30,18,8,.4)';c.fillRect(-140,-23,284,54);c.fillStyle='#efe6cb';c.fillRect(-143,-27,284,54);soft(c,-90,10,50,20,'140,110,60',.25);say(c,'Vorstellung fällt',0,-10,'700 24px Garamond,serif',ink);say(c,'bis auf Weiteres aus.',0,13,'700 22px Garamond,serif',ink);c.restore();
  times(6,()=>soft(c,r()*w,h*(.6+r()*.4),20+r()*30,30+r()*50,'60,60,50',.2));c.restore();
@@ -61,7 +62,7 @@ export function voiceList(c,w,h){
  ['A. Lind','M. Arden','C. Hollis','O. Varenne','E. Pell'].forEach((t,i)=>{const y=130+i*30;write(c,t,24,y,11.5,blue,2.1);if(i===3){c.strokeStyle='#8e1c14';c.lineWidth=3;c.beginPath();c.moveTo(16,y-6);c.lineTo(162,y-9);c.stroke()}});c.restore();
 }
 function sheet(){
- return canvas(SHEET,SHEET,c=>{
+ return painted(SHEET,SHEET,c=>{
   const r=rnd(1849),cell=(id,fn)=>{const [x,y,w,h]=cells[id];c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.translate(x,y);fn(w,h);c.restore()};
   const flat=(w,h,b)=>{c.fillStyle=b;c.fillRect(0,0,w,h)},blots=(n,w,h,a,b,dark,light,k=.2)=>times(n,i=>soft(c,r()*w,r()*h,a+r()*b,a*.7+r()*b*.7,i%3?dark:light,.05+r()*k));
   const specks=(n,w,h,dark,light,s=1.6)=>times(n,i=>{c.fillStyle='rgba('+(i%2?dark:light)+','+(.08+r()*.3)+')';c.fillRect(r()*w,r()*h,.6+r()*s,.6+r()*s)});
@@ -69,7 +70,7 @@ function sheet(){
   c.fillStyle='#fff';c.fillRect(0,0,SHEET,SHEET);
   cell('frost',(w,h)=>frostedMirror(c,w,h));cell('bill',(w,h)=>poster(c,w,h));cell('book',(w,h)=>promptBook(c,w,h));cell('list',(w,h)=>voiceList(c,w,h));
   const clay=(w,h)=>{flat(w,h,'#c9bfb4');blots(34,w,h,4,22,'70,50,40','255,246,236',.34);specks(1500,w,h,'50,36,30','255,250,240',2.2)};
-  cell('brick',clay);cell('chalk',(w,h)=>{flat(w,h,'#8a4a36');blots(26,w,h,4,16,'50,26,20','190,120,96',.36);specks(500,w,h,'40,20,14','220,150,120',1.8);c.globalAlpha=.95;c.strokeStyle='#fbf7ea';c.lineCap=c.lineJoin='round';c.lineWidth=3.4;for(const q of [[17,13,15,46],[16,14,31,12],[16,29,27,28],[35,26,35,41,40,46,46,42,47,26],[37,18,37,19],[45,17,45,18],[54,27,54,46],[54,33,58,27,62,28],[73,46,75,14,83,34,91,13,94,46],[99,45,99,46]]){c.beginPath();c.moveTo(q[0],q[1]);for(let i=2;i<q.length;i+=2)c.lineTo(q[i],q[i+1]);c.stroke()}c.globalAlpha=1;times(500,()=>{c.fillStyle='rgba(120,62,44,.55)';c.fillRect(r()*w,r()*h,1,1)})});
+  cell('brick',clay);cell('chalk',(w,h)=>{flat(w,h,'#8a4a36');blots(26,w,h,4,16,'50,26,20','190,120,96',.36);specks(500,w,h,'40,20,14','220,150,120',1.8);c.globalAlpha=.95;c.strokeStyle='#fbf7ea';c.lineCap=c.lineJoin='round';c.lineWidth=3.4;for(const q of [[17,13,15,46],[16,14,31,12],[16,29,27,28],...(word('Für M.')==='Für M.'?[[35,26,35,41,40,46,46,42,47,26],[37,18,37,19],[45,17,45,18]]:[[41,27,35,32,35,41,41,46,47,41,47,32,41,27]]),[54,27,54,46],[54,33,58,27,62,28],[73,46,75,14,83,34,91,13,94,46],[99,45,99,46]]){c.beginPath();c.moveTo(q[0],q[1]);for(let i=2;i<q.length;i+=2)c.lineTo(q[i],q[i+1]);c.stroke()}c.globalAlpha=1;times(500,()=>{c.fillStyle='rgba(120,62,44,.55)';c.fillRect(r()*w,r()*h,1,1)})});
   cell('ticket',(w,h)=>{rag(c,w,h,'#e0c994',r,.3);c.strokeStyle='#7c1f1a';c.lineWidth=2;c.strokeRect(4,4,w-8,h-8);say(c,'LUMEN',w/2,15,'600 13px Cinzel,serif','#7c1f1a');say(c,'Bühneneingang',w/2,29,'11px Garamond,serif','#1c130c');write(c,'L. Crabb',22,50,8,'#14264c',1.6)});
   cell('wood',(w,h)=>{flat(w,h,'#d6c4ae');lines(320,w,h,60,220,'66,32,12','255,240,214')});
   cell('velvet',(w,h)=>{flat(w,h,'#cfc6c4');times(w*h/5,()=>{c.fillStyle='rgba('+(r()<.5?'40,20,24':'255,246,244')+','+(.05+r()*.16)+')';c.fillRect(r()*w,r()*h,1,1.5+r()*3)});blots(20,w,h,10,40,'50,24,28','255,248,244',.2)});

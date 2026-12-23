@@ -25,6 +25,7 @@ import {arrivalNotes7,scenes7,talks7} from './case7.js';
 import {arrivalNotes9,scenes9,talks9} from './case9.js';
 import {extras,foes} from './voices.js';
 import {reach} from './nav.js';
+import {speak} from './tongue.js';
 import {crest,icon} from './icons.js';
 const $=q=>document.querySelector(q);
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -58,7 +59,7 @@ function failure(e){
 class Game{
  constructor(){
   let pref={};try{pref=JSON.parse(read(prefs))||{}}catch{}
-  this.lang=pref.lang==='en'?'en':'de';this.quality=modes.includes(pref.quality)?pref.quality:'auto';
+  this.lang=pref.lang==='en'?'en':'de';speak(this.lang);this.quality=modes.includes(pref.quality)?pref.quality:'auto';
   this.audio=new Sound(pref.sound!==false,pref.level);this.extra=extras(this.audio);this.rook=foes(this.audio).rook();this.pressed=new Set();
   this.fightNode=$('#fight');this.ui=$('#ui');this.modal=$('#modal');this.hud=$('#hud');this.tools=$('#tools');
   this.clock=0;this.lastSave=0;this.now=0;this.s=newCase();this.paused=false;this.mode='boot';this.busy=false;this.vision=false;
@@ -413,7 +414,7 @@ class Game{
    const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
    p.catch(()=>this.popup('F11'));return;
   }
-  if(cmd==='lang'){this.lang=this.lang==='de'?'en':'de';this.preference();this.render();return}
+  if(cmd==='lang'){this.lang=this.lang==='de'?'en':'de';speak(this.lang);this.preference();this.render();return}
   if(cmd==='music'||cmd==='world'){this.audio.mix(cmd,louder(this.audio.level[cmd]));this.preference();this.render();return}
   if(cmd==='sound'){this.audio.set(!this.audio.enabled);this.preference();this.render();return}
   if(cmd==='quality'){this.quality=modes[(modes.indexOf(this.quality)+1)%modes.length];this.preference();this.view.resize(this.quality,this.mode==='title');this.render();return}

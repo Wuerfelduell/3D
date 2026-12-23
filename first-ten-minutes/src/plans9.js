@@ -51,9 +51,9 @@ export const moved9={},inside9={cells_door:[16.25,2.5]},facing9={};
 export const arrivals9={krater:[7.6,31.4,2.55],gueterbahnhof:[8,17,2.2]},spots9={krater:[85.8,11.9],gueterbahnhof:[73.5,86]};
 // Doors straight from one place into the next, and those that open before your eyes.
 export const doors9={
- dome_door:{map:'sternwarte',at:[11,16.6,PI]},dome_out:{map:'krater',at:[22,15,0]},
- dome_night:{map:'kuppel',at:[11,16.8,PI]},dome_down:{map:'krater',at:[22,15,0]},
- cells_door:{map:'zellen',at:[4.6,7.6,PI/2]},cells_out:{map:'revier',at:[16.25,3.6,0]}
+ dome_door:{map:'sternwarte',at:[11,15.8,PI]},dome_out:{map:'krater',at:[22,16.2,0]},
+ dome_night:{map:'kuppel',at:[11,16,PI]},dome_down:{map:'krater',at:[22,16.2,0]},
+ cells_door:{map:'zellen',at:[5.7,7.6,PI/2]},cells_out:{map:'revier',at:[16.25,5,0]}
 },opening9={};
 // Fights: encounter and place, the opponent's moves, the ground, where the camera may stand.
 const foot={map:'kuppel',at:[11,16.8,PI]};

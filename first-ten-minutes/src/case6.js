@@ -4,6 +4,7 @@
 import {db,tr,choose,has,certain,meets} from './case.js';
 import {partOf,partOfLink,destinations,doors,lastCase} from './case2.js';
 import {fifthCase} from './case5.js';
+import {directions} from './ways.js';
 // The evening after a well solved fifth case, for starting here directly.
 export function sixthCase(){
  const s=fifthCase();
@@ -24,11 +25,7 @@ function way(s,map){
 }
 export function sixthStep(s,lang='de'){
  const t=(de,en)=>choose(lang,de,en),have=k=>has(s,k),done=k=>s.flags.includes(k),linked=k=>s.links.includes(k),go=(target,text,hint,to)=>({target,text,hint,to});
- const ways={revier:t('Kehr ins Revier zurück','Return to the station'),ballsaal:t('Reise zur Villa Ashcombe','Travel to the Ashcombe villa'),atelier:t('Reise zum Atelier Whitlock','Travel to the Whitlock studio'),nordtor:t('Reise zum Nordtor','Travel to the North Gate')};
- const exits={revier:t('Verlass das Revier durch die große Doppeltür.','Leave the station through the double doors.'),ballsaal:t('Die Doppeltür liegt im Süden des Saals.','The double doors are at the south end of the hall.'),
-  atelier:t('Die Haustür liegt im Süden des Ateliers.','The street door is at the south end of the studio.'),nordtor:t('Die Stadtkarte öffnest du am Westende des Platzes.','Open the city map at the west end of the square.')};
- const through={kabinett_door:[t('Betritt das Spiegelkabinett','Enter the cabinet of mirrors'),t('Die Bude mit den krummen Spiegeln steht an der Südseite des Platzes.','The booth with the bent mirrors stands on the south side of the square.')],
-  cabinet_out:[t('Verlass das Spiegelkabinett','Leave the cabinet of mirrors'),t('Der Ausgang liegt im Süden.','The way out is in the south.')]};
+ const {ways,exits,through}=directions(t);
  // A step in another place starts with the way there.
  const at=(map,target,text,hint)=>{
   if(s.map===map)return go(target,text,hint);

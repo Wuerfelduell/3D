@@ -4,6 +4,7 @@
 import {db,tr,choose,has,sources,certain,refuted,meets} from './case.js';
 import {partOf,partOfLink,destinations,doors,lastCase} from './case2.js';
 import {fourthCase} from './case4.js';
+import {directions} from './ways.js';
 // The evening after a well solved fourth case, for starting here directly.
 export function fifthCase(){
  const s=fourthCase();
@@ -24,14 +25,7 @@ export function way(s,map){
 }
 export function fifthStep(s,lang='de'){
  const t=(de,en)=>choose(lang,de,en),have=k=>has(s,k),done=k=>s.flags.includes(k),linked=k=>s.links.includes(k),go=(target,text,hint,to)=>({target,text,hint,to});
- const ways={revier:t('Kehr ins Revier zurück','Return to the station'),ashgrove:t('Reise zur Ashgrove Lane','Travel to Ashgrove Lane'),ebba:t('Reise zur Ruine von St. Ebba','Travel to the ruins of St. Ebba'),docks:t('Reise zum Kanalhafen','Travel to the canal docks'),
-  giesserei:t('Reise zur Glockengießerei Brannock','Travel to Brannock’s bell foundry'),nordtor:t('Reise zum Nordtor','Travel to the North Gate'),sternwarte:t('Reise zur Sternwarte','Travel to the observatory')};
- const exits={revier:t('Verlass das Revier durch die große Doppeltür.','Leave the station through the double doors.'),ashgrove:t('Die Stadtkarte öffnest du am Westende der Straße.','Open the city map at the west end of the street.'),
-  ebba:t('Das Friedhofstor liegt im Süden. Dort öffnest du die Stadtkarte.','The graveyard gate is in the south. Open the city map there.'),docks:t('Die Stadtkarte öffnest du am Westende des Kais.','Open the city map at the west end of the quay.'),
-  giesserei:t('Das Tor der Gießerei liegt im Süden.','The foundry gate is in the south.')};
- const through={vey_door:[t('Betritt das Haus Vey','Enter the Vey house'),t('Die Tür mit dem Schild VEY liegt am Nordufer, gegenüber der Brücke.','The door with the sign VEY is on the north bank, across from the bridge.')],vey_out:[t('Verlass das Haus Vey','Leave the Vey house'),t('Die Haustür liegt im Süden des Salons.','The front door is in the south of the parlour.')],
-  kammer:[t('Steig in die Resonanzkammer hinab','Go down into the resonance chamber'),t('Brannock hat die Luke im Osten der Gießerei geöffnet.','Brannock has opened the hatch in the east of the foundry.')],up:[t('Steig wieder in die Gießerei hinauf','Climb back up to the foundry'),t('Die Treppe liegt im Süden der Kammer.','The stairs are in the south of the chamber.')],
-  out:[t('Verlass das Lagerhaus','Leave the warehouse'),t('Das Tor zum Kai liegt im Süden.','The gate to the quay is in the south.')],stairs:[t('Steig wieder hinauf','Climb back up'),t('Die Treppe liegt am Südende der Krypta.','The stairs are at the south end of the crypt.')]};
+ const {ways,exits,through}=directions(t);
  // A step in another place starts with the way there.
  const at=(map,target,text,hint)=>{
   if(s.map===map)return go(target,text,hint);

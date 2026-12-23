@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {TAU,canvas,rnd} from './carve.js';
+import {TAU,rnd} from './carve.js';
+import {painted} from './tongue.js';
 import {reliefSkin,write} from './clue-craft2.js';
 import {rag} from './clue-craft3.js';
 import {say,soft} from './clue-craft4.js';
@@ -101,7 +102,7 @@ export function tarot(c,w,h){
  say(c,'XIII',X,h-26,'700 17px Cinzel,serif','#1c2140');times(20,()=>soft(c,r()*w,r()*h,5+r()*12,4+r()*8,'90,60,24',.2));
 }
 function sheet(){
- return canvas(SHEET,SHEET,c=>{
+ return painted(SHEET,SHEET,c=>{
   const r=rnd(1866),cell=painter(c,cells);c.fillStyle='#fff';c.fillRect(0,0,SHEET,SHEET);
   stuffs(cell,r,['wood','leaf','linen','grey','tin','leather','brass','gilt','wool','plain']);
   cell('ball',ballPlate);cell('list',guestList);cell('mirror',scraped);cell('card',tarot);cell('wedding',(c,w,h)=>small(c,w,h,1));cell('dog',(c,w,h)=>small(c,w,h,0));

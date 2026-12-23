@@ -25,4 +25,4 @@
 @media (max-aspect-ratio:6/5){.ft-lesson{top:17vh;width:92vw;padding:.6rem 1rem}.ft-foe{width:86vw}}
 .scene-panel .loot{margin:.7rem 0 .9rem}.scene-panel .primary{margin-top:1rem}
 #fight{pointer-events:none}
-#fight[data-fight=holt] .ft-say{top:30%}
+#fight[data-fight=holt] .ft-say{top:24%}
