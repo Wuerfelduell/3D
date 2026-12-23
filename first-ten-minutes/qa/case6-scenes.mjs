@@ -36,7 +36,7 @@ for(const n of names){
  const [map,at,flags,run,sec=.6]=scenes[n];
  await p.evaluate(async({map,at,flags,run,sec})=>{
   const g=nebelakten;if(g.bout)g.disposeFight();g.back=null;g.vision=false;g.stage.fading=false;g.start(true,'sixth');while(g.busy)await new Promise(r=>setTimeout(r,20));
-  g.s.flags.push(...flags);g.s.quests.case_06='active';g.s.stage='free';g.arrive(map,at);if(run)(0,eval)('{const g=nebelakten;'+run+'}');while(g.busy)await new Promise(r=>setTimeout(r,20));play(sec);
+  g.s.flags.push(...flags);g.s.quests.case_06='active';g.s.stage='free';g.arrive(map,at);g.show('play');if(run)(0,eval)('{const g=nebelakten;'+run+'}');while(g.busy)await new Promise(r=>setTimeout(r,20));play(sec);
  },{map,at,flags,run,sec});
  const shot=async name=>{await p.evaluate(()=>shoot());await p.screenshot({path:dir+'/'+name+'.jpg',quality:88,animations:'disabled'})};
  if(!n.startsWith('fight-')){const a=Date.now();await shot(n);console.log(n,Date.now()-a);continue}

@@ -42,10 +42,10 @@ export const rivals6={
 export const arenas6={
  abzug:{arena:{x0:19.4,z0:7.8,x1:31,z1:17.6},start:[21.4,13.6,26.4,12]},
  negativ:{arena:{x0:16.4,z0:5.4,x1:26.2,z1:13.9},start:[17.8,9.8,23,9.4]},
- slime:{arena:{x0:16.2,z0:15.4,x1:27.2,z1:23},start:[17.8,19.6,22.8,19]},
- guest:{arena:{x0:6.4,z0:5,x1:23.6,z1:13.4},start:[15,12,15,7]}
+ slime:{arena:{x0:15.2,z0:16,x1:25.8,z1:22.3},start:[17.8,19.6,22.8,19]},
+ guest:{arena:{x0:6.2,z0:5,x1:23.8,z1:12.5},start:[15,11.6,15,6.9]}
 };
-export const rooms6={abzug:{x0:15,x1:31.4,z0:5.2,z1:18.8},negativ:{x0:15.8,x1:26.7,z0:3.6,z1:14.5},slime:{x0:11.6,x1:27.5,z0:14.9,z1:23.6},guest:{x0:3,x1:27,z0:3.8,z1:13.7}};
+export const rooms6={abzug:{x0:15,x1:31.4,z0:5.2,z1:18.8},negativ:{x0:15.8,x1:26.7,z0:3.6,z1:14.5},slime:{x0:9,x1:27.5,z0:13.2,z1:23.6},guest:{x0:3,x1:27,z0:3.8,z1:15.8}};
 export const foes6={
  // The shadow of an officer who is not there. It is thin, but its sabre is not.
  abzug:{people:true,intro:true,hp:930,radius:.4,poise:230,speed:2.2,near:2.5,rest:[.4,.9],dazzle:1.1,trail:[.14,.16,.3],moves:{

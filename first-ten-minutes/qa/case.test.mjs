@@ -217,13 +217,14 @@ test('An old save from the end of the third case goes on with the fourth',()=>{
  const old=loadCase(JSON.stringify(s));assert.equal(old.finish,false);assert.equal(nextStep(old).target,'marlowe');assert.equal(old['ending'+lastCase],null);
  assert.equal(talk(old,'marlowe').key,'brief_04');assert.equal(nextStep(old).target,'finish');
 });
-test('Every place of the second to the fifth case can be reached on foot',async()=>{
+test('Every place of the second to the sixth case can be reached on foot',async()=>{
  const {default:THREE}=await import('three').then(m=>({default:m}));const material=new THREE.MeshPhongMaterial();material.userData.clock={value:0};
  // Signs are painted on a canvas, which only a browser has.
  globalThis.document??={createElement:()=>({getContext:()=>new Proxy({},{get:(o,k)=>k in o?o[k]:()=>({addColorStop(){},data:[],width:9}),set:(o,k,v)=>(o[k]=v,true)})})};
  for(const [id,file,name] of [['ebba','../src/ebba.js','buildEbba'],['crypt','../src/crypt.js','buildCrypt'],['docks','../src/docks.js','buildDocks'],['warehouse','../src/warehouse.js','buildWarehouse'],
   ['nordtor','../src/nordtor.js','buildNordtor'],['theater','../src/theater.js','buildTheater'],['uhrturm','../src/clocktower.js','buildClocktower'],['gaskanaele','../src/gasworks.js','buildGasworks'],['sternwarte','../src/observatory.js','buildObservatory'],
-  ['giesserei','../src/foundry.js','buildFoundry'],['haus_vey','../src/house-vey.js','buildHouse'],['resonanzkammer','../src/vault.js','buildVault']]){
+  ['giesserei','../src/foundry.js','buildFoundry'],['haus_vey','../src/house-vey.js','buildHouse'],['resonanzkammer','../src/vault.js','buildVault'],
+  ['ballsaal','../src/ballroom.js','buildBallroom'],['atelier','../src/studio.js','buildStudio'],['spiegelkabinett','../src/mirrors.js','buildMirrors']]){
   const {[name]:make}=await import(file),{plans}=await import('../src/plans.js'),w=make(material),walk=new Walk(solids(id,w.blocks),!!w.room,plans[id].bounds);
   const starts=[...(arrivals[id]?[arrivals[id]]:[]),...Object.values(doors).filter(d=>d.map===id).map(d=>d.at)];
   for(const [x,z] of starts){assert(walk.valid(x,z),id+' start');for(const a of places(id)){const r=walk.route({x,z},a);assert(r,a.id+' unreachable');for(const q of r)assert(walk.valid(q.x,q.z))}}

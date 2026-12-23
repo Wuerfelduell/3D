@@ -10,19 +10,20 @@ import {buildStudio} from './studio.js';
 import {buildMirrors} from './mirrors.js';
 import {createSlime} from './slime.js';
 import {asShadow,asNegative} from './shades.js';
+import {Borrowed} from './borrowed.js';
 import {views as clues,buildTraces} from './evidence6.js';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 export const builders={ballsaal:buildBallroom,atelier:buildStudio,spiegelkabinett:buildMirrors};
 export const views={...clues};
 export const endings={
- c6_perfect:[[12.6,1.75,11.2],[16.2,2.1,3.4],52],c6_good:[[18.4,1.7,10.8],[13.4,1.3,4.6],50],
- c6_early:[[10.5,1.42,12.3],[12.35,1.02,10.4],40],c6_seer:[[8,1.5,20.7],[5.5,1.3,19.5],38]
+ c6_perfect:[[16.6,2.5,10.2],[12.9,.75,5.1],50],c6_good:[[16.6,2.5,10.2],[12.9,.75,5.1],50],
+ c6_early:[[10.5,1.42,12.3],[12.68,1.02,10.79],38],c6_seer:[[8,1.5,20.7],[5.8,1.3,19.01],38]
 };
 export const gates={
- abzug:[[22.7,1.65,15],[25.7,1.15,12.3],44],abzugwon:[[23.3,1.6,12.6],[20,1.15,14.6],44],abzuglost:[[17.2,1.5,16.6],[20.8,1.2,14.2],48],
- negativ:[[18.9,1.6,10.6],[22.1,1.25,8.5],44],negativwon:[[19.9,1.55,8.2],[16.9,1.15,9.8],44],negativlost:[[19.9,1.5,11.4],[16.9,1.1,9.5],48],
- slime:[[18.7,1.75,21.3],[22,.75,19.2],44],slimewon:[[18.9,1.75,21.7],[22.2,.25,19.2],46],slimelost:[[19.6,1.5,22.4],[16.9,1.1,20.2],48],
- guest:[[13.3,1.6,10.6],[14.9,1.35,6.8],42],guestwon:[[15.4,1.5,10.3],[12.9,.95,6.6],44],guestlost:[[21.4,1.6,19.8],[24.3,1.6,23.6],50]
+ abzug:[[22.7,1.65,15],[26.23,1.15,13.04],44],abzugwon:[[24.2,1.55,15.4],[22,.55,18.9],42],abzuglost:[[17.2,1.5,16.6],[20.8,1.2,14.2],48],
+ negativ:[[18.9,1.6,10.6],[22.47,1.25,9.21],44],negativwon:[[19.9,1.55,8.2],[16.9,1.15,9.8],44],negativlost:[[19.9,1.5,11.4],[16.9,1.1,9.5],48],
+ slime:[[18.7,1.75,21.3],[22.36,.75,19.93],44],slimewon:[[18.9,1.75,21.7],[22.68,.25,20.01],46],slimelost:[[19.6,1.5,22.4],[16.9,1.1,20.2],48],
+ guest:[[13.3,1.6,10.6],[15.71,1.35,7.26],42],guestwon:[[15.4,1.5,10.3],[13.72,.95,6.16],44],guestlost:[[21.4,1.6,19.8],[24.3,1.6,23.6],50]
 };
 export const poses={mews:'sit',ashcombe:'sit'};
 // Where Lucan sinks down between his mirrors.
@@ -38,7 +39,9 @@ export function setup(stage,id,world){
   stage.white=add(stage,world,asNegative(createActor('fotografin')),at('negativ'),-1.4,false);stage.rivals.negativ=[stage.white];
  }else if(id==='spiegelkabinett'){
   const g=stage.slime=createSlime(),[x,z]=at('slime');g.root.position.set(x,.006,z);g.root.rotation.y=-PI/2;world.root.add(g.root);g.update(0,{kind:'rise',wind:0,time:0,speed:0,stride:0,look:0});stage.rivals.slime=[g];
-  stage.lucan=add(stage,world,createActor('mews'),at('guest'),0);stage.rivals.guest=[stage.lucan];stage.cabinet=kind=>finish(stage,kind);
+  stage.lucan=add(stage,world,createActor('mews'),at('guest'),0);stage.rivals.guest=[stage.lucan];
+  // Every mirror that breaks sets one of the twelve free. When all of them break, one shadow does not find its way: Lady Ashcombe's.
+  const b=stage.borrowed=new Borrowed(world.root),{smash,wreck}=world;world.smash=i=>{smash(i);b.free(i)};world.wreck=k=>{wreck(k);if(k)for(let i=0;i<11;i++)b.free(i,.4+i*.8)};stage.cabinet=kind=>finish(stage,kind);
  }else return;
  stage.view.adopt(world.root);
 }
@@ -56,6 +59,7 @@ export function cast(stage,s,keep){
   const v=w.spiegelkabinett,g=stage.slime,here=stands(v,'slime'),[x,z]=plans6.spiegelkabinett.at.slime;stage.drained=done('silberbad_schleim_defeated');g.root.visible=here||stage.drained;block(v,'slime',here);if(here)g.root.position.set(x,.006,z);
   const a=stage.lucan,beaten=stage.kneels=done('mews_beaten'),[u,q]=plans6.spiegelkabinett.at.guest;a.root.visible=done('case_06_showdown')&&!closed;block(v,'guest',a.root.visible&&!beaten);
   beaten?put(a,...spent):put(a,u,q,0);
+  stage.borrowed.set(a.root.visible?beaten?'down':'on':'gone');
   if(!stage.shown){stage.silver=closed&&s.ending6==='c6_perfect'?1:0;v.pour(stage.silver);v.wreck(closed&&s.ending6==='c6_good'?1:0)}
  }
 }
@@ -63,7 +67,7 @@ export function cast(stage,s,keep){
 // he smiles while they take him along, or an old woman is taken who had nothing to do with it.
 function finish(stage,kind){
  stage.shown={kind,t:0};stage.pouring=stage.smashing=false;const w=stage.view.worlds.spiegelkabinett;if(kind!=='perfect'&&kind!=='broken')return;
- stage.lucan.root.visible=true;put(stage.lucan,...spent);stage.kneels=true;w.wreck(kind==='broken'?1:0);w.pour(stage.silver=kind==='perfect'?.12:0);
+ stage.lucan.root.visible=true;put(stage.lucan,...spent);stage.kneels=true;stage.borrowed.set('down',true);w.wreck(kind==='broken'?1:0);w.pour(stage.silver=kind==='perfect'?.12:0);
 }
 // Every frame, before drawing.
 export function frame(stage,dt,t,s,mode,focus,vision){
@@ -94,6 +98,7 @@ export function frame(stage,dt,t,s,mode,focus,vision){
    if(stage.smashing)w.wreck(1);
   }else if(!o)stage.pouring=stage.smashing=false;
   if(o){o.t+=step;if(o.kind==='perfect'){stage.silver=clamp(.12+o.t/8);w.pour(stage.silver)}}
+  const at=a.root.position;stage.borrowed.update(step,t,at.x,at.z,true,o?.kind==='perfect'?o.t/15:mode==='talk'&&stage.pouring?stage.silver*.5:0);
   const {d}=a.root.visible?seen(a,9,4):{d:9};w.glass(o?.kind==='perfect'?.9*(1-clamp(o.t/8)):stage.kneels?.12:a.root.visible?.45+.4*clamp((9-d)/5):.25+.1*Math.sin(t*.4)+.25*vision);
  }
 }
@@ -101,5 +106,6 @@ export function frame(stage,dt,t,s,mode,focus,vision){
 export function around(stage,kind,dt,t,s){
  const {away}=stage.active.walk;if(!stage.rivals[kind]||!plans6[stage.active.id])return;away.add(kind);
  if(kind==='guest'&&stage.drained)stage.slime.update(dt,{kind:'down',wind:1,ash:1,time:t,speed:0,stride:0,look:0});
+ if(kind==='guest'){const {root}=stage.lucan;stage.borrowed.set('on');stage.borrowed.update(dt,t,root.position.x,root.position.z,root.visible)}
  for(const a of stage.active.npcs)if(a.actor.root.visible)a.actor.update(dt,{...still,time:t+a.x*.73,pose:a.pose});
 }
