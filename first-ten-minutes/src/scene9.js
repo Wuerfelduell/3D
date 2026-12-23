@@ -59,7 +59,7 @@ export function cast(stage,s,keep){
   }
   if(!stage.ninth){v.empty(0);v.shatter(0);v.mirror(0);v.star(done('starling_phase1')?.95:.7);v.pool(done('sternlicht_defeated')?0:1);v.lights(done('starling_phase1')?0:5)}
  }
- if(w.krater?.ready&&!stage.ninth){const v=w.krater;v.daybreak(0);v.burst(0);v.night(done('case_09_showdown')?1:0);v.gaze=done('case_09_showdown')?-.12:undefined;stage.homeward.set(0);tone(stage,v)}
+ if(w.krater?.ready&&!stage.ninth){const v=w.krater;v.daybreak(0);v.burst(0);v.night(done('case_09_showdown')?1:0);v.gaze=done('case_09_showdown')?-.2:-.05;stage.homeward.set(0);tone(stage,v)}
  if(w.zellen?.ready)w.zellen.open(-1);
 }
 // The hill changes its light with the hour. The view has to be told when it is on show.
