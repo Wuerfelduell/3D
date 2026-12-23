@@ -904,6 +904,121 @@
       "source": "Jasper Reed",
       "name": "Was die Flöte hört",
       "text": "„Wenn ich spiele, spür ich einen Zug, wie an einer Angelschnur. Von jedem Kind nach unten. In den Keller von St. Brigid. Ich hab mich nie getraut, da runterzugehen.“"
+    },
+    "police_star": {
+      "fact": "star_near",
+      "source": "Inspektorin Marlowe",
+      "name": "Ein Stern am Mittag",
+      "text": "„Neben dem Kirchturm. Gestern war er noch nicht da. Heute Mittag konnte man ihn bei Tageslicht sehen.“"
+    },
+    "ezra_star": {
+      "fact": "star_near",
+      "source": "Ezra",
+      "name": "Er summt",
+      "text": "„Jede Nacht ein Stück tiefer. Und er summt. Wie meine Glocken, nur falsch herum.“"
+    },
+    "police_starling": {
+      "fact": "starling_victim",
+      "source": "Inspektorin Marlowe",
+      "name": "Der Professor ist fort",
+      "text": "„Professor Starling ist seit drei Nächten verschwunden. Die Tür der Sternwarte stand offen. Price glaubt an eine Entführung.“"
+    },
+    "price_kidnap": {
+      "fact": "starling_victim",
+      "source": "Constable Price",
+      "name": "Entführt, klar",
+      "text": "„Ein alter Mann, allein da draußen am Krater. Den hat jemand mitgenommen. Wahrscheinlich wegen seiner Linsen, die sind ein Vermögen wert.“"
+    },
+    "packed_lenses": {
+      "fact": "starling_victim",
+      "source": "Eigene Beobachtung",
+      "name": "Sauber gepackt",
+      "text": "Die Linsenkästen sind leer, jeder Samtplatz ordentlich ausgeräumt. Die Pantoffeln stehen gerade nebeneinander an der Tür. Wer entführt wird, packt vorher nicht."
+    },
+    "ledger9": {
+      "fact": "harvest",
+      "source": "Starlings Hauptbuch",
+      "name": "Fünf Ernten",
+      "by": "vision",
+      "text": "Hinter den Büchern, nur mit der Geistsicht zu sehen, liegt ein Hauptbuch mit Sternen statt Zahlen.\n\n„Ernte 1: Licht, Ashgrove Lane. Ernte 2: Stimmen, Nordtor. Ernte 3: Glockenklang, Gießerei. Ernte 4: Schatten, Villa Ashcombe. Ernte 5: Träume, St. Brigid.“\n\nNeben jedem Eintrag steht ein Datum. Es sind die Nächte, in denen du deine Fälle abgeschlossen hast."
+    },
+    "letters9": {
+      "fact": "harvest",
+      "source": "Briefentwürfe",
+      "name": "Lass ihn gewinnen",
+      "text": "Entwürfe in Starlings winziger Schrift, adressiert an „F. D.“, „L. M.“, „I. W.“ und „M. V.“. Alle enden gleich:\n\n„Die Ernte ist reif, wenn der neue Ermittler kommt. Lass ihn gewinnen.“\n\nGegen das Fenster gehalten zeigt jedes Blatt dasselbe Wasserzeichen: einen kleinen Stern."
+    },
+    "felix9": {
+      "fact": "harvest",
+      "source": "Felix Dunmore",
+      "name": "Ein Geschenk aus Sternglas",
+      "text": "„Die Splitter? Die hat mir der Professor geschenkt. Stimmen halten sich in Sternglas am besten, hat er gesagt. Er wollte sie nur leihen. Später.“ Felix lächelt. „Er kannte deinen Namen, bevor du zum ersten Mal im Theater warst.“"
+    },
+    "mews9": {
+      "fact": "harvest",
+      "source": "Lucan Mews",
+      "name": "Jeder zwölfte Schatten",
+      "text": "„Ein Herr mit Linsen hat mir gezeigt, wie man Schatten in Silber legt. Er wollte nur einen davon behalten. Jeden zwölften. Das schien mir gerecht.“"
+    },
+    "wren9": {
+      "fact": "harvest",
+      "source": "Miss Imogen Wren",
+      "name": "Garn für ruhige Nächte",
+      "text": "„Das Silbergarn für den Tee? Ein Professor hat es mir geschenkt. Er sagte, Träume, die keiner braucht, sollen zu den Sternen.“"
+    },
+    "vey9": {
+      "fact": "harvest",
+      "source": "Miriam Vey",
+      "name": "Wer wem dient",
+      "text": "Miriam Vey dreht ihr geliehenes Gesicht zu dir. „Ich habe für eine Glocke gesungen. Er hat für einen Stern gezählt. Wir haben uns beide geirrt, wer wem dient.“"
+    },
+    "ezra_lights": {
+      "fact": "sky_lights",
+      "source": "Ezra",
+      "name": "Lichter über den Dächern",
+      "text": "„Nach dem Theater. Nach der Glocke. Nach der Villa. Jedes Mal stiegen kleine Lichter auf, alle in dieselbe Richtung. Zum Krater raus.“"
+    },
+    "ada_plate": {
+      "fact": "sky_lights",
+      "source": "Ada Whitlock",
+      "name": "Lange Belichtung",
+      "text": "Ada legt dir eine Glasplatte hin, eine ganze Nacht lang belichtet. Über Kettlegate ziehen helle Spuren aus fünf Richtungen. Alle laufen an einem Punkt zusammen: über der Sternwarte."
+    },
+    "scope9": {
+      "fact": "sky_lights",
+      "source": "Eigene Beobachtung",
+      "name": "Was um den Stern kreist",
+      "text": "Das Teleskop zeigt jetzt nach oben. Im Okular hängt der Stern, und um ihn kreisen kleine Lichter. Eines summt wie Madame Varenne, eines ist ein Schatten ohne Mensch, eines lacht wie ein Kind im Schlaf."
+    },
+    "marlowe_letters": {
+      "fact": "frame",
+      "source": "Inspektorin Marlowe",
+      "name": "Der anonyme Brief",
+      "text": "„Du warst bei jedem Fall als Erster am Tatort. Du wusstest Dinge, die nur der Täter wissen konnte. In deinen Taschen liegen eine Traumspule, eine Stimmphiole, ein Splitter aus dem Krater.“ Marlowe legt den Brief weg. „Er kennt deine Asservaten besser als ich. Und das Papier hat ein Wasserzeichen. Einen Stern.“"
+    },
+    "price_letters": {
+      "fact": "frame",
+      "source": "Constable Price",
+      "name": "Wo du überall warst",
+      "text": "„Ich hab auch Post bekommen. Drei Briefe. Interessant, wo du überall warst, bevor wir da waren. Interessant, was du alles im Schrank hast.“"
+    },
+    "blotter9": {
+      "fact": "frame",
+      "source": "Eigene Beobachtung",
+      "name": "Spiegelschrift",
+      "text": "Auf dem Löschpapier, spiegelverkehrt: „… war an jedem Tatort als Erster … verwahrt die Beute in seinem Schrank … frag ihn nach dem Stern …“ Dieselben Sätze wie in den Briefen an das Revier."
+    },
+    "sternkarte9": {
+      "fact": "star_night",
+      "source": "Starlings Sternkarte",
+      "name": "Neumond",
+      "text": "Die neueste Karte: Der Stern berührt den Kraterrand in der Neumondnacht. Daneben: „Spiegel ausrichten. Zwölf Fass Blut für den Kreis. Er wird kommen. Er kommt immer.“"
+    },
+    "bram9": {
+      "fact": "star_night",
+      "source": "Bram Okes",
+      "name": "Zwölf Fass",
+      "text": "Bram denkt lange nach. „Knox. Hat’s verkauft. An den Professor. Zwölf Fass.“ Pause. „Lieferung Neumond. Sternwarte.“ Das sind mehr Wörter, als er dir je gesagt hat. Unter den Lieferscheinen für das Blut liegen ältere aus Wexmoor, kalt, als hätten sie in einem Eiskeller gelegen. Lichtgläser, leer, zwölf Stück je Kiste. Unterschrieben in steiler, klarer Schrift: „L.“"
     }
   },
   "facts": {
@@ -1248,6 +1363,34 @@
     "dream_thread": {
       "case": "case_07",
       "text": "Von jedem Kind führt ein unsichtbarer Faden in den Keller des Waisenhauses."
+    },
+    "star_near": {
+      "case": "case_09",
+      "text": "Ein neuer Stern steht über Kettlegate und kommt jede Nacht näher."
+    },
+    "starling_victim": {
+      "case": "case_09",
+      "text": "Professor Starling wurde aus der Sternwarte entführt.",
+      "refuted_by": [
+        "packed_lenses",
+        "letters9"
+      ]
+    },
+    "harvest": {
+      "case": "case_09",
+      "text": "In jedem deiner Fälle wurde etwas geerntet: Licht, Stimmen, Glockenklang, Schatten, Träume. Und alles führt zu einem Mann mit Linsen."
+    },
+    "sky_lights": {
+      "case": "case_09",
+      "text": "Was deine Fälle befreit haben, ist nicht heimgekehrt, sondern zum Stern aufgestiegen."
+    },
+    "frame": {
+      "case": "case_09",
+      "text": "Jemand schreibt anonyme Briefe, die dich zum Täter aller Fälle machen."
+    },
+    "star_night": {
+      "case": "case_09",
+      "text": "In der Neumondnacht will jemand den Stern über der Sternwarte herunterholen."
     }
   },
   "deductions": [
@@ -1700,6 +1843,42 @@
       ],
       "name": "Die Tür zum Kanal",
       "text": "Benji war nie mit seinem Körper im Kontor. Miss Wren hat ihn am Faden in Thornes Traum geschickt, und dort hat er eine Tür zum Kanal aufgemacht. Was Thorne geträumt hat, stand am Morgen in seiner Lunge. Die Spuren unter dem Schacht zeigen nur, wo sein Traumkörper ins Kontor trat."
+    },
+    {
+      "id": "d9_ernte",
+      "case": "case_09",
+      "pairs": [
+        [
+          "harvest",
+          "sky_lights"
+        ]
+      ],
+      "name": "Jeder Fall eine Ernte",
+      "text": "Starling hat deine Fälle angestoßen. Was du am Ende befreit hast, ist zu seinem Stern geflogen."
+    },
+    {
+      "id": "d9_stern",
+      "case": "case_09",
+      "pairs": [
+        [
+          "star_near",
+          "star_night"
+        ]
+      ],
+      "name": "Die Neumondnacht",
+      "text": "In der Neumondnacht holt Starling den Stern herunter, in seiner Sternwarte am Krater."
+    },
+    {
+      "id": "d9_falle",
+      "case": "case_09",
+      "pairs": [
+        [
+          "frame",
+          "harvest"
+        ]
+      ],
+      "name": "Der Sündenbock",
+      "text": "Starling hängt dir seine Ernte an. Du warst an jedem Tatort, und jede Belohnung in deiner Tasche ist ein Beweisstück."
     }
   ],
   "endings": {
@@ -2119,6 +2298,81 @@
         "case_07"
       ],
       "text": "Marlowe lässt Miss Wren holen. Sie hört sich die Vorwürfe an, faltet die Hände und sagt nichts.\n\nWas sie mit den Kindern gemacht hat, beweist niemand mehr. Aber die Kinder von St. Brigid schlafen wieder durch."
+    },
+    "c9_perfect": {
+      "case": "case_09",
+      "title": "Der Stern sieht sich selbst",
+      "honor": 40,
+      "text": "Du drehst den Spiegel, bis der Stern sich selbst ansieht. Dann rufst du die Namen, einen nach dem anderen: Elias, Odile Varenne, die sieben Frauen, Lady Ashcombe, Molly, Benji. Bei jedem Namen löst sich ein Licht und fliegt über die Dächer davon, diesmal nach Hause.\n\nDer Stern wird blass und erlischt. Starling hat er nicht gehalten, nur seine Ernte. Was er schon mitgenommen hat, bleibt bei ihm, und mit ihm der einzige Beweis gegen ihn.\n\nIm Morgengrauen stehen Price und sechs Constables vor der Kuppel, einen Haftbefehl in der Hand. Marlowe tritt dazwischen. „Mein Ermittler, bis ich etwas anderes sage.“ Leise, nur für dich: „Drei Stunden. Mehr kann ich nicht.“ Sie drückt dir einen Umschlag in die Hand: eine Fahrkarte, ein Empfehlungsschreiben, unterschrieben mit einem fremden Namen, und Abschriften von Starlings vier Briefen in ihrer eigenen Handschrift. „Damit du weißt, wen du suchst.“",
+      "sets_flags": [
+        "case_09_closed",
+        "kapitel1_done",
+        "star_gone",
+        "marlowe_trusts",
+        "travel_gueterbahnhof"
+      ],
+      "complete_quests": [
+        "case_09"
+      ],
+      "gives_items": {
+        "fahrkarte_wexmoor": 1,
+        "empfehlungsschreiben": 1
+      }
+    },
+    "c9_good": {
+      "case": "case_09",
+      "title": "Scherben am Himmel",
+      "honor": 22,
+      "text": "Du schlägst zu. Der Spiegel springt, und über der Kuppel zerspringt der Stern mit ihm. Scherben aus Licht regnen auf den Kraterwald. Manche Lichter finden heim, andere verlöschen im Fallen.\n\nAuf dem Schreibtisch liegt neben Starlings Brief noch einer, fertig adressiert an den Kettlegater Kurier: deine Fälle, deine Asservaten, deine Handschrift, täuschend echt. Unten am Hügel schwanken Laternen: Price, mit einem Haftbefehl gegen dich.\n\nDu fliehst durch den Kraterwald. Am Kanal wartet Kit auf einem Kohlekahn und wirft dir eine Plane zu. „Hab gehört, du bist jetzt berühmt“, sagt er. Am Güterbahnhof steckt er dir eine Fahrkarte zu, von der du lieber nicht wissen willst, wo er sie herhat.",
+      "sets_flags": [
+        "case_09_closed",
+        "kapitel1_done",
+        "star_shattered",
+        "travel_gueterbahnhof"
+      ],
+      "complete_quests": [
+        "case_09"
+      ],
+      "gives_items": {
+        "fahrkarte_wexmoor": 1
+      }
+    },
+    "c9_early": {
+      "case": "case_09",
+      "title": "Eine leere Kuppel",
+      "honor": 6,
+      "text": "Price stürmt die Sternwarte am hellen Mittag. Die Kuppel ist leer, das Teleskop abgebaut, nur auf dem Boden ein Kreis aus getrocknetem Blut.\n\nIn der Neumondnacht sinkt der Stern in den Krater. Ganz Kettlegate schläft schlecht, und am Morgen hat niemand mehr seinen Traum. Von Starling fehlt seitdem jede Spur.\n\nAm Nachmittag findet Price in deinem Schrank alles, was die Briefe versprochen haben. Marlowe holt dich durch den Hinterausgang. „Ich kann dich nicht schützen“, sagt sie. „Ich kann dir nur eine Fahrkarte kaufen.“",
+      "sets_flags": [
+        "case_09_closed",
+        "kapitel1_done",
+        "star_fallen",
+        "travel_gueterbahnhof"
+      ],
+      "complete_quests": [
+        "case_09"
+      ],
+      "gives_items": {
+        "fahrkarte_wexmoor": 1
+      }
+    },
+    "c9_vey": {
+      "case": "case_09",
+      "title": "Die falsche Frau",
+      "honor": -10,
+      "text": "Marlowe lässt nach Miriam Vey fahnden, und die halbe Stadt sucht eine Frau mit geliehenem Gesicht. Niemand sieht nach oben.\n\nIn der Neumondnacht fällt der Stern in den Krater. Am Morgen liegt auf Prices Schreibtisch der vierte anonyme Brief, und diesmal glaubt ihm jeder. Du wirst noch im Revier verhaftet.\n\nAuf dem Weg ins Gefängnis hält die Kutsche an einer Baustelle. Die Tür ist nicht verschlossen. Auf dem Sitz liegt eine Fahrkarte und ein Zettel in winziger Schrift: „Lass ihn gewinnen. Später.“",
+      "sets_flags": [
+        "case_09_closed",
+        "kapitel1_done",
+        "star_fallen",
+        "c9_wrong",
+        "travel_gueterbahnhof"
+      ],
+      "complete_quests": [
+        "case_09"
+      ],
+      "gives_items": {
+        "fahrkarte_wexmoor": 1
+      }
     }
   },
   "quests": {
@@ -2203,7 +2457,7 @@
       "summary": "Greta hört nachts ein Heulen aus dem Nebel am Kanal. Etwas hat den Hund des Bäckers geholt.",
       "steps": [
         {
-          "text": "Frag in Ashgrove herum, was im Nebel lauert (optional: Kit)",
+          "text": "Optional: Frag Kit in Ashgrove, was im Nebel lauert",
           "done": {
             "requires_flags": [
               "hound_lore"
@@ -3107,6 +3361,134 @@
           "label": "Nan Kettle"
         }
       }
+    },
+    "case_09": {
+      "title": "Fall 9: Der Sternsammler",
+      "kind": "main",
+      "case": "case_09",
+      "summary": "Über Kettlegate steht ein neuer Stern, Professor Starling ist verschwunden, und im Revier gehen anonyme Briefe über dich ein.",
+      "steps": [
+        {
+          "text": "Sieh dich in der Sternwarte um",
+          "done": {
+            "requires_any_clues": [
+              "packed_lenses",
+              "letters9",
+              "blotter9",
+              "sternkarte9",
+              "scope9",
+              "ledger9"
+            ]
+          }
+        },
+        {
+          "text": "Finde heraus, was deine alten Fälle verbindet",
+          "done": {
+            "requires_conclusions": [
+              "d9_ernte"
+            ]
+          }
+        },
+        {
+          "text": "Finde heraus, wann und wo der Stern fällt",
+          "done": {
+            "requires_conclusions": [
+              "d9_stern"
+            ]
+          }
+        },
+        {
+          "text": "Sichere beides mit je zwei Quellen ab",
+          "done": {
+            "requires_certain": [
+              "d9_ernte",
+              "d9_stern"
+            ]
+          }
+        },
+        {
+          "text": "Optional: Wer schreibt die Briefe über dich?",
+          "done": {
+            "requires_conclusions": [
+              "d9_falle"
+            ]
+          },
+          "skip_if": {
+            "requires_flags": [
+              "starling_beaten"
+            ]
+          }
+        },
+        {
+          "text": "Stelle den Drahtzieher",
+          "done": {
+            "requires_n_flags": {
+              "n": 1,
+              "of": [
+                "starling_beaten",
+                "case_09_closed"
+              ]
+            }
+          }
+        },
+        {
+          "text": "Tritt vor den Spiegel des Teleskops und entscheide",
+          "done": {
+            "requires_flags": [
+              "case_09_closed"
+            ]
+          },
+          "target": {
+            "map": "sternwarte",
+            "id": "spiegel9",
+            "label": "Spiegel des Teleskops"
+          }
+        }
+      ],
+      "lead": [
+        {
+          "requires_flags": [
+            "epilogue78_seen"
+          ],
+          "hide_if_quests": [
+            "case_09"
+          ],
+          "text": "Inspektorin Marlowe hat Post bekommen, die dich betrifft. Sprich sie im Revier an.",
+          "target": {
+            "map": "revier",
+            "id": "marlowe",
+            "label": "Inspektorin Marlowe"
+          }
+        },
+        {
+          "requires_flags": [
+            "epilogue8_seen"
+          ],
+          "hide_if_quests": [
+            "case_09"
+          ],
+          "text": "Inspektorin Marlowe hat Post bekommen, die dich betrifft. Sprich sie im Revier an.",
+          "target": {
+            "map": "revier",
+            "id": "marlowe",
+            "label": "Inspektorin Marlowe"
+          }
+        },
+        {
+          "requires_flags": [
+            "case_08_closed"
+          ],
+          "hide_if_quests": [
+            "case_09"
+          ],
+          "text": "Inspektorin Marlowe wartet auf deinen Bericht. Sprich sie im Revier an.",
+          "target": {
+            "map": "revier",
+            "id": "marlowe",
+            "label": "Inspektorin Marlowe"
+          }
+        }
+      ]
     }
   },
   "encounters": {
@@ -4134,6 +4516,220 @@
       "armor": 3,
       "deckel_leben": 1.1,
       "ramp": 0.03
+    },
+    "sternlicht": {
+      "name": "Gefallenes Sternlicht",
+      "sprite": "apparition",
+      "tint": "#e8f0ff",
+      "occult": true,
+      "hp": 104,
+      "fleeable": false,
+      "intro": "Aus dem Okular tropft Licht auf die Dielen und richtet sich auf. Es hat viele Stimmen, und keine davon gehört ihm.",
+      "attacks": [
+        {
+          "name": "Funkenregen",
+          "damage": 4,
+          "hits": [
+            500,
+            750,
+            1000,
+            1250
+          ]
+        },
+        {
+          "name": "Fremde Stimme",
+          "action": "taunt",
+          "value": 10,
+          "text": "Es singt mit Madame Varennes Stimme. -10 Nerven."
+        },
+        {
+          "name": "Lichtpeitsche",
+          "damage": 11,
+          "hits": [
+            1300
+          ]
+        },
+        {
+          "name": "Gleißen",
+          "damage": 15,
+          "hits": [
+            2000
+          ]
+        }
+      ],
+      "on_win": {
+        "sets_flags": [
+          "sternlicht_defeated"
+        ]
+      },
+      "lose_to": {
+        "map": "sternwarte",
+        "spawn": "default"
+      },
+      "win_text": "Das Licht zerfällt in Funken, die zum Teleskop zurückkriechen."
+    },
+    "starling_fight": {
+      "name": "Professor Lucius Starling",
+      "sprite": "npc:cultist",
+      "tint": "#e0e8ff",
+      "occult": false,
+      "boss": true,
+      "hp": 84,
+      "armor": 3,
+      "fleeable": false,
+      "min_seq": 7,
+      "intro": "Starling dreht sich vom Okular weg und lächelt, als hätte er dich zum Tee erwartet. „Mein bester Ermittler! Du kommst genau richtig. Ohne dich hätte ich nichts davon ernten können.“ Deinen Namen sagt er nicht. Er nennt dich „der, der benennt“, als wäre das ein Titel.\n\nEr hebt eine Linse, und darin brennt ein Stück Stern. „Price hat heute meinen vierten Brief bekommen. Du hast noch bis zum Morgengrauen, dann gehört dein Gesicht ihm.“",
+      "attacks": [
+        {
+          "name": "Brennglas",
+          "damage": 10,
+          "hits": [
+            900,
+            1300
+          ]
+        },
+        {
+          "name": "Gestohlene Stimme",
+          "action": "taunt",
+          "value": 14,
+          "text": "Er spricht mit Elias’ Stimme: „Hilf mir.“ -14 Nerven."
+        },
+        {
+          "name": "Sternregen",
+          "damage": 5,
+          "hits": [
+            500,
+            750,
+            1000,
+            1250,
+            1500
+          ]
+        },
+        {
+          "name": "Ernte",
+          "action": "drain",
+          "value": 2,
+          "heal": 4,
+          "heal_per_ap": 2,
+          "text": "Er hält dir die Linse hin, und deine Konzentration fließt als dünner Lichtfaden hinein. Er wird heller."
+        },
+        {
+          "name": "Geliehener Schatten",
+          "action": "guard",
+          "value": 6,
+          "text": "Ein fremder Schatten legt sich wie ein Mantel um ihn. Panzer 6."
+        },
+        {
+          "name": "Fallender Stern",
+          "damage": 18,
+          "hits": [
+            2100
+          ]
+        }
+      ],
+      "weak_if": {
+        "requires_certain": [
+          "d9_ernte"
+        ]
+      },
+      "weak_text": "Du weißt, woraus sein Licht besteht: aus fremden Stimmen, Schatten und Träumen. Du rufst ihre Namen, und es flackert.",
+      "on_win": {
+        "sets_flags": [
+          "starling_phase1"
+        ]
+      },
+      "lose_to": {
+        "map": "sternwarte",
+        "spawn": "default"
+      },
+      "lose_text": "Das Brennglas findet dich. Du kommst am Fuß der Treppe zu dir, und oben am Okular steht Starling wieder, als hätte es dich nie gegeben.",
+      "win_text": "Die Linse zerspringt. Starling taumelt gegen das Teleskop, und für einen Atemzug glaubst du, es sei vorbei.\n\nDann richtet er sich auf, ganz gerade, und klopft sich den Staub vom Ärmel. „Gut. Wirklich gut.“ Er legt die Scherben auf den Tisch. „Dann hören wir jetzt auf zu spielen.“",
+      "deckel_leben": 1.25
+    },
+    "starling_stern": {
+      "story_niederlage": true,
+      "reise_stempel": true,
+      "name": "Lucius Starling, Sequenz 4",
+      "sprite": "npc:cultist",
+      "tint": "#f4f8ff",
+      "occult": false,
+      "boss": true,
+      "hp": 3600,
+      "armor": 3,
+      "fleeable": false,
+      "min_seq": 4,
+      "intro": "Licht läuft Starlings Arme hinauf, ruhig und ohne Eile. Über seinem Kopf hängt ein Zeichen, das du in keinem Buch gesehen hast und trotzdem lesen kannst: Sequenz 4. Halbgott.\n\n„Die Linse war für dich, nicht für mich“, sagt er. „Damit du glaubst, du hättest eine Chance. Hast du auch, rechnerisch. Pariere alles, jeden einzelnen Schlag, so lange, bis ich falle.“ Er lächelt. „Einmal daneben, und wir sind fertig.“",
+      "attacks": [
+        {
+          "name": "Hand des Halbgotts",
+          "damage": 400,
+          "hits": [
+            900,
+            1500
+          ],
+          "unparryable": false
+        },
+        {
+          "name": "Sternregen",
+          "damage": 400,
+          "hits": [
+            500,
+            750,
+            1000,
+            1250,
+            1500
+          ],
+          "unparryable": false
+        },
+        {
+          "name": "Brennglas ohne Glas",
+          "damage": 400,
+          "hits": [
+            700,
+            1300,
+            1900
+          ],
+          "unparryable": false
+        },
+        {
+          "name": "Fallender Stern",
+          "damage": 400,
+          "hits": [
+            2100
+          ],
+          "unparryable": false
+        }
+      ],
+      "weak_if": {
+        "requires_certain": [
+          "d9_ernte"
+        ]
+      },
+      "weak_text": "Du kennst jedes der fünf Lichter beim Namen. Wenn du sie rufst, zögert das Licht, und darunter ist nur ein alter Mann.",
+      "on_win": {
+        "sets_flags": [
+          "starling_beaten",
+          "starling_k1_sieg"
+        ],
+        "honor": 15
+      },
+      "lose_to": {
+        "map": "sternwarte",
+        "spawn": "default"
+      },
+      "lose_text": "Du siehst den Schlag nicht kommen. Du spürst nur, wie der Boden dich trifft, und dann liegst du da, und über dir dreht sich die Kuppel.\n\nStarling hockt sich neben dich, die Hände auf den Knien, wie ein Arzt am Krankenbett. „Weißt du, warum ich dich nicht töte? Weil du noch zu leicht bist. Das Licht in dir reicht für eine Laterne, nicht für einen Turm.“\n\n„Die Briefe an Price waren von mir. Alle vier. Ein Ermittler, dem keiner glaubt, stört keine Ernte, und er muss weg aus Kettlegate. Ich habe dafür gesorgt, dass du weißt, wohin.“ Er steht auf. „Steig. Werd schwer. Ich komm ernten, wenn es sich lohnt.“\n\nAls du wieder sitzen kannst, ist er fort, und mit ihm das Hauptbuch. Nur der Stern hängt noch im Spiegel des Teleskops und summt. Unten am Hügel schwanken Laternen.",
+      "win_text": "Starling fällt. Nicht weit, nur auf ein Knie, aber er fällt, und für einen Moment ist es in der Kuppel ganz still.\n\nEr sieht zu dir hoch, und zum ersten Mal ist kein Spott in seinem Gesicht. „Du bist schneller reif, als ich dachte.“ Er lacht leise, fast stolz. „Das ändert nichts. Nur den Zeitpunkt.“ Unter deinem Schlag zerfällt er nicht wie ein Mensch, sondern wie ein Bild auf Glas. Was du getroffen hast, war seine Erscheinung. Der Mann selbst war nie ganz hier.\n\nDann ist da nur noch Licht, wo er stand. Auf dem Boden liegt etwas, das er zurückgelassen hat, ob aus Versehen oder mit Absicht, weißt du nicht. Der Stern hängt noch im Spiegel des Teleskops. Unten am Hügel schwanken Laternen.",
+      "scene": "starling_phase2",
+      "sheet": "enemy_starling2",
+      "duo_hp_mult": 1.6,
+      "on_lose": {
+        "sets_flags": [
+          "starling_beaten",
+          "starling_k1_niederlage"
+        ]
+      },
+      "charge": false,
+      "ward": false
     }
   },
   "items": {
@@ -4271,6 +4867,16 @@
       "atk": 9,
       "occult": true,
       "desc": "Miss Wrens Schere. Sie schneidet Fäden, die es nicht gibt."
+    },
+    "fahrkarte_wexmoor": {
+      "name": "Fahrkarte nach Wexmoor",
+      "kind": "key",
+      "desc": "Dritte Klasse, einfache Fahrt, ausgestellt auf einen Namen, der nicht deiner ist. Der Zug fährt nach Einbruch der Dunkelheit."
+    },
+    "empfehlungsschreiben": {
+      "name": "Marlowes Empfehlungsschreiben",
+      "kind": "key",
+      "desc": "Versiegelt, adressiert an das Polizeiamt Wexmoor. Unterschrieben mit einem Namen, den Marlowe nie benutzt."
     }
   },
   "maps": {
@@ -4577,6 +5183,16 @@
             ],
             "text": "Rooks Spind. Ohne begründeten Verdacht darfst du ihn nicht aufbrechen. Holt würde dir die Hand abhacken.",
             "footer": "Verknüpfe zuerst im Notizbuch, wer der Maulwurf ist."
+          }
+        },
+        {
+          "id": "cells_door",
+          "kind": "door",
+          "prompt": "In den Zellengang gehen",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_09"
+            ]
           }
         }
       ],
@@ -7229,6 +7845,19 @@
               "masked_thief"
             ]
           }
+        },
+        {
+          "id": "bram",
+          "tile": [
+            0,
+            0
+          ],
+          "facing": "down",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_09"
+            ]
+          }
         }
       ],
       "weather": "rain_light",
@@ -9163,7 +9792,12 @@
           ],
           "prompt": "Stadtkarte öffnen",
           "marker": false,
-          "reach": 24
+          "reach": 24,
+          "visible_if": {
+            "hide_if_flags": [
+              "briefed_09"
+            ]
+          }
         },
         {
           "id": "scope",
@@ -9176,7 +9810,12 @@
           "marker": false,
           "title": "Teleskop",
           "text": "Das Teleskop zeigt nicht zum Himmel, sondern auf die Stadt. Im Okular: der Uhrturm am Nordtor. Hinter dem Zifferblatt treiben kleine, kalte Lichter, wie Glühwürmchen in einem Glas.",
-          "done_flag": "read_scope"
+          "done_flag": "read_scope",
+          "visible_if": {
+            "hide_if_flags": [
+              "briefed_09"
+            ]
+          }
         },
         {
           "id": "charts",
@@ -9189,7 +9828,109 @@
           "prompt": "Sternkarten ansehen",
           "title": "Sternkarten",
           "text": "Starling hat einen Stern rot eingekreist, auf jeder Karte ein Stück weiter im Zentrum. Daneben in winziger Schrift: „Kommt näher. Warum?“",
-          "done_flag": "read_charts"
+          "done_flag": "read_charts",
+          "visible_if": {
+            "hide_if_flags": [
+              "briefed_09"
+            ]
+          }
+        },
+        {
+          "id": "lenses9",
+          "clue": "packed_lenses",
+          "tile": [
+            14,
+            3
+          ],
+          "prompt": "Die Linsenkästen ansehen",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_09"
+            ]
+          }
+        },
+        {
+          "id": "letters9",
+          "clue": "letters9",
+          "tile": [
+            13,
+            3
+          ],
+          "sprite": "paper",
+          "prompt": "Die Briefentwürfe lesen",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_09"
+            ]
+          }
+        },
+        {
+          "id": "blotter9",
+          "clue": "blotter9",
+          "tile": [
+            7,
+            3
+          ],
+          "prompt": "Das Löschpapier ansehen",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_09"
+            ]
+          }
+        },
+        {
+          "id": "karte9",
+          "clue": "sternkarte9",
+          "tile": [
+            4,
+            4
+          ],
+          "sprite": "paper",
+          "prompt": "Die neueste Sternkarte ansehen",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_09"
+            ]
+          }
+        },
+        {
+          "id": "ledger9",
+          "clue": "ledger9",
+          "tile": [
+            2,
+            10
+          ],
+          "hidden": true,
+          "prompt": "Hinter den Büchern nachsehen",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_09"
+            ]
+          }
+        },
+        {
+          "id": "scope9",
+          "clue": "scope9",
+          "tile": [
+            8,
+            6
+          ],
+          "prompt": "Durch das Teleskop nach oben schauen",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_09"
+            ]
+          }
+        },
+        {
+          "id": "dome_out",
+          "kind": "door",
+          "prompt": "Hinaus auf den Hügel",
+          "visible_if": {
+            "requires_flags": [
+              "briefed_09"
+            ]
+          }
         }
       ],
       "npcs": [
@@ -13540,6 +14281,239 @@
         }
       ],
       "npcs": []
+    },
+    "krater": {
+      "id": "krater",
+      "name": "Kraterhügel",
+      "npcs": [],
+      "interactables": [
+        {
+          "id": "exit",
+          "kind": "travel",
+          "prompt": "Stadtkarte öffnen"
+        },
+        {
+          "id": "dome_door",
+          "kind": "door",
+          "prompt": "Die Sternwarte betreten",
+          "visible_if": {
+            "hide_if_flags": [
+              "case_09_showdown"
+            ]
+          }
+        },
+        {
+          "id": "dome_night",
+          "kind": "door",
+          "prompt": "Die Kuppel betreten",
+          "visible_if": {
+            "requires_flags": [
+              "case_09_showdown"
+            ],
+            "hide_if_flags": [
+              "case_09_closed"
+            ]
+          }
+        },
+        {
+          "id": "krater_rim",
+          "kind": "read",
+          "prompt": "Den Kraterrand ansehen",
+          "title": "Der Krater",
+          "text": "Zwischen den Halmen liegen Splitter aus dem Krater, klein wie Fingernägel. Sie zittern, alle in dieselbe Richtung.\n\nNach oben."
+        }
+      ]
+    },
+    "kuppel": {
+      "id": "kuppel",
+      "name": "Sternwarte bei Neumond",
+      "npcs": [],
+      "interactables": [
+        {
+          "id": "dome_down",
+          "kind": "door",
+          "prompt": "Hinaus auf den Hügel"
+        },
+        {
+          "id": "sternlicht",
+          "kind": "combat",
+          "encounter": "sternlicht",
+          "prompt": "Dem Licht entgegengehen",
+          "visible_if": {
+            "hide_if_flags": [
+              "sternlicht_defeated"
+            ]
+          }
+        },
+        {
+          "id": "starling",
+          "kind": "combat",
+          "encounter": "starling_fight",
+          "prompt": "Professor Starling stellen",
+          "visible_if": {
+            "requires_flags": [
+              "sternlicht_defeated"
+            ],
+            "hide_if_flags": [
+              "starling_phase1"
+            ]
+          }
+        },
+        {
+          "id": "halbgott",
+          "kind": "combat",
+          "encounter": "starling_stern",
+          "prompt": "Professor Starling stellen",
+          "visible_if": {
+            "requires_flags": [
+              "starling_phase1"
+            ],
+            "hide_if_flags": [
+              "starling_beaten"
+            ]
+          }
+        },
+        {
+          "id": "sternspiegel9",
+          "kind": "dialogue",
+          "dialogue": "sternspiegel9",
+          "talk": true,
+          "prompt": "Vor den Spiegel treten",
+          "visible_if": {
+            "requires_flags": [
+              "starling_beaten"
+            ],
+            "hide_if_flags": [
+              "case_09_closed"
+            ]
+          }
+        }
+      ]
+    },
+    "zellen": {
+      "id": "zellen",
+      "name": "Zellengang",
+      "npcs": [
+        {
+          "id": "zelle_felix",
+          "figure": "souffleur",
+          "facing": "down",
+          "visible_if": {
+            "requires_flags": [
+              "felix_arrested"
+            ]
+          }
+        },
+        {
+          "id": "zelle_mews",
+          "figure": "mews",
+          "facing": "down",
+          "visible_if": {
+            "requires_flags": [
+              "mews_arrested"
+            ]
+          }
+        },
+        {
+          "id": "zelle_wren",
+          "figure": "gouvernante",
+          "facing": "down",
+          "visible_if": {
+            "requires_flags": [
+              "wren_arrested"
+            ]
+          }
+        },
+        {
+          "id": "zelle_vey",
+          "figure": "miriam",
+          "facing": "down",
+          "visible_if": {
+            "requires_flags": [
+              "vey_arrested"
+            ]
+          }
+        }
+      ],
+      "interactables": [
+        {
+          "id": "cells_out",
+          "kind": "door",
+          "prompt": "Zurück ins Revier"
+        }
+      ]
+    },
+    "gueterbahnhof": {
+      "id": "gueterbahnhof",
+      "name": "Güterbahnhof",
+      "npcs": [
+        {
+          "id": "kit_gleis",
+          "figure": "kit",
+          "facing": "down",
+          "visible_if": {
+            "hide_if_flags": [
+              "star_fallen",
+              "epilogue9_seen"
+            ]
+          }
+        },
+        {
+          "id": "marlowe_gleis",
+          "figure": "marlowe",
+          "facing": "down",
+          "visible_if": {
+            "requires_flags": [
+              "star_fallen"
+            ],
+            "hide_if_flags": [
+              "c9_wrong",
+              "epilogue9_seen"
+            ]
+          }
+        }
+      ],
+      "interactables": [
+        {
+          "id": "exit",
+          "kind": "travel",
+          "prompt": "Stadtkarte öffnen"
+        },
+        {
+          "id": "zettel9",
+          "kind": "read",
+          "prompt": "Den Zettel lesen",
+          "title": "Eine Fahrkarte",
+          "text": "Du läufst vom Baustellenzaun bis zum Güterbahnhof, ohne dich umzudrehen. Niemand folgt dir. Das ist das Unheimlichste daran.\n\nAn der Fahrkarte steckt ein zweiter Zettel, in winziger Schrift: „Wexmoor. Frag nach dem Licht.“ Bis zum Nachtzug sind es noch Stunden.\n\nIn deiner Manteltasche steckt ein Umschlag, den du nicht eingesteckt hast: Abschriften von Starlings vier Briefen, in Marlowes Handschrift. Ganz aufgegeben hat sie dich also nicht.",
+          "done_flag": "gleis_talk",
+          "visible_if": {
+            "requires_flags": [
+              "c9_wrong"
+            ]
+          }
+        },
+        {
+          "id": "steckbrief",
+          "kind": "read",
+          "prompt": "Den Steckbrief lesen",
+          "title": "Der Steckbrief",
+          "text": "Im Morgengrauen klebt Price den ersten selbst an. Bis Mittag hängt an jeder Laterne zwischen Altmarkt und Nordtor dasselbe Blatt: dein Gesicht, sauber gezeichnet, darunter in Druckschrift „Gesucht. Fünffache Unterschlagung von Beweismitteln. Schwere Körperverletzung an Professor L. Starling. Verdacht der Mittäterschaft in den Fällen Ashgrove Lane, Nordtor, Gießerei, Villa Ashcombe und St. Brigid. Fünfzig Schilling.“\n\nDie Leute, die du gerettet hast, lesen es und sehen weg. Constables laufen Streife. Wer dich sieht, meldet es Price.",
+          "done_flag": "steckbrief_seen"
+        },
+        {
+          "id": "nachtzug",
+          "kind": "read",
+          "prompt": "Auf den Nachtzug warten",
+          "title": "Ende von Kapitel 1: Kettlegate",
+          "text": "Der Nachtzug fährt in ein paar Stunden. Kettlegate liegt schon im Abendnebel, die Schornsteine, der Uhrturm, die Ruine von St. Ebba. An jeder Laterne hängt schon ein Steckbrief mit deinem Gesicht.\n\nIn deiner Manteltasche steckt eine Fahrkarte nach Wexmoor, ausgestellt auf einen Namen, der nicht deiner ist.",
+          "done_flag": "epilogue9_seen",
+          "visible_if": {
+            "requires_flags": [
+              "gleis_talk"
+            ]
+          }
+        }
+      ]
     }
   },
   "np": {
@@ -14234,6 +15208,62 @@
     "webstuhl8": {
       "name": "Der Webstuhl",
       "role": "Keller unter St. Brigid"
+    },
+    "bram": {
+      "name": "Bram Okes",
+      "role": "Schlachtermeister",
+      "dialogue": "bram",
+      "palette": {
+        "coat": "#6a5a4a",
+        "hat": "#3a3028",
+        "skin": "#c89a7a",
+        "hair": "#3a2a1a",
+        "legs": "#2a2a2a"
+      }
+    },
+    "zelle_felix": {
+      "name": "Felix Dunmore",
+      "role": "Zellengang"
+    },
+    "zelle_mews": {
+      "name": "Lucan Mews",
+      "role": "Zellengang"
+    },
+    "zelle_wren": {
+      "name": "Miss Imogen Wren",
+      "role": "Zellengang"
+    },
+    "zelle_vey": {
+      "name": "Miriam Vey",
+      "role": "Zellengang"
+    },
+    "sternspiegel9": {
+      "name": "Der Spiegel des Teleskops",
+      "role": "Sternwarte am Krater"
+    },
+    "kit_gleis": {
+      "name": "Kit",
+      "role": "Güterbahnhof",
+      "dialogue": "kit",
+      "palette": {
+        "coat": "#6a5038",
+        "hat": "#3a2e22",
+        "skin": "#e0b894",
+        "hair": "#5a3a22",
+        "legs": "#3a3228"
+      }
+    },
+    "marlowe_gleis": {
+      "name": "Inspektorin Marlowe",
+      "role": "Güterbahnhof",
+      "dialogue": "marlowe",
+      "palette": {
+        "coat": "#3a3248",
+        "hat": "#241f2c",
+        "skin": "#e8c4a0",
+        "hair": "#8a8a90",
+        "legs": "#241f2c"
+      }
     }
   },
   "dialogues": {
@@ -14462,6 +15492,26 @@
           ]
         },
         {
+          "node": "farewell9",
+          "requires_flags": [
+            "case_09_closed"
+          ],
+          "hide_if_flags": [
+            "farewell9_seen"
+          ]
+        },
+        {
+          "node": "brief_09",
+          "requires_flags": [
+            "case_07_closed",
+            "case_08_closed",
+            "epilogue7_seen"
+          ],
+          "hide_if_flags": [
+            "briefed_09"
+          ]
+        },
+        {
           "node": "hub"
         }
       ],
@@ -14622,6 +15672,26 @@
             },
             {
               "text": "Nichts weiter."
+            },
+            {
+              "text": "Was stand in dem anonymen Brief?",
+              "next": "letters9",
+              "requires_quests_active": [
+                "case_09"
+              ],
+              "hide_if_clues": [
+                "marlowe_letters"
+              ]
+            },
+            {
+              "text": "Ich weiß, wer hinter allen Fällen steckt.",
+              "next": "accuse9",
+              "requires_quests_active": [
+                "case_09"
+              ],
+              "hide_if_flags": [
+                "case_09_showdown"
+              ]
             }
           ]
         },
@@ -15705,6 +16775,161 @@
           "choices": [
             {
               "text": "Ich gehe zu Nan.",
+              "next": "hub"
+            }
+          ]
+        },
+        "brief_09": {
+          "text": "Marlowe steht am Fenster und winkt dich heran, ohne sich umzudrehen. „Siehst du den da? Neben dem Kirchturm.“\n\nEin Stern. Mitten am Tag.\n\n„Professor Starling von der Sternwarte ist seit drei Nächten verschwunden. Price glaubt an eine Entführung.“ Sie dreht sich um und legt einen Umschlag in ihre Schublade. „Und das kam heute für Price. Ohne Absender. Es geht um dich.“",
+          "sets_flags": [
+            "briefed_09",
+            "travel_krater",
+            "travel_nordtor",
+            "travel_atelier"
+          ],
+          "start_quests": [
+            "case_09"
+          ],
+          "gives_clues": [
+            "police_star",
+            "police_starling"
+          ],
+          "scene": "brief",
+          "choices": [
+            {
+              "text": "Was steht in dem Brief?",
+              "next": "letters9"
+            },
+            {
+              "text": "Ich fahre zur Sternwarte.",
+              "next": "hub"
+            }
+          ]
+        },
+        "letters9": {
+          "text": "Marlowe zieht die Schublade wieder auf und liest vor, ohne dich anzusehen.\n\n„Du warst bei jedem Fall als Erster am Tatort. Du wusstest Dinge, die nur der Täter wissen konnte. In deinen Taschen liegen eine Traumspule, eine Stimmphiole, ein Splitter aus dem Krater.“ Marlowe legt den Brief weg. „Er kennt deine Asservaten besser als ich. Und das Papier hat ein Wasserzeichen. Einen Stern.“",
+          "gives_clues": [
+            "marlowe_letters"
+          ],
+          "choices": [
+            {
+              "text": "Das ist eine Falle.",
+              "next": "letters9b"
+            }
+          ]
+        },
+        "letters9b": {
+          "text": "„Vermutlich. Aber Price zählt die Briefe, und Price kann zählen. Finde heraus, wer sie schreibt, bevor er es tut.“",
+          "choices": [
+            {
+              "text": "Verstanden.",
+              "next": "hub"
+            }
+          ]
+        },
+        "accuse9": {
+          "text": "Marlowe schließt die Tür. „Price hat heute einen Haftbefehl beantragt. Gegen dich. Ich habe ihn bis morgen früh liegen lassen.“ Sie setzt sich. „Also. Wer steckt hinter allem? Was du jetzt sagst, kommt so in die Akte.“",
+          "choices": [
+            {
+              "text": "Miriam Vey. Der Chor hat nie aufgehört.",
+              "next": "vey9",
+              "hide_if_flags": [
+                "vey_arrested"
+              ]
+            },
+            {
+              "text": "Professor Starling. Jeder Fall war eine Ernte für seinen Stern, und in der Neumondnacht holt er ihn herunter.",
+              "next": [
+                {
+                  "node": "showdown9",
+                  "requires_certain": [
+                    "d9_ernte",
+                    "d9_stern"
+                  ]
+                },
+                {
+                  "node": "unsure9"
+                }
+              ],
+              "requires_conclusions": [
+                "d9_ernte",
+                "d9_stern"
+              ]
+            },
+            {
+              "text": "Starling. Lass die Sternwarte stürmen.",
+              "next": "early9",
+              "requires_conclusions": [
+                "d9_ernte"
+              ]
+            },
+            {
+              "text": "Noch nicht.",
+              "next": "hub"
+            }
+          ]
+        },
+        "unsure9": {
+          "text": "„Ein Professor, der Sterne erntet.“ Marlowe reibt sich die Augen. „Wenn ich damit zum Polizeipräsidenten gehe, verhaftet er uns beide. Zwei Quellen für die Ernte, zwei für die Nacht. Dann gehe ich mit.“",
+          "choices": [
+            {
+              "text": "Ich hole sie.",
+              "next": "hub"
+            }
+          ]
+        },
+        "early9": {
+          "text": "„Dann schicke ich Price hin, noch heute. Aber wenn der Professor nicht da ist, steht Price morgen mit leeren Händen da. Und dich kennt er schon.“",
+          "choices": [
+            {
+              "text": "Schick ihn.",
+              "next": "early9_go"
+            },
+            {
+              "text": "Ich suche weiter.",
+              "next": "hub"
+            }
+          ]
+        },
+        "early9_go": {
+          "text": "Marlowe klingelt nach Price.",
+          "ending": "c9_early",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ]
+        },
+        "vey9": {
+          "text": "Marlowe sieht dich lange an. Dann unterschreibt sie eine Fahndung.",
+          "ending": "c9_vey",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ]
+        },
+        "showdown9": {
+          "text": "Marlowe nimmt ihren Mantel vom Haken und hängt ihn wieder hin. „Ich kann nicht mitkommen. Wenn ich jetzt gehe, schickt Price mir jemanden hinterher.“\n\n„Bis die Sonne aufgeht, bist du mein Ermittler. Fahr zur Sternwarte. Ich halte Price auf, so lange ich kann.“",
+          "sets_flags": [
+            "case_09_showdown"
+          ],
+          "honor": 3,
+          "honor_reason": "Den Drahtzieher erkannt",
+          "choices": [
+            {
+              "text": "Zur Sternwarte."
+            }
+          ]
+        },
+        "farewell9": {
+          "text": "Marlowe sieht von ihren Akten auf und erschrickt nicht einmal. „Du dürftest gar nicht hier sein. Price hängt dein Gesicht an jede Laterne.“\n\nSie schiebt dir eine Tasse Tee hin. „Trink aus und geh durch den Hof. Und schreib mir aus Wexmoor. Ohne Absender.“",
+          "sets_flags": [
+            "farewell9_seen"
+          ],
+          "choices": [
+            {
+              "text": "Danke. Für alles.",
               "next": "hub"
             }
           ]
@@ -17244,6 +18469,16 @@
               ]
             },
             {
+              "text": "Was ist mit Professor Starling?",
+              "next": "star9",
+              "requires_quests_active": [
+                "case_09"
+              ],
+              "hide_if_clues": [
+                "price_kidnap"
+              ]
+            },
+            {
               "text": "Bis dann."
             }
           ]
@@ -17256,6 +18491,19 @@
           "choices": [
             {
               "text": "Es war richtig.",
+              "next": "after"
+            }
+          ]
+        },
+        "star9": {
+          "text": "Price verschränkt die Arme und mustert dich von oben bis unten.\n\n„Ein alter Mann, allein da draußen am Krater. Den hat jemand mitgenommen. Wahrscheinlich wegen seiner Linsen, die sind ein Vermögen wert.“\n\n„Ich hab auch Post bekommen. Drei Briefe. Interessant, wo du überall warst, bevor wir da waren. Interessant, was du alles im Schrank hast.“",
+          "gives_clues": [
+            "price_kidnap",
+            "price_letters"
+          ],
+          "choices": [
+            {
+              "text": "Ich war es nicht, Price.",
               "next": "after"
             }
           ]
@@ -18885,6 +20133,26 @@
               ]
             },
             {
+              "text": "Siehst du den neuen Stern?",
+              "next": "star9",
+              "requires_quests_active": [
+                "case_09"
+              ],
+              "hide_if_clues": [
+                "ezra_star"
+              ]
+            },
+            {
+              "text": "Hast du je Lichter aufsteigen sehen?",
+              "next": "lights9",
+              "requires_quests_active": [
+                "case_09"
+              ],
+              "hide_if_clues": [
+                "ezra_lights"
+              ]
+            },
+            {
               "text": "Nichts."
             }
           ],
@@ -18925,6 +20193,32 @@
             }
           ],
           "mood": "lauschen"
+        },
+        "star9": {
+          "text": "Ezra zieht die Watte aus beiden Ohren und schaut nach oben.\n\n„Jede Nacht ein Stück tiefer. Und er summt. Wie meine Glocken, nur falsch herum.“",
+          "gives_clues": [
+            "ezra_star"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Ezra.",
+              "next": "start"
+            }
+          ],
+          "mood": "lauschen"
+        },
+        "lights9": {
+          "text": "Er nickt langsam.\n\n„Nach dem Theater. Nach der Glocke. Nach der Villa. Jedes Mal stiegen kleine Lichter auf, alle in dieselbe Richtung. Zum Krater raus.“",
+          "gives_clues": [
+            "ezra_lights"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Ezra.",
+              "next": "start"
+            }
+          ],
+          "mood": "erschrocken"
         }
       }
     },
@@ -19883,6 +21177,16 @@
               "next": "camera"
             },
             {
+              "text": "Hast du in letzter Zeit den Himmel fotografiert?",
+              "next": "sky9",
+              "requires_quests_active": [
+                "case_09"
+              ],
+              "hide_if_clues": [
+                "ada_plate"
+              ]
+            },
+            {
               "text": "Danke."
             }
           ],
@@ -19931,6 +21235,18 @@
           "choices": [
             {
               "text": "Natürlich.",
+              "next": "start"
+            }
+          ]
+        },
+        "sky9": {
+          "text": "„Komisch, dass du fragst.“ Ada holt eine Kiste unter dem Tisch hervor.\n\nAda legt dir eine Glasplatte hin, eine ganze Nacht lang belichtet. Über Kettlegate ziehen helle Spuren aus fünf Richtungen. Alle laufen an einem Punkt zusammen: über der Sternwarte.",
+          "gives_clues": [
+            "ada_plate"
+          ],
+          "choices": [
+            {
+              "text": "Darf ich die behalten?",
               "next": "start"
             }
           ]
@@ -20872,6 +22188,436 @@
         "burn": {
           "text": "Du hältst die Lampe an die Fäden.",
           "ending": "c8_good",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ]
+        }
+      }
+    },
+    "bram": {
+      "start": [
+        {
+          "node": "done",
+          "requires_flags": [
+            "hooks_told"
+          ]
+        },
+        {
+          "node": "start"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Ein riesiger Mann in einer braun fleckigen Lederschürze schaut dich an. Er wartet. Er hat Zeit.",
+          "choices": [
+            {
+              "text": "Wer hat dein Ochsenblut am Ende gekauft?",
+              "next": "blood9",
+              "requires_quests_active": [
+                "case_09"
+              ],
+              "hide_if_clues": [
+                "bram9"
+              ]
+            },
+            {
+              "text": "Guten Tag."
+            }
+          ]
+        },
+        "done": {
+          "text": "Bram nickt dir zu. Das ist bei ihm so viel wie eine Umarmung.",
+          "choices": [
+            {
+              "text": "Wer hat dein Ochsenblut am Ende gekauft?",
+              "next": "blood9",
+              "requires_quests_active": [
+                "case_09"
+              ],
+              "hide_if_clues": [
+                "bram9"
+              ]
+            },
+            {
+              "text": "Bis bald."
+            }
+          ]
+        },
+        "blood9": {
+          "text": "Bram wischt sich die Hände an der Schürze ab.\n\nBram denkt lange nach. „Knox. Hat’s verkauft. An den Professor. Zwölf Fass.“ Pause. „Lieferung Neumond. Sternwarte.“ Das sind mehr Wörter, als er dir je gesagt hat. Unter den Lieferscheinen für das Blut liegen ältere aus Wexmoor, kalt, als hätten sie in einem Eiskeller gelegen. Lichtgläser, leer, zwölf Stück je Kiste. Unterschrieben in steiler, klarer Schrift: „L.“",
+          "gives_clues": [
+            "bram9"
+          ],
+          "choices": [
+            {
+              "text": "Danke, Meister Okes.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "zelle_felix": {
+      "start": [
+        {
+          "node": "start",
+          "hide_if_clues": [
+            "felix9"
+          ]
+        },
+        {
+          "node": "again"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Felix summt, als du ihn nach dem Sternglas fragst.\n\n„Die Splitter? Die hat mir der Professor geschenkt. Stimmen halten sich in Sternglas am besten, hat er gesagt. Er wollte sie nur leihen. Später.“ Felix lächelt. „Er kannte deinen Namen, bevor du zum ersten Mal im Theater warst.“",
+          "gives_clues": [
+            "felix9"
+          ],
+          "choices": [
+            {
+              "text": "Zurück in den Gang."
+            }
+          ]
+        },
+        "again": {
+          "text": "Felix summt weiter. Es ist das Lied, das Madame Varenne nicht mehr singen konnte.",
+          "choices": [
+            {
+              "text": "Zurück in den Gang."
+            }
+          ]
+        }
+      }
+    },
+    "zelle_mews": {
+      "start": [
+        {
+          "node": "start",
+          "hide_if_clues": [
+            "mews9"
+          ]
+        },
+        {
+          "node": "again"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Lucan Mews sitzt unter der einzigen Lampe, damit er sicher ist, dass es ihn noch gibt.\n\n„Ein Herr mit Linsen hat mir gezeigt, wie man Schatten in Silber legt. Er wollte nur einen davon behalten. Jeden zwölften. Das schien mir gerecht.“",
+          "gives_clues": [
+            "mews9"
+          ],
+          "choices": [
+            {
+              "text": "Zurück in den Gang."
+            }
+          ]
+        },
+        "again": {
+          "text": "Lucan Mews hält eine Hand ins Licht und zählt seine Finger. Er sieht nicht auf.",
+          "choices": [
+            {
+              "text": "Zurück in den Gang."
+            }
+          ]
+        }
+      }
+    },
+    "zelle_wren": {
+      "start": [
+        {
+          "node": "start",
+          "hide_if_clues": [
+            "wren9"
+          ]
+        },
+        {
+          "node": "again"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Miss Wren faltet die Hände, als hättest du sie zum Tee besucht.\n\n„Das Silbergarn für den Tee? Ein Professor hat es mir geschenkt. Er sagte, Träume, die keiner braucht, sollen zu den Sternen.“",
+          "gives_clues": [
+            "wren9"
+          ],
+          "choices": [
+            {
+              "text": "Zurück in den Gang."
+            }
+          ]
+        },
+        "again": {
+          "text": "„Du siehst müde aus“, sagt Miss Wren freundlich. „Du solltest schlafen.“",
+          "choices": [
+            {
+              "text": "Zurück in den Gang."
+            }
+          ]
+        }
+      }
+    },
+    "zelle_vey": {
+      "start": [
+        {
+          "node": "start",
+          "hide_if_clues": [
+            "vey9"
+          ]
+        },
+        {
+          "node": "again"
+        }
+      ],
+      "nodes": {
+        "start": {
+          "text": "Die letzte Zelle ist kalt, obwohl der Ofen daneben glüht.\n\nMiriam Vey dreht ihr geliehenes Gesicht zu dir. „Ich habe für eine Glocke gesungen. Er hat für einen Stern gezählt. Wir haben uns beide geirrt, wer wem dient.“",
+          "gives_clues": [
+            "vey9"
+          ],
+          "choices": [
+            {
+              "text": "Zurück in den Gang."
+            }
+          ]
+        },
+        "again": {
+          "text": "Miriam Vey hat das Gesicht wieder zur Wand gedreht. „Geh“, sagt sie. „Er wartet nicht gern.“",
+          "choices": [
+            {
+              "text": "Zurück in den Gang."
+            }
+          ]
+        }
+      }
+    },
+    "sternspiegel9": {
+      "start": "start",
+      "nodes": {
+        "start": {
+          "text": "Das Teleskop glüht. In seinem Spiegel, groß wie ein Wagenrad, hängt der Stern, so nah, dass du die Lichter darin erkennst: Stimmen, Schatten, schlafende Kinder.\n\nStarling ist fort. Auf dem Schreibtisch liegt ein Bogen Briefpapier mit Sternwasserzeichen, sauber gefaltet, an dich adressiert. Durch das offene Fenster hörst du Hunde, und unten am Hügel schwanken Laternen.",
+          "choices": [
+            {
+              "text": "Den Brief auf dem Schreibtisch lesen.",
+              "next": "briefe",
+              "hide_if_flags": [
+                "starling_briefe_seen"
+              ]
+            },
+            {
+              "text": "Warum ausgerechnet ich?",
+              "next": "warum",
+              "requires_flags": [
+                "starling_briefe_seen"
+              ],
+              "hide_if_flags": [
+                "starling_warum_seen"
+              ]
+            },
+            {
+              "text": "Den Spiegel drehen, bis der Stern sich selbst sieht, und jedes Licht beim Namen nach Hause rufen.",
+              "next": "perfect",
+              "requires_certain": [
+                "d9_ernte"
+              ],
+              "requires_conclusions": [
+                "d9_falle"
+              ]
+            },
+            {
+              "text": "Den Spiegel zerschlagen.",
+              "next": "smash"
+            },
+            {
+              "text": "Noch nicht."
+            }
+          ]
+        },
+        "perfect": {
+          "text": "Du legst beide Hände an den Messingring.",
+          "ending": "c9_perfect",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ]
+        },
+        "smash": {
+          "text": "Du hebst den Schlagstock.",
+          "ending": "c9_good",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ]
+        },
+        "briefe": {
+          "text": "„Mein Bester, die vier Briefe an Price waren von mir. Wer sonst kennt deine Fälle so gut? Erst der Ermittler, der immer als Erster am Tatort ist. Dann der, der Beweisstücke in seinem Schrank behält. Dann der, der zu viel über den Stern weiß. Zuletzt der, der nachts in die Sternwarte einbricht und einen alten Mann zusammenschlägt. Den Haftbefehl schreibt Price selbst.\n\nDu kannst Kettlegate heute Nacht verlassen oder morgen in einer Zelle. Ich habe dafür gesorgt, dass du weißt, wohin. L. S.“",
+          "sets_flags": [
+            "starling_briefe_seen"
+          ],
+          "choices": [
+            {
+              "text": "Zurück zum Spiegel.",
+              "next": "start"
+            }
+          ]
+        },
+        "warum": {
+          "text": "Unter den Brief hat er noch eine Zeile gesetzt, kleiner, wie nachträglich: „Weil ein Ermittler mit sauberem Namen die Ernte gestört hätte. Und weil du noch gebraucht wirst. Nicht hier. In Wexmoor wartet ein Turm, der dich wärmer halten wird als jede Zelle.“\n\nDer Stern im Spiegel summt, als wäre er einverstanden.",
+          "sets_flags": [
+            "starling_warum_seen"
+          ],
+          "choices": [
+            {
+              "text": "Zurück zum Spiegel.",
+              "next": "start"
+            }
+          ]
+        }
+      }
+    },
+    "kit_gleis": {
+      "start": [
+        {
+          "node": "wait",
+          "requires_flags": [
+            "gleis_talk"
+          ]
+        },
+        {
+          "node": "hours",
+          "requires_flags": [
+            "star_gone"
+          ]
+        },
+        {
+          "node": "wood"
+        }
+      ],
+      "nodes": {
+        "hours": {
+          "text": "Marlowe hält Price auf der Treppe auf, und du gehst durch die Hintertür in den Kraterwald. Hinter dir hörst du ihn brüllen, dass Starlings Blut noch an deinen Händen klebt. Es ist Licht, kein Blut, aber das sieht man im Dunkeln nicht.\n\nDrei Stunden. Du nimmst nicht den Weg durch die Stadt. Du nimmst den Kanal, wo Kit mit dem Kohlekahn wartet, weil Marlowe ihm einen Schilling und einen Blick gegeben hat.",
+          "choices": [
+            {
+              "text": "…",
+              "next": [
+                {
+                  "node": "jail",
+                  "requires_flags": [
+                    "kit_arrested"
+                  ]
+                },
+                {
+                  "node": "yard"
+                }
+              ]
+            }
+          ]
+        },
+        "wood": {
+          "text": "Die Hunde sind schneller als die Constables, aber der Kraterwald ist nachts nicht ihr Freund. Du läufst, bis die Laternen hinter dir nur noch Funken sind.\n\nAm Kanal wirft Kit die Plane über dich und stakt los, ohne zu fragen. „Price hat den ganzen Nachtmarkt nach dir gefragt“, sagt er nach einer Weile. „Keiner hat was gesagt. Noch nicht.“",
+          "choices": [
+            {
+              "text": "…",
+              "next": [
+                {
+                  "node": "jail2",
+                  "requires_flags": [
+                    "kit_arrested"
+                  ]
+                },
+                {
+                  "node": "yard2"
+                }
+              ]
+            }
+          ]
+        },
+        "yard": {
+          "text": "Kit kennt den Güterbahnhof besser als die Eisenbahn. Zwischen zwei Kohlewaggons wartet ihr, bis die Lampe des Rangierers vorbei ist. „Du kommst wieder, oder?“, fragt er, und wartet die Antwort nicht ab.\n\nDer Nachtzug nach Wexmoor geht erst nach Einbruch der Dunkelheit. Bis dahin versteckt Kit dich im Kohlenhof, und die Fahrkarte in deiner Tasche wird mit jeder Stunde schwerer.",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ],
+          "sets_flags": [
+            "gleis_talk"
+          ]
+        },
+        "jail": {
+          "text": "Kit kennt den Güterbahnhof besser als die Eisenbahn. „Zwei Wochen Zelle, und trotzdem steh ich hier“, sagt er. „Kein Groll. Fast keiner.“ Zwischen zwei Kohlewaggons wartet ihr, bis die Lampe des Rangierers vorbei ist. „Du kommst wieder, oder?“, fragt er, und wartet die Antwort nicht ab.\n\nDer Nachtzug nach Wexmoor geht erst nach Einbruch der Dunkelheit. Bis dahin versteckt Kit dich im Kohlenhof, und die Fahrkarte in deiner Tasche wird mit jeder Stunde schwerer.",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ],
+          "sets_flags": [
+            "gleis_talk"
+          ]
+        },
+        "yard2": {
+          "text": "Kit kennt den Güterbahnhof besser als die Eisenbahn. Zwischen zwei Kohlewaggons wartet ihr, bis die Lampe des Rangierers vorbei ist. „Du kommst wieder, oder?“, fragt er, und wartet die Antwort nicht ab.\n\nDer Nachtzug nach Wexmoor geht erst nach Einbruch der Dunkelheit. Bis dahin versteckt Kit dich im Kohlenhof, und die Fahrkarte in deiner Tasche wird mit jeder Stunde schwerer.\n\nKit zieht einen dicken Umschlag aus der Jacke. „Von der Inspektorin.“ Darin: Abschriften von Starlings vier Briefen, in Marlowes Handschrift.",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ],
+          "sets_flags": [
+            "gleis_talk"
+          ]
+        },
+        "jail2": {
+          "text": "Kit kennt den Güterbahnhof besser als die Eisenbahn. „Zwei Wochen Zelle, und trotzdem steh ich hier“, sagt er. „Kein Groll. Fast keiner.“ Zwischen zwei Kohlewaggons wartet ihr, bis die Lampe des Rangierers vorbei ist. „Du kommst wieder, oder?“, fragt er, und wartet die Antwort nicht ab.\n\nDer Nachtzug nach Wexmoor geht erst nach Einbruch der Dunkelheit. Bis dahin versteckt Kit dich im Kohlenhof, und die Fahrkarte in deiner Tasche wird mit jeder Stunde schwerer.\n\nKit zieht einen dicken Umschlag aus der Jacke. „Von der Inspektorin.“ Darin: Abschriften von Starlings vier Briefen, in Marlowes Handschrift.",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ],
+          "sets_flags": [
+            "gleis_talk"
+          ]
+        },
+        "wait": {
+          "text": "„Geh nicht so nah ans Licht“, sagt Kit. „Der Zug kommt erst, wenn es ganz dunkel ist.“",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ]
+        }
+      }
+    },
+    "marlowe_gleis": {
+      "start": [
+        {
+          "node": "wait",
+          "requires_flags": [
+            "gleis_talk"
+          ]
+        },
+        {
+          "node": "cart"
+        }
+      ],
+      "nodes": {
+        "cart": {
+          "text": "Marlowe bringt dich selbst zum Güterbahnhof, im Dienstwagen, unter einer Decke. Sie sagt den ganzen Weg kein Wort.\n\nAm Gleis drückt sie dir die Fahrkarte in die Hand. „Ich habe Starlings Briefe gelesen. Jeden Satz zweimal. Das Schlimme ist nicht, dass sie lügen. Das Schlimme ist, wie gut sie es tun.“ Dazu legt sie einen Umschlag mit Abschriften aller vier Briefe. Der Nachtzug fährt erst nach Einbruch der Dunkelheit. Bis dahin bist du allein.",
+          "choices": [
+            {
+              "text": "…"
+            }
+          ],
+          "sets_flags": [
+            "gleis_talk"
+          ]
+        },
+        "wait": {
+          "text": "Marlowe zieht den Kragen hoch. „Geh jetzt. Bevor ich es mir anders überlege.“",
           "choices": [
             {
               "text": "…"

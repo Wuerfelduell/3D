@@ -84,12 +84,12 @@ export const foes9={
   lens:{damage:17,hits:[[.86,1],[1.4,1.56]],end:2.2,reach:2.5,arc:1,lunge:1.9,range:[0,4.4],weight:2.6,pose:'attack'},
   rain:{damage:8,hits:[[.7,.8],[1.02,1.12],[1.34,1.44],[1.66,1.76],[1.98,2.08]],end:2.9,reach:2.7,arc:1,lunge:.8,range:[0,4.2],weight:2.4,pose:'voices'},
   voice:{damage:18,hits:[[2.8,2.95]],end:3.7,reach:5,arc:4,lunge:0,range:[0,7],weight:2,pose:'song',song:{from:.6,radius:7,drain:24},cool:12},
-  harvest:{damage:14,hits:[[1.5,1.64]],end:2.4,reach:3,arc:.9,lunge:1.2,range:[0,5],weight:2,pose:'harvest',heals:60,cool:9},
+  harvest:{damage:14,hits:[[1.5,1.64]],end:2.4,reach:3,arc:.9,lunge:1.2,range:[0,5],weight:2,pose:'harvest',heals:.07,cool:9},
   shadow:{damage:0,hits:[[1.1,1.2]],end:1.7,reach:0,arc:0,lunge:0,range:[0,9],weight:2.2,pose:'mask',skin:8,below:.85,cool:15},
   star:{damage:34,hits:[[2.1,2.24]],end:3.2,reach:2.8,arc:1.1,lunge:4,range:[0,9],weight:1.8,pose:'toll',lead:.4,heavy:true}
  }},
  // The same man without the glass. Two blows are enough, and every one of them can be parried.
- halbgott:{people:true,hp:1250,radius:.4,poise:220,speed:2.5,near:2.5,rest:[.35,.8],howls:true,dazzle:.3,fork:true,trail:[.95,.95,.8],fall:4.6,moves:{
+ halbgott:{people:true,names:5,hp:1250,radius:.4,poise:220,speed:2.5,near:2.5,rest:[.35,.8],howls:true,dazzle:.3,trail:[.95,.95,.8],fall:4.6,moves:{
   hand:{damage:56,hits:[[.9,1.04],[1.5,1.64]],end:2.3,reach:2.5,arc:1,lunge:2.2,range:[0,5],weight:2.6,pose:'attack'},
   rain:{damage:42,hits:[[.7,.8],[1.05,1.15],[1.4,1.5],[1.75,1.85],[2.1,2.2]],end:3.1,reach:2.7,arc:1,lunge:.8,range:[0,4.4],weight:2.2,pose:'voices'},
   burn:{damage:52,hits:[[.8,.94],[1.36,1.5],[1.92,2.06]],end:2.8,reach:2.7,arc:1,lunge:1.4,range:[0,5],weight:2.4,pose:'burn'},
