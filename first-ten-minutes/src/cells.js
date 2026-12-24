@@ -8,6 +8,7 @@ import {quietLife,bucket,broom} from './life.js';
 import {boards,bolt,timber,rust} from './docks-craft.js';
 import {chair} from './warehouse-craft.js';
 import {stove} from './north-craft.js';
+import {inStages} from './stages.js';
 const {sin,cos,sqrt,abs,max,min,round}=Math;
 // Corridor from west to east, cells in the north. The bars stand in the front wall.
 const X0=3,X1=21,Z0=6,Z1=9.2,BACK=3.1,H=3.15,W=1.62,SPRING=1.32,BARS=5.8,HALF=2.0;
@@ -38,9 +39,10 @@ const marks=[
  // Miriam: a great bell in chalk, drawn over and over, and its cracks.
  g=>{for(let k=0;k<4;k++){const o=k*.012;scratch(g,Array.from({length:19},(_,i)=>{const t=i/18*2-1,a=abs(t);return [-.35+(t<0?-1:1)*(.12+.5*a**.45*(.55+.45*a))*(1+o),2.12-1.0*a**1.5+o]}),.007,0xc6c4b8)}scratch(g,[[-.98,1.12],[-.35,1.06],[.28,1.12]],.008);scratch(g,[[-.35,1.12],[-.34,.94]],.02);scratch(g,[[-.12,1.9],[-.2,1.66],[-.1,1.5],[-.16,1.3]],.006,0x40423e)}
 ];
-export function buildCells(material){
+export const buildCells=inStages(function*(material){
  const root=new T.Group(),blocks=[],lamps=[],life=[],r=rnd(1851),block=(...a)=>blocks.push(a);
  const shell=new Stone(3),rooms=new Stone(5),things=new Stone(7),night=new Stone(9),bars=cellAt.map((_,i)=>new Stone(20+i));
+ yield;
  // --- Front wall with four arches, plinth, iron beams under a ceiling of flat brick vaults ---
  shell.at(0,0,Z0,0,()=>{
   const ends=[X0-.05,7.6,12,16.4,X1+.05];for(let i=0;i<4;i++){const x=cellAt[i];
@@ -56,6 +58,7 @@ export function buildCells(material){
  const paint=(g,x0,x1,y=1.28)=>{const n=max(1,round((x1-x0)/.5));g.sheet(n,3,(u,v)=>[x0+(x1-x0)*u,.02+(y-.02)*v,.016],(u,v)=>tint(0x3f564c,.62+.4*v+.12*sin(u*31+v*7)),.32);g.box((x0+x1)/2,y+.02,.02,x1-x0,.035,.02,0x20302b,.3)};
  shell.at(0,0,Z1,PI,()=>paint(shell,-X1,-X0));for(const [x,a,l] of [[X0,PI/2,[[-1.6,-.68],[.68,1.6]]],[X1,-PI/2,[[-1.6,1.6]]]])shell.at(x,0,(Z0+Z1)/2,a,()=>{for(const [p,q] of l)paint(shell,p,q)});
  for(let i=0;i<9;i++){const x=X0+i*2.25;if(i<8)shell.sheet(6,2,(u,v)=>[x+2.25*u,H-.02+.24*sin(PI*u),Z0-.05+(Z1-Z0+.1)*v],0x6a5a50,-1,{uv:(u,v,p)=>[p[2],p[0]],ao:(u)=>.55+.3*sin(PI*u)});for(const [y,w] of [[H-.1,.2],[H+.0,.05]])things.box(x,y,(Z0+Z1)/2,w===.2?.2:.05,w===.2?.025:.16,Z1-Z0,0x2c3236,.4)}
+ yield;
  // --- The four cells ---
  cellAt.forEach((x,i)=>{
   const g=rooms,dark=[.75,1.05,.72,.7][i];
@@ -77,10 +80,13 @@ export function buildCells(material){
   for(const u of [.12,1.2])b.box(x+u,.98,BARS,.055,1.96,.05,0x35424a,.55);b.box(x+.66,1.95,BARS,1.13,.055,.05,0x35424a,.55);b.box(x+.24,1.05,BARS+.02,.24,.3,.09,0x3c484e,.6);b.post(x+.24,1.05,BARS+.07,.0,.0,brass,.7,4);b.rotate(x+.24,1.07,BARS+.07,PI/2,0,0,()=>b.turn(0,0,0,[[0,.045],[.012,.045],[.014,.0]],brass,.8,12));b.box(x+.24,1.045,BARS+.086,.012,.05,.004,0x0a0d0f,0);for(const h of [.3,1.7])b.turn(x+1.2,h,BARS,[[-.07,.0],[-.07,.035],[.07,.035],[.07,0]],0x3c484e,.6,8);
   b.box(x-.8,1.13,BARS+.09,.42,.022,.17,0x3a464c,.55);
  });
+ yield;
  // --- The lamp in front of number two, on a hook in the beam ---
  {const [x,y,z]=lampAt;things.chain(x,H-.08,y+.02,z,.05);things.lantern(x,y,z,1.05);lamps.push([x,y-.36,z,6.2,0xffb45e])}
+ yield;
  // --- The stove at the warm end. It warms nobody here ---
  things.at(20.2,0,8.35,-.6,()=>stove(things));things.line([[20.6,1.85,8.33],[20.6,2.58,8.35],[20.6,2.62,9.2]],.045,0x2b3338,.5,7);lamps.push([20.2,.95,8.35,3.4,0xff8a3a]);block(19.6,7.9,21,9.2,1.2);
+ yield;
  // --- South wall: bench, table with the book of arrivals, keys, a notice, broom and bucket ---
  things.at(14.2,0,Z1-.22,PI,()=>{const g=things;g.box(0,.44,0,2.3,.055,.36,0x5b4230,-2);for(const s of [-1,0,1]){g.box(s*1.0,.22,0,.07,.44,.3,0x4a3527,-2)}g.box(0,.2,.0,2.05,.05,.05,0x4a3527,-2)});block(12.95,8.75,15.45,Z1,.5);
  things.at(7.6,0,Z1-.3,PI,()=>{const g=things;g.box(0,.75,0,1.1,.045,.5,0x5f4631,-2);for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]])g.box(a*.48,.37,b*.19,.055,.74,.055,0x4d3827,-2);g.box(0,.66,0,.98,.12,.4,0x4d3827,-2);
@@ -89,16 +95,19 @@ export function buildCells(material){
  things.at(11.4,0,Z1-.02,PI,()=>{const g=things;g.sheet(4,4,(u,v)=>[(u-.5)*.46,1.32+.62*v,.018+.02*(1-v)**3],0xaaa283,.05);for(let k=0;k<9;k++)g.box((k%3-1)*.02,1.84-k*.052,.03,.3-.05*(k%3),.014,.004,0x332b22,.05);for(const s of [-1,1])g.ball(s*.2,1.92,.03,.011,brass,.8,5)});
  broom(things,16.3,Z1-.32,Z1-.06);bucket(things,16.75,Z1-.28);block(16.1,8.75,17,Z1,.4);
  things.pipe?.([[X0,2.55,Z1-.12],[X1,2.55,Z1-.12]],.05,{col:rust,sides:7});
+ yield;
  // --- The door back into the station, the chill window at the other end ---
  things.at(X0,0,7.6,PI/2,()=>{const g=things;g.box(0,1.1,.02,1.32,2.24,.06,0x120e0b,0);boards(g,-.56,.56,.03,2.05,.07,0x4e3626,{w:.19});for(const y of [.35,1.05,1.75]){g.box(0,y,.11,1.1,.1,.03,iron,.5);for(const x of [-.45,-.15,.15,.45])bolt(g,x,y,.125)}g.box(.4,1.15,.13,.12,.2,.03,0x3c484e,.6);g.ring(.4,1.1,.17,.06,.011,brass,.75,12);g.box(-.02,1.52,.115,.3,.16,.02,0x20282c,.5);for(let k=0;k<4;k++)g.rod([-.12+k*.07,1.45,.13],[-.12+k*.07,1.59,.13],.008,iron,.6,4);for(const s of [-1,1])g.box(s*.66,1.1,.07,.16,2.24,.16,trim,.07);g.box(0,2.24,.07,1.5,.2,.2,trim,.07);g.face([-.55,.004,.1],[.55,.004,.1],[.62,.004,.5],[-.62,.004,.5],0xffb566,1.3,{to:[0,1,0],ao:[.55,.55,0,0]})});
  things.at(X1,0,7.4,-PI/2,()=>{const g=things;night.at(X1,0,7.4,-PI/2,()=>night.face([-.42,1.55,.02],[.42,1.55,.02],[.42,2.5,.02],[-.42,2.5,.02],0x86a2dc,1.4,{to:[0,0,1],ao:[.45,.5,1,.9]}));for(let k=0;k<6;k++)g.rod([-.36+k*.144,1.52,.06],[-.36+k*.144,2.52,.06],.016,iron,.5,6);g.box(0,2.03,.06,.86,.04,.03,iron,.5);g.box(0,1.48,.08,1.1,.12,.26,trim,.07);g.box(0,2.58,.06,1.1,.14,.2,trim,.07);for(const s of [-1,1])g.box(s*.49,2.03,.06,.13,1.0,.2,trim,.07)});
  for(const [x,l] of [[5.6,1.4],[13.4,1.1],[18.2,1.5]])things.at(0,0,Z1,PI,()=>things.moss(-x-l,-x,.5,.02,.4,0x4c5a40));
+ yield;
  // --- Light: lamp and stove, evening through the small windows ---
  const cold=[...cellAt.map(x=>[x+.7,1.9,BACK+.75,3.6,cool]),[X1-.7,1.9,7.4,4.6,cool],[X1-2.6,.8,7.4,2,cool]];
  const all=[...lamps,...cold,[9.8,1.5,5.1,2.6,0xffb45e],[3.4,.4,7.6,1.4,0xffb45e]];for(const g of [shell,things,...bars])g.bathe(all,{gain:1.15,cold:1.15,floor:.9});rooms.bathe(all,{gain:1.2,cold:1.6,floor:1.15});
  const veil=new Stone(41);for(const x of cellAt)for(const o of [-.1,.12])veil.sheet(5,7,(u,v)=>[x+.75+o+(u-.5)*.46-.5*v,2.3-2.28*v,BACK+.08+1.9*v],(u,v)=>tint(0x8fa8e8,.1*sin(u*PI)**1.4*(1-v)**.8*min(1,v*6+.2)),0,{ao:()=>1});
  for(const o of [-.18,.16])veil.sheet(6,8,(u,v)=>[X1-.1-3.6*v,2.4-2.38*v,7.4+o+(u-.5)*.8],(u,v)=>tint(0x8fa8e8,.11*sin(u*PI)**1.4*(1-v)**.7*min(1,v*6+.2)),0,{ao:()=>1});
  {const [x,y,z]=lampAt;for(const b of [0,PI/3,2*PI/3])veil.sheet(8,6,(u,v)=>{const q=(u-.5)*(.3+2.5*v);return [x+q*cos(b),y-.4-(y-.42)*v,z+q*sin(b)]},(u,v)=>tint(0xffb66a,.055*sin(u*PI)**1.6*(1-v)**1.1),0,{ao:()=>1})}
+ yield;
  // --- Meshes ---
  const put=(g,shadow,name,plain=true)=>{const o=g.make(material,root,shadow);if(!o)return;o.name=name;if(!plain)o.layers.set(1);return o};
  put(shell,true,'Corridor');put(rooms,true,'Four cells',false);put(things,true,'Lamp, stove, bench');put(night,false,'Evening in the windows',false);
@@ -112,4 +121,4 @@ export function buildCells(material){
   // The bars of one cell step aside for the picture while its prisoner talks. -1: all of them stand.
   open(i){grids.forEach((g,k)=>{g.visible=k!==i})},
   update(dt,t){material.userData.clock.value=t;alive(t)}};
-}
+});

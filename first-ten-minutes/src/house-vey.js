@@ -7,16 +7,18 @@ import {quietLife} from './life.js';
 import {lattice,chair} from './warehouse-craft.js';
 import {drape,swag} from './lumen-craft.js';
 import {paper,damask,stripes,panels,dustSheet,frame,stand,sheetMusic,hearth,longClock,jar,bed,rockingHorse,dollhouse,toy,linen,walnut,cream} from './house-craft.js';
+import {inStages} from './stages.js';
 const {sin,cos,abs,max,min,floor}=Math;
 // The Veys' house at night: a parlour that sleeps under dust sheets, and behind a
 // double door the room of the dead child, just as it was, in the moonlight.
 // house-craft.js holds the pieces.
 const X0=3,X1=24.4,Z0=3,Z1=15,H=3.7,M0=13,M1=13.3,GAP=[8.6,10.8],TALL=2.62;
 const W=.78,SILL=.55,SPRING=2.25;
-export function buildHouse(material){
+export const buildHouse=inStages(function*(material){
  const root=new T.Group(),blocks=[],lamps=[],life=[],r=rnd(1838);
  const shell=new Stone(3),skin=new Stone(5),skinEast=new Stone(7),west=new Stone(9),mid=new Stone(11),east=new Stone(13),glass=new Stone(15),cloth=new Stone(17),veil=new Stone(19);
  const block=(...a)=>blocks.push(a),brick=0x6e5a50;
+ yield;
  // --- Walls. Each has an origin, a turn, its length and what opens in it ---
  const old=damask(0x3d5248,0x6c6c4c),child=stripes(0x93a3a6,0xb8969a),wood=0x3c4a46,white=0x8d8c84;
  const night=(x,y)=>tint(0x4a6690,.62+.3*sin(x*1.3+y*1.9)*sin(y*1.1)+.1*y).lerp(tint(0x8fb0c4,1),max(0,.5-abs(y-2.3))*.7);
@@ -38,10 +40,12 @@ export function buildHouse(material){
    on(f,()=>{let p=null;for(let j=0;j<=14;j++){const b=PI*j/14,v=[u+(W+.05)*cos(b),SPRING+(W+.05)*sin(b),.06];if(p)f.rod(p,v,.06,kid?cream:walnut,.1,6);p=v}for(const s of [-1,1])f.box(u+s*(W+.05),(SILL+SPRING)/2,.06,.12,SPRING-SILL,.12,kid?cream:walnut,-2);f.box(u,SILL-.04,.12,2*W+.4,.08,.34,kid?cream:walnut,-2);if(SILL>.5)f.box(u,SILL/2-.04,.03,2*W+.24,SILL-.08,.05,tint(kid?white:wood,.8),-2)});
    on(cloth,()=>{const c=kid?0x8e6f74:0x5f3f3c;for(const s of [-1,1])drape(cloth,s<0?u-W-.34:u+W-.2,s<0?u-W+.2:u+W+.34,.06,3.28,.24,{c,folds:3,nu:14,nv:8,tie:1.25,lean:s,deep:.05,seed:i+u,tear:kid?0:.12,hem:!kid});swag(cloth,u-W-.3,u+W+.3,3.36,.24,.42,{c,torn:kid?0:.3});cloth.rod([u-W-.45,3.38,.22],[u+W+.45,3.38,.22],.028,brass,.7,7);for(const s of [-1,1])cloth.ball(u+s*(W+.48),3.38,.22,.055,brass,.8,8)})}
  }
+ yield;
  // --- Ceiling with a rose, and the chandelier in its bag ---
  for(const [a,b] of [[X0-.1,13.15],[13.15,X1+.1]])shell.sheet(16,16,(u,v)=>[a+(b-a)*u,H,Z0-.1+12.2*v],a<9?0x6a6a5c:0x8a8c88,.05);shell.box((X0+X1)/2,H+.12,9,X1-X0+.6,.1,12.6,0x1c1c1a);
  mid.at(8,H-.03,9,0,()=>{mid.rotate(0,0,0,PI/2,0,0,()=>{for(const [q,t] of [[.75,.04],[.5,.03],[.2,.05]])mid.ring(0,0,0,q,t,0x7a7868,.05,26)});for(let i=0;i<12;i++){const a=i*TAU/12;mid.ball(.62*sin(a),.01,.62*cos(a),.07,0x7a7868,.05,5,.03)}mid.rod([0,0,0],[0,-.45,0],.018,brass,.6,5)});
  cloth.turn(8,2.35,9,[[0,.0],[.02,.09],[.12,.32],[.4,.42],[.62,.3],[.84,.06],[.92,.09],[.98,.03]].map(([y,q],i)=>[y,q]),linen,.05,16,0,true);cloth.ring(8,3.19,9,.0001,.06,0x7a6a4a,0,4);
+ yield;
  // --- Doors ---
  west.at(8,0,Z1,PI,()=>{const g=west;g.box(.8,1.12,.03,1.24,2.25,.05,0x2e4440,.12);for(const [x,y,w,h] of [[-.28,.55,.42,.7],[.28,.55,.42,.7],[-.28,1.5,.42,.95],[.28,1.5,.42,.95]]){g.box(.8+x,y,.06,w,h,.02,0x263a37,.15);g.box(.8+x,y,.072,w-.1,h-.1,.02,0x35504b,.15)}g.ball(1.28,1.05,.12,.035,brass,.85,8);g.box(1.28,1.05,.07,.07,.2,.02,brass,.7);for(const y of [.35,1.9])g.rod([.18,y,.07],[.18,y+.14,.07],.02,brass,.7,5);
   for(const x of [1.75,2.0,2.25])g.rod([x,1.72,.05],[x,1.75,.16],.014,brass,.7,5);g.rod([1.6,1.72,.05],[2.4,1.72,.05],.03,walnut,-2,4)});
@@ -49,6 +53,7 @@ export function buildHouse(material){
  // Two white leaves, folded back into the child's room.
  for(const [z,s] of [[GAP[0],-1],[GAP[1],1]])east.at(M1+.12,0,z,PI/2,()=>{const g=east,x=-s*.55;g.box(x,TALL/2,0,1.08,TALL-.04,.05,cream,.08);for(const [y,h] of [[.6,.8],[1.75,1.15]])for(const f of [-1,1]){g.box(x,y,f*.03,.8,h,.015,tint(cream,.8),.08);g.box(x,y,f*.036,.68,h-.12,.015,tint(cream,1.05),.08)}g.ball(-s*1.0,1.1,.07,.03,brass,.8,7)});
  block(M0,Z0-1,M1,GAP[0],5);block(M0,GAP[1],M1,Z1+1,5);block(M1,GAP[0]-1.1,M1+.2,GAP[0],2.6);block(M1,GAP[1],M1+.2,GAP[1]+1.1,2.6);
+ yield;
  // --- Parlour ---
  mid.at(10.7,0,Z0+.06,0,()=>{hearth(mid,1.95);const g=mid;jar(g,-.62,1.21,.22);g.cluster(.66,1.21,.22,3,.09,{tall:.2});for(let i=0;i<3;i++)g.box(.28,1.235+i*.045,.22,.26,.04,.18,[0x5d3a2c,0x35524a,0x5a4a3a][i],.1);frame(g,0,2.42,.03,1.15,1.1,{ink:0x243236})});
  cloth.at(10.7,0,Z0+.2,0,()=>cloth.sheet(18,8,(u,v)=>[-.72+1.5*u,3.05-(1.15+.35*sin(u*5+1)*u)*(1-v),.02+.03*sin(u*19+v*2)],linen,.05,{ao:(u,v)=>.74+.26*sin(u*19+v*2)}));
@@ -83,6 +88,7 @@ export function buildHouse(material){
  const rug=(g,x0,z0,x1,z1,a,b)=>{g.sheet(18,14,(u,v)=>[x0+(x1-x0)*u,.011,z1+(z0-z1)*v],(u,v)=>{const e=min(u*(x1-x0),(1-u)*(x1-x0),v*(z1-z0),(1-v)*(z1-z0)),k=sin(u*19)*sin(v*17);return e<.22?tint(b,.9):tint(a,.7+.25*k)},.05)};rug(mid,5.1,8.9,11.4,12.4,0x5a2f30,0x6a5a3a);rug(east,17.2,3.9,22.6,6.5,0x5f7078,0x8a6a70);
  for(let i=0;i<12;i++){const x=4+r()*8,z=5+r()*9;mid.at(x,.016+i*.0006,z,r()*6,()=>mid.sheet(3,2,(u,v)=>[(u-.5)*.22,.006+.02*sin(u*5+i)*v,(.5-v)*.3],tint(0xb3a884,.6+r()*.4),.05))}
  for(const [x,z] of [[6.0,14.55],[9.2,14.6]])mid.at(x,0,z,.2*(x-7),()=>{for(let i=0;i<4;i++)mid.box(.02*sin(i*3),.05+i*.09,0,.42,.085,.3,[0x5d3a2c,0x4a5a50,0x6a5a3a,0x3f3a4a][i],.08)});block(5.7,14.35,6.3,Z1,.4);block(8.9,14.35,9.5,Z1,.4);
+ yield;
  // --- The child's room ---
  east.at(20.6,0,4.42,0,()=>bed(east));block(19.55,Z0,21.65,5.72,.6);
  east.at(15.5,0,Z0+.05,0,()=>{const g=east;for(const s of [-1,1])g.box(s*1.08,1.0,.23,.05,2.0,.44,cream,.08);for(const y of [.06,.58,1.07,1.6,2.0])g.box(0,y,.23,2.16,.045,.46,tint(cream,.95),.08);g.box(0,1,.0,2.1,2,.02,tint(cream,.55));for(let i=0;i<7;i++)g.sheet(6,1,(u,v)=>[-1.08+(i+u)*.3086,2.02+.09*v*sin(PI*u),.42],cream,.08);
@@ -99,11 +105,13 @@ export function buildHouse(material){
  // Moon and stars that turn slowly over the bed, and pages that will not come down.
  const mobile=new Stone(41),spin=new T.Group();mobile.rod([0,0,0],[0,.55,0],.006,brass,.6,4);for(const a of [0,PI/2])mobile.rod([-.42*cos(a),0,-.42*sin(a)],[.42*cos(a),0,.42*sin(a)],.009,cream,.1,5);[[1,0,.3,0],[-1,0,.22,1],[0,1,.36,1],[0,-1,.26,1]].forEach(([x,z,l,k])=>{mobile.rod([x*.42,0,z*.42],[x*.42,-l,z*.42],.003,0x8a8a80,0,3);if(k)for(const f of [-1,1])for(let i=0;i<5;i++){const a=i*TAU/5;mobile.face([x*.42,-l-.07,z*.42+f*.012],[x*.42+.035*sin(a-.6),-l-.07+.035*cos(a-.6),z*.42],[x*.42+.085*sin(a),-l-.07+.085*cos(a),z*.42],[x*.42+.035*sin(a+.6),-l-.07+.035*cos(a+.6),z*.42],0xb09a5a,.55,{to:[0,0,f]})}else for(let i=0;i<10;i++){const a=-1.9+i*.38;mobile.ball(x*.42+.1*sin(a),-l-.12+.1*cos(a),z*.42,.012+.03*sin(PI*(i+.5)/10),0xb8b49a,.4,6,undefined,.014)}});spin.position.set(20.6,3.05,4.3);root.add(spin);
  const leaves=[];[[15.0,2.75,13.9,.4],[17.2,2.95,14.3,-.5],[19.3,2.7,14.2,.2],[21.4,3.0,14.0,-.3],[23.2,2.7,13.6,.9],[11.3,2.6,13.2,2.4]].forEach(([x,y,z,a],i)=>{const g=new Stone(50+i),p=new T.Group();sheetMusic(g,.8);p.position.set(x,y,z);p.rotation.set(.4*sin(i*2),a+PI,.4*cos(i*3));root.add(p);leaves.push([p,y,i,g])});
+ yield;
  // --- Light. The moon stands in the south-east, warm light stays by the fire ---
  const moon=[];for(const x of [15.75,18.85,21.95])moon.push([x,1.9,13.6,6.2,0xb4d0f4]);for(const z of [6.8,9.5,12.2])moon.push([23.1,1.9,z,6.2,0xb4d0f4]);moon.push([10.9,1.9,13.8,3,0xa8c8f0],[4.5,1.9,13.8,2.4,0xa8c8f0],[4.0,1.9,9.9,2.4,0xa8c8f0]);
  for(const g of [shell,skin,west,mid,east,skinEast,cloth])g.bathe([...lamps,...moon],g===east||g===skinEast?{gain:1.75,cold:.8,floor:1.35}:{gain:1,cold:.8,floor:1});
  for(const [x,w] of [[4.5,1],[10.9,1],[15.75,1],[18.85,1],[21.95,1]])for(const [o,k] of [[-.35,.8],[.35,1]])veil.sheet(6,8,(u,v)=>[x+o+(u-.5)*W*1.1-2.6*v,(SPRING+.5)*(1-v)+.02,Z1-.2-3.1*v],(u,v)=>tint(0x86a8dc,.06*k*sin(u*PI)**1.4*(1-v)**.7*min(1,v*6+.2)),0,{ao:()=>1});
  for(const z of [6.8,9.5,12.2])for(const [o,k] of [[-.35,.8],[.35,1]])veil.sheet(6,8,(u,v)=>[X1-.2-3.1*v,(SPRING+.5)*(1-v)+.02,z+o+(u-.5)*W*1.1-2.6*v],(u,v)=>tint(0x86a8dc,.06*k*sin(u*PI)**1.4*(1-v)**.7*min(1,v*6+.2)),0,{ao:()=>1});
+ yield;
  // --- Meshes ---
  const put=(g,shadow,name,plain=true,to=root)=>{const o=g.make(material,to,shadow);if(!o)return;o.name=name;if(!plain)o.layers.set(1);return o};
  put(shell,true,'Walls and ceiling',false);put(skin,false,'Parlour paper',false);put(skinEast,false,'Nursery paper',false);put(west,true,'Parlour west',false);put(mid,true,'Parlour north and east',false);put(east,true,'Nursery things',false);put(cloth,true,'Sheets and curtains',false);put(glass,false,'Moonlit glass');put(mobile,true,'Moon and stars',false,spin);for(const [p,,i,g] of leaves)put(g,false,'Page '+i,false,p);
@@ -114,4 +122,4 @@ export function buildHouse(material){
   grounds:[['wood',[[X0-.5,Z0-.5,X1+.5,Z1+.5]]]],
   mood:{fog:0x26343f,low:0x3a5060,east:0x4a5666,density:.018,air:[.8,.13,.1,.35],sun:0xa9c4f4,sunlight:3.4,hemi:[0x8ba3c4,0x5f4c40,1.95],env:.5,lamps:2.0,up:0,lamp:1.2,exposure:1.22,from:[19,22.5,22]},
   update(dt,t){material.userData.clock.value=t;flicker(t);alive(t);spin.rotation.y=t*.12;for(const [p,y,i] of leaves){p.position.y=y+.07*sin(t*.5+i*1.7);p.rotation.z=.4*cos(i*3)+.12*sin(t*.37+i);p.rotation.x=.4*sin(i*2)+.1*sin(t*.43+i*2)}}};
-}
+});

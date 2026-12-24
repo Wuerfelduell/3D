@@ -136,9 +136,9 @@ export class Stage{
   if(id==='ashgrove'){
    w=view.street();this.glyph=sigil(w,view.material);this.traces=null;
   }else if(id==='revier'){
-   w=buildStation();yield;w.id=id;w.room=true;w.shades=w.blocks.slice();view.add(w);
+   w=buildStation.steps?yield*buildStation.steps():buildStation();yield;w.id=id;w.room=true;w.shades=w.blocks.slice();view.add(w);
   }else if(plans[id]){
-   w=builders[id](view.material);yield;w.id=id;w.shades??=w.blocks.slice();view.add(w);
+   const {steps}=builders[id];w=steps?yield*steps(view.material):builders[id](view.material);yield;w.id=id;w.shades??=w.blocks.slice();view.add(w);
   }else{
    w=buildYard(view.material);yield;view.add(w);w.ready=true;return;
   }
@@ -158,7 +158,7 @@ export class Stage{
   }
   yield;const traces=[];if(id==='ebba'||id==='crypt')traces.push(buildTraces(w,view.material));
   if(id==='revier'||id==='ebba'||id==='docks'||id==='warehouse')traces.push(buildTraces3(w,view.material));
-  for(const x of later){const f=x.traces(id,w,view.material);if(f)traces.push(f)}
+  for(const x of later){const f=x.traces(id,w,view.material);if(f){traces.push(f);yield}}
   if(traces.length)w.traces=(...a)=>{for(const f of traces)f(...a)};
   yield;
   if(id==='crypt'){

@@ -7,16 +7,18 @@ import {lattice} from './warehouse-craft.js';
 import {beam,timber} from './docks-craft.js';
 import {paper,panels,frame,hearth,longClock,toy,linen,walnut} from './house-craft.js';
 import {TOP,oakwood,bedFrame,mattress,pillow,blanket,wool,lie,sleeper,sitter,boots,coat,cup,sampler,cross,spinningWheel,skein,wovenBasket,rocker,locker,washstand,towel,cellarLeaf,bolts,curtain,skyline,rug,archCasing} from './brigid-craft.js';
+import {inStages} from './stages.js';
 const {sin,cos,abs,max,min,exp}=Math;
 // The orphanage St. Brigid at night: a common room in which nothing lies about,
 // and behind an arch the dormitory, where eight children breathe as one.
 // brigid-craft.js holds the pieces, CASE7.md the positions.
 const X0=3,X1=27.4,Z0=3,Z1=16,H=4.6,M0=13.4,M1=13.8,ARCH=[9.5,1.3,2.25],CELLAR=[12.2,.62,2.12];
 const W=.62,SILL=1.12,SPRING=3.05,BW=.86,BSILL=.86,BSPRING=2.85;
-export function buildBrigid(material){
+export const buildBrigid=inStages(function*(material){
  const root=new T.Group(),blocks=[],lamps=[],life=[],r=rnd(1839);
  const shell=new Stone(3),skin=new Stone(5),skinEast=new Stone(7),west=new Stone(9),east=new Stone(11),beds=new Stone(13),wear=new Stone(15),glass=new Stone(17),veil=new Stone(19),stairs=new Stone(21),bits=new Stone(23),soft=new Stone(25);
  const block=(...a)=>blocks.push(a),brick=0x66524e;
+ yield;
  // --- Walls. Each has an origin, a turn, its length and what opens in it ---
  const plaster=(x,y)=>tint(0x787284,.92+.1*sin(x*.9+y*.7)+.06*sin(x*2.3-y*1.9)),lime=(x,y)=>tint(0x74767e,.95+.1*sin(x*1.1+y*.6)+.06*sin(x*2.1-y*1.7)),dado=0x3f5254,trim=0x54443c;
  const night=(x,y)=>tint(0x4d6c98,.6+.3*sin(x*1.3+y*1.9)*sin(y*1.1)+.1*y).lerp(tint(0x9ab8d4,1),max(0,.5-abs(y-2.6))*.6);
@@ -45,11 +47,13 @@ export function buildBrigid(material){
  // Inside of the arch between the rooms.
  for(const s of [-1,1])shell.box((M0+M1)/2,ARCH[2]/2,ARCH[0]+s*(ARCH[1]+.02),M1-M0+.02,ARCH[2],.04,oakwood,-2);shell.sheet(3,12,(u,v)=>{const a=PI*v;return [M0-.01+(M1-M0+.02)*u,ARCH[2]+ARCH[1]*sin(a),ARCH[0]-ARCH[1]*cos(a)]},oakwood,-2,{flip:true});shell.sheet(3,12,(u,v)=>{const a=PI*v;return [M0-.01+(M1-M0+.02)*u,ARCH[2]+(ARCH[1]+.005)*sin(a),ARCH[0]-(ARCH[1]+.005)*cos(a)]},oakwood,-2);
  block(M0,Z0-1,M1,ARCH[0]-ARCH[1],5);block(M0,ARCH[0]+ARCH[1],M1,Z1+1,5);
+ yield;
  // --- Ceiling, beams, posts with braces ---
  for(const [a,b] of [[X0-.1,M0+.2],[M0+.2,X1+.1]]){shell.sheet(14,14,(u,v)=>[a+(b-a)*u,H,Z0-.1+13.2*v],0x4a4148,-2,{uv:(u,v,p)=>[p[0],p[2]]})}shell.box((X0+X1)/2,H+.12,9.5,X1-X0+.6,.1,13.6,0x1c1c1a);
  for(const [g,xs] of [[west,[5.6,8.2,10.8]],[east,[14.4,18,22.8,26.8]]])for(const x of xs){beam(g,[x,H-.17,Z0],[x,H-.17,Z1],.24,.3,timber);
   if([5.6,8.2,14.4,26.8].includes(x))continue;for(const [z,s] of [[Z0,1],[Z1,-1]]){g.box(x,(H-.3)/2,z+s*.1,.22,H-.3,.2,timber,-2);g.box(x,.2,z+s*.12,.3,.4,.26,tint(timber,.8),-2);g.box(x,2.62,z+s*.12,.32,.1,.28,tint(timber,1.25),-2);let p=null;for(let i=0;i<=7;i++){const a=PI/2*i/7,q=[x,2.95+1.32*sin(a),z+s*(.2+1.3*(1-cos(a)))];if(p)beam(g,p,q,.16,.18,timber);p=q}}}
  for(const z of [6.2,12.8]){beam(west,[X0,H-.07,z],[M0,H-.07,z],.14,.14,tint(timber,.85));beam(east,[M1,H-.07,z],[X1,H-.07,z],.14,.14,tint(timber,.85))}
+ yield;
  // --- Common room ---
  const wall=(g,x,z,a,fn)=>g.at(x,0,z,a,()=>fn(g));
  wall(west,X0+.02,8.4,PI/2,g=>{hearth(g,1.95);g.box(0,.46,.03,1.36,.92,.04,0x14100d);g.box(0,1.23,.24,2.1,.03,.5,0x6a5648,-2);for(const s of [-1,1]){g.turn(s*.82,1.245,.24,[[0,.05],[.01,.055],[.02,.018],[.09,.022],[.1,.034],[.115,.03]],brass,.75,9);g.candle(s*.82,1.36,.24,.13,.017)}
@@ -90,6 +94,7 @@ g.line([[-.5,2.36,.02],[0,2.62,.03],[.5,2.36,.02]],.004,0x6a5a44,0,3);
  west.at(4.75,0,10.35,2.35,()=>rocker(west));block(4.35,9.95,5.15,10.75,1.1);west.at(4.05,0,6.35,1.15,()=>spinningWheel(west));block(3.6,5.95,4.5,6.75,1.0);wovenBasket(west,5.35,0,9.75,.17,.2);for(let i=0;i<4;i++)skein(west,5.35+.07*cos(i*1.6),.19,9.75+.07*sin(i*1.6),[0x8f86b8,0xb0a8c4,0x6d5a86,0x9f9ac0][i],1.15);block(5.17,9.57,5.53,9.93,.3);
  wall(west,X0+.03,5.0,PI/2,g=>cross(g,0,2.05,.03,1.15));wall(west,X0+.03,14.4,PI/2,g=>{frame(g,0,2.0,.02,.8,1.0,{oval:true,c:walnut,ink:0x3c4454})});
  for(const [x,w,h] of [[10.05,.6,.8]])frame(west,x,2.15,Z0+.05,w,h,{c:walnut,ink:0x3a4656});
+ yield;
  // --- Dormitory: ten beds in two rows ---
  const north=[15.6,18,20.4,22.8,25.2],kids=[],MOLLY=20.4,BENJI=25.2;
  for(const row of [0,1])for(const [i,x] of north.entries()){const seed=i*3+row*2+1,z=row?Z1-.12:Z0+.12,a=row?PI:0,empty=row?x===MOLLY?'molly':0:x===BENJI?'benji':0;
@@ -116,11 +121,14 @@ g.line([[-.5,2.36,.02],[0,2.62,.03],[.5,2.36,.02]],.004,0x6a5a44,0,3);
  for(const u of [-3.5,0,3.4])wear.at(X1,0,mid+u,-PI/2,()=>{for(const s of [-1,1])curtain(wear,s<0?-BW-.42:BW-.06,s<0?-BW+.06:BW+.42,.5,3.86,.17,s,{seed:u+s});wear.rod([-BW-.55,3.92,.15],[BW+.55,3.92,.15],.024,brass,.7,6)});
  // Runner down the middle, rug before the fire. Worn where everybody walks.
  rug(east,14.6,8.7,25.8,10.1,0x5c3a3c,0x86584a,0xa08058);rug(west,4.35,7.4,7.7,9.45,0x5c3a3c,0x86584a,0xa08058);
+ yield;
  // --- Lanterns on the walls ---
  for(const [g,x,z,a] of [[west,M0-.02,7.95,-PI/2],[west,M0-.02,11.35,-PI/2],[west,X0+.02,11.05,PI/2],[west,7.75,Z1-.02,PI],[east,M1+.02,7.75,PI/2],[east,M1+.02,11.35,PI/2],[east,18,Z1-.22,PI],[east,22.8,Z0+.22,0]])wall(g,x,z,a,()=>{g.box(0,2.5,.02,.12,.3,.04,iron,.6);g.rod([0,2.58,.02],[0,2.62,.3],.017,iron,.65,6);g.line([[0,2.38,.03],[0,2.44,.18],[0,2.6,.27]],.011,iron,.65,5);g.lantern(0,2.6,.31,.72);const q=g.world(0,2.3,.36);lamps.push([q[0],q[1],q[2],g===east?2.3:3.1])});
+ yield;
  // --- The children: one breath for all of them, and the morning when they sit up ---
  const breath=new Stone(35),lungs=new T.Group();lungs.position.y=TOP;for(const [x,z,a,seed,pose] of kids)breath.at(x,0,z,a,()=>sleeper(breath,seed,pose));root.add(lungs);
  const risers=[[0,0],[0,1],[1,0],[1,1]].map(([row,k])=>{const g=new Stone(60+row*2+k),hinge=new T.Group();kids.filter(c=>c[5]===row).forEach(([x,,a,seed,pose],i)=>{if(i%2===k)g.at(x+(row?-1:1)*pose.off,0,0,a,()=>sitter(g,seed,(i+row)%4===1?1:(i+row)%4===2?2:0,(seed%3-1)*.35))});hinge.position.set(0,TOP+.06,row?Z1-.12-.92:Z0+.12+.92);root.add(hinge);return {g,hinge,row,late:.14*(row+2*k)}});
+ yield;
  // --- Light. The moon stands in the north-east, warm light stays by the lamps ---
  const moon=[];for(const x of [16.4,18.8,21.2,23.6])moon.push([x-.6,1.5,5.4,5.2,0xb4d0f4]);for(const z of [6.6,10,13.2])moon.push([24.2,1.7,z,5.6,0xb4d0f4]);moon.push([8.0,1.9,4.9,3,0xa8c8f0],[11,1.9,4.9,2.6,0xa8c8f0],[9.5,1.9,14,2.4,0xa8c8f0],[20,2.6,10.5,3.2,0xa4b4f4]);
  for(const g of [shell,skin,west,bits,east,skinEast,wear,beds,soft,breath])g.bathe([...lamps,...moon],{gain:1,cold:.8,floor:g===east||g===skinEast||g===beds||g===soft?1.2:1.05});for(const {g,row} of risers){const P=g.pos;for(let i=1;i<P.length;i+=3){P[i]+=TOP;P[i+1]+=row?Z1-1.04:Z0+1.04}g.bathe([...lamps,...moon],{gain:1,cold:.8,floor:1.2});for(let i=1;i<P.length;i+=3){P[i]-=TOP;P[i+1]-=row?Z1-1.04:Z0+1.04}}
@@ -134,6 +142,7 @@ g.line([[-.5,2.36,.02],[0,2.62,.03],[.5,2.36,.02]],.004,0x6a5a44,0,3);
  const dust=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(specks,3)).setAttribute('bright',new T.Float32BufferAttribute(bright,1)),motes=new T.Points(dust,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,
   vertexShader:'attribute float bright;varying float k;void main(){vec4 p=modelViewMatrix*vec4(position,1.);k=bright*smoothstep(.7,2.4,-p.z);gl_PointSize=clamp(projectionMatrix[1][1]*4.2/-p.z,1.,4.5);gl_Position=projectionMatrix*p;}',
   fragmentShader:'varying float k;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(.40,.44,.62)*k*smoothstep(.5,.1,d),1.);}'}));motes.name='Dust in the moonlight';motes.renderOrder=2;motes.layers.set(1);root.add(motes);
+ yield;
  // --- Meshes ---
  const put=(g,shadow,name,plain=true,to=root)=>{const o=g.make(material,to,shadow);if(!o)return;o.name=name;if(!plain)o.layers.set(1);return o};
  put(shell,true,'Walls and ceiling',false);put(skin,false,'Common room walls',false);put(skinEast,false,'Dormitory walls',false);put(west,true,'Common room',false);put(bits,false,'Cups, boots and toys',false);put(east,true,'Dormitory',false);put(beds,true,'Iron beds',false);put(soft,false,'Blankets and pillows',false);put(wear,true,'Coats, curtains and towels',false);put(glass,false,'Moonlit glass');put(stairs,false,'Cellar steps',false);
@@ -158,4 +167,4 @@ g.line([[-.5,2.36,.02],[0,2.62,.03],[.5,2.36,.02]],.004,0x6a5a44,0,3);
    const b=.5+.5*sin(t*TAU/4.2);lungs.scale.y=1+.1*b*b*(3-2*b);motes.position.set(.1*sin(t*.21),.12*sin(t*.17),.1*cos(t*.19));if(open)below.material.opacity=max(0,(open-.25)/.75)*(.86+.14*sin(t*1.5));
    if(up>=1)for(const {hinge,row,late} of risers)hinge.rotation.x=(row?1:-1)*(.12+.02*sin(t*1.1+late*20))}
  };
-}
+});
