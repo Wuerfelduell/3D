@@ -47,7 +47,7 @@ export const styles={
   const {bout,view,audio,fx,say,throats,burst,halt,voices}=ctx,cry=voices.foes(audio).gasghost();throats.push(cry);
   const s=song(ctx,{soot:{half:1,dur:.16,color:coal,power:.8,rows:2},ember:{color:ember,dur:.2,power:.7,rows:2,field:.4}});
   let heat=.3,told=0,named=0;
-  return {music:'gas',
+  return {
    event(id,v,list){
     switch(id){
      case 'windup':{const at=times(bout,v,list[0]);speak(cry,{choke:'breath',soot:'flicker',ember:'burst'}[v],at);s.windup(v,list);if(v==='ember')say('ember_');else if(v==='soot'&&told++<2)say('soot_');else if(v==='choke'&&named++%3===0)say('names_');return true}
@@ -67,7 +67,7 @@ export const styles={
  kanalgeist(ctx){
   const {bout,world,view,audio,fx,say,throats,burst,halt,voices}=ctx,cry=voices.foes(audio).gasghost();throats.push(cry);
   const s=song(ctx,{burst:{color:amber,dur:.2,power:.5,field:.3}});let flash=0;
-  return {music:'gas',
+  return {
    event(id,v,list){
     switch(id){
      case 'windup':speak(cry,v,times(bout,v,list[0]));s.windup(v,list);if(bout.def.moves[v].fuel)say('fuel');return true;
@@ -84,7 +84,7 @@ export const styles={
  // Moe Harker. Hook, tripwire, a leap from above, and a light that goes off in your face.
  harker(ctx){
   const {bout,bodies,audio,view,say,burst,halt,fx}=ctx,cry=throat(ctx,{n:52,size:.94,laugh:[3,3,0,3,0]}),s=song(ctx,{glare:{color:amber,dur:.12,rows:3,power:1,field:.6}}),body=bodies[0];let flash=0,lit=1,told=0;
-  return {music:'stage',
+  return {
    event(id,v,list){
     switch(id){
      case 'windup':{const at=times(bout,v,list[0]);s.windup(v,list);if(v==='glare'){cry.hush();for(let i=0;i<7;i++)audio.tone(1300+190*i,.018,.24,i*at[0]/8,'triangle',.05);cry.grunt(at[0],4,1.2);if(told++<2)say('glare_')}else{cry.blow(at,{rate:v==='trip'?1.25:.9,heavy:v==='mast'});if(v==='mast')say('mast_')}return true}
@@ -106,7 +106,7 @@ export const styles={
  vale(ctx){
   const {bout,bodies,audio,say,burst,halt,fx}=ctx,cry=throat(ctx,{n:57,size:1.02,rough:.18,laugh:[7,5,7,4,2]}),s=song(ctx,{powder:{half:.6,dur:.16,color:venom,power:.6,rows:2},crate:{color:venom,dur:.2,power:.9,rows:2,field:.5}}),body=bodies[0];
   const haze=[.2,.34,.11],air=flight(ctx,s,{high:1.5,color:venom,from:({foe:f})=>[f.x+.5*Math.sin(f.yaw)-.25*Math.cos(f.yaw),1.65,f.z+.5*Math.cos(f.yaw)+.25*Math.sin(f.yaw)],land:q=>{glass(audio,1.1);fx.smoke(q.x,q.z,q.radius,haze,16,.34)}});let told=0,due=0,late=0;
-  return {music:'gas',
+  return {
    event(id,v,list){
     switch(id){
      case 'windup':{const at=times(bout,v,list[0]);s.windup(v,list);if(v==='brew'){cry.hush();gulp(audio,at[0]);say('brew_')}else{cry.blow(at,{rate:1.15,heavy:v==='crate'});if(v==='crate'){for(let i=0;i<5;i++)audio.tone(2300+260*i,.012,.2,.2+i*.3,'triangle',.002);say('crate_')}else if(v==='bottle'&&told++<2)say('bottle_')}return true}
@@ -132,7 +132,7 @@ export const styles={
   const {bout,bodies,world,audio,say,burst,halt,fx}=ctx,cry=throat(ctx,{n:60,size:1.04,rough:.22,laugh:[2,2,0,-2]}),s=song(ctx,{broadside:{half:.7,dur:.2,color:white,power:.7,rows:2,field:.4}}),body=bodies[0];
   const air=flight(ctx,s,{high:2.2,color:brine,from:q=>[crewSide[q.n][0],crewSide[q.n][2]+1.6,crewSide[q.n][1]-.4],land:q=>{wood(audio);burst(.22);fx.smoke(q.x,q.z,.7,[.2,.17,.13],7,.3)}});
   const pipe=at=>{for(const [d,f,b] of [[at-.42,1750,1.35],[at-.16,2350,.86]]){audio.tone(f,.075,.24,Math.max(0,d),'sine',.02,b);audio.tone(f*2,.014,.22,Math.max(0,d),'sine',.02,b)}};
-  return {music:'rook',
+  return {
    event(id,v,list){
     switch(id){
      case 'windup':{

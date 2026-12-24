@@ -107,7 +107,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
    case 'vanish':mist.burst(at.set(f.x,.6,f.z),26,1.8);say('vanish');break;
    case 'return':mist.burst(at.set(f.x,.6,f.z),14,1.4);s.growl(.95,66,104,.42);break;
    case 'phase':
-    s.music(true,rook?'rook':style?.music);say(warden?'rage':rook?'rookphase':hound?'phase':kind+'phase');shake=.4;
+    s.music(true,kind,true);say(warden?'rage':rook?'rookphase':hound?'phase':kind+'phase');shake=.4;
     if(warden){voice.chord([62,63,69,74],1.7,.24,{rise:.3});ash?.burst(at.set(f.x,1.2,f.z),60,1.8)}else if(rook)throats[0]?.phase();else if(hound){s.howl(.3);mist.burst(at.set(f.x,.7,f.z),30,2)}
     break;
    case 'reform':say('reform');shake=.45;voice.hiss(1.2,.24);voice.chord([50,57,62,69],1.5,.2,{delay:.6,rise:.8});ash?.burst(at.set(f.x,1,f.z),70,1.7);break;
@@ -269,7 +269,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   fx.update(step,!!s&&p.t>s.hit[0]-.12&&p.t<s.hit[1]+.06,bout.foes.map(o=>{const m=bout.moveOf(o);return !!m&&!o.hidden&&m.hits.some(([a,z])=>o.t>a-.12&&o.t<z+.06)}),dt);
   mist?.update(step,at.set(f.x,0,f.z),f.state==='down'?(f.t<2.4?26:0):f.hidden?20:f.phase===2?17:8);
   hud.frame(dt,yaw);
-  if(kind!=='holt'&&!bank_.on&&!bout.over&&bout.time>1.9&&!f.intro){bank_.on=true;bank_.music(true,rook?'rook':style?.music)}
+  if(kind!=='holt'&&!bank_.on&&!bout.over&&bout.time>1.9&&!f.intro){bank_.on=true;bank_.music(true,kind)}
   if(hound&&f.intro&&!bank_.cry){bank_.cry=true;bank_.play('hound_far');bank_.howl(.24)}
   if(warden&&f.intro&&!bank_.cry){bank_.cry=true;voice.chord([50,57,62],2.1,.2,{rise:1.2});voice.hiss(1.8,.2);ash?.burst(at.set(f.x,.4,f.z),40,1.4)}
   if(bout.over){
