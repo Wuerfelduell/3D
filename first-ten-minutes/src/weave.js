@@ -1,6 +1,6 @@
 import {Cutter,PI,tau,sin,cos,abs,max,min,exp,clamp,mix,ramp,vec,shade} from './cast-mesh.js';
 import {rnd} from './carve.js';
-import {puppet,poser,mirrored,hanging,tie} from './puppet.js';
+import {reeling,puppet,poser,mirrored,hanging,tie} from './puppet.js';
 
 // The weave from the dream cellar: threads that have drawn themselves together
 // into a shape. A hood with no face under it, only drops that shine, a back that
@@ -72,19 +72,23 @@ const CRADLE={ready:.22,wind:pose({z:-.05,pitch:.12,bend:.44,face:.8,R:[-.2,.98,
 const TEAR={wind:pose({z:-.14,twist:-.66,pitch:-.08,bend:.12,face:.2,R:[-.7,1.62,.02],RD:[-.4,.65,.4],L:[-.2,1.5,.44],LD:[-.6,.6,.45]}),strike:pose({y:-.08,z:.26,twist:.7,pitch:.32,bend:.36,face:.25,R:[.3,.82,.8],RD:[.5,-.4,.75],L:[.62,.8,.36],LD:[.7,-.4,.5]}),arc:[-.05,.2,.4,.15,.1,.35]};
 const MARE={ready:.86,wind:pose({y:.24,z:-.16,pitch:-.26,bend:-.24,face:-.02,R:[-.72,2.0,.14],RD:[-.25,.85,.4],L:[.72,2.0,.14],LD:[.25,.85,.4]}),strike:pose({y:-.24,z:.42,pitch:.34,bend:.78,face:.1,R:[-.26,.62,1.0],RD:[.1,-.45,.9],L:[.26,.62,1.0],LD:[-.1,-.45,.9]}),after:pose({y:-.28,z:.3,pitch:.32,bend:.8,face:.35,R:[-.24,.36,.84],RD:[.1,-.7,.7],L:[.24,.36,.84],LD:[-.1,-.7,.7]}),arc:[0,.25,.35,0,.25,.35]};
 const SLACK=pose({y:-.12,roll:.13,pitch:.2,bend:.4,tilt:.45,face:1.0,R:[-.4,.46,.3],RD:[-.1,-1,.1],L:[.44,.5,.24],LD:[.1,-1,.1]}),SPILT=pose({y:-.34,pitch:.5,bend:.7,face:.9,R:[-.7,.12,.6],RD:[-.6,-.2,.7],L:[.72,.12,.5],LD:[.7,-.2,.6]});
+// It holds its head together with both hands.
+const CLUTCH=pose({y:-.2,roll:-.16,pitch:.3,bend:.62,twist:-.22,tilt:-.3,face:.75,R:[-.17,1.2,.5],RD:[.35,.8,-.1],L:[.2,1.24,.46],LD:[-.35,.8,-.1]}),dizzy=reeling(SLACK,CLUTCH,2.5,8);
 const other=mirrored(LASH.wind),blow=mirrored(LASH.strike),BACK={wind:other,strike:blow,arc:[0,0,0,.12,.1,.1]};
 const moves={spin:[LASH,BACK,LASH,BACK],lullaby:[CRADLE],tear:[TEAR],nightmare:[MARE]};
-function states({kind,wind},set,add,idle){
+// How it waits: which number of the pose moves, how much, how quick, from when.
+const WAVES=[['roll',.05,.8],['twist',.09,.8,1],['pitch',.03,1.25],['tilt',.12,.6,.5],['R0',.05,2.3],['R1',.06,2.3,1.5],['L0',.05,2.3,2],['L1',.06,2.3,3.6],['R3',.25,2.3,.8],['L3',.25,2.3,2.9]];
+function states(o,set,add,idle){const {kind,wind}=o;
  if(kind==='rise'){set(ASLEEP,idle,ramp(.5,1,wind));return 5}
- if(kind==='stagger'){set(idle,SLACK,ramp(0,.9,wind));return 9}
+ if(kind==='stagger')return dizzy(o,set,add,idle);
  if(kind==='down'){set(idle,SLACK,ramp(0,.35,wind));add(SPILT,ramp(.25,1,wind));return 8}
  set(idle,idle,0);return 6;
 }
 const SIZE=1.12;
 
 export function createWeave(){
- const {mesh,arms,ball,chains,parts}=build(),p=puppet({name:'Traumfaden-Gewebe',mesh,size:SIZE,parts,arms,chains,idle:IDLE,moves,states,high:1.1,wide:3}),m=mesh.material,glow=m.userData.glow;
- let shine=.5,flash=0,held=0,wild=0,spin=0;p.eye.position.set(0,0,.2);const airs=chains.map(l=>l.air),falls=chains.map(l=>l.fall);
+ const {mesh,arms,ball,chains,parts}=build(),p=puppet({name:'Traumfaden-Gewebe',mesh,size:SIZE,parts,arms,chains,waves:WAVES,idle:IDLE,moves,states,high:1.1,wide:3}),m=mesh.material,glow=m.userData.glow;
+ let shine=.5,flash=0,held=0,over=0,wild=0,spin=0;p.eye.position.set(0,0,.2);const airs=chains.map(l=>l.air),falls=chains.map(l=>l.fall);
  return {...p,update(dt,o={}){
   const {kind='',wind=0,strike=0,beat=0,hurt=0,rage=0,ash=0,time=0}=o,list=moves[kind],down=kind==='down',sleep=sin(time*1.25),ease=(a,b,k)=>mix(a,b,dt?1-exp(-dt*k):1);
   // Threads feel its temper: they stand up before the nightmare and hang when it is hurt.
@@ -93,8 +97,8 @@ export function createWeave(){
   p.update(dt,o,{bob:.02*sleep*(down?0:1),lean:.08,limp:down||kind==='stagger'?.25:.9,shake:kind==='nightmare'&&strike<.1?.03*ramp(.6,1,wind):0,loose:!down||ash<.3},cur=>{
    // Slow, even breath, whatever the arms are doing.
    const b=1+.045*sleep*(down?1-wind:1);parts.chest.scale.set(b,1,1+(b-1)*1.8);
-   held=max(.001,cur[22]*(down?1-wind:1));spin+=dt*(1.1+(kind==='spin'?8:kind==='lullaby'?.8:0));
-   const rock=kind==='lullaby'&&strike<.05?.13*sin(time*2.1):0;ball.scale.setScalar(held);ball.position.set(rock+cur[1]+(kind==='spin'?(beat%2?-1:1)*.1*(1-strike):0),cur[24]+cur[0]*.6+.02*abs(rock)*4,cur[23]+cur[2]);ball.rotation.set(.35+(kind==='spin'?spin*.7:.12*sin(time*1.7)),spin,rock*1.6,'YXZ');
+   over=ease(over,kind==='spin'?(beat%2?-1:1)*.1*(1-strike):0,strike>.02?40:9);held=max(.001,cur[22]*(down?1-wind:1));spin+=dt*(1.1+(kind==='spin'?8:kind==='lullaby'?.8:0));
+   const rock=kind==='lullaby'&&strike<.05?.13*sin(time*2.1):0;ball.scale.setScalar(held);ball.position.set(rock+cur[1]+over,cur[24]+cur[0]*.6+.02*abs(rock)*4,cur[23]+cur[2]);ball.rotation.set(.35+(kind==='spin'?spin*.7:.12*sin(time*1.7)),spin,rock*1.6,'YXZ');
   });
   // It dies like knitting: from the top, until only a bundle lies there.
   const undone=down?ramp(.3,1,wind)*.55+ramp(0,.45,ash)*.33:0;const lay=SIZE*(1+.38*undone-.45*ramp(.3,1,down?ash:0));p.figure.scale.set(lay,SIZE*(1-undone),lay);mesh.castShadow=undone<.8;

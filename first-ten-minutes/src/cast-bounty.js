@@ -2,7 +2,7 @@
 // lamps, Dr. Vale with his bottles, Mag Ashdown with her crew. Clothes, hair, what
 // they hold, and how they fight. Shapes follow the original sprites.
 import {PI,sin,cos,tau,abs,max,min,exp,shade,brass,gilt,bronze,iron,pewter,cloth,leather,tweed,bulb,mix,ramp,clamp,vec} from './cast-mesh.js';
-import {strap,button,wrist,place,count,sleeve,belt,muffler,soil,grain,flesh} from './cast-outfit.js';
+import {strap,button,wrist,place,count,sleeve,hand,belt,muffler,soil,grain,flesh} from './cast-outfit.js';
 import {shirtcollar,beard,moustache} from './cast-harbour.js';
 import {neckcloth} from './cast-north.js';
 import {cape,tophat,bellWigs} from './cast-bells.js';
@@ -23,6 +23,7 @@ export function craftBones(j,p,base,sides,waist){
  if(p.duet==='quack'){own.bottle=at('bottle');own.sachets=[at('powder'),at('powder')];own.crate=at('case')}
  if(p.duet==='queen'){own.grasp=j(sides[0].hand,-.232,.839,.015,'weapon');own.hilt=j(waist,.2,1,.05,'hilt');own.glass=at('spyglass');own.flask=at('flask')}
  if(p.duet==='dock')own.missile=at('bottle');
+ if(p.duet==='lamp'||p.duet==='queen')for(const l of sides)if(p.grip===l.s||p.grip===2)for(const k of ['shut','open'])l[k]=j(l.hand,l.s*.232,.839,.015,k+' hand');
  own.loose=['rope','grasp','cage','flare','burst','bottle','crate','hilt','glass','flask','missile'].map(k=>own[k]).filter(Boolean).concat(own.sachets||[]);
  return own;
 }
@@ -32,6 +33,7 @@ function flagon(c,[x,y,z],k,glass,{cork=true,n=7}={}){
  if(cork)c.body([[.054,.0085,.0085],[.07,.0095,.0095]].map(([h,r,d])=>[y+h*k,r*k,d*k,z,x]),hemp,5);
 }
 function gear(c,p,b,g){
+ for(const l of b.sides)if(l.open)hand(c,p,l,l.s,l.s*.232,true);
  // The cord round two wrists.
  c.bind(b.rope);for(let k=0;k<4;k++)c.pipe(Array.from({length:13},(_,i)=>{const a=i/12*tau;return [.062*sin(a),(k-1.5)*.013+.007*sin(a*2+k),.043*cos(a)]}),.0072,shade(hemp,.85+.1*(k%2)),4,false);
  c.pipe([[.05,.0,.04],[.075,-.05,.05],[.065,-.11,.04]],.006,hemp,4);c.pipe([[.04,.0,.045],[.035,-.06,.06],[.045,-.095,.055]],.006,shade(hemp,.8),4);
@@ -264,13 +266,20 @@ const empty=set=>Object.fromEntries(Object.entries(set).filter(([k])=>!['ready',
 export const craftMoves={harker:empty(lamplight),vale:empty(physic),ashdown:empty(boarding),schmuggler:empty(crew),schmuggler_b:empty(crew)};
 
 // ---- Poses that last ------------------------------------------------------------------------
-// right, left (place, fingers, turn), then chest and head: bend, tip, turn.
+// right, left (place, fingers, turn), then chest and head: bend, tip, turn, and
+// what carries the body: 'kneel', 'sit' or nothing for both feet.
 const tied=[[-.045,.99,-.225,.55,-.8,-.05,.9,1],[.045,.965,-.225,-.55,-.8,-.05,.9,1]];
 export const lastingPoses={
- harker:{work:[[-.09,1.5,.3,.05,1,.14,.3],[.0,1.83,.35,.05,1,.14,.3],[-.1,-.42,0]],caught:[...tied,[.2,.3,.12]]},
- vale:{peddle:[[-.2,1.74,.36,.02,.95,.25,.6],[.44,1.2,.34,.5,.22,.85,1.3],[-.05,-.1,-.12]],caught:[...tied,[.08,-.1,-.1]]},
- ashdown:{watch:[[-.13,1.6,.27,.66,.62,.3,.6],[.03,1.6,.42,-.62,.66,.3,.5],[-.02,-.02,0]],caught:[...tied,[.0,-.12,.25]]},
- schmuggler:{bound:[...tied,[.18,.26,.1]],caught:[...tied,[.16,.26,-.1]]}
+ harker:{work:[[-.09,1.5,.3,.05,1,.14,.3],[.0,1.83,.35,.05,1,.14,.3],[-.1,-.42,0]],caught:[...tied,[.05,-.12,.12],'kneel'],
+  // „Schon gut, schon gut“: on his knees, both palms up, and he looks at you.
+  surrender:[[-.335,1.31,.2,-.12,1,.1,-1.45],[.345,1.27,.21,.16,1,.1,-1.45],[-.04,-.42,0],'kneel']},
+ vale:{peddle:[[-.2,1.74,.36,.02,.95,.25,.6],[.44,1.2,.34,.5,.22,.85,1.3],[-.05,-.1,-.12]],caught:[...tied,[.05,-.1,-.1],'sit'],
+  // Down on his crate, the hands on the knees, all the promises gone.
+  surrender:[[-.17,.62,.36,-.05,-.55,.8,.5],[.185,.6,.35,.05,-.55,.8,.5],[.13,-.24,0],'sit']},
+ ashdown:{watch:[[-.13,1.6,.27,.66,.62,.3,.6],[.03,1.6,.42,-.62,.66,.3,.5],[-.02,-.02,0]],caught:[...tied,[-.03,-.3,.25],'kneel'],
+  // She stays on her feet: the cutlass lies on the ground, the open hands are up.
+  surrender:[[-.35,1.6,.17,-.14,1,.06,-1.45],[.37,1.55,.19,.2,1,.06,-1.45],[-.05,-.06,0]]},
+ schmuggler:{bound:[...tied,[.18,.26,.1],'sit'],caught:[...tied,[.16,.26,-.1],'kneel']}
 };
 lastingPoses.schmuggler_b=lastingPoses.schmuggler;
 // The mast is a jump: how high above the ground. A kick: which leg, how far out, how high, how much.
@@ -297,12 +306,13 @@ export function createCraft(b,trace,p,material){
   has,
   // tied: hands on the back. held: which lasting pose, and how much of it.
   update(action,n,F,t,dt,stance,knees,tied,pose,held){
+   const spread=pose==='surrender'&&held>.02||kind==='lamp'&&action==='down'&&F>.2;for(const l of b.sides)if(l.open){l.open.scale.setScalar(spread?1:.001);l.shut.scale.setScalar(spread?.001:1)}
    const ease=k=>dt?1-exp(-dt*k):1,busy=stance>.02;
    b.rope.scale.setScalar(tiny(ramp(.5,.9,tied)));
    if(tied>.01){trace(right.hand,at,q);trace(left.hand,to,r);b.rope.position.copy(at).add(to).multiplyScalar(.5).add(off.set(0,.045,0));b.rope.quaternion.copy(q).slerp(r,.5);b.rope.quaternion.identity()}
-   const gone=1-ramp(.3,.6,knees);
+   const gone=1-ramp(.3,.6,knees),laid=pose==='surrender'&&held>.02;
    if(kind==='lamp'){
-    const work=pose==='work'?held:0,far=action==='glare'?0:stance;slide+=(mix(-.42*far,-.1,work)-slide)*ease(9);b.grasp.position.y=slide;b.grasp.scale.setScalar(tiny(gone*(1-ramp(.1,.6,tied))));
+    const work=pose==='work'?held:0,far=action==='glare'?0:stance;slide+=(mix(-.42*far,-.1,work)-slide)*ease(9);b.grasp.position.y=slide;b.grasp.scale.setScalar(tiny((action==='down'||laid?1:gone)*(1-ramp(.1,.6,tied))));
     b.cage.rotation.set(.05*sin(t*2.1)+.12*stance*sin(t*3.3),0,.05*sin(t*1.7));
     material.userData.glow.value=has.mantle*(1+.06*sin(t*13)*sin(t*7.7));
     const glare=action==='glare',hand=glare?ramp(.15,.19,F)*(1-ramp(.555,.575,F)):0;b.flare.scale.setScalar(tiny(hand*(1+.35*ramp(.3,.5,F))));
@@ -323,7 +333,7 @@ export function createCraft(b,trace,p,material){
     if(taken){trace(right.hand,at,q);trace(left.hand,to,r);const tip=action==='crate'?-.35*ramp(.2,.48,F)+1.0*ramp(.5,.57,F):0;at.add(to).multiplyScalar(.5);at.add(off.set(0,F>.52?-.05:.04,.05));b.crate.position.lerp(at,taken);b.crate.quaternion.slerp(r.setFromAxisAngle(off.set(1,0,0),tip),taken)}
    }
    if(kind==='queen'){
-    const drawn=ramp(.05,.4,stance)*gone;b.grasp.scale.setScalar(tiny(drawn));b.hilt.scale.setScalar(tiny(1-drawn)*(1-ramp(.1,.6,tied))||.001);
+    const drawn=laid?1:ramp(.05,.4,stance)*(action==='down'?1:gone);b.grasp.scale.setScalar(tiny(drawn));b.hilt.scale.setScalar(tiny(1-drawn)*(1-ramp(.1,.6,tied))||.001);
     const watch=pose==='watch'?ramp(.3,.7,held):0;b.glass.scale.setScalar(tiny(watch));if(watch){trace(b.head,at,q);b.glass.position.copy(at).add(off.set(-.034,.1465,.1).multiply(b.head.scale).applyQuaternion(q));b.glass.quaternion.copy(q)}
     const pull=action==='flask'?ramp(.13,.19,F)*(1-ramp(.88,.96,F)):0,drink=action==='flask'?ramp(.3,.44,F)*(1-ramp(.7,.8,F)):0;
     b.flask.scale.setScalar(tiny(has.flask));trace(b.waist,at,q);b.flask.position.copy(at).add(off.set(.155,-.035,.14).applyQuaternion(q));b.flask.quaternion.copy(q).multiply(r.setFromAxisAngle(up,.85));

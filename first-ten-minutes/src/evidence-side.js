@@ -5,6 +5,7 @@ import {Contact} from './clue-craft2.js';
 import {shot} from './evidence3.js';
 import {listed} from './side.js';
 import {pinned,deposit,sootDoor,vigil,crate,bundle,bundleAt,niche,bench,painted,keepsake,lens,estate,fare,registerCase,pane,orrin,sideTable,tableTop,addendum,nightlight,lectern} from './clue-models-side.js';
+import {seatSide} from './plans-side.js';
 import {Bill,poster3,band,stall,bottle,box,mooring} from './bounty-models.js';
 // The things of the side jobs in their places, and the close-ups that show them.
 // The positions belong to plans-side.js.
@@ -65,7 +66,7 @@ function hall(world){
 }
 function square(world){
  const root=new T.Group(),p=places;world.root.add(root);const a=put(root,'fare',p.fare,PI,16,fare,false);
- const b=put(root,'stall',p.stall,.12,34,stall,true,Bill),m=new Contact();m.add(p.stall[0],.012,p.stall[2],1.2,.8,.12,.75);const c=m.build(root);thrown(world,root,bottle,1);
+ const b=put(root,'stall',p.stall,.12,34,stall,true,Bill),m=new Contact();m.add(p.stall[0],.012,p.stall[2],1.2,.8,.12,.75);m.add(seatSide[0],.012,seatSide[1],.68,.68,.25,.75);const c=m.build(root);thrown(world,root,bottle,1);
  return s=>{a.visible=active(s,'kg_letzte_fahrt');b.visible=c.visible=active(s,'kopfgeld_nachtkraemer')};
 }
 // What flies in a fight hangs unseen in the scene from the start. fight-side.js moves it.

@@ -2,7 +2,7 @@
 // opponents. scene5.js explains what each export is for.
 import {createActor} from './cast.js';
 import {createGasghost} from './gasghost.js';
-import {extraSide,rivalsSide,crewSide} from './plans-side.js';
+import {extraSide,rivalsSide,crewSide,seatSide} from './plans-side.js';
 import {places,views as clues,readPoster,buildTraces} from './evidence-side.js';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 export const builders={},endings={},poses={schmuggler:'bound'};
@@ -23,7 +23,7 @@ const waits=[21.27,13.21,-1.29],seat=.7;
 // until you come, where they stand, and how far away they notice you.
 const outlaws={
  harker:{map:'ashgrove',job:'kopfgeld_laternendieb',won:'won_kopfgeld_laternendieb',pose:'work',at:[60.02,7.14,PI],held:[59.35,7.5,.35]},
- vale:{map:'nordtor',job:'kopfgeld_nachtkraemer',won:'won_kopfgeld_nachtkraemer',pose:'peddle',at:[...extraSide.nordtor.at.vale,.1],held:[...extraSide.nordtor.at.vale,.25]},
+ vale:{map:'nordtor',job:'kopfgeld_nachtkraemer',won:'won_kopfgeld_nachtkraemer',pose:'peddle',at:[...extraSide.nordtor.at.vale,.1],held:[...seatSide,.25]},
  ashdown:{map:'docks',job:'kopfgeld_koenigin',won:'won_schmugglerkoenigin',pose:'watch',at:[...extraSide.docks.at.ashdown,PI],held:[...extraSide.docks.at.ashdown,PI+.35]}
 };
 const still={speed:0,stride:0,vision:0,look:0,talk:false,action:'idle',progress:.5,variant:0};
@@ -81,10 +81,10 @@ export function frame(stage,dt,t,s,mode,focus,vision){
  for(const [k,o] of Object.entries(outlaws))if(o.map===w.id&&stage.rivals[k][0].root.visible){
   // Each goes on with the work until you speak up, then turns round to you, whose
   // eyes the camera is.
-  const a=stage.rivals[k][0],held=has(s,o.won),met=mode==='hound'&&focus===k,{x,z}=a.root.position,eye=gates[k][0],to=met?Math.atan2(eye[0]-x,eye[2]-z):Math.atan2(p.x-x,p.z-z),base=(held?o.held:o.at)[2],turn=r=>Math.atan2(Math.sin(r),Math.cos(r));
+  const a=stage.rivals[k][0],held=has(s,o.won),met=mode==='hound'&&focus===k,over=held&&mode==='won'&&focus===k,{x,z}=a.root.position,eye=gates[over?k+'won':k][0],to=met||over?Math.atan2(eye[0]-x,eye[2]-z):Math.atan2(p.x-x,p.z-z),base=(held?o.held:o.at)[2],turn=r=>Math.atan2(Math.sin(r),Math.cos(r));
   a.root.rotation.y+=turn((met?to:base)-a.root.rotation.y)*(stage.snap?1:1-Math.exp(-dt*3.4));
   const d=Math.hypot(p.x-x,p.z-z),off=turn(to-a.root.rotation.y);
-  a.update(step,{...still,time:t+x,pose:met?undefined:held?'caught':o.pose,action:met?'ready':'idle',look:d<5.5&&Math.abs(off)<1.7?clamp(off,-.8,.8):.03*Math.sin(t)});
+  a.update(step,{...still,time:t+x,pose:met?undefined:over?'surrender':held?'caught':o.pose,action:met?'ready':'idle',look:over||d<5.5&&Math.abs(off)<1.7?clamp(off,-.8,.8):.03*Math.sin(t)});
  }
  if(w.id==='docks'){
   if(stage.hand.root.visible){crew(stage,w,has(s,outlaws.ashdown.won)||['hound','won'].includes(mode)&&focus==='ashdown');stage.hand.update(step,{...still,time:t+3,look:.3*Math.sin(t*.3)})}

@@ -9,7 +9,7 @@ const silk=cloth(0xd9ceb2),cord=cloth(0xc39561),cordDark=cloth(0x7b5036),ink=clo
 // cut: which pattern the tailor uses. Everything else is colour and build.
 export const sets={
  player:{cut:'great',coat:0x4c3524,accent:0x3b281b,pants:0x25262e,hair:0x2a1c15,skin:0xd2a37f,hat:0x4f4e36,scarf:0x6a3a28,stature:1,cap:true,armed:true},
- holt:{cut:'vest',coat:0x27323f,accent:0x374554,pants:0x23252e,hair:0x8f9ca3,skin:0xdba682,scarf:0x15161c,sleeve:0xc3ae8a,stature:1.05,bulk:1.13,belly:.03,old:true,armed:true},
+ holt:{cut:'vest',coat:0x27323f,accent:0x374554,pants:0x23252e,hair:0x8f9ca3,skin:0xdba682,scarf:0x15161c,sleeve:0xc3ae8a,stature:1.05,bulk:1.13,belly:.03,old:true,armed:true,yields:1},
  marlowe:{cut:'jacket',coat:0x3a2c2c,accent:0x4b3833,pants:0x2b2427,vest:0x4d3027,hair:0x85929c,skin:0xe2b38c,scarf:0xd8d8d2,stature:.963,lady:true,uniform:true},
  greta:{cut:'dress',coat:0x5a3a30,accent:0x6e4736,pants:0x3c2a29,hair:0x5a3520,skin:0xdca680,hat:0xa98d62,scarf:0xd9ceb2,stature:.91,lady:true},
  rook:{cut:'tunic',coat:0x25303f,accent:0x333f52,pants:0x20242f,hair:0xa47c4d,skin:0xe3b088,hat:0x212a39,scarf:0x232938,stature:.976,uniform:true,helmet:true},
@@ -107,7 +107,7 @@ Object.assign(sets,{
  gouvernante_cell:{...sets.gouvernante,as:'gouvernante',duet:false,seated:true},
  miriam_cell:{...sets.miriam,as:'miriam',duet:false,grip:0,bare:true},
  // The three bounties. strides: a woman in trousers and boots.
- harker:{dock:'harker',cut:'loose',coat:0x3a3d45,accent:0x4b4f59,pants:0x2b2e35,hair:0x1d1e24,skin:0xcaa483,hat:0x2b2f39,scarf:0x1d1e24,linen:0x4a4640,cap:true,tail:{hem:.5,flare:.285,gap:.2},stature:.98,bulk:.86,slight:true,grip:2,duet:'lamp',yields:2,spare:true,sides:22,crane:.024,sink:.024,nod:.06},
+ harker:{dock:'harker',cut:'loose',coat:0x565b68,accent:0x6b7180,pants:0x3d414c,hair:0x1d1e24,skin:0xcaa483,hat:0x424857,scarf:0x54302c,linen:0x6a645a,cap:true,tail:{hem:.5,flare:.285,gap:.2},stature:.98,bulk:.86,slight:true,grip:2,duet:'lamp',yields:2,spare:true,sides:22,crane:.024,sink:.024,nod:.06},
  vale:{dock:'vale',cut:'jacket',coat:0x2c3a20,accent:0x3c4b2a,pants:0x26222a,vest:0x5a4a22,hair:0x54301f,beard:0x4a2a1c,skin:0xe2bd98,hat:0x2a2a22,scarf:0xb98a2c,tail:{hem:.38,flare:.3,gap:.52},stature:1.05,bulk:.82,slight:true,helm:true,grip:-1,duet:'quack',yields:2,spare:true,sides:22,crane:.02,sink:.012,nod:.03},
  ashdown:{dock:'ashdown',cut:'loose',coat:0x2c3b40,accent:0x3a4c50,pants:0x2a2c26,vest:0x6e1f24,linen:0xd9d0ba,hair:0x2c1b16,skin:0xd6a581,lips:0x9a4a40,hat:0x343c2e,tail:{hem:.4,flare:.3,gap:.34},stature:1.045,bulk:.93,lady:true,strides:true,oilskin:true,helm:true,slim:.86,grip:-1,duet:'queen',yields:1,spare:true,sides:22,crane:.004,sink:.004,nod:0},
  schmuggler:{dock:'schmuggler',cut:'loose',coat:0x3a3a34,accent:0x47473f,pants:0x2b2c33,hair:0x33261e,beard:0x3a2a20,skin:0xc28e68,hat:0x4a5560,linen:0x6b4a38,tail:{hem:.76,flare:.245,gap:.14},stature:1.0,bulk:1.08,knit:true,duet:'dock',yields:2,spare:true,sides:22,crane:.014,sink:.018,nod:.05},
@@ -337,10 +337,11 @@ export function sleeve(c,p,b,l){
  hand(c,p,l,s,x);
 }
 // Hands with four fingers and a thumb, either relaxed or closed round a grip.
-export function hand(c,p,l,s,x){
- c.bind(l.hand);
+// Whoever throws a weapon away has the same hand twice, closed and open.
+export function hand(c,p,l,s,x,open=false){
+ c.bind(open?l.open:l.shut||l.hand);
  const glove=p.uniform&&!p.lady?leather(0x1d1b20):flesh(p,.88),z=.015,k=p.lady?.86:p.kid?.96:p.belly?1.1:1;
- const hold=p.armed&&s<0||s>0&&['marlowe','pimm','pip','greta'].includes(p.id)||p.grip===s||p.grip===2;
+ const hold=!open&&(p.armed&&s<0||s>0&&['marlowe','pimm','pip','greta'].includes(p.id)||p.grip===s||p.grip===2);
  const P=(a,h,d,r=0)=>[x+a*k*s,.839+h*k,z+d*k,r*k];
  // Palm and wrist are one piece: the last rows belong to the forearm, so no ring opens when the hand bends.
  const palm=rows=>{const row=j=>rows[j];c.grid(rows.length-1,10,(j,i,u)=>{const [h,rx,d,e,o,w=0]=row(j),a=u*tau;return [x+s*o*k+rx*k*sin(a),.839+h*k,z+e*k+d*k*cos(a),j?1:.86,l.elbow.index,w]},glove);

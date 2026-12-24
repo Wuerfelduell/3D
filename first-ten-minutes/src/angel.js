@@ -117,6 +117,8 @@ const FALL={ready:.62,wind:pose({y:1.02,z:-.15,pitch:-.2,bend:-.2,R:[-.05,2.02,.
 const LIMP=pose({y:-.03,pitch:-.12,roll:.1,bend:-.14,R:[-.5,.95,.02],RD:[-.2,-.85,.45],L:[.46,.98,.06],LD:[.3,-.95,.1],face:-.3,tilt:.35,a:.12});
 const HEAP=pose({R:[-1.35,.05,.75],RD:[-.5,.02,.85],L:[-1.5,.1,.25],LD:[-.9,-.1,.3],a:.75,face:-.1,tilt:.3});
 const moves={bell:[BELL],echo:[TOLL],skin:[SKIN],fall:[FALL]};
+// How it waits: which number of the pose moves, how much, how quick, from when.
+const WAVES=[['yaw',.03,.6],['twist',.05,.6,.8],['tilt',.07,.9],['face',.05,.7,1],['R1',.02,1.2],['L1',.035,.9,1],['L0',.02,.9]];
 function states({kind,wind},set,add,idle){
  if(kind==='rise'){set(PRAY,idle,ramp(.25,1,wind));return 5}
  if(kind==='stagger'){set(idle,LIMP,ramp(0,.9,wind));return 9}
@@ -125,9 +127,9 @@ function states({kind,wind},set,add,idle){
 }
 
 export function createAngel(){
- const {mesh,arms,wings,halo,chains,parts}=build(),p=puppet({name:'Bronzeengel',mesh,size:1.12,parts,arms,chains,idle:IDLE,moves,states,high:1.5,wide:3.4}),m=mesh.material,glow=m.userData.glow;
+ const {mesh,arms,wings,halo,chains,parts}=build(),p=puppet({name:'Bronzeengel',mesh,size:1.12,parts,arms,chains,waves:WAVES,idle:IDLE,moves,states,high:1.5,wide:3.4}),m=mesh.material,glow=m.userData.glow;
  const turn=new Quaternion(),fallen=new Quaternion().setFromEuler(new Euler(0,.75,1.5,'ZYX')),spot=vec();
- let shine=.55,flash=0,spin=0,wheel=0,rang=0;
+ let shine=.55,flash=0,spin=0,wheel=0,rang=0,folded=0;
  p.eye.position.set(0,.1,.12);
  return {...p,update(dt,o={}){
   const {kind='',wind=0,strike=0,hurt=0,rage=0,ash=0,time=0,skin=0,stride=0}=o,busy=!!moves[kind],pace=clamp((o.speed||0)/1.2),down=kind==='down';
@@ -144,7 +146,7 @@ export function createAngel(){
     turn.copy(parts.hips.quaternion).invert();spot.set(-.74,.17,.2).sub(parts.hips.position).applyQuaternion(turn);
     parts.spine.position.lerp(spot,t);parts.spine.quaternion.slerp(turn.multiply(fallen),t);parts.chest.rotation.x*=1-t;
    }
-   const [a,b]=[cur[22],cur[23]],beat=.05*sin(time*1.7)*(1-b)+(kind==='fall'&&!p.act.hit?.22*sin(time*11)*ramp(.05,.4,wind)*(1-ramp(.75,.95,wind)):0),close=Math.max(b,.42*skin*(busy?0:1));
+   const [a,b]=[cur[22],cur[23]],beat=.05*sin(time*1.7)*(1-b)+(kind==='fall'&&!p.act.hit?.22*sin(time*11)*ramp(.05,.4,wind)*(1-ramp(.75,.95,wind)):0),close=folded=mix(folded,Math.max(b,.42*skin*(busy?0:1)),dt?1-exp(-dt*(b>folded?22:5)):1);
    for(const {s,bones} of wings){
     const [A,B,C]=bones,open=a+reel*(.3+.4*s*cos(dizzy-.5)),fold=1-clamp(open,0,1.1);
     A.rotation.set(0,s*(mix(.05,1.08,fold)*(1-close)-1.02*close),s*(mix(.34,-.3,fold)*(1-close)+beat-.12*close)+.1*rock,'YXZ');B.rotation.set(0,s*(mix(-.05,.5,fold)*(1-close)-1.02*close),s*(mix(.1,-.42,fold)*(1-close)+beat*.8-.1*close),'YXZ');C.rotation.set(0,s*(mix(-.05,.45,fold)*(1-close)-1.0*close),s*(mix(-.12,-.5,fold)+beat*.9),'YXZ');

@@ -116,6 +116,8 @@ export function stall(g){
  for(const [x,z,k] of [[-.4,.16,1.25],[-.32,.2,1],[.41,.15,1.3]])flask(g,x,stallTop+.004,z,k,greens[floor(r()*3)],r());
  // A lamp with green glass, so that nobody sees the colour of what is inside.
  g.turn(.41,stallTop+.004,-.12,[[0,.05],[.01,.055],[.02,.03],[.05,.026],[.056,.04],[.06,.04]],brass,2.6,14,0,true);g.turn(.41,stallTop+.062,-.12,[[0,.03],[.04,.043],[.1,.04],[.15,.024]],0x9ad84a,4.6,14,0,true);g.turn(.41,stallTop+.21,-.12,[[0,.03],[.02,.034],[.04,.012],[.05,0]],brass,2.6,12);
+ // The crate he brings his goods in, beside the table.
+ g.at(.993,.225,-.052,.13,()=>box(g));
  // Coins of people who were braver yesterday.
  for(let i=0;i<9;i++)g.turn(.16+r()*.16,stallTop+.005,.12+r()*.1,[[0,0],[0,.0115],[.002,.0115],[.0024,0]],i%3?0xb4bcc2:gold,2.8,12);
 }
