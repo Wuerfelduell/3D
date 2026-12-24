@@ -155,7 +155,7 @@ const open=[.3,1.13,.33],talks={
  kind_streuner:[{hands:[[-1,[.36,1.2,.32],[.35,.3,.9],1.1]],up:.7,s:-1},{hands:[[1,[.2,1.36,.34],[-.05,.98,.2],.3]],slant:-.6,s:1},{hands:[[-1,[.1,1.5,.23],[-.6,.72,-.1],0]],slant:.2,tilt:.08,s:-1}],
  kuenstler:[{hands:[[-1,[.24,1.34,.4],[-.05,.75,.6],.2]],slant:-.3,up:.4,s:-1},{hands:[[-1,[.36,1.2,.34],[.25,.6,.75],.8]],up:.8,s:-1},{hands:[[-1,[.1,1.42,.27],[-.4,.85,.1],.3]],slant:.7,tilt:.06,s:-1}],
  mews:[{hands:[[-1,[.24,1.24,.36],[-.1,.6,.8],.5]],up:.4,s:-1},{hands:[[0,[.27,1.1,.32],[.25,.2,1],1.2]],slant:.5,tilt:.06},{hands:[[1,[.095,1.62,.2],[-.6,.75,-.3],.3]],slant:-.3,tilt:-.05,s:1}],
- ashcombe:[{hands:[[-1,[.08,1.2,.3],[.35,.93,.05],-.2]],up:.6,s:-1},{hands:[[1,[.26,1.0,.36],[.2,.25,1],1.2]],up:.7,slant:.4,s:1},{hands:[[-1,[.16,1.3,.27],[.45,.88,.05],-.2],[1,[.1,.92,.33],[-.8,.1,.4],.9]],slant:.7,tilt:.08,s:-1}],
+ ashcombe:[{hands:[[-1,[.08,1.2,.3],[.35,.93,.05],-.2]],up:.6,s:-1},{hands:[[1,[.26,1.0,.36],[.2,.25,1],1.2]],up:.7,slant:.4,s:1},{hands:[[-1,[.17,1.2,.3],[.5,.85,.1],-.2],[1,[.1,.92,.33],[-.8,.1,.4],.9]],slant:.7,tilt:.08,s:-1}],
  fotografin:[{hands:[[-1,[.3,1.18,.34],[.2,.25,1],1.1]],up:.6,s:-1},{hands:[[-1,[.09,1.54,.2],[-.5,.8,-.2],.4]],slant:.7,tilt:.07,s:-1},{hands:[[-1,[.2,1.3,.36],[-.1,.7,.7],.3]],slant:-.3,up:.3,s:-1}],
  student:[{hands:[[-1,[.24,1.3,.36],[-.05,.8,.6],.3]],up:.7,s:-1},{hands:[[-1,[.095,1.63,.19],[-.55,.8,-.25],.2]],tilt:.06,s:-1},{hands:[[0,[.28,1.12,.33],[.3,.2,1],1.2]],up:.8,slant:.4}],
  kutscher:[{hands:[[1,[.32,1.14,.34],[.3,.1,1],1.2]],up:.4,s:1},{hands:[[-1,[.34,1.16,.36],[.12,.85,.5],.2]],slant:-.5,s:-1},{hands:[[1,[.12,1.5,.24],[-.5,.8,-.1],.2]],tilt:.06,s:1}],
@@ -199,13 +199,15 @@ const open=[.3,1.13,.33],talks={
 // Nobody talks with the arms alone. A hand before the body takes its shoulder
 // along, one held out opens the chest, a raised one straightens the back, one
 // at the face draws the head to it, and two open hands lift the shoulders.
+// And an empty hand that offers something shows its palm, not its back.
+const offer=([side,to,fingers,roll=0])=>[side,to,fingers,roll,roll>.55&&to[1]>.95&&to[1]<1.36&&fingers[0]>-.12&&abs(fingers[1])<.6?-.95-.12*fingers[0]:roll];
 const joined=a=>{
  if(!a.hands.length)return {turn:0,lean:0,lift:0,toward:0,close:0,...a};
  const [side,[x,y,z]]=a.hands[0],face=y>1.38&&z<.31&&x<.2,both=!side||a.hands.length>1;
- return {turn:both?0:-side*.85*(.27-x),lean:face?.05:y>1.45?-.06:.03+.35*(z-.3),lift:both?.06:y>1.45?.035:.015,toward:face&&!both?-side*.055:0,close:x<.2&&z<.31?1:0,touch:face&&!both?y>1.565?'temple':y>1.5?'cheek':'chin':null,...a};
+ return {turn:both?0:-side*.85*(.27-x),lean:face?.05:y>1.45?-.06:.03+.35*(z-.3),lift:both?.06:y>1.45?.035:.015,toward:face&&!both?-side*.055:0,close:x<.2&&z<.31?1:0,touch:face&&!both?y>1.565?'temple':y>1.5?'cheek':'chin':null,...a,hands:a.hands.map(offer)};
 };
 // Gestures anybody with a free hand knows, on the side they use.
-const common=s=>[{hands:[[s,[.38,1.27,.29],[.6,.5,.55],.7]],up:.5,s},{hands:[[s,[.19,1.21,.41],[-.06,.28,1],.75]],slant:-.2,s},{hands:[[s,[.06,1.29,.255],[-.78,.56,-.04],1.3]],slant:.5,tilt:-s*.05,s}],
+const common=s=>[{hands:[[s,[.38,1.27,.29],[.6,.5,.55],.7]],up:.5,s},{hands:[[s,[.19,1.21,.41],[-.06,.28,1],.15]],slant:-.2,s},{hands:[[s,[.06,1.29,.255],[-.78,.56,-.04],1.3]],slant:.5,tilt:-s*.05,s}],
  wide={hands:[[0,[.37,1.2,.29],[.62,.32,.7],1.35]],up:1,tilt:.07};
 const bare={marlowe:1,greta:1,kit:1,ivy:1,anselm:1,pimm:1,pip:1,barnaby:2,elias:2,price:2,halloway:2,fenwick:1,brannock:2,oda_vey:1,waescherin:1,kaminkehrer:2,mews:2,fotografin:1,student:2,nate:2,souffleur:1,maskenmacher:2,lehrling:1,gaswerker:1,astronom:2,bram:2,starling:1,vale:1,ashdown:1,schmuggler:2,molly:1,benji:2,gouvernante:1,finch:1,matrose:1,sufragette:1,holt:1,orrin:1,enoch:2,anyone:2};
 const speaking=(id,own)=>{
@@ -452,6 +454,7 @@ const heavens=b.rays?createHeavens(b,(...a)=>trace(...a)):null,craft=b.craft?cre
  const doings=[{act:null,v:0},{act:null,v:0}],mien={up:0,slant:0,smile:0,tilt:0,dip:0,turn:0,lean:0,lift:0,toward:0,close:0};
  let tired=0,lungs=0,shiftAt=-1;const places=b.sides.map(()=>({x:0,z:0,yaw:0}));
  let lastFlash=0,lastDelta=0,lastKey='',lastProgress=0,age=9,span=.2,flipShown=0,flipDrift=0,dropShown=0,dropDrift=0,hits=0,talkAge=0,told=0,turns=0,heed=0,met=9,busyHour=-1,doing=null,engaged=0;
+ const full=s=>p.armed&&s<0||s>0&&['marlowe','pimm','pip','greta'].includes(p.id)||p.grip===s||p.grip===2;
  const acts=speaking(id,p.id),habit=p.hero?null:joined(habits[id]||habits[p.id]||acts.find(touching)||{hands:[],dip:.12,tilt:.06});
  const contacts={},dabAt=vec(),dabQ=Q();for(const a of p.hero?[]:[...acts,habit])if(a.touch){const s=a.hands[0][0];contacts[a.touch+s]??=skinOf(c,b.head,s,a.touch,p.lady?.86:p.kid?.96:p.belly?1.1:1)}
  const hash=n=>{const v=sin(n*127.1+phase*31.7)*43758.5453;return v-Math.floor(v)};
@@ -910,14 +913,15 @@ const heavens=b.rays?createHeavens(b,(...a)=>trace(...a)):null,craft=b.craft?cre
      }
      // Hands follow the words, then return to where they rest.
      let handed=0,close=0;
-     if(!(activeHand||laid>.3&&!p.wrapped&&!p.scribe&&!p.slouch||vMove||stance>.3))for(const {act,v:k} of doings){
+     if(!(activeHand||laid>.3&&!p.wrapped&&!p.scribe&&!p.slouch&&!(p.duet&&sat>knelt&&jailed<.5)||vMove||stance>.3))for(const {act,v:k} of doings){
        const mine=k&&act?.hands.find(h=>!h[0]||h[0]===s);if(!mine)continue;
-       const [,to,fingers,roll=0]=mine,small=.018*voice;
+       const [,to,fingers,held,empty]=mine,roll=full(s)?held:empty,small=.018*voice;
        if(act.touch){
         trace(b.head,dabAt,dabQ);lay(contacts[act.touch+s],sin(t*2.7),dabAt,dabQ,b.head.scale,f,aq);
         dest.lerp(f,k);dest.z+=.05*(1-handed)*sin(k*PI);armQ.slerp(aq,k);handed=max(handed,k);close=mix(close,act.close,k);continue;
        }
        f.set(s*to[0]+s*small*sin(t*4.3),to[1]+small*cos(t*3.1)-(to[0]>.17?.032:.01)*accent,to[2]+small*sin(t*3.7)+(to[0]>.17?.02:0)*accent);
+       if(p.duet&&sat){f.y-=.8*sat*(.942-height);f.z+=.1*sat}
        if(p.scribe&&s<0){f.x+=.03*sin(t*1.7)+.005*sin(t*19)*voice;f.y+=.005*sin(t*23)*voice}
        const arc=(1-handed)*sin(k*PI);dest.lerp(f,k);dest.z+=.07*arc;dest.x+=s*.05*arc;
        aq.setFromUnitVectors(down,f.set(s*fingers[0],fingers[1],fingers[2]).normalize());
