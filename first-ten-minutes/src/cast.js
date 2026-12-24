@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {Cutter,PI,tau,sin,cos,abs,max,min,sqrt,clamp,mix,ramp,vec} from './cast-mesh.js';
+import {Cutter,pronation,PI,tau,sin,cos,abs,max,min,sqrt,clamp,mix,ramp,vec} from './cast-mesh.js';
 import {sets,outfit,props} from './cast-outfit.js';
 import {visage} from './cast-heads.js';
 import {trim} from './cast-trim.js';
@@ -67,10 +67,11 @@ function steady(memory,turn,dir,ease){
   memory.slerp(turn,ease);turn.copy(memory);
  }else{memory.copy(turn);memory.known=true}
 }
+const up=vec(0,1,0);
 const aq=Q(),bq=Q(),cq=Q(),wq=Q(),rq=Q(),armQ=Q();
 const rel=(bone,parent,world)=>{bone.quaternion.copy(parent).invert().multiply(world)};
 const spin=(t,x,y,z)=>t.setFromEuler(E.set(x,y,z,'YXZ'));
-function limbs(parentQ,upper,lower,end,target,pole,endQ,memory=null,ease=1,soft=0){
+function limbs(parentQ,upper,lower,end,target,pole,endQ,memory=null,ease=1,soft=0,twist=false){
  // Solve the elbow or knee from two sphere radii. Keep a little flex even
  // when the target is beyond full extension so the hinge cannot flip.
  const a=-lower.position.y,b=-end.position.y;
@@ -85,7 +86,12 @@ function limbs(parentQ,upper,lower,end,target,pole,endQ,memory=null,ease=1,soft=
  aq.setFromUnitVectors(down,h);if(memory)steady(memory,aq,h,ease);
  // The lower half swings on from the upper one, so it never spins on its axis.
  bq.setFromUnitVectors(h,k).multiply(aq);
- rel(upper,parentQ,aq);rel(lower,aq,bq);rel(end,bq,endQ);
+ rel(upper,parentQ,aq);
+ if(twist){
+  // The hand stays where it is, only the bone under it turns round its own length.
+  const a=pronation(bq,endQ);bq.multiply(tq.setFromAxisAngle(up,a));end.position.x=-.015*sin(a);end.position.z=.015*cos(a);
+ }
+ rel(lower,aq,bq);rel(end,bq,endQ);
 }
 const rest=[-.321,.908,.158,-.085,-1,.149];
 const guard=[-.362,1.065,.361,-.211,.686,.733];
@@ -859,7 +865,7 @@ const heavens=b.rays?createHeavens(b,(...a)=>trace(...a)):null,craft=b.craft?cre
      }
      f.set(s*mix(mix(.289,.95,bent),1.25,over),mix(-.73,-.3,over),mix(mix(-1,-.45,bent),.15,over)).lerp(p.duet?axis.set(s*1.15,-.65,-.3):elbowOut,p.duet?stance:s>0&&p.tool==='rapier'?stance:s>0&&twohanded?gripped:0);if(p.slouch&&s>0)f.lerp(axis.set(.42,-1,.12),sat);
      if(p.hero&&healing)f.lerp(g.set(s*.85,-.75,.3),healing);
-     limbs(cq,l.arm,l.elbow,l.hand,dest,f,armQ,p.hero&&s>0?null:grips[s<0?1:2],delta?1-Math.exp(-delta*7):1,p.hero?hit?0:1:p.duet||p.tool?0:1-ramp(0,.3,stance));
+     limbs(cq,l.arm,l.elbow,l.hand,dest,f,armQ,p.hero&&s>0?null:grips[s<0?1:2],delta?1-Math.exp(-delta*7):1,p.hero?hit?0:1:p.duet||p.tool?0:1-ramp(0,.3,stance),!p.hero);
      if(p.hero&&s>0){fore[0].copy(h).multiplyScalar(-l.elbow.position.y).add(o);fore[1].copy(dest)}
      if(activeHand)b.flames.forEach(torch=>upright(torch,armQ));
      if(activeHand&&b.clapper)rel(b.clapper,armQ,spin(rq,1.5*lean.x+.05*sin(t*2.3),0,1.5*lean.z+.06*sin(t*1.9)));

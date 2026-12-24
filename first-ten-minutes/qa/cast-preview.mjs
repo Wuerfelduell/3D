@@ -27,9 +27,9 @@ const actors={};
 let stage=[];
 function draw(poses,mode='full'){
  stage.forEach(o=>scene.remove(o));stage=[];
- const focus=mode==='head'?1.57:mode==='torso'?1.31:.935;
- const dist=(mode==='head'?1.22:mode==='torso'?2.43:4.08)*Math.max(1,poses.length/3.4);
- const spacing=mode==='head'?.4:mode==='torso'?.915:1.174;
+ const focus=mode==='head'?1.57:mode==='torso'?1.31:mode==='legs'?.5:mode==='hands'?1.0:.935;
+ const dist=(mode==='head'||mode==='hands'?1.22:mode==='torso'||mode==='legs'?2.43:4.08)*Math.max(1,poses.length/3.4);
+ const spacing=mode==='head'?.4:mode==='hands'?.52:mode==='torso'||mode==='legs'?.915:1.174;
  camera.position.set(0,focus+(mode==='full'?.28:.06)+(poses[0][4]?.above||0),dist);camera.lookAt(0,focus,0);
  poses.forEach(([id,angle,action,progress,extra],i)=>{
     const actor=actors[id+i]??=createActor(id);actor.cap?.(['idle',undefined].includes(action)?0:1);actor.glow?.(extra?.glow??(actor.lights?1:0));actor.web?.(extra?.web||0);actor.mask?.(extra?.mask??1);
@@ -179,8 +179,10 @@ try{
    felix3:[[['souffleur',1.3,'whisper',.45,{glow:1}],['souffleur',1.3,'whisper',.58,{glow:1}],['souffleur',.4,'open',.5,{glow:1}],['souffleur',.4,'hurt',.18,{glow:1}],['souffleur',.4,'down',1,{glow:.3}]]],
    end:[[['player',.53,'dodge',.47],['player',.16,'down',1],['holt',-.54,'down',1]]]
  };
- for(const [name,params] of Object.entries(shots)){
-   if(process.argv.length>2&&!process.argv.slice(2).includes(name))continue;
+ // Or a file with shots of one's own: {name:[[[id,angle,action,progress,extra],…],mode],…}
+ const own=process.argv[2]?.endsWith('.json')?JSON.parse((await import('node:fs')).readFileSync(process.argv[2])):null;
+ for(const [name,params] of Object.entries(own||shots)){
+   if(!own&&process.argv.length>2&&!process.argv.slice(2).includes(name))continue;
    console.log(name,await page.evaluate(a=>draw(...a),params));
    await page.screenshot({path:'qa/cast-'+name+'.jpg',quality:90});
  }
