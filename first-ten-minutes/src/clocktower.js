@@ -6,6 +6,7 @@ import {quietLife,sack,coil,bucket} from './life.js';
 import {beam,boards,bolt,gate,chain,timber,wet,rope,rust,ashlar} from './docks-craft.js';
 import {chest,chair,lattice,ropeRing,bottle,oak,linen} from './warehouse-craft.js';
 import {wheel,dial as face,bell,mantel,hoop,bronze} from './clock-craft.js';
+import {Traces,lostcog,ragrug,runner,strew} from './floor-craft.js';
 import {inStages} from './stages.js';
 const {sin,cos,sqrt,abs,max,min,floor,hypot}=Math;
 // The clock room under the bells: the great dial lit from outside is the lamp of
@@ -114,6 +115,17 @@ export const buildClocktower=inStages(function*(material){
  // Bell ropes come down through the ceiling and are tied to the wall.
  for(let i=0;i<4;i++)south.line([[17.4+i*.42,H,20.4],[17.45+i*.42,2.4+.2*sin(i*2),20.5],[17.6+i*.38,1.5,Z1-.1]],.022,i%2?0x9a4a3c:rope,0,5);
  yield;
+ // --- On the floor: Hettie works out her wheels in chalk, where there is room for them ---
+ const traces=new Traces(71);
+ traces.cog(21.2,15.6,2.15,30,6,.5);traces.cog(18.35,17.75,1.12,16,5,.5);traces.cog(23.9,12.75,1.25,18,5,.42);traces.chalk([[21.2,15.6],[19.8,16.7],[18.35,17.75]],.014,.4);traces.sums(23.7,16.3,.25,6);traces.sums(16.2,18.9,-.3,4);
+ traces.cog(7.4,13.2,1.5,22,6,.4);traces.sums(5.2,15.2,.5,4,.4);
+ traces.way([[15,21.6],[14.2,20],[12,19.1],[9.4,18.8],[6.6,18.6]],.55,.42);traces.way([[14.6,20.4],[13.2,17],[11.4,12],[9.8,7.6],[9.5,5.1]],.5,.36);traces.way([[15.6,20.4],[18.4,20],[21.6,20],[24.2,20.4]],.45,.34);
+ for(const [x,z,w,d,k] of [[7.4,5.0,.9,.5,.62],[20.2,5.2,1.1,.45,.6],[24.6,5.1,.7,.5,.6],[12.6,5.3,.5,.35,.5],[5.9,17.0,.5,.4,.5],[16.9,7.1,.35,.3,.5]])traces.stain(x,z,w,d,x,k);
+ ragrug(west,6.75,18.6,1.05,[0x7a3a2c,0x9a7f4e,0x3f5a5e,0x8a4a34,0x54506a,0x9a7f4e,0x5e2c26],4);runner(south,15,16.6,21.3,1.5,{field:0x27405a,dark:0x16222f,edge:0x9a7a42,mark:0xa89a72});
+ strew(west,150,r=>[5.4+r()*3.2,16.4+r()*4.2],{w:.02,l:.09,colours:[0xb08d56,0xc7a86c,0x8f6f42],seed:5});strew(south,26,r=>[17+r()*8,12.6+r()*7],{w:.2,l:.28,colours:[0xb3a784,0xa39a78,0xc2b794],seed:8});
+ // Wheels that did not fit, laid out beside the drawing.
+ for(const [x,z,q,n,c] of [[19.3,13.9,.3,16,bronze],[22.9,17.9,.22,13,0x7c8286],[17.3,16.35,.16,11,brass],[24.95,14.4,.26,14,0x8a6a3c],[9.3,12.1,.24,13,bronze],[8.2,15,.15,10,0x7c8286],[13.1,6.4,.2,12,rust]])lostcog(south,x,z,q,n,c,x*3);
+ yield;
  // --- Light: the dial warms whatever faces it ---
  const glow=[[CX,CY,3.2,16],[CX-1.8,4,4,7],[CX+1.8,4,4,7]],cold=[[X0+1,4.6,14.9,4,0x8fb8e8],[X0+1,4.6,10.3,4,0x8fb8e8],[X1-1,4.6,9.1,4,0x8fb8e8],[X1-1,4.6,13.7,4,0x8fb8e8],[CX,6,18,4,0x8fb8e8]];
  for(const g of [shell,frame,works,west,east,south,bars])g.bathe([...lamps,...glow,...cold],{gain:1.25,cold:1.1,floor:1.15});
@@ -122,7 +134,7 @@ export const buildClocktower=inStages(function*(material){
  yield;
  // --- Meshes ---
  const put=(g,shadow,name,plain=true,m=material,to=root)=>{const o=g.make(m,to,shadow);if(!o)return;o.name=name;if(!plain)o.layers.set(1);return o};
- put(shell,true,'Tower walls');put(bars,true,'Bars and hands');put(works,true,'Works');put(frame,false,'Beams and posts',false);put(west,false,'West side',false);put(east,false,'East side',false);put(south,false,'South side',false);put(glass,false,'Night behind the windows',false);
+ put(shell,true,'Tower walls');put(bars,true,'Bars and hands');put(works,true,'Works');put(frame,false,'Beams and posts',false);put(west,false,'West side',false);put(east,false,'East side',false);put(south,false,'South side',false);put(glass,false,'Night behind the windows',false);traces.make(root);
  for(const [p,,g,i] of turning)put(g,true,'Wheel '+i,i<2||i===5||i===6||i===7,material,p);put(bob,true,'Pendulum',true,material,swing);
  // The dial can flare up, so its glass has a material of its own with the same program.
  const milk=new T.MeshPhongMaterial({vertexColors:true,shininess:material.shininess,specular:material.specular});milk.onBeforeCompile=material.onBeforeCompile;milk.customProgramCacheKey=material.customProgramCacheKey;milk.userData.clock=material.userData.clock;

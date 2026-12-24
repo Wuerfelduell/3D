@@ -215,7 +215,11 @@ export function buildStreet(mat){
  },false);
  // Neighbouring street lamps share a mesh.
  for(const group of [[[-8,6.4],[-6,25.79],[4.12,26.61]],[[8,6.47],[16,26],[25.74,14.626]],[[28,6.46],[31,25.63]],[[44,14],[45.66,31]],[[60,6.42]],[[56,26],[70,26.073]],[[83.2,14]]]){
-  batch(g=>{for(const [x,z] of group)lamp(g,lamps,x,z,x===44)},group[0][0]<63);
+  batch(g=>{for(const [x,z] of group)lamp(g,lamps,x,z,x===44);
+   // What the lantern thief has taken so far stands ready behind the barrier. It
+   // lights whoever works at the last lamp from the side the lane looks at.
+   if(group[0][0]===60){handLantern(g,[],58.4,.02,7.95,0);lamps.push([59.1,2.1,8.75,8,0xffac50,true]);handLantern(g,[],58.62,.02,7.68,0);handLantern(g,[],63.35,1.57,6.5,0);sack(g,58.45,7.0,0,0x7c6c55,.8)}
+  },group[0][0]<63);
   for(const [x,z] of group){block(x,z,.513,.513,3.9);blots.push([x,z,.97],[x,z,.536])}
  }
  batch(g=>{

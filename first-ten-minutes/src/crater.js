@@ -27,12 +27,15 @@ export function hill(x,z){
  return y+(rough(x*.8,z*.8)-.5)*.05*(1-smooth(1.1,.4,along(WAY,x,z)));
 }
 const worn=(x,z)=>max(smooth(1.75,.8,along(WAY,x,z)+(soft(x*.6,z*.6)-.5)*1.1),.8*smooth(1.1,.35,along(TRAIL,x,z)+(soft(x*.6,z*.6)-.5)*.9),.7*smooth(1.2,.4,along(ANNEX,x,z)+(soft(x*.6,z*.6)-.5)*.9),smooth(6.4,3.6,hypot((x-22)*.8,z-15.8))*.85);
+// Hummocks for the light only: feet, stones and grass stay on the even ground.
+const swells=(x,z)=>soft(x*.42+80,z*.42+31)*(1-.8*worn(x,z));
 function ground(g){
  const lines=(a,b,lo,hi)=>{const o=[];for(let v=a;v<lo;){o.push(v);v+=max(1,(lo-v)*.24)}for(let v=lo;v<hi;v+=1.0)o.push(v);for(let v=hi,q=1;v<b;q*=1.24){o.push(v);v+=q}o.push(b);return o},xs=lines(-64,112,-1,45),zs=lines(-62,96,-3,39),nx=xs.length,base=g.pos.length/3;
  for(const z of zs)for(const x of xs){
-  const y=hill(x,z),b=.25,nx_=(hill(x-b,z)-hill(x+b,z))/(2*b),nz=(hill(x,z-b)-hill(x,z+b))/(2*b),l=hypot(nx_,1,nz),steep=1-1/l,n=soft(x*.2,z*.2),m=rough(x*.7,z*.7),[d]=pit(x,z);
+  const y=hill(x,z),b=.25,nx_=(hill(x-b,z)-hill(x+b,z))/(2*b)+(swells(x-.6,z)-swells(x+.6,z))*.62,nz=(hill(x,z-b)-hill(x,z+b))/(2*b)+(swells(x,z-.6)-swells(x,z+.6))*.62,l=hypot(nx_,1,nz),steep=1-1/hypot(1,(hill(x-b,z)-hill(x+b,z))/(2*b),(hill(x,z-b)-hill(x,z+b))/(2*b)),n=soft(x*.2,z*.2),m=rough(x*.7,z*.7),[d]=pit(x,z);
   let ao=.55+.45*smooth(0,1.4,hypot(x-CX,z-CZ)-R-.6);ao*=.72+.28*smooth(-3.4,.2,y+(d<1?0:4));
-  const c=blend(0x6b6a40,0x8a7142,smooth(.35,.7,n)).lerp(color(0x4a5a48),smooth(.42,.75,m)*.75).multiplyScalar(ao*(.75+.5*m)),burnt=max(smooth(1.32,1.02,d+(m-.5)*.3),0),grass=1.04-1.1*worn(x,z)-.9*smooth(.18,.5,steep)-.24*smooth(.5,.8,m);
+  // Dry straw, moss in the hollows and islands of faded heather, so the meadow never lies there in one colour.
+  const h1=soft(x*.31+50,z*.31+9),h2=soft(x*.13+17,z*.13+3),c=blend(0x5f6238,0xa58a50,smooth(.38,.64,n)).lerp(color(0x33452f),smooth(.4,.7,m)*.7).lerp(color(0x674c4e),.8*smooth(.54,.72,h1+.22*(m-.5))*smooth(.35,.6,h2)).multiplyScalar(ao*(.62+.8*m)),burnt=max(smooth(1.32,1.02,d+(m-.5)*.3),0),grass=1.04-1.1*worn(x,z)-.9*smooth(.18,.5,steep)-.24*smooth(.5,.8,m);
   g.vertex(x,y,z,nx_/l,1/l,nz/l,c,0,max(0,min(1,grass)),burnt);
  }
  for(let j=0;j<zs.length-1;j++)for(let i=0;i<nx-1;i++){const x=(xs[i]+xs[i+1])/2,z=(zs[j]+zs[j+1])/2;if(hypot(x-CX,z-CZ)<R-1)continue;const a=base+j*nx+i;g.indices.push(a,a+nx,a+nx+1,a,a+nx+1,a+1)}
@@ -118,8 +121,11 @@ export const buildCrater=inStages(function*(material){
  for(const [x,z,s] of [[12.6,28.6,.62],[13.6,29.3,.36],[6.4,27.6,.5],[16.6,25.9,.42],[25.4,29.6,.85],[26.6,30.4,.45],[24.6,30.7,.3],[34.4,33.3,.8],[35.6,33.7,.45],[29.4,12.0,.7],[30.3,11.4,.4],[4.4,12.8,.75],[14.6,33.2,.5],[19.6,31.8,.3]]){rock(stones,x,s*.2,z,s,r,0x767b74);block(x-s*.8,z-s*.8,x+s*.8,z+s*.8,s);blots.push([x,z,s*1.25])}
  for(let i=0;i<46;i++){const x=8+r()*38,z=36.6+r()*6;if(x<14)continue;rock(stones,x,hill(x,z)+.1,z,.4+r()*1.1,r,0x59625f)}for(let i=0;i<110;i++){const x=3+r()*38,z=1+r()*33;if(hypot(x-CX,z-CZ)<7.8||pit(x,z)[0]<1.1)continue;rock(stones,x,.01,z,.04+.1*r()*r(),r,0x6a7070,{moss:0})}
  const hay=[0x9a8448,0x7d7a46,0xa8925a,0x66704a,0x8a6a3a,0x59664c],inside=(x,z)=>hypot(x-CX,z-CZ)<7.75||x>18.6&&x<25.4&&z<14.6&&z>7||x>10.2&&x<15.4&&z>3&&z<10,tuft=(x,z,h,n)=>{const g=grass[(x>28?2:x>15?1:0)+(z>17?3:0)],y=hill(x,z),k=.45+.75*r();for(let i=0;i<n;i++)blade(g,x+(r()-.5)*.2,y,z+(r()-.5)*.2,h*(.5+r()*.7),r,tint(hay[floor(r()*6)],k*(.7+.5*r())),.7)};
- for(let i=0;i<4300;i++){const x=1.5+r()*42,z=.5+r()*36,m=rough(x*.55,z*.55),[d]=pit(x,z);if(inside(x,z)||d<1.16||r()>(1-1.15*worn(x,z))*(.12+1.2*smooth(.36,.66,m)))continue;tuft(x,z,.13+.3*m*r()+.1*soft(x*.2,z*.2),4+i%2)}
+ for(let i=0;i<3500;i++){const x=1.5+r()*42,z=.5+r()*36,m=rough(x*.55,z*.55),[d]=pit(x,z);if(inside(x,z)||d<1.16||r()>(1-1.15*worn(x,z))*(.12+1.2*smooth(.36,.66,m)))continue;tuft(x,z,.13+.3*m*r()+.1*soft(x*.2,z*.2),4+i%2)}
  for(const b of blocks){const w=b[2]-b[0],d=b[3]-b[1];if(w>9||b[1]>34||b[0]>29&&b[2]>45)continue;for(let i=0;i<(w+d)*7;i++){const s=r()*2*(w+d),[x,z]=s<w?[b[0]+s,b[3]+.05]:s<w+d?[b[2]+.05,b[1]+s-w]:s<2*w+d?[b[0]+s-w-d,b[1]-.05]:[b[0]-.05,b[1]+s-2*w-d];if(!inside(x,z))tuft(x,z,.16+r()*.26,5)}}
+ // Tussocks of tall dry grass and heather stand together in groups.
+ for(let i=0;i<1100;i++){const x=2+r()*41,z=2+r()*33,h1=soft(x*.31+50,z*.31+9),[d]=pit(x,z);if(inside(x,z)||d<1.2||worn(x,z)>.12||h1<.5&&r()<.6)continue;
+  const g=grass[(x>28?2:x>15?1:0)+(z>17?3:0)],s=.16+.2*r(),bush=h1>.55&&r()<.7;for(let k=0;k<15;k++){const a=r()*TAU,q=s*sqrt(r())*.7;blade(g,x+q*sin(a),hill(x,z)-.01,z+q*cos(a),(bush?.2:.32)*(.6+r()*.7),r,tint(bush?[0x7c5664,0x6e5a50,0x8c6670][k%3]:hay[k%6],.8+.8*r()),1.05,1.8)}}
  for(let i=0;i<300;i++){const x=9.6+r()*34,z=34.9+r()*.9;tuft(x,z,.2+.35*r(),6)}
  yield;
  // --- Things people left -------------------------------------------------------

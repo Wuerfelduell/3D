@@ -8,6 +8,7 @@ import {lattice} from './warehouse-craft.js';
 import {drape} from './lumen-craft.js';
 import {coalheap} from './foundry-craft.js';
 import {panels,frame,longClock,walnut} from './house-craft.js';
+import {Traces,duckboards,strew} from './floor-craft.js';
 const {sin,cos,sqrt,abs,max,min,floor,hypot,round,exp}=Math;
 // Thorne's counting house on a grey morning: the office where he drowned in a dry
 // chair, and behind the arch the coal cellar, where the canal comes up to the floor.
@@ -144,6 +145,14 @@ export function buildKontor(material){
  for(const [x,z,a,l,n] of [[21.2,Z0,0,6.6,8],[21.2,Z1,PI,6.6,9],[C1,8.5,-PI/2,5.2,6]])cellar.at(x,0,z,a,()=>{for(let i=0;i<n;i++){const u=-l+2*l*(i+cellar.r()*.6)/n;cellar.moss(u,u+.8+cellar.r(),1.3+cellar.r()*.9,.0,.45,0x5a6a44)}});
  for(const [x,z,q] of [[22.8,10.6,1.1],[24.1,8.8,.8],[18.2,11.2,.7],[20.2,7.6,.5]])life.push([1,x,4.2,z,.02]);
  life.push([0,26.2,-.2,9.4,1.6,.45,0x6a8088],[0,24.4,.1,9.6,1.7,.3,0x5a6c74],[2,13.1,1.4,8.72,.1,.1]);life.pop();
+ // --- The cellar floor: boards from the arch to the water, black where coal is carried ---
+ duckboards(cellar,14.75,18.9,8.5,.95,0x6e573c,3);duckboards(cellar,19.05,24.7,8.95,.95,0x64503a,8);
+ const traces=new Traces(53);
+ for(const [x,z,w,d,k] of [[16.9,5.7,2.1,1.1,.8],[20.4,5.2,1.6,1.0,.75],[24.2,5.9,2.2,1.2,.8],[26.3,12.3,1.4,1.5,.75],[15.4,12.8,.9,.7,.5],[21.8,11.6,.7,.5,.35]])traces.stain(x,z,w,d,0,k);
+ traces.way([[20.4,5],[19.9,6.4],[18.2,7.4],[16.2,8.1],[14.4,8.5]],.6,.6);traces.way([[24,6],[23.4,8],[22.6,10.6],[24.2,12.2],[26.2,12.4]],.5,.5);
+ // The wheels of the barrow, two thin tracks from the slide to the heap in the corner.
+ for(const o of [-.27,.27])traces.chalk(Array.from({length:22},(_,i)=>{const t=i/21;return [20.2+5.6*t+o*.3,5.4+6.9*t**1.3+o+.12*sin(i)]}),.06,.75,0x08090a);
+ strew(coal,190,r=>{const [x,z]=[[16.9,6],[20.4,5.6],[24.2,6.2],[26,11.6]][floor(r()*4)];return [x+(r()-.5)*3,z+r()*1.5]},{w:.05,l:.06,colours:[0x23262c,0x14161a,0x2f333a],seed:4});strew(cellar,24,r=>[15.6+r()*9,10.4+r()*2.8],{w:.05,l:.32,colours:[0x6e573c,0x54422e],seed:7});
  // --- Light. Grey morning from the west, a little warmth where people work ---
  const day=[[8.2,2.2,4.2,5,0xc4d8e2],[4.3,2.2,5.2,5,0xc4d8e2],[4.3,2.2,11.4,5,0xc4d8e2],[11.4,2.2,12.8,4,0xc4d8e2],[20.4,1.7,4.2,4.4,0xb4ccd8],[20.4,2.6,6.2,2.6,0xb4ccd8],[26.7,2.9,9.4,4.6,0xaac6d2],[24.6,2.8,9.4,2.4,0xaac6d2]];
  for(const g of [shell,skin,west,east,cloth])g.bathe([...lamps,...day],{gain:1.05,cold:1.25,floor:1.45});for(const g of [vault,cellar,coal])g.bathe([...lamps,...day,[20.4,2.6,10,2.2,0x8fb0bc]],{gain:1.2,cold:1.2,floor:1.1});
@@ -151,7 +160,7 @@ export function buildKontor(material){
  for(const z of [5.2,11.4])for(const o of [-.35,.35])beam([X0+.2,2.9,z+o],[X0+3.4,.02,z+o+.5],[0,1.7]);for(const o of [-.3,.3])beam([8.2+o,2.9,Z0+.2],[8.5+o,.8,Z0+2.6],[1.7,0],.8);for(const o of [-.2,.2]){beam([20.4+o,1.95,Z0+.1],[20.4+o*1.6,.02,Z0+3.4],[1.0,0],1.5);beam([C1-.1,3.2,9.4+o],[C1-4.2,.02,9.4+o*2],[0,1.4],1.2)}
  // --- Meshes ---
  const put=(g,shadow,name,plain=true)=>{const o=g.make(material,root,shadow);if(!o)return;o.name=name;if(!plain)o.layers.set(1);return o};
- put(shell,true,'Office walls',false);put(skin,false,'Office paper',false);put(west,true,'Office',false);put(east,true,'Standing desk and safe',false);put(cloth,true,'Curtains and coats',false);put(glass,false,'Grey morning');put(vault,true,'Cellar vaults',false);put(cellar,true,'Cellar',false);put(coal,false,'Coal',false);
+ put(shell,true,'Office walls',false);put(skin,false,'Office paper',false);put(west,true,'Office',false);put(east,true,'Standing desk and safe',false);put(cloth,true,'Curtains and coats',false);put(glass,false,'Grey morning');put(vault,true,'Cellar vaults',false);put(cellar,true,'Cellar',false);put(coal,false,'Coal',false);traces.make(root);
  const shine=new T.Mesh(veil.make(material,null,false).geometry,new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false}));shine.name='Daylight';shine.renderOrder=2;shine.layers.set(1);root.add(shine);
  const flicker=flames(root,east.flames),alive=quietLife(root,life,material.userData.noise);
  block(X0-1.2,Z0-1,C1+1.2,Z0+.08,5);block(X0-1.2,Z1-.08,C1+1.2,Z1+1.2,5);block(X0-1.2,Z0,X0+.08,Z1,5);block(C1-.08,Z0,C1+1.2,Z1,5);
