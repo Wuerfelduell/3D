@@ -40,7 +40,7 @@ Posters on the board with the wanted men (`kopfgeldbrett`), beside the notice bo
 ## Files
 
 - `src/side.js`: rules, guidance, notes. `src/plans-side.js`: positions, blocks, all fights. `src/scene-side.js`: who stands where. `src/evidence-side.js`: things and close-ups. `src/clue-models-side.js`, `src/clue-craft-side.js`: models and their paper sheet. `src/bounty-models.js`: posters, stall, bottles, crates, boat. `src/cast-side.js`: Orrin and Enoch Bell. `src/fight-side.js`: how the fights look and sound.
-- The soot ghost and the second gas ghost share the body in `src/gasghost.js`. In the gas main the second one is the first one, moved: only one of the two is ever in the picture.
+- The soot ghost and the second gas ghost share their movement in `src/gasghost.js`; each has its own body (`src/sootghost-body.js`, `src/gasghost-body.js`). In the gas main the second one is the first one, moved: only one of the two is ever in the picture.
 - Things of a job stand in the scene from the start and only show or hide. The seven notes are one mesh; which of them hang there is a choice of its triangles.
 - Miss Wren is asked in the cells of case 9 (`zelle_wren`), which are open for this job before that case, too. What the prisoners know about the star is only said once case 9 has begun. `tools/import-side.mjs` changes both.
 - After a merge that touches the importer: `node tools/import.mjs <Nebelakten>` writes `data/case.json` and `data/en.json` again. Never merge those two by hand.

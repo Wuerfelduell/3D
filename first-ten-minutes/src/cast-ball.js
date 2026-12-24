@@ -125,16 +125,18 @@ function bowler(c,p,b){
 }
 // ---- Madame Orsolya -----------------------------------------------------------------------------
 function wahrsagerin(c,p,b,g){
- arms(c,p,b,[-1,1]);shawl(c,p,b,g);c.bind(b.chest);
+ arms(c,p,b,[-1,1]);const lies=shawl(c,p,b,g);c.bind(b.chest);
  // Coins on the shawl, in two rows that follow its edge.
  const coin=(q,n,r=.0125)=>{c.ball(q[0]+n[0]*.004,q[1],q[2]+n[1]*.004,r*(1-.6*abs(n[0])),r,r*(1-.6*abs(n[1]))*.45+.0025,gilt,8,4)};
- for(const [t0,t1,m] of [[5.0,3.0,11],[3.2,1.7,8]])for(const s of [-1,1])for(let k=0;k<m;k++){const u=(k+.5)/m,a=s*mix(.12,.95,u),q=over(p,mix(t1,t0,ramp(0,.6,u))-.3*(1-u),a,.034);coin(q,[sin(a),cos(a)])}
+ for(const [row,m,far] of [[7.1,11,1.15],[4.5,8,1]])for(const s of [-1,1])for(let k=0;k<m;k++){
+  const a=s*mix(.1,far,(k+.5)/m),q=lies(row,a,.004+(s>0?.004:.009)*(abs(a)<.5?1:0)),from=c.pos.length/3;coin(q,[sin(a),cos(a)]);
+  for(let i=from;i<c.pos.length/3;i++){c.skin[i*4+1]=q[4];c.weights[i*4]=1-q[5];c.weights[i*4+1]=q[5]}}
  // Chains at the throat.
  for(const [r,y,d,n] of [[.062,1.5,.03,17],[.074,1.49,.055,21]])for(let k=0;k<n;k++){const a=(k/(n-1)-.5)*4.4,f=max(0,cos(a));c.ball(r*sin(a),y-d*f,mix(r*cos(a),g.at(0,y-d,.03)[2],f**2),.0052,.0052,.0045,k%3?gilt:brass,6,4)}
  coin(g.at(0,1.42,.036),[0,1],.015);
  // Card in the belt, rings.
- c.bind(b.waist);c.grid(2,28,(j,i,u)=>{const q=g.at(u*tau,[.99,1.03,1.065][j],[.02,.024,.018][j]);q.push([.7,1,.8][j]*(1+.12*sin(u*tau*9)));return q},cloth(0x6b2f36));
- for(let k=0;k<12;k++){const a=-1.4+k*.255,q=g.at(a,.98-.008*sin(k*2),.028);coin(q,[sin(a),cos(a)],.0095)}
+ c.bind(b.waist);c.grid(2,28,(j,i,u)=>{const q=g.at(u*tau,[.99,1.03,1.065][j],[.02,.024,.018][j]+.014*max(0,-cos(u*tau)));q.push([.7,1,.8][j]*(1+.12*sin(u*tau*9)));return q},cloth(0x6b2f36));
+ for(let k=0;k<12;k++){const a=-1.4+k*.255,q=g.at(a,.98-.008*sin(k*2),.028-.011*abs(sin(a)));coin(q,[sin(a),cos(a)],.0095)}
  for(const l of b.sides){c.bind(l.elbow);for(const y of [.868,.88])c.band(l.s*.232,y,.004,.0262,.0285,.0055,y>.87?gilt:brass,10)}
 }
 // Scarf over hair and nape, gold along the brow, one eye that sees nothing here.

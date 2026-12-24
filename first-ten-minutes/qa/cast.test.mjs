@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
+import './takes.mjs';
 import {createActor} from '../src/cast.js';
 
 const ids=['player','holt','marlowe','pimm','greta','pip','rook','barnaby','ivy','anselm','moll','agnes','hester','hester_awake',

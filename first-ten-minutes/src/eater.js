@@ -1,5 +1,6 @@
 import {Cutter,PI,tau,sin,cos,abs,max,min,exp,clamp,mix,ramp,vec,shade,cloth} from './cast-mesh.js';
 import {rnd} from './carve.js';
+import {rolled} from './curl.js';
 import {puppet,poser,mirrored,turned,hanging,tie} from './puppet.js';
 
 // The Voice Eater from the original's bestiary: a mouth without a face, bent low
@@ -20,7 +21,7 @@ function build(){
  const legs=[-1,1].map(s=>{const thigh=j(hips,s*.11,.84,-.1,'thigh'),shin=j(thigh,s*.17,.47,.06,'shin'),foot=j(shin,s*.14,.07,-.07,'foot');return {s,thigh,shin,foot}});
  // Rags hang from the back in six strands, smoke rises from the hood in two.
  const K=7,strands=Array.from({length:K},(_,i)=>{const a=mix(1.0,tau-1.0,(i+.5)/K);return hanging(c,i%2?chest:spine,[1.14,.78,.42,.1].map((y,k)=>[(.2+.07*k)*sin(a),y,-.08+(.17+.08*k)*cos(a)]),{stiff:34,damp:5.5,fall:.55,phase:i*1.7,air:.11},chains)});
- const plume=[-1,1].map(s=>hanging(c,head,[[s*.05,1.66,.14],[s*.1,1.82,.0],[s*.12,1.97,-.16],[s*.08,2.1,-.34]],{stiff:22,damp:4.5,fall:-.25,phase:s*2,air:.3,floor:false},chains));
+ const plume=[-1,1].map(s=>hanging(c,head,[[s*.05,1.66,.14],[s*.1,1.86,.0],[s*.13,2.06,-.2],[s*.09,2.22,-.46]],{stiff:22,damp:4.5,fall:-.25,phase:s*2,air:.3,floor:false},chains));
 
  // The bent body: narrow hips, a hump, folds that run to the mouth.
  const trunk=(x,y,z)=>y<1.0?[[hips,1-ramp(.84,1.02,y)*.6],[spine,ramp(.84,1.02,y)*.6]]:y<1.24?[[spine,1-ramp(1.05,1.24,y)],[chest,ramp(1.05,1.24,y)]]:[[chest,1-ramp(.1,.3,z)*.7],[neck,ramp(.1,.3,z)*.7]];
@@ -53,8 +54,16 @@ function build(){
  // The hood runs out in ribs and two bent pegs, like a gramophone somebody buried.
  c.bind(head);for(let i=0;i<7;i++){const a=mix(-1.25,1.25,i/6);c.pipe([[.1*sin(a),1.42+.12*cos(a),.05,.008],[.24*sin(a),1.42+.25*cos(a),.2,.014],[.275*sin(a),1.42+.285*cos(a),.4,.016],[.29*sin(a),1.42+.3*cos(a),.53,.01]],.014,i%2?WORN:BONE,5)}
  for(const s of [-1,1])c.pipe(soft([[s*.13,1.65,.36,.026],[s*.2,1.76,.34,.02],[s*.235,1.84,.26,.013],[s*.225,1.89,.18,.003]]),.02,BONE,8);
- // Smoke.
- plume.forEach((links,n)=>{for(let k=0;k<4;k++){const s=n?1:-1,w=(k-1.5)*.04,start=c.pos.length/3,curl=v=>.035*sin(v*7+k*1.9+n);c.pipe(Array.from({length:9},(_,i)=>{const v=i/8;return [s*mix(.05,.11,v)+w*(1+1.6*v)+curl(v),mix(1.6,2.1-.07*k,v**.85),mix(.18,-.42+.06*k,v**1.25),mix(.042,.002,v**.8)*(1+.35*sin(v*9+k*2)),.7+.4*v]}),.04,(q,p)=>blend([FOG,PALE,INK,FOG][k],PALE,q/9*.6),7);tie(c,start,(x,y)=>y<1.68?[[head,1]]:y<1.86?[[links[0],1-ramp(1.76,1.86,y)],[links[1],ramp(1.76,1.86,y)]]:[[links[1],1-ramp(1.9,2.02,y)],[links[2],ramp(1.9,2.02,y)]])}});
+ // Smoke: it pours out of the back of the hood and rolls up.
+ const curl=(path,side,out,wide,o,tone,tip,how,m=12)=>{const start=c.pos.length/3,at=rolled(path,out,o),cut=o.cut??.65;c.grid(m,6,(q,p,u,v)=>{const P=at(v),a=u*tau,S=side(min(v,cut)),w=wide*(.35+.65*ramp(0,.25,v))*(1-v**2.6)**.8*(1+.18*sin(v*15+wide*70))+.0015,e=cos(a)*w,h=sin(a)*w*.5;return [P[0]+S[0]*e+out[0]*h,P[1]+S[1]*e+out[1]*h,P[2]+S[2]*e+out[2]*h,.55+.35*sin(a)+.4*v]},(q,p,u,v)=>blend(tone,tip,clamp(.1+.75*v+.2*cos(u*tau*2))),true,false);tie(c,start,how)};
+ plume.forEach((links,n)=>{const s=n?1:-1;for(let k=0;k<5;k++){const x0=s*(.03+.045*k),up=[.62,.5,.42,.34,.27][k],back=[-.5,-.62,-.5,-.6,-.42][k];
+  curl(v=>[x0*(1+1.5*v)+.03*sin(v*6+k*2+n),1.62-.02*k+up*v**.85,.16-.05*k+back*v**1.25],()=>[1,0,.2*s],[s*(k%2?.5:-.3),.3,-.85],[.062,.055,.05,.046,.04][k],{cut:.6,roll:[.095,.08,.075,.065,.055][k],turn:4.9},[FOG,INK,PALE,FOG,INK][k],PALE,(x,y)=>y<1.7?[[head,1]]:y<1.94?[[links[0],1-ramp(1.8,1.94,y)],[links[1],ramp(1.8,1.94,y)]]:[[links[1],1-ramp(1.98,2.14,y)],[links[2],ramp(1.98,2.14,y)]])}});
+ // More of it steams off the hump, over the rags.
+ for(let i=0;i<20;i++){const a=mix(1.15,tau-1.15,((i*.618+.2)%1)),y0=mix(1.42,.92,(i+.5)/20),r=mix(.2,.27,ramp(1.4,1,y0)),long=.2+.16*random(),S=[cos(a),0,-sin(a)];
+  curl(v=>[(r+.16*v)*sin(a)+.02*sin(v*7+i),y0-long*v,-.08+(r*.95+.16*v)*cos(a)],()=>S,[sin(a),.25,cos(a)],.04+.022*random(),{cut:.55,roll:.055+.035*random(),turn:4.4},[INK,FOG,TAN,FOG,MOSS][i%5],i%5===2?TAN:PALE,(x,y,z)=>hang(a,x,y,z),9)}
+ // Sheets he has already swallowed the song of stick in it.
+ for(let i=0;i<7;i++){const a=mix(1.5,tau-1.5,((i*.618+.05)%1)),y=1.3-.1*i,r=mix(.27,.38,ramp(1.35,.7,y)),t=(random()-.5)*1.2,w=.06+.015*random(),h=.075,o=[r*sin(a),y,-.08+r*.95*cos(a)],start=c.pos.length/3,at=(u,v,z=0)=>{const x=(u-.5)*2*w,q=(v-.5)*2*h,X=x*cos(t)-q*sin(t),Y=x*sin(t)+q*cos(t),d=.03*(1-(u*2-1)**2)+z;return [o[0]+X*cos(a)+d*sin(a),o[1]+Y,o[2]-X*sin(a)+d*cos(a),.75+.25*v]};
+  for(const s of [1,-1])c.grid(1,3,(q,p,u,v)=>at(u,v,s*.0015),PAPER,false,s<0);for(let l=0;l<3;l++)c.grid(1,1,(q,p,u,v)=>at(.14+.72*u,.25+.25*l+(v-.5)*.03,.004),NOTE,false);tie(c,start,()=>hang(a,...o))}
 
  // Arms like roots, horns like gramophones.
  for(const {s,upper,fore,hand} of arms){
@@ -71,6 +80,8 @@ function build(){
   const t=(q,p)=>blend(SKIN,INK,.35+.25*sin(p*2+q));
   c.bind(thigh);c.pipe(soft([[s*.1,.91,-.11,.066],[s*.12,.8,-.055,.064],[s*.145,.68,.0,.047],[s*.17,.55,.055,.031],[s*.17,.47,.06,.04]]),.05,(q,p)=>t(q*.4,p*.7),10);
   c.bind(shin);c.ball(s*.17,.47,.065,.042,.047,.045,BONE,11,7);c.pipe(soft([[s*.17,.47,.06,.036],[s*.16,.385,.026,.042],[s*.153,.28,-.018,.029],[s*.147,.17,-.056,.02],[s*.14,.07,-.07,.027]]),.03,(q,p)=>t(q*.4,p*.7),10);
+  for(let k=0;k<5;k++){const y=.86-.13*k,low=y<.5,X=s*mix(.115,.168,clamp((.86-y)/.4)),Z=low?mix(.05,-.03,(.5-y)/.3):mix(-.08,.05,(.86-y)/.36),a0=k*2.2+s;c.bind(low?shin:thigh);
+   for(const q of [1,-1])c.grid(4,2,(r_,p,u,v)=>{const e=2*u-1,a=a0+.9*v+e*.6*(1-.8*v),r=mix(.075,.05,(.86-y)/.6)+.012+.05*v*v;return [X+r*sin(a),y-.2*v,Z+r*cos(a)+q*.003,.65+.4*(1-abs(e))]},[FOG,TAN,INK,MOSS,PALE][k],false,q<0)}
   c.bind(foot);for(let k=-1;k<=1;k++)c.pipe([[s*.14,.08,-.08,.024],[s*.14+.04*k,.035,.0,.019],[s*.14+.08*k,.018,.1+.02*(1-abs(k)),.013],[s*.14+.1*k,.008,.17,.003]],.02,t,5);c.pipe([[s*.14,.07,-.08,.02],[s*.13,.02,-.17,.004]],.02,t,5);
  }
  // Sheets of music, each on its own orbit.
@@ -86,7 +97,7 @@ function build(){
 // R and L are his horns and where they point. a: how far the mouth stands open.
 const pose=poser({y:-.085,R:[-.42,.92,.46],RD:[.08,-.42,.9],L:[.4,1.0,.42],LD:[-.05,-.35,.93],a:.3,bend:.08});
 const IDLE=pose(),LURK=pose({y:-.42,pitch:.34,bend:.25,R:[-.34,.42,.4],RD:[-.2,-.5,.8],L:[.36,.46,.36],LD:[.25,-.5,.8],a:.12,face:-.15});
-const CALL={wind:pose({twist:-.5,pitch:-.08,R:[-.5,1.38,-.05],RD:[.1,.2,.97],L:[.36,1.0,.5],LD:[-.1,-.1,.98],a:.15}),strike:pose({twist:.42,pitch:.2,z:.14,R:[-.02,1.32,.86],RD:[.06,.02,1],L:[.5,.98,.1],LD:[.3,-.4,.8],a:.75})};
+const CALL={wind:pose({y:.0,twist:-.6,pitch:-.17,bend:-.04,R:[-.58,1.5,-.1],RD:[.1,.28,.95],L:[.36,1.04,.5],LD:[-.1,-.1,.98],a:.15}),strike:pose({twist:.42,pitch:.2,z:.14,R:[-.02,1.32,.86],RD:[.06,.02,1],L:[.5,.98,.1],LD:[.3,-.4,.8],a:.75})};
 const CHORUS={wind:pose({y:.06,pitch:-.2,R:[-.62,1.35,.02],RD:[-.1,.3,.95],L:[.62,1.35,.02],LD:[.1,.3,.95],a:.1,face:-.1}),strike:pose({pitch:.3,z:.2,R:[-.3,1.22,.8],RD:[.2,-.05,1],L:[.3,1.22,.8],LD:[-.2,-.05,1],a:1.15,face:-.15})};
 const BITE={ready:.7,wind:pose({y:.1,z:-.18,pitch:-.42,bend:-.3,R:[-.78,1.42,.05],RD:[-.75,.55,.2],L:[.78,1.42,.05],LD:[.75,.55,.2],a:1.5,face:-.1}),strike:pose({y:-.16,z:.42,pitch:.5,bend:.35,R:[-.42,.95,.7],RD:[.55,-.15,.8],L:[.42,.95,.7],LD:[-.55,-.15,.8],a:.0,face:-.35}),after:pose({y:-.12,z:.3,pitch:.42,bend:.3,a:.06,face:-.2,R:[-.45,.7,.6],RD:[.2,-.6,.7],L:[.45,.7,.6],LD:[-.2,-.6,.7]})};
 const HUSH={wind:pose({y:.2,pitch:-.25,bend:-.22,R:[-.3,2.0,.1],RD:[.25,.95,.15],L:[.3,2.0,.1],LD:[-.25,.95,.15],a:0,face:.15}),strike:pose({y:-.18,z:.3,pitch:.5,bend:.3,R:[-.2,.7,.88],RD:[.1,-.6,.8],L:[.2,.7,.88],LD:[-.1,-.6,.8],a:1.3,face:-.4}),arc:[0,.25,.35,0,.25,.35]};

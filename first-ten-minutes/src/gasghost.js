@@ -1,89 +1,34 @@
 import * as T from 'three';
-import {Cutter,PI,tau,sin,cos,abs,max,min,exp,clamp,mix,ramp,vec,shade,brass,gilt,bronze,iron,leather,cloth,bulb} from './cast-mesh.js';
+import {Cutter,tau,sin,cos,abs,max,min,exp,clamp,mix,ramp,vec} from './cast-mesh.js';
 import {rnd} from './carve.js';
+import {gasBody} from './gasghost-body.js';
+import {sootBody} from './sootghost-body.js';
 
-// The gas ghost of the old main: gas that has crept into rags and found a hood.
-// Brass pipes and a gauge hang round its neck, where the face should be there is
-// a black hole. It looks along +Z, floats, and is about 2.1 m tall. Same
-// interface as createWarden().
-const VOID={...shade(0x020202,1,1,0,0),emit:-.001};
+// The gas ghost of the old main and the soot ghost of the foundry: how they float,
+// strike and come apart. They look along +Z and are about 2.1 m tall. Same interface
+// as createWarden().
 // Two of the kind: the gas below the square, and the old shift in the soot of the
-// foundry chimney. The soot carries embers instead of light, wage slips between
-// its rags, a stove pipe round its neck, and six eyes under one hood.
+// foundry chimney. Two bodies (gasghost-body.js, sootghost-body.js) on the same bones.
 const looks={
- gas:{cloths:[0xc09330,0xdcbb58,0x6b5522,0x37301a],metals:[brass,bronze,gilt],tank:0x6f5a33,wheel:0x8e2f25,lit:[.95,.62,.14],hot:[1,.34,.06],heat:0,puff:[.42,.3,.09,.8,.55,.16],glow:[0,0,0],name:'Gasgeist'},
- soot:{cloths:[0x2b2624,0x4e4742,0x191615,0x0e0c0c],metals:[shade(0x4a4038,1,.62,.5,1),shade(0x39271d,1,.7,.4,1),shade(0x8a5a34,1,.5,.55,1)],tank:0x2e2824,wheel:0x5a2a1c,lit:[.2,.12,.08],hot:[1.5,.36,.05],heat:.85,puff:[.026,.022,.02,.085,.074,.068],glow:[1.9,.5,.07],name:'Rußgeist',soot:true}
+ gas:{lit:[.95,.62,.14],hot:[1,.34,.06],heat:0,puff:[.42,.3,.09,.8,.55,.16],glow:[0,0,0],name:'Gasgeist'},
+ soot:{lit:[.1,.09,.1],hot:[1.5,.36,.05],heat:.85,puff:[.026,.022,.02,.085,.074,.068],glow:[1.9,.5,.07],name:'Rußgeist',soot:true}
 };
-// Negative light marks gas: from -.01 (dense) to -1 (nearly gone). The inside of
-// the hood carries -.001: it goes with the gas but never shines or tears.
-const gas=(c,k)=>({...c,emit:-clamp(k,.01,1)}),blend=(a,b,k)=>({...a,r:mix(a.r,b.r,k),g:mix(a.g,b.g,k),b:mix(a.b,b.b,k)});
+// Negative light marks gas: from -.01 (dense) to -1 (nearly gone). What carries -.001
+// goes with the gas but never shines or tears.
+const gas=(c,k)=>({...c,emit:-clamp(k,.01,1)});
 // Bones lie flat below the root: every point of spine and arms is put where it
 // belongs, and the cloth between them follows.
 const SPINE=[.1,.42,.84,1.36,1.8],ARM=[.2,.54,.88,1.18],SHOULDER=1.47;
 
 function build(look){
- const [GAS,PALE,DEEP,MURK]=look.cloths.map(c=>cloth(c)),[brass,bronze,gilt]=look.metals,LINING={...DEEP,emit:-.001};
  const c=new Cutter(),root=c.bones[0],random=rnd(4117),spine=SPINE.map((y,i)=>c.joint(root,0,y,0,'spine'+i));
- const arms=[1,-1].map(s=>({s,b:ARM.map((x,i)=>c.joint(root,s*x,SHOULDER,0,'arm'+i))})),pipes=c.joint(root,0,1.5,0,'pipes'),needle=c.joint(pipes,.17,1.33,.235,'needle');
+ const arms=[1,-1].map(s=>({s,b:ARM.map((x,i)=>c.joint(root,s*x,SHOULDER,0,'arm'+i))})),pipes=c.joint(root,0,1.5,0,'pipes'),needle=look.soot?c.joint(pipes,.27,1.38,-.33,'needle'):c.joint(pipes,.17,1.33,.235,'needle'),jaw=look.soot&&c.joint(spine[4],0,1.64,.06,'jaw');
  const tie=(i,list)=>{list=list.filter(l=>l[1]>.004).slice(0,4);const sum=list.reduce((n,l)=>n+l[1],0);for(let k=0;k<4;k++){c.skin[i*4+k]=list[k]?.[0].index??0;c.weights[i*4+k]=(list[k]?.[1]??0)/sum}};
  const chain=(bones,at,x)=>{let i=0;while(i<at.length-2&&at[i+1]<x)i++;const k=ramp(at[i]+(at[i+1]-at[i])*.12,at[i+1]-(at[i+1]-at[i])*.12,x);return [[bones[i],1-k],[bones[i+1],k]]};
  const body=(x,y)=>chain(spine,SPINE,y);
  const sheet=(m,n,at,tone,tied,{closed=false,flip=false}={})=>{const from=c.pos.length/3;let p;c.grid(m,n,(j,i)=>p=at(j/m,i/n),(j,i)=>gas(typeof tone==='function'?tone(j/m,i/n):tone,p[4]||0),closed,flip);for(let i=from;i<c.pos.length/3;i++)tie(i,tied(c.pos[i*3],c.pos[i*3+1],c.pos[i*3+2]))};
- const R=[[0,.05,.05],[.25,.12,.11],[.55,.185,.17],[.9,.225,.185],[1.2,.235,.175],[1.42,.225,.15],[1.56,.12,.11],[1.64,.085,.09]],prof=(y,k)=>{let i=0;while(i<R.length-2&&R[i+1][0]<y)i++;return mix(R[i][k],R[i+1][k],clamp((y-R[i][0])/(R[i+1][0]-R[i][0])))};
- const fold=(a,y)=>ramp(1.5,.8,y)*(.5*sin(a*7+y*4+.8*sin(y*9))+.5*sin(a*13-y*6+1));
-
- // Heart of the body: a dark twist of gas that runs out into a tail.
- sheet(12,20,(v,u)=>{const a=u*tau+v*2.2,y=mix(1.5,.02,v),f=fold(a,y);return [prof(y,1)*.78*(1+.14*f)*sin(a),y,prof(y,2)*.78*(1+.14*f)*cos(a),.7+.3*f,mix(.05,.95,v**1.6)]},v=>blend(DEEP,MURK,.6*(1-v)),body,{closed:true,flip:true});
- // The gown over it, open in front, torn into points.
- sheet(14,44,(v,u)=>{const a=mix(.22,tau-.22,u),low=.36+.2*sin(a*5+1)+.15*sin(a*12+2),y=mix(1.56,low,v),f=fold(a+.4,y),k=1.08+.24*f+.22*v*v;
-  return [prof(y,1)*k*sin(a),y,prof(y,2)*k*cos(a)-.015*v,.68+.62*f+.12*(1-v),max(.02,ramp(.55,1.02,v)*.85)]},(v,u)=>blend(PALE,DEEP,.18+.42*v+.16*sin(u*40+v*5)),body,{flip:true});
- // Loose rags that stream behind.
- for(let i=0;i<17;i++){const a0=(i+.5*random())/17*tau,top=1.32-.55*random(),end=.02+.4*random()**1.4,w=.055+.045*random(),out=.16+.26*random(),lean=(random()-.5)*1.1;
-  sheet(8,2,(v,u)=>{const y=mix(top,end,v),e=2*u-1,h=w*(1-.95*v**1.5)*(1+.3*sin(v*11+i))/max(.12,prof(y,1)),a=a0+lean*v*v+e*h,k=1.12+.05*sin(v*8+i)-.07*e*e;return [prof(y,1)*k*sin(a)+out*v*v*sin(a0),y,prof(y,2)*k*cos(a)+out*v*v*cos(a0)-.05*v*v,1.05-.3*abs(e),mix(.05,.92,v)]},[GAS,PALE,DEEP,GAS,MURK][i%5],body,{flip:true})}
- // What they were owed: slips from the pay desk, singed at the corners.
- if(look.soot)for(let i=0;i<15;i++){const a0=random()*tau,y0=.5+.85*random(),h=.075+.035*random(),w=.03+.012*random(),k=1.2+.1*random(),tip=(random()-.5)*.8;
-  sheet(3,2,(v,u)=>{const e=2*u-1,y=y0-h*v+.2*tip*e*w,a=a0+e*w/max(.12,prof(y,1))+tip*v*.12;return [prof(y,1)*k*(1+.1*v*v)*sin(a),y,prof(y,2)*k*(1+.1*v*v)*cos(a)+.01*sin(v*3+i),1,.02+.3*ramp(.6,1,v)*abs(e)]},(v,u)=>blend(cloth(0xc9b78c),cloth(0x2a1c12),ramp(.55,1,v)*.8+.12*random()),body,{flip:true})}
- // Collar of rags on the shoulders.
- sheet(6,34,(v,u)=>{const a=u*tau,s=abs(sin(a)),p=.17*abs(sin(a*4.5+.6))**1.6+.05*sin(a*2+1),f=.6*cos(a*8+v*3)+.4*sin(a*13);return [mix(.1,.32,v**.75)*sin(a)*(1+.1*f*v),1.57-mix(.3,.17,s)*v**1.7-p*v*v-.02*max(0,cos(a)),mix(.105,.225,v**.8)*cos(a)*(1+.13*f*v),.84+.45*f*v-.25*v*(1-abs(sin(a*4.5+.6))),max(.02,ramp(.6,1.05,v)*.75)]},(v,u)=>blend(PALE,DEEP,.1+.35*v+.15*sin(u*50)),(x,y)=>{const w=ramp(.17,.33,abs(x))*.75;return [...body(x,y).map(([b,k])=>[b,k*(1-w)]),[arms[x>0?0:1].b[0],w]]},{closed:true,flip:true});
-
- // Hood: it stands round a hole and runs out into a flame that leans back.
- const head=spine[4],H=[[1.55,.1,.1,.13,.95],[1.6,.128,.125,.155,.86],[1.68,.146,.148,.175,.78],[1.77,.15,.158,.185,.72],[1.86,.138,.15,.18,.6],[1.94,.11,.115,.165,.36],[2.0,.075,.06,.14,.1],[2.06,.046,.0,.125,0],[2.13,.026,-.06,.135,0],[2.2,.012,-.13,.165,0],[2.25,.001,-.19,.195,0]],hm=H.length-1;
- const hood=(j,u,o=0)=>{const [y,rx,zf,zb,open]=H[j],a=open+u*(tau-2*open),k=cos(a),back=max(0,-k),e=ramp(.1,0,min(u,1-u)),f=(.5*sin(a*5+j*1.3)+.5*sin(a*9-j))*.006;return [(rx+f+o+.012*e)*sin(a)+.02*sin(j*.9)*ramp(5,10,j),y-.035*back**2*ramp(1,4,j)*(1-ramp(6,8,j)),(k>0?zf:zb)*k*(zf<0&&k>0?1:1)+(f+o)*k+.02*e-(j>6?.012*(j-6)**1.5:0),.9+f*28+.22*e,j>6?.12*(j-5):.02]};
- sheet(hm,30,(v,u)=>hood(Math.round(v*hm),u),(v,u)=>blend(PALE,DEEP,.12+.3*abs(sin(u*9+v*6))),(x,y)=>[[head,ramp(1.54,1.66,y)],[spine[3],1-ramp(1.54,1.66,y)]]);
- c.bind(head);c.grid(5,18,(j,i,u)=>{const q=hood(j,u,-.012-.022*ramp(1,4,j));q[3]=.35*(1-ramp(0,.18,min(u,1-u)))+.05;return q.slice(0,4)},LINING,false,true);
- c.pipe(Array.from({length:21},(_,i)=>{const t=i/20,j=t<.5?Math.round(t*12):Math.round((1-t)*12),q=hood(j,t<.5?0:1);return [q[0],q[1],q[2]+.004,.0115]}),.011,PALE,5,false);
- // The hole. Nothing in it answers the light.
- c.ball(0,1.725,-.02,.115,.14,.112,VOID,14,9);
- // Three men look out of the same hood, and each still burns a little.
- if(look.soot)for(const [x,y,q] of [[.0,1.765,1],[-.03,1.7,.8],[.034,1.655,.7]])for(const e of [-1,1])c.ball(x+e*.021*q,y+e*x*.12,.088-.4*abs(x),.0085*q,.0062*q,.005,bulb(0xff7a26,3.4*q),7,5);
-
- // Sleeves that thin out into long fingers of gas.
- for(const {s,b} of arms){
-  const tied=x=>chain(b,ARM,abs(x));
-  sheet(12,14,(v,u)=>{const a=u*tau,x=mix(.12,.95+.05*sin(a*3),v),low=max(0,-cos(a)),r=mix(.085,.1,v)*(1+.13*sin(v*19+s+a*2))*(v>.92?.9:1),hang=.17*ramp(.25,.95,v)*low**1.4*(1+.35*sin(v*21));return [s*x,SHOULDER+r*cos(a)-hang,r*.95*sin(a),.74+.4*sin(a*5+v*8)-.3*low,max(.02,ramp(.6,1,low)*ramp(.4,.9,v)*.75,ramp(.86,1,v)*.55)]},(v,u)=>blend(PALE,DEEP,.2+.3*v+.18*sin(u*25)),tied,{closed:true,flip:s<0});
-  for(let k=0;k<4;k++){const o=(k-1.5)*.045;sheet(7,5,(v,u)=>{const a=u*tau,x=mix(.84,1.22+.05*(k%2)+.16*ramp(0,1,v)*(k===1?1:.6),v),r=.034*(1-v)**.75+.003;return [s*x,SHOULDER-.02-.05*v*v+r*cos(a)+.012*sin(v*9+k),o*(1+1.1*v)+r*sin(a),1.1,mix(.04,.8,v)]},v=>blend(PALE,GAS,v),tied,{closed:true,flip:s<0})}
- }
-
- // Brass round the neck: a bent main, a second thin pipe, valves and the gauge.
- const soft=c.indices.length;c.bind(pipes);
- const loop=(r,y,dz,n=26,a0=.5,a1=tau-.35)=>Array.from({length:n},(_,i)=>{const a=mix(a0,a1,i/(n-1));return [r*sin(a),y+.03*max(0,-cos(a))-.055*max(0,cos(a)),(r*.86)*cos(a)+dz]});
- c.pipe([...loop(.21,1.535,.005),[-.075,1.43,.215],[-.07,1.3,.235],[-.03,1.24,.24]].map(q=>[...q,.0235]),.0235,brass,8);
- c.pipe([...loop(.235,1.49,.0,20,1.1,tau-1.2),[-.235,1.4,.12]].map(q=>[...q,.0135]),.0135,bronze,6);
- for(const [x,y,z] of [[.205,1.53,.09],[-.15,1.5,.155],[-.19,1.57,-.07],[.19,1.57,-.07],[-.073,1.37,.225]]){const from=c.pos.length/3;c.ball(0,0,0,.034,.034,.034,bronze,9,6);for(const e of [-1,1])c.body([[e*.026-.006,.031,.031],[e*.026+.006,.031,.031]],gilt,8);
-  for(let i=from;i<c.pos.length/3;i++){c.pos[i*3]+=x;c.pos[i*3+1]+=y;c.pos[i*3+2]+=z}}
- // A hand wheel on the main.
- c.pipe(Array.from({length:15},(_,i)=>{const a=i/14*tau;return [-.03+.043*sin(a),1.245+.043*cos(a),.275]}),.0065,shade(look.wheel,1,.45,.4,1),5,false);for(let k=0;k<3;k++){const a=k*PI/3;c.pipe([[-.03+.043*sin(a),1.245+.043*cos(a),.275],[-.03-.043*sin(a),1.245-.043*cos(a),.275]],.0045,iron,4,false)}c.pipe([[-.03,1.24,.235],[-.03,1.245,.285]],.009,brass,6);
- // Pressure gauge: brass case, pale dial, red sector.
- {const X=.17,Y=1.33,Z=.205,ring=(r0,z0,r1,z1,t,n=20)=>c.grid(1,n,(j,i,u)=>{const a=u*tau,r=j?r1:r0;return [X+r*sin(a),Y+r*cos(a),Z+(j?z1:z0)]},t,true,true);
-  ring(.001,-.02,.06,-.02,bronze);c.grid(4,20,(j,i,u)=>{const a=u*tau,[r,z]=[[.06,-.02],[.068,-.01],[.068,.022],[.062,.03],[.052,.026]][j];return [X+r*sin(a),Y+r*cos(a),Z+z]},j=>j>2?gilt:brass,true,false);
-  c.grid(1,20,(j,i,u)=>{const a=u*tau,r=j?.053:.001;return [X+r*sin(a),Y+r*cos(a),Z+.02]},shade(0xe9dfbd,1,.4,0,0,.22),true,false);
-  for(let k=0;k<9;k++){const a=-2.2+k*.55,r=.046;c.quad(...[[-.0018,.8],[.0018,.8],[.0018,1],[-.0018,1]].map(([w,h])=>[X+r*h*sin(a)+w*cos(a),Y+r*h*cos(a)-w*sin(a),Z+.0215]),k>6?shade(0xa52f22):cloth(0x211d18),true)}
-  c.pipe([[X,Y+.066,Z+.004],[X+.004,1.47,.17]],.012,brass,6);
-  c.bind(needle);c.face([X-.005,Y-.01,Z+.024],[X+.005,Y-.01,Z+.024],[X,Y+.043,Z+.024],shade(0x7d1c14));c.ball(X,Y,Z+.024,.007,.007,.004,gilt,7,4)}
- // A small tank on the back feeds it all.
- c.bind(pipes);c.body([[1.14,.05,.05],[1.155,.072,.072],[1.4,.072,.072],[1.43,.05,.05],[1.445,.02,.02]].map(r=>[...r,-.245,.03]),(j)=>j%2?bronze:shade(look.tank,1,.45,.5,1),12);for(const y of [1.2,1.36])c.band(.03,y,-.245,.075,.075,.016,gilt,12);c.pipe([[.03,1.44,-.245],[.03,1.52,-.24],[.02,1.56,-.17]],.015,brass,6);
- for(const s of [-1,1])c.pipe([[s*.1,1.58,-.16],[s*.17,1.6,-.03],[s*.19,1.53,.1]],.014,leather(0x3a2519),5);
- return {mesh:c.finish(),spine,arms,pipes,needle,soft,bones:c.bones};
+ const {soft}=(look.soot?sootBody:gasBody)({c,spine,arms,pipes,needle,jaw,sheet,tie,body,chain,random,ARM,SHOULDER});
+ return {mesh:c.finish(),spine,arms,pipes,needle,jaw,soft};
 }
 
 // Gas on cloth: moving holes with soft, dithered edges and light from inside.
@@ -94,7 +39,7 @@ function gasMaterial(base,u,name){
   s.vertexShader='uniform float drift,swell;varying vec3 vRest;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
    vRest=position;float slack=max(0.,-tailoring.w);
    if(tailoring.w<-.005)transformed+=normal*(.014+.05*slack)*(sin(drift*2.6+position.y*9.+position.x*7.)+.6*sin(drift*4.1-position.y*15.+position.z*8.))+normal*swell*.05+vec3(.05,.0,.04)*slack*sin(drift*2.1+position.y*6.+position.z*5.);`);
-  s.fragmentShader='uniform float drift,anger,flash,swell,heat;uniform vec2 gone;uniform vec3 lit,hot;varying vec3 vRest;\nfloat wisp(vec3 p,float t){vec3 q=p+.13*sin(p.yzx*7.+t*vec3(.7,1.1,.9));return .5+.22*sin(q.x*13.+2.*sin(q.y*6.-t*1.6)+t)+.2*sin(q.y*17.-t*3.3+2.*sin(q.x*9.+q.z*8.))+.1*sin(q.z*29.+q.y*23.-t*4.);}\n'+s.fragmentShader
+  s.fragmentShader='uniform float drift,anger,flash,swell,heat,fire,coals;uniform vec2 gone;uniform vec3 lit,hot;varying vec3 vRest;\nfloat wisp(vec3 p,float t){vec3 q=p+.13*sin(p.yzx*7.+t*vec3(.7,1.1,.9));return .5+.22*sin(q.x*13.+2.*sin(q.y*6.-t*1.6)+t)+.2*sin(q.y*17.-t*3.3+2.*sin(q.x*9.+q.z*8.))+.1*sin(q.z*29.+q.y*23.-t*4.);}\n'+s.fragmentShader
    .replace('#include <color_fragment>',`#include <color_fragment>
     float haze=0.,grit=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));
     if(vTrim.w<0.){
@@ -109,8 +54,15 @@ function gasMaterial(base,u,name){
     if(vTrim.w<-.005){
      float edge=pow(max(0.,1.-abs(dot(normal,normalize(vViewPosition)))),1.6);
      vec3 ray=mix(lit,hot,clamp(anger*.75+heat*swell,0.,1.));
-     outgoingLight+=ray*(.09+.34*edge+.3*haze)*(.62+.85*swell+.55*anger)*(gl_FrontFacing?1.:.35)+vec3(1.,.92,.7)*flash*(.25+edge);
+     if(coals>.5){
+      // Soot does not glow like gas: the fire breaks through its seams and eats the tips.
+      float glut=clamp(anger*.3+heat*swell,0.,.9),ridge=1.-abs(2.*wisp(vRest*1.9+2.,drift*.3)-1.),wide=.05+.26*glut,seam=smoothstep(1.-wide,1.,ridge),core=smoothstep(1.-.35*wide,1.,ridge),face=gl_FrontFacing?1.:.45;
+      outgoingLight+=lit*(.12+.5*edge)*face+min(1.,glut*1.6)*face*(hot*(.75*seam+.05*glut+.3*glut*haze*haze)+vec3(1.,.55,.16)*core*.7)+vec3(1.,.8,.6)*flash*(.25+edge);
+     }else
+     outgoingLight+=ray*(.06+.03*swell+(.34*edge+.3*haze)*(.62+.85*swell+.55*anger))*(.12+1.7*sqrt(dot(diffuseColor.rgb,vec3(.3,.5,.2))))*(gl_FrontFacing?1.:.35)+vec3(1.,.92,.7)*flash*(.25+edge);
     }
+    // Embers: what glows of itself draws breath with the creature.
+    if(vTrim.w>.4)outgoingLight*=fire*(.8+.35*sin(drift*5.+vRest.x*23.+vRest.y*17.)*sin(drift*3.1+vRest.y*31.));
     #include <opaque_fragment>`);
  };
  m.customProgramCacheKey=()=>'gasgeist';return m;
@@ -137,11 +89,15 @@ const BURST=[P([.1,.12,0,0,.4,-.04],[.12,1.2,.42,-.75,.4,.3]),P([.02,-.12,0,0,-.
 const GRASP=[P([.1,-.26,0,.12,-.35,.08],[.78,1.72,-.05,.45,.75,.2]),P([-.08,.58,0,-.06,.15,.02],[.13,1.42,1.32,-.5,.1,.85])];
 const STAGGER=P([-.3,.42,.1,.2,.75,-.12],[.3,.55,.5,.1,-1,.1]),DOWN=P([-.75,.35,0,.1,.6,-.3],[.5,.3,.35,.6,-.5,.4]),RISEN=P([.1,-.1,0,0,-.3,.1],[.85,1.55,.15,.8,.5,.2]);
 
+// The soot is heavier: it stoops under its door and keeps its claws in front. Its
+// throat is a furnace, so for the three breaths it draws back and then barks.
+const CROUCH=P([-.07,.2,0,0,-.06,-.02],[.52,.98,.44,-.05,-.75,.65],[-.4,1.2,.52,.25,-.4,.9]);
+const BARK=[P([.1,-.2,0,.1,-.5,.09],[.86,1.28,.02,.7,.1,.6]),P([-.16,.62,0,-.05,-.1,-.02],[.62,.86,.3,.35,-.75,.5])];
 // The moves of the old shift are drawn with the same pictures, under other names.
 const alias={choke:'grasp',soot:'breath',ember:'burst'};
 export function createGasghost(kind='gas'){
- const looking=looks[kind],val=v=>({value:v}),u={lit:val(vec(...looking.lit)),hot:val(vec(...looking.hot)),heat:val(looking.heat),drift:val(0),anger:val(0),flash:val(0),swell:val(0),gone:val(new T.Vector2(-9,9))};
- const {mesh,spine,arms,pipes,needle,soft}=build(looking);mesh.material=gasMaterial(mesh.material,u,looking.name);mesh.boundingSphere=new T.Sphere(vec(0,1.1,.4),3);
+ const looking=looks[kind],sooty=!!looking.soot,REST=sooty?CROUCH:IDLE,val=v=>({value:v}),u={lit:val(vec(...looking.lit)),hot:val(vec(...looking.hot)),heat:val(looking.heat),drift:val(0),anger:val(0),flash:val(0),swell:val(0),gone:val(new T.Vector2(-9,9)),fire:val(1),coals:val(sooty?1:0)};
+ const {mesh,spine,arms,pipes,needle,jaw,soft}=build(looking);mesh.material=gasMaterial(mesh.material,u,looking.name);mesh.boundingSphere=new T.Sphere(vec(0,1.1,.4),3);
  const group=new T.Group();group.name=looking.name;group.add(mesh);
  const total=mesh.geometry.index.count;
  const weapon=new T.Object3D(),weaponTip=new T.Object3D(),eye=new T.Object3D();group.add(weapon,weaponTip);eye.position.set(0,-.04,.14);spine[4].add(eye);
@@ -150,38 +106,44 @@ export function createGasghost(kind='gas'){
  const random=rnd(9091),puffs=Array.from({length:N},()=>({t:1,life:1,p:vec(),v:vec(),r0:0,r1:0,a:0,heat:0,w:random()*tau,to:null}));let next=0,due=0;
  const puff=(x,y,z,vx,vy,vz,life,r0,r1,a,heat=0,to=null)=>{const b=puffs[next++%N];b.p.set(x,y,z);b.v.set(vx,vy,vz);Object.assign(b,{t:0,life,r0,r1,a,heat,to})};
 
- const flat=q=>[...q.body,...q.l,...q.r],M=18,cur=flat(IDLE),goal=flat(IDLE);
+ const flat=q=>[...q.body,...q.l,...q.r],M=18,cur=flat(REST),goal=flat(REST);
  const spring=(s,x,stiff,damp,dt)=>{if(!dt){s.x=x;s.v=0;return x}for(let n=Math.ceil(dt/.012),h=dt/n;n--;){s.v+=((x-s.x)*stiff-s.v*damp)*h;s.x+=s.v*h}return s.x};
  const jolt={x:0,v:0},gauge={x:0,v:0},rattle={x:0,v:0},lag=SPINE.map(()=>[{x:0,v:0},{x:0,v:0}]),trail=arms.map(()=>[0,1,2].map(()=>({x:0,v:0}))),way={known:false,x:0,z:0,yaw:0,ahead:0,side:0,turn:0};
  const at=SPINE.map(()=>vec()),A=vec(),B=vec(),C=vec(),D=vec(),up=vec(0,1,0),X=vec(),q=new T.Quaternion(),q1=new T.Quaternion(),E=new T.Euler();
  function feel(dt){const r=group.position,yaw=group.rotation.y,dx=r.x-way.x,dz=r.z-way.z,spun=Math.atan2(sin(yaw-way.yaw),cos(yaw-way.yaw));
   if(dt&&way.known&&Math.hypot(dx,dz)<1.5){const k=1-exp(-dt*7);way.ahead=mix(way.ahead,(dx*sin(yaw)+dz*cos(yaw))/dt,k);way.side=mix(way.side,(dx*cos(yaw)-dz*sin(yaw))/dt,k);way.turn=mix(way.turn,clamp(spun/dt,-5,5),k)}else way.ahead=way.side=way.turn=0;
   Object.assign(way,{known:true,x:r.x,z:r.z,yaw})}
- const act={kind:'',beat:0,from:null,hit:false,spent:false,last:0};let struck=0,blows=0,swell=0,anger=0,flash=0,size=1,blasted=true;
- const arts={grasp:()=>GRASP,breath:()=>BREATH,flicker:b=>WHIP[b%2],burst:()=>BURST};
+ const act={kind:'',beat:0,from:null,hit:false,spent:false,last:0};let struck=0,blows=0,swell=0,anger=0,flash=0,size=1,blasted=true,gape=.1,hack=3,bouts=0,out=0;
+ const arts={grasp:()=>GRASP,breath:()=>sooty?BARK:BREATH,flicker:b=>WHIP[b%2],burst:()=>BURST};
  function update(dt,o={}){
   const {wind=0,strike=0,beat=0,time=0,look:turn=0,hurt=0,rage=0,ash=0}=o,kind=alias[o.kind]||o.kind||'';dt=clamp(dt,0,.1);feel(dt);
   if(kind!==act.kind||beat!==act.beat){Object.assign(act,{from:kind===act.kind&&beat>act.beat?cur.slice():null,kind,beat,hit:false,spent:false,last:kind===act.kind?strike:0});blasted=false}
   if(strike>act.last+.002&&strike>.02)act.hit=true;else if(act.hit&&strike<act.last-.002)act.spent=true;act.last=strike;
-  const art=arts[kind]?.(beat),I=flat(IDLE),set=(a,b,k)=>{for(let i=0;i<M;i++)goal[i]=mix(a[i],b[i],k)},add=(b,k)=>{for(let i=0;i<M;i++)goal[i]=mix(goal[i],b[i],k)};
-  let rate=7,big=1,shine=0,shiver=0;
+  const art=arts[kind]?.(beat),I=flat(REST),set=(a,b,k)=>{for(let i=0;i<M;i++)goal[i]=mix(a[i],b[i],k)},add=(b,k)=>{for(let i=0;i<M;i++)goal[i]=mix(goal[i],b[i],k)};
+  let rate=7,big=1,shine=0,shiver=0,open=.1+.05*sin(time*1.7);
   if(art){
    const [w,s]=art.map(flat),k=ramp(0,kind==='burst'?.95:.78,wind);
    if(act.spent){set(I,s,max(strike,.0));rate=9}else{set(act.from||I,w,k);const coil=ramp(.8,1,wind)*(1-strike);goal[1]-=.07*coil;goal[0]+=.04*coil;if(act.hit)add(s,strike);rate=act.hit?46:act.from?16:11}
    if(kind==='burst'){big=1+.5*(act.spent?strike:k)+.12*strike;shine=(act.spent?strike:k*k)*1.5+.6*strike;shiver=act.hit?0:.018*k*k}
    else if(kind==='breath'){shine=.55*(act.spent?strike:k)+.4*strike;big=1+(act.hit?0:.14*k)}
    else shine=.25*k+.45*strike;
-  }else if(kind==='stagger'){set(I,flat(STAGGER),ramp(0,.9,wind));goal[2]+=.06*sin(time*1.9)*wind;goal[3]+=.25*sin(time*1.3)*wind;big=1-.12*wind;shine=-.4*wind;rate=8}
-  else if(kind==='down'){set(I,flat(STAGGER),ramp(0,.45,wind));add(flat(DOWN),ramp(.3,1,wind));goal[0]-=.35*ash;big=1-.1*wind+.3*ash;shine=-.3*wind;rate=7}
-  else if(kind==='rise'){set(flat(DOWN),flat(RISEN),ramp(.1,.74,wind));add(I,ramp(.78,1,wind));big=mix(.8,1,wind);shine=.8*ramp(.1,.7,wind)*(1-ramp(.8,1,wind));rate=wind<.02?1e3:11}
+   open=act.hit?mix(.45,1.1,strike):.15+.5*k;
+  }else if(kind==='stagger'){set(I,flat(STAGGER),ramp(0,.9,wind));goal[2]+=.06*sin(time*1.9)*wind;goal[3]+=.25*sin(time*1.3)*wind;big=1-.12*wind;shine=-.4*wind;rate=8;open=.55+.3*sin(time*2.3)}
+  else if(kind==='down'){set(I,flat(STAGGER),ramp(0,.45,wind));add(flat(DOWN),ramp(.3,1,wind));goal[0]-=.35*ash;big=1-.1*wind+.3*ash;shine=-.3*wind;rate=7;open=.9*wind}
+  else if(kind==='rise'){set(flat(DOWN),flat(RISEN),ramp(.1,.74,wind));add(I,ramp(.78,1,wind));big=mix(.8,1,wind);shine=.8*ramp(.1,.7,wind)*(1-ramp(.8,1,wind));rate=wind<.02?1e3:11;open=.8*ramp(.2,.7,wind)*(1-ramp(.8,1,wind))}
   else for(let i=0;i<M;i++)goal[i]=I[i];
   const calm=art?.4:kind==='stagger'||kind==='down'?.3:1;
   for(const [k,s] of [[6,0],[12,2.1]]){goal[k]+=.05*calm*sin(time*.9+s);goal[k+1]+=.07*calm*sin(time*1.2+s*1.6);goal[k+2]+=.06*calm*sin(time*.77+s)}
   const k=dt?1-exp(-dt*rate):1;for(let i=0;i<M;i++)cur[i]+=(goal[i]-cur[i])*k;
   if(dt&&hurt>struck+.08){blows++;jolt.v+=7+13*hurt;rattle.v+=9}struck=hurt;flash=hurt>flash?hurt:max(0,flash-dt*6);
+  // While it only waits, the soot has to cough now and then, two or three barks, and
+  // the pilot lights of the gas go out for a moment and catch again.
+  if(dt&&!kind){hack-=dt;if(hack<0){bouts=(bouts+1)%5;hack=bouts===2||bouts===4?3.2+2.5*random():.34;rattle.v+=5;if(sooty){jolt.v-=2.6;gape=.75;cough()}else out=1}}else hack=max(hack,1.2);
+  out=max(0,out-dt*(out>.45?7:2.2));
+  gape=mix(gape,open+.5*hurt,dt?1-exp(-dt*(act.hit?34:9)):1);if(jaw)jaw.rotation.x=.62*gape;
   const J=spring(jolt,0,120,9,dt)*(kind==='down'?.3:1),side=blows%2?1:-1,soften=dt?1-exp(-dt*9):1;
   swell=mix(swell,max(0,shine),soften);anger=mix(anger,rage*(kind==='down'?1-wind:1),dt?1-exp(-dt*3):1);size=mix(size,big,dt?1-exp(-dt*(act.hit?30:12)):1);
-  u.drift.value=time%600;u.anger.value=anger;u.flash.value=flash*.3;u.swell.value=swell;
+  u.drift.value=time%600;u.anger.value=anger;u.flash.value=flash*.3;u.swell.value=swell;u.fire.value=(sooty?.75+.9*swell+.5*anger+.6*gape:(.8+.6*swell+.5*anger)*(1-ramp(0,.45,out)))*(kind==='down'?(1-.55*wind)*(1-ash):kind==='rise'?ramp(.3,.9,wind):1);
   if(kind==='rise')u.gone.value.set(-9,mix(-.3,2.7,ramp(.04,.72,wind)));else if(ash>0)u.gone.value.set(-9,mix(2.6,-.35,ash));else u.gone.value.set(-9,9);
   const gone=kind==='rise'?wind<.02:ash>.995;mesh.geometry.setDrawRange(gone?soft:0,total-(gone?soft:0));mesh.castShadow=!gone&&ash<.6;
 
@@ -213,15 +175,17 @@ export function createGasghost(kind='gas'){
   // The brass hangs on it and falls to the ground when nothing is left to hold it.
   const fall=kind==='rise'?1-ramp(.3,.62,wind):kind==='down'?ramp(.42,.62,ash)**2:0;
   pipes.position.set(0,.13,.0).applyQuaternion(spine[3].quaternion).add(at[3]);pipes.quaternion.copy(spine[3].quaternion);pipes.scale.setScalar(mix(1,size,.45));
-  if(fall){q.setFromEuler(E.set(-1.42,.35,.06));pipes.quaternion.slerp(q,fall);A.set(.06,.255,.16);pipes.position.lerp(A,fall)}
+  if(fall){q.setFromEuler(sooty?E.set(-1.53,.0,.22):E.set(-1.42,.35,.06));pipes.quaternion.slerp(q,fall);A.set(.06,sooty?.345:.255,.16);pipes.position.lerp(A,fall)}
   const shake=spring(rattle,0,240,7,dt);q.setFromEuler(E.set(.12*shake+.02*sin(time*2),.03*sin(time*1.4),.1*shake));pipes.quaternion.multiply(q);
-  needle.rotation.z=-spring(gauge,-2+clamp(.7+.35*rage+swell*1.5+.08*sin(time*7)-(kind==='stagger'?.6*wind:0),0,1.35)*2.9+(swell>.8?.1*sin(time*47):0),160,9,dt);
+  if(sooty)needle.rotation.z=.9*spring(gauge,.25*swell*sin(time*31)+.5*(size-1),210,9,dt)+.25*shake;
+  else needle.rotation.z=-spring(gauge,-2+clamp(.7+.35*rage+swell*1.5+.08*sin(time*7)-(kind==='stagger'?.6*wind:0),0,1.35)*2.9+(swell>.8?.1*sin(time*47):0),160,9,dt);
 
   const lead=kind==='flicker'?arms[beat%2]:arms[1];
   if(kind==='breath'||kind==='burst'){weapon.position.copy(at[4]);weaponTip.position.copy(at[4]);weaponTip.position.z+=.3+strike*2.4}else{weapon.position.copy(lead.hand);weaponTip.position.copy(lead.tip)}
   mesh.updateMatrixWorld(true);weapon.updateMatrixWorld(true);weaponTip.updateMatrixWorld(true);
   clouds(dt,{kind,wind,strike,ash,time,beat});
  }
+ const cough=()=>{const h=at[4];for(let n=0;n<7;n++)puff(h.x+.04*(random()-.5),h.y-.1,h.z+.34,.5*(random()-.5),-.1+.4*random(),1.1+.9*random(),.7+.4*random(),.07,.26,.34,.5)};
  function clouds(dt,{kind,wind,strike,ash,time,beat}){
   const h=at[4],r=()=>random()-.5;
   if(dt){

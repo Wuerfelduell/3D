@@ -3,7 +3,7 @@ import {launch} from './browser.mjs';
 const source=`
 import * as T from 'three';
 import {buildStation} from './src/station.js';
-import {createActor} from './src/cast.js';
+import './src/takes-page.js';import {createActor} from './src/cast.js';
 import {createView} from './src/view.js';
 const start=performance.now();
 const w=buildStation();w.room=true;w.id='revier';
@@ -25,7 +25,7 @@ window.snap=(eye,target,hero=false)=>{
  return {ms:et-start,stats:v.renderer?.info.render}
 };
 `;
-const {outputFiles:[{text}]}=await build({stdin:{contents:source,resolveDir:process.cwd()},bundle:true,format:'iife',write:false});
+const {outputFiles:[{text}]}=await build({stdin:{contents:source,resolveDir:process.cwd()},bundle:true,format:'iife',write:false,loader:{'.bin':'dataurl'}});
 const b=await launch();
 try{
  const p=await b.newPage({viewport:{width:1280,height:768}});

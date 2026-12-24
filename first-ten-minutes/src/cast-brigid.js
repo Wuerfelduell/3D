@@ -1,7 +1,7 @@
 // The people of case 7 in St. Brigid's orphanage: Miss Wren and two of her
 // children. Clothes, hair and what they carry, after the original portraits.
 import {PI,sin,cos,tau,abs,max,min,exp,shade,brass,gilt,iron,pewter,cloth,leather,tweed,mix,ramp,vec} from './cast-mesh.js';
-import {strap,strip,wrist,place,count,sleeve,flesh,hand,soil,grain} from './cast-outfit.js';
+import {strap,harness,strip,wrist,place,count,sleeve,flesh,hand,soil,grain} from './cast-outfit.js';
 import {strand,whorl,plait} from './cast-heads.js';
 import {harbourWigs} from './cast-harbour.js';
 
@@ -111,7 +111,7 @@ function molly(c,p,b,g){
  // The bib of the apron and its straps.
  c.bind(b.chest);c.grid(6,12,(j,i,u)=>{const y=mix(1.04,1.35,j/6),a=(2*u-1)*mix(.62,.5,j/6),q=g.at(a,y,.011+.002*sin(a*9+y*20));q.push(1-.2*(abs(2*u-1)>.9)-.25*(j===6));return q},bib,false,false);
  c.pipe(Array.from({length:9},(_,i)=>g.at((i/8-.5)*1.0,1.35,.013)),.0038,seam,4);
- for(const s of [-1,1]){strap(c,g,[[s*.48,1.33,.013],[s*.6,1.43,.013],[s*1.2,1.497,.012]],bib,.0135,.003,10);strap(c,g,[[s*1.2,1.497,.012],[s*2.3,1.42,.01],[s*2.95,1.1,.01]],bib,.0135,.003,10);c.ball(...g.at(s*.47,1.325,.017),.0075,.0075,.004,shade(0x3a2c22,1.2,.4),7,3)}
+ for(const s of [-1,1]){harness(c,g,s,[.078,1.325],.104,[.035,1.09],bib,.013,.0105,.003,18);c.ball(...g.at(s*.47,1.325,.017),.0075,.0075,.004,shade(0x3a2c22,1.2,.4),7,3)}
  // The band, and a bow at the back.
  c.bind(b.waist);c.grid(2,24,(j,i,u)=>{const q=g.at(u*tau,[1.032,1.05,1.068][j],[.011,.014,.011][j]);q.push([.75,1,.8][j]);return q},bib);
  {const z=g.at(PI,1.05,.02)[2];for(const s of [-1,1]){c.pipe([[0,1.05,z,.008],[s*.045,1.078,z-.02,.017],[s*.075,1.05,z-.022,.018],[s*.04,1.035,z-.016,.014],[0,1.048,z,.007]],.012,bib,5);strip(c,[vec(s*.008,1.045,z-.004),vec(s*.03,.96,z-.045),vec(s*.036,.86,z-.07)],.019,shade(bib,.9))}c.ball(0,1.05,z-.008,.014,.013,.011,seam,7,4)}

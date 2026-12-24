@@ -7,7 +7,7 @@ import {launch} from './browser.mjs';
 const clip=process.argv.includes('--clip'),names=process.argv.slice(2).filter(n=>n!=='--clip');
 const {outputFiles:[{text}]}=await build({stdin:{contents:`
 import * as T from 'three';
-import {createActor} from './src/cast.js';
+import './src/takes-page.js';import {createActor} from './src/cast.js';
 import {createHound} from './src/hound.js';
 const W=400,H=400,renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
 renderer.setSize(W,H);renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
@@ -127,7 +127,7 @@ window.film=(name,clip)=>{
  }
  scene.remove(actor.root);actor.dispose?.();
  return {sheet:sheet.toDataURL('image/jpeg',.9),frames,note:'largest joint step '+pop.toFixed(2)+' rad at '+popAt+', fastest standing foot '+slip.toFixed(2)+' m/s at '+slipAt};
-};window.names=Object.keys(scenes);`,resolveDir:process.cwd()},bundle:true,write:false});
+};window.names=Object.keys(scenes);`,resolveDir:process.cwd()},bundle:true,write:false,loader:{'.bin':'dataurl'}});
 const b=await launch();
 try{
  const page=await b.newPage({viewport:{width:420,height:420}});page.on('pageerror',e=>console.error(e));

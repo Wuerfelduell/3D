@@ -2,6 +2,7 @@
 // pictures, nobody hovers, and the creatures keep a foot on the ground while they walk.
 import test from 'node:test';import assert from 'node:assert/strict';
 import * as T from 'three';
+import './takes.mjs';
 import {createActor} from '../src/cast.js';
 import {createEater} from '../src/eater.js';
 import {createDrowned} from '../src/drowned.js';

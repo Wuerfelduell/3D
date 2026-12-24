@@ -2,7 +2,7 @@
 // src/cast-hidden.js. Run it again after changing a figure's mesh:
 // node qa/hidden.mjs           looks at all figures and writes the list
 // node qa/hidden.mjs player    looks at one figure again
-// node qa/hidden.mjs --more    only adds what new gestures show, for unchanged meshes
+// node qa/hidden.mjs --more    only adds what new gestures, steps and staggers show, for unchanged meshes
 // node qa/hidden.mjs --check   compares trimmed and whole figures from new angles
 import fs from 'node:fs';
 import {build} from 'esbuild';
@@ -10,7 +10,7 @@ import {launch} from './browser.mjs';
 const check=process.argv.includes('--check'),more=process.argv.includes('--more');
 const {outputFiles:[{text}]}=await build({stdin:{contents:`
 import * as T from 'three';
-import {createActor} from './src/cast.js';
+import './src/takes-page.js';import {createActor} from './src/cast.js';
 import {sets} from './src/cast-outfit.js';
 import {encode,decode} from './src/cast-trim.js';
 import {hidden} from './src/cast-hidden.js';
@@ -55,13 +55,15 @@ function views(id){
  // Gestures only come with time, so talks are played up to each of them.
  for(const t of id==='player'?[1.55]:[1.55,4.85,8.15,14.75,18.05,21.35])add('talk',0,t,{talk:true,play:t},[near[1],near[2],near[3],far[0],far[1]]);
  add('idle',0,1,{},[...far,...near]);
+ // Weight from leg to leg, steps on the spot, looking round.
+ for(const t of [5,11,17,23])add('idle',0,t,{},[far[0],far[2],near[1]]);
  // Listening with the head to one side, and the small habit of each person.
  if(id!=='player'){add('talk',0,9.4,{talk:true,play:9.4,said:{age:9,lasts:1,phrases:[{time:1}]}},[...near,far[0]]);
  for(const look of [-.9,.9])add('idle',0,2,{idly:true,play:2,look},[...near,far[0],far[1]])}
  for(const s of [.4,1.6,2.7,3.8,5,6])add('walk',0,s,{speed:.4,stride:s},far);
  if(id==='player')for(const s of [.4,1.6,2.7,3.8,5,6])add('run',0,s,{speed:1,stride:s},far);
  if(fights){for(const a of ['attack','heavy','lunge'])for(const p of [.2,.35,.58,.75])add(a,p,1,{},far);
-  for(const [a,p] of [['parry',.5],['dodge',.45],['hurt',.18],['heal',.3],['heal',.5],['heal',.7],['heal',1],['inspect',.5],['victory',.5],['down',.3],['down',.5],['down',.7],['down',1],['roll',.15],['roll',.35],['roll',.5],['roll',.7]])add(a,p,1,{},far)}
+  for(const [a,p] of [['parry',.5],['dodge',.45],['hurt',.18],['heal',.3],['heal',.5],['heal',.7],['heal',1],['inspect',.5],['victory',.5],['down',.3],['down',.5],['down',.7],['down',1],['roll',.1],['roll',.2],['roll',.3],['roll',.4],['roll',.5],['roll',.62],['roll',.8],['roll',.95]])add(a,p,1,{},far)}
  if(id==='player'){for(const p of [.2,.35,.58,.75])add('attack',p,1,{variant:1},far);for(let n=0;n<5;n++)add('idle',0,2,{idly:true,play:2,pastime:n,pastimeAt:.45},[...far,near[2],near[3]])}
  if(moves[id])for(const [action,steps,extra] of moves[id])for(const p of steps)add(action,p,1,extra||{},action==='reel'?[...far,near[2]]:far);
  return list;
@@ -82,7 +84,7 @@ window.look=(id,more)=>{
  const old=more&&hidden[id]?.[0]===n?decode(hidden[id][1]):null;if(more&&!old)throw Error(id+' has a new mesh and needs a whole run');
  scene.add(a.root);let turn=0;
  // An open mouth and closed eyes have to be on show as well.
- for(const [state,cams] of views(id))if(!more||state.play){pose(a,state);for(const c of cams)for(let v=0;v<turns;v++){
+ for(const [state,cams] of views(id))if(!more||state.play||state.action==='walk'||state.action==='reel'||state.action==='idle'&&state.time>4){pose(a,state);for(const c of cams)for(let v=0;v<turns;v++){
   shoot(a,c,v*Math.PI*2/turns+(turn+=.17),buf);
   for(let i=0;i<buf.length;i+=4)if(buf[i+2]){const q=buf[i]|buf[i+1]<<8;if(q)seen[q-1]++}
  }}
@@ -110,7 +112,7 @@ window.compare=id=>{
   bad+=here;worst=Math.max(worst,here);
  }}
  return id+': '+bad+' of '+all+' pixels differ, at most '+worst+' in one picture of '+S+' x '+S;
-};`,resolveDir:process.cwd()},bundle:true,write:false});
+};`,resolveDir:process.cwd()},bundle:true,write:false,loader:{'.bin':'dataurl'}});
 const b=await launch();
 try{
  const open=async()=>{

@@ -1,7 +1,7 @@
 // The people of case 5: the chapel, the foundry and the lanes round it. Clothes,
 // hair and what they carry. Shapes follow the original portraits.
 import {PI,sin,cos,tau,abs,max,min,exp,shade,brass,gilt,bronze,iron,pewter,cloth,leather,tweed,bulb,mix,ramp,vec} from './cast-mesh.js';
-import {strap,button,strip,over,wrist,place,count,soil,grain,sleeve,hand,flesh,belt,shawl,muffler,basket,star,barefoot} from './cast-outfit.js';
+import {strap,harness,button,strip,over,wrist,place,count,soil,grain,sleeve,hand,flesh,belt,shawl,muffler,basket,star,barefoot} from './cast-outfit.js';
 import {strand,whorl} from './cast-heads.js';
 import {ruffle,shirtcollar,bibapron,beard,moustache} from './cast-harbour.js';
 import {neckcloth,nest} from './cast-north.js';
@@ -136,8 +136,8 @@ function waescherin(c,p,b,g){
  c.grid(6,7,(j,i,u)=>{const y=mix(1.36,1.508,j/6),q=g.at((2*u-1)*(.03+.36*ramp(0,1,j/6)),y,.0035);q.push(1-.25*(2*u-1)**4);return q},flesh(p,.86),false,false);
  const bib=(j,u)=>{const h=j/5,q=g.at((u-.5)*2*mix(.98,.7,h),mix(1.03,1.345,h),.016+.003*sin(u*11+h*4));q.push(.94+.1*sin(u*11+h*4));return q};
  c.grid(5,11,(j,i,u)=>bib(j,u),brown,false,false);c.pipe([...Array.from({length:6},(_,j)=>bib(j,0)),...Array.from({length:6},(_,i)=>bib(5,(i+1)/6)),...Array.from({length:5},(_,j)=>bib(4-j,1))].map(q=>q.slice(0,3)),.003,edge,4,false);
- for(const s of [-1,1]){strap(c,g,[[s*.62,1.335,.02],[s*.66,1.44,.022],[s*1.15,1.497,.02]],brown,.019,.004,9);strap(c,g,[[s*1.15,1.497,.02],[s*2.2,1.44,.016],[s*2.7,1.25,.013],[s*3.4,1.05,.014]],brown,.019,.004,10);button(c,g,s*.63,1.33,.0085,gilt,.028)}
- c.bind(b.waist);c.grid(2,28,(j,i,u)=>{const q=g.at(u*tau,[.972,1.02,1.055][j],[.02,.023,.016][j]);q.push([.7,1,.8][j]);return q},edge);
+ for(const s of [-1,1]){harness(c,g,s,[.088,1.325],.108,[.05,1.05],brown,.017,.0145,.004,18);button(c,g,s*.63,1.33,.0085,gilt,.028)}
+ c.bind(b.waist);c.grid(2,28,(j,i,u)=>{const q=g.at(u*tau,[.972,1.02,1.055][j],[.031,.028,.016][j]);q.push([.7,1,.8][j]);return q},edge);
  for(const s of [-1,1]){strand(c,[vec(0,1.04,-.125),vec(s*.04,1.065,-.148),vec(s*.075,1.045,-.14),vec(s*.035,1.025,-.138)],.016,.005,edge,6,()=>vec(0,.2,-1));strip(c,[[0,1.04,-.13],[s*.02,.95,-.165],[s*.035,.84,-.19]].map(v=>vec(...v)),.017,edge)}
  // Wet washing, wrung and piled.
  basket(c,b,(x,z)=>{const tones=[0xd9d2bf,0xb9c2c2,0xcfc09c,0xe2dccb,0x9fb0ba];for(let i=0;i<9;i++){const a=i*2.4,r=.07*Math.sqrt(i/9),X=x+r*sin(a),Z=z+r*.74*cos(a),t=cloth(tones[i%5]);strand(c,[vec(X-.06*cos(a),.7,Z+.04*sin(a)),vec(X-.03*cos(a+.6),.752+.02*(1-r/.07),Z+.022),vec(X+.03*cos(a),.757+.012*sin(i*3),Z-.02),vec(X+.065*cos(a+.4),.712,Z-.04*sin(a))],.032,.018,shade(t,.85+.05*(i%4)),7,()=>vec(.1,1,.1),k=>.7+.35*sin(PI*k)+.12*sin(k*22+i))}

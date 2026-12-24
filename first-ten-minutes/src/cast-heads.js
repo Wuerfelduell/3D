@@ -181,7 +181,9 @@ function head(c,p,b,f,g){
  part(0,mouthRow,true);part(mouthRow,top,false);
  c.weld=false;
  // Dark of the mouth and a hint of teeth, seen only while it speaks.
- c.grid(2,8,(j,i,u)=>{const x=(u-.5)*.044*f.mouth;return [x,MOUTH+g.shift(MOUTH)+.001+f.corner*(x/.02)**2-j*.0055,g.front(x,MOUTH)-.0045-.002*j,1,b.jaw.index,j/2]},j=>j?shade(0x2a1214):shade(0x6b5a50,.8),false,true);
+ c.grid(2,8,(j,i,u)=>{const x=(u-.5)*.044*f.mouth;return [x,MOUTH+g.shift(MOUTH)+.001+f.corner*(x/.02)**2-j*.0055,g.front(x,MOUTH)-.0045-.002*j,1,b.jaw.index,j/2]},j=>j?shade(0x3a1517):shade(0x4a2522,.8),false,true);
+ // The upper teeth stay with the skull: an open mouth shows a pale edge, not a black bar.
+ if(!p.ghost)c.grid(1,8,(j,i,u)=>{const x=(u-.5)*.034*f.mouth,e=1-(2*u-1)**4;return [x,MOUTH+g.shift(MOUTH)+.0016-j*(.0036+.0008*e),g.front(x,MOUTH)-.0036+.0004*j,(p.old?.62:.78)*(.45+.55*e)*(j?1:.7)]},shade(p.old?0xc4b090:0xd8cbb4,1,.3),false,true);
  c.grid(1,8,(j,i,u)=>{const x=(u-.5)*.043*f.mouth*(1-.12*j);return slim([x,MOUTH+g.shift(MOUTH)-.0008+f.corner*(x/.02)**2+j*.0016,g.front(x,MOUTH)+.0007,1,b.smile.index,.85*G((abs(x)-.021*f.mouth)/.0095)],0,j?.0008:-.0008,0,.0008)},shade(0x4a2320),false,false);
  // Ears: a shell with a raised rim and a lobe.
  for(const s of [-1,1]){
