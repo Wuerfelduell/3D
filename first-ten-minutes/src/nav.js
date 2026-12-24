@@ -97,14 +97,17 @@ export class Walk{
   }
  }
  // Analytic ray / expanded-box intersection for the camera spring arm.
+ // The walking camera looks across railings, tables and crates, as long as it ends above them.
  ray(x,y,z,dx,dy,dz,ignore=null,r=.126,hang=this.hang){
-  let limit=1;
+  let limit=1;const across=hang===this.hang&&dy>0,low=[];
   for(let [a,b,c,d,h,id] of this.solids){
    if(id&&(id===ignore||this.away.has(id))||h+r<Math.min(y,y+dy)||a-r>Math.max(x,x+dx)||b-r>Math.max(z,z+dz)||c+r<Math.min(x,x+dx)||d+r<Math.min(z,z+dz))continue;
    const nearX=((dx>0?a-r:c+r)-x)/(dx||-1e-8),nearZ=((dz>0?b-r:d+r)-z)/(dz||-1e-8);
    const farX=((dx>0?c+r:a-r)-x)/(dx||-1e-8),farZ=((dz>0?d+r:b-r)-z)/(dz||-1e-8);
    const near=Math.max(nearX,nearZ,dy<0?(h+r-y)/dy:0,0),far=Math.min(farX,farZ,dy>0?(h+r-y)/dy:1);
-   if(near<limit&&near<=far&&far>=0)limit=near;
+   if(near>far||far<0)continue;
+   if(across&&h<1.3&&y>h&&y+dy>h+.1)low.push(a-r,b-r,c+r,d+r,h+r,near);
+   else if(near<limit)limit=near;
   }
   // Whoever stands under such a thing still sees himself from behind.
   for(const [a,b,c,d,y0,h] of hang){
@@ -112,6 +115,8 @@ export class Walk{
    let near=0,far=1;for(const [o,v,l,m] of [[x,dx,a-r,c+r],[z,dz,b-r,d+r],[y,dy,y0-r,h+r]]){if(Math.abs(v)<1e-8){if(o<l||o>m)far=-1;continue}const p=(l-o)/v,q=(m-o)/v;near=Math.max(near,Math.min(p,q));far=Math.min(far,Math.max(p,q))}
    if(near<=far&&near<limit)limit=near;
   }
+  const u=x+dx*limit,v=y+dy*limit,w=z+dz*limit;
+  for(let i=0;i<low.length;i+=6)if(low[i+5]<limit&&u>low[i]&&w>low[i+1]&&u<low[i+2]&&w<low[i+3]&&v<low[i+4])limit=low[i+5];
   return limit;
  }
  clear(x,z,a,b,r=.334){
