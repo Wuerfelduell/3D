@@ -41,11 +41,11 @@ const work=page.evaluate(async({kinds,mode,o})=>{
   // A blow: the gathering, the last moment before, the strike, what comes after.
   const beats=M=>{const [a,z]=M.hits[0],last=M.hits.at(-1);return [a*.5,a-.1,(a+z)/2,...M.hits[1]?[M.hits[1][0]-.06,(last[0]+last[1])/2,M.end-.25]:[z+.15,z+.4,M.end-.15]]};
   if(mode==='pics'){
-   const sheet=document.createElement('canvas'),x=sheet.getContext('2d');sheet.width=6*size;sheet.height=moves.length*size;
+   const sheet=document.createElement('canvas'),x=sheet.getContext('2d');const wide=Math.max(6,o.times?o.times.split('+').length:0);sheet.width=wide*size;sheet.height=moves.length*size;
    for(const [row,m] of moves.entries()){
     calm();run(.7);calm();run(.25);face();let cx=f.x,cz=f.z;const yaw=f.yaw+number('side',.65),far=number('dist',hound?5.2:4),at=o.times?o.times.split('+').map(Number):def.moves[m]?beats(def.moves[m]):spans[m]||spans.stagger;
     begin(m);
-    for(let t=0,i=0;i<Math.min(6,at.length)&&g.bout;){
+    for(let t=0,i=0;i<Math.min(wide,at.length)&&g.bout;){
      if(t<at[i]-1e-6){tock(m);t+=1/60;continue}
      if(m!=='down'){cx+=(f.x-cx)*.8;cz+=(f.z-cz)*.8}
      g.view.force();g.draw(1/60);
