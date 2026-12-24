@@ -54,7 +54,7 @@ await p.evaluate(()=>{
   if(Math.floor(t*60)%900===500)g.bout.press('lamp')};
 });
 // The voices by themselves, four seconds each, straight from the sources.
-const kit=await build({stdin:{contents:"export {Sound} from './src/audio.js';export {choir,foes,extras} from './src/voices.js';export {bank} from './src/samples.js'",resolveDir:process.cwd()},bundle:true,format:'iife',globalName:'kit',write:false,loader:{'.ogg':'dataurl'}});
+const kit=await build({stdin:{contents:"export {Sound} from './src/audio.js';export {choir,foes,extras} from './src/voices.js';export {bank} from './src/samples.js';export {scores} from './src/score.js'",resolveDir:process.cwd()},bundle:true,format:'iife',globalName:'kit',write:false,loader:{'.ogg':'dataurl'}});
 await p.evaluate(kit.outputFiles[0].text+';window.kit=kit');
 const voices=async()=>{
  const g=nebelakten,old=g.audio,a=g.audio=new kit.Sound(),b=kit.bank(a),v=kit.choir(a),f=kit.foes(a),m=f.zealot('man'),w=f.zealot('woman'),r=f.rook(),x=f.felix(),h=f.gasghost(),c=f.clockguard(),q=f.masked(),wd=f.warder(),u=f.eater(),n5=f.angel(),m5=f.miriam(),ab=f.abzug(),ng=f.negativ(),sl=f.slime(),gu=f.guest(),lt=f.starlight(),st=f.starling(),hg=f.halbgott(),dr=f.drowned(),wv=f.weave(),wr=f.wren(),e=kit.extras(a);
@@ -123,6 +123,11 @@ const scenes={
  kuppel:()=>pass('kuppel',[11,16.8],[11,8]),
  zellen:()=>pass('zellen',[4.6,7.6],[18.6,7.6]),
  gueterbahnhof:()=>pass('gueterbahnhof',[8,17],[22,10]),
+ schlotgeist:()=>clash('schlotgeist'),
+ kanalgeist:()=>clash('kanalgeist'),
+ harker:()=>clash('harker'),
+ vale:()=>clash('vale'),
+ ashdown:()=>clash('ashdown'),
  sternlicht:()=>clash('sternlicht'),
  starling:()=>clash('starling'),
  halbgott:()=>clash('halbgott'),
@@ -149,6 +154,8 @@ const scenes={
  angel:()=>clash('angel'),
  miriam:()=>clash('miriam'),
  // Every short sound by itself, four seconds each.
+ // The music of every fight by itself, 16 seconds each, the second half of the fight from the ninth on.
+ scores:()=>{free('revier',[20.8,7.8,2.08]);const a=nebelakten.audio,all=window.kit?.scores||{},k=Object.keys(all);console.log('names '+k.join());return rec.run('scores',k.length*16,(dt,t)=>{const i=Math.floor(t/16);a.hear('fight');a.boxed=0;if(Math.floor((t-dt)/16)!==i||t<dt*1.5)a.fightTune(all[k[i]]);a.hot=t%16>8;a.step(dt,'crypt',false,false)})},
  single:()=>{free('revier',[20.8,7.8,2.08]);const k=['hover','click','paper','door','clue','link','spirit','off','deny','bell','song',...(nebelakten.audio.load?['map','gate','bandage','heart','whistle','crate','splash','burst','candles','cold','sootbell','knocks','chain','trapdoor','valve','phial_open','phials_smashed','three','stroke','songhold','songbreak','ringwave','bronzeclang','whisper','swallow','silence','fork','lullaby','mask','bellcrack','sevenfree','starname','mirror','starbreak','starfade','transform','trainwhistle','trainin','cellgate','flashpowder','mirror_smash','silver_pour','shadow_free','shutter','flute','threadcut','loomfire','marble','wake','solved','dark']:[])];console.log('names '+k.join());nebelakten.audio.tick=1e9;return rec.run('single',k.length*4,(dt,t)=>{const i=Math.floor(t/4),a=nebelakten.audio;a.tick=1e9;if(Math.floor((t-dt)/4)!==i||t<dt*1.5)a.play(k[i])})}
 };
 for(const [name,fn] of Object.entries(scenes))if(!only||only.split(',').includes(name)){const t=Date.now();await p.evaluate('('+fn+')()');console.log(name,((Date.now()-t)/1000).toFixed(1)+'s')}

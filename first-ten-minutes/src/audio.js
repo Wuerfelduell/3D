@@ -8,6 +8,7 @@ import {places5,cues5} from './sound5.js';
 import {places6,cues6} from './sound6.js';
 import {places7,cues7} from './sound7.js';
 import {places9,cues9} from './sound9.js';
+import {band,grid} from './score.js';
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),amp=db=>10**(db/20),pick=a=>a[Math.floor(Math.random()*a.length)];
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // Variants of one sound end in _1, _2, ...
@@ -51,7 +52,7 @@ const loudness={tune_rook:-25,tune_angel:-28,tune_guest:-28,tune_star:-27};
 export class Sound{
  constructor(enabled=true,level={}){this.enabled=enabled;this.level={music:1,world:1,...level};this.buffers=new Map();this.boxed=0;this.muted=new Set();this.mute=0;this.scene='title';this.at={x:0,z:0};this.yaw=0;this.reset()}
  // Forgets what is playing. The next activate() starts afresh.
- reset(){this.beds=new Map();this.playing=null;this.place='';this.due=[];this.tick=0;this.tune=null;this.hush=this.tuneFrom=0;this.last={};this.kept={}}
+ reset(){this.beds=new Map();this.playing=null;this.place='';this.due=[];this.tick=0;this.tune=null;this.hush=this.tuneFrom=0;this.last={};this.kept={};this.mirrored=null;this.hot=false}
  activate(){
   try{
    if(!this.ctx){
@@ -116,18 +117,26 @@ export class Sound{
  }
  // A recording that runs into itself. twin plays it a second time, slower and
  // on the other side, so it is wide and its repeats don't line up.
- loop(name,to,{twin=false,offset=0,rate=1}={}){
-  const c=this.ctx,g=c.createGain(),src=[],[,,,[a,b]]=sounds[name];let gone=false,began=0;g.gain.value=0;g.connect(to);
+ // low, high: filters in Hz. back: backwards.
+ loop(name,to,{twin=false,offset=0,rate=1,low=0,high=0,back=false}={}){
+  const c=this.ctx,g=c.createGain(),src=[];let [,,,[a,b]]=sounds[name],gone=false,began=0,into=g;g.gain.value=0;g.connect(to);
+  for(const [type,f] of [['lowpass',low],['highpass',high]])if(f){const x=c.createBiquadFilter();x.type=type;x.frequency.value=f;x.connect(into);into=x}
   this.load(name).then(buf=>{
-   if(!buf||gone||c!==this.ctx)return;began=c.currentTime;
+   if(!buf||gone||c!==this.ctx)return;began=c.currentTime;if(back){buf=this.turned(name,buf);[a,b]=[buf.duration-b,buf.duration-a]}
    for(let i=0;i<(twin?2:1);i++){
     const s=c.createBufferSource();s.buffer=buf;s.loop=true;s.loopStart=a;s.loopEnd=b;let end=s;
     if(twin){s.playbackRate.value=rate*(i?.93:1);const p=c.createStereoPanner();p.pan.value=i?.65:-.65;s.connect(p);end=p}else s.playbackRate.value=rate;
-    end.connect(g);s.start(c.currentTime,offset||(twin?a+(b-a)*Math.random():0));src.push(s);
+    end.connect(into);s.start(c.currentTime,offset||(twin?a+(b-a)*Math.random():0));src.push(s);
    }
   });
-  return {gain:g.gain,name,spot(){const t=(began?c.currentTime-began:0)+offset;return t<b?t:a+(t-a)%(b-a)},get since(){return began?c.currentTime-began:0},
+  return {gain:g.gain,out:g,name,spot(){const t=(began?c.currentTime-began:0)*rate+offset;return t<b?t:a+(t-a)%(b-a)},get since(){return began?c.currentTime-began:0},get began(){return began},
    stop(sec){gone=true;g.gain.setTargetAtTime(0,c.currentTime,sec/3);for(const s of src)s.stop(c.currentTime+sec*2)}};
+ }
+ // The same recording backwards. One is kept, for the fight that is on.
+ turned(name,buf){
+  if(this.mirrored?.name===name)return this.mirrored.buf;const r=this.ctx.createBuffer(buf.numberOfChannels,buf.length,buf.sampleRate);
+  for(let i=0;i<buf.numberOfChannels;i++)r.copyToChannel(Float32Array.from(buf.getChannelData(i)).reverse(),i);
+  this.mirrored={name,buf:r};return r;
  }
  // One of the places named above, on the left or right of where you look.
  side(x,z){const dx=x-this.at.x,dz=z-this.at.z,d=Math.hypot(dx,dz);return d<.3?0:(-dx*Math.cos(this.yaw)+dz*Math.sin(this.yaw))/d*Math.min(1,d/3)*.8}
@@ -204,7 +213,7 @@ export class Sound{
  }
  interlude(name,loudness,seconds){this.end?.stop(.4);this.end=this.sample(name,loudness,{to:this.score,rate:1,late:2});this.hush=this.ctx.currentTime+seconds}
  // Fights choose their own music. null gives it back to the place, after a moment of quiet.
- fightTune(name){const had=this.tune;this.tune=name;if(had&&!name&&this.ctx)this.hush=Math.max(this.hush,this.ctx.currentTime+9)}
+ fightTune(score,hot=false){const had=this.tune;this.tune=score;this.hot=hot;if(had&&!score&&this.ctx)this.hush=Math.max(this.hush,this.ctx.currentTime+9)}
  // Where you are and what is going on, once per frame.
  hear(scene,stage){
   if(this.end&&!['ending','result'].includes(scene)&&scene!==this.scene)this.leave();this.scene=scene;
@@ -236,14 +245,25 @@ export class Sound{
   }
   if(here.record&&!home&&!paused&&!fight&&!this.muted.has('bed_record'))this.aria(t,...here.record);
   // Music. A place plays its piece for about two minutes, then lets the night be heard.
-  let name=this.tune||(home?'tune_title':here.tune),level=this.tune?loudness[this.tune]||-22.5:home?-22:-27+(here.quiet||0);
+  let name=this.tune?.tune||(home?'tune_title':here.tune),level=this.tune?(loudness[name]||-22.5)+(this.tune.gain||0):home?-22:-27+(here.quiet||0);
   if(!this.tune&&(t<this.hush||!home&&t<this.tuneFrom))name=null;
   if(fight&&!this.tune)level-=location==='yard'?-1:9;
   if(mute)level-=45;if(paused)level-=5;else if(soft)level-=2.5;level-=11*clamp(this.boxed*2);
-  if(this.playing&&this.playing.name!==name){if(!this.tune||!this.playing.name.startsWith('tune_fight'))this.kept[this.playing.name]=this.playing.spot();this.playing.stop(this.tune?1.2:2.6);this.playing=null}
-  if(name&&!this.playing){this.playing=this.loop(name,this.scoreVeil,{offset:this.tune||home?0:this.kept[name]||0,rate:!this.tune&&!home&&here.slow||1});this.fresh=true}
+  if(this.playing&&(this.playing.name!==name||this.playing.score!==this.tune)){if(!this.playing.score)this.kept[this.playing.name]=this.playing.spot();this.playing.stop(this.tune?1.2:2.6);this.playing=null}
+  if(name&&!this.playing){const own=this.tune,rate=own?2**((own.semis||0)/12):!home&&here.slow||1;this.playing=this.loop(name,this.scoreVeil,{...own,offset:own||home?0:this.kept[name]||0,rate});this.playing.score=own;if(own?.part)this.playing.live=this.accompany(name,own,rate);this.fresh=true}
+  this.playing?.live?.();
   if(this.playing){this.playing.gain.setTargetAtTime(amp(level-sounds[name][1]),t,mute?.08:this.fresh?this.tune?.12:1.1:.5);if(this.playing.since>2)this.fresh=false;
    if(!this.tune&&!home&&this.playing.since>125){this.tuneFrom=t+28+20*Math.random()}}
+ }
+ // The part an opponent adds to its recording. It goes through the recording's
+ // own fader, so silence, menus and the end of the fight reach it as well.
+ accompany(name,score,rate){
+  const loop=this.playing,c=this.ctx,g=c.createGain(),[beat,first]=grid[name],bar=4*beat,start=score.back?((sounds[name][2]-first)%bar+bar)%bar:first,play=band(this,g,score.semis||0,beat/rate);
+  g.gain.value=amp(sounds[name][1]-(loudness[name]||-22.5)+(score.live||0));g.connect(loop.out);let k=0;
+  return ()=>{
+   if(!loop.began)return;const now=c.currentTime;
+   for(;;k++){const t=loop.began+(start+k*beat)/rate;if(t>now+.45)return;if(t<now-.05)continue;play.at(t);score.part(play,k,this.hot)}
+  };
  }
  // The voice of the diva, still there on her old record.
  aria(t,x,z,far){

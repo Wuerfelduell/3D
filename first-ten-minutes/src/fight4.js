@@ -97,7 +97,7 @@ export const styles={
   const {bout,world,view,audio,fx,say,lore,throats,burst,halt,voices}=ctx,cry=voices.foes(audio).gasghost();throats.push(cry);
   const s=song(ctx,{burst:{color:amber,dur:.2,power:.5,field:.3}});
   let flash=0,shut=0,haze=1;if(lore)audio.play('valve');
-  return {music:'gas',
+  return {
    event(id,v,list){
     switch(id){
      case 'windup':speak(cry,v,times(bout,v,list[0]));s.windup(v,list);if(bout.def.moves[v].fuel)say('fuel');return true;
@@ -121,7 +121,7 @@ export const styles={
   const {bout,audio,fx,say,lore,throats,burst,voices}=ctx,cry=voices.foes(audio).clockguard();throats.push(cry);
   const s=song(ctx,{hour:{color:teal,dur:.2,rows:2,power:.7}});
   let told=0,tell='';
-  return {music:'clock',
+  return {
    event(id,v,list){
     switch(id){
      case 'windup':speak(cry,v,times(bout,v,list[0]));s.windup(v,list);return true;
@@ -136,7 +136,7 @@ export const styles={
  masked(ctx){
   const {bout,audio,bodies,throats,say,voices}=ctx,cry=voices.foes(audio).masked();throats.push(cry);
   let off=1;
-  return {music:'stage',
+  return {
    event(id,v,list){if(id==='windup'){speak(cry,v,times(bout,v,list[0]));if(v==='finale')say('finale');return true}},
    update(dt){if(bout.over==='won')off=Math.max(0,off-dt*1.6);bodies[0].mask?.(bout.over==='won'?ramp(0,1,off):1)}};
  },
@@ -146,7 +146,7 @@ export const styles={
   const {bout,world,audio,bodies,view,say,lore,throats,burst,voices}=ctx,cry=voices.foes(audio).felix();throats.push(cry);
   const s=song(ctx,{aria:{half:.5,dur:.36,color:teal,rows:3,power:.9},choir:{color:teal,dur:.26,rows:2,power:.8},high:{half:.3,dur:.2,color:[.6,1.25,1.2],rows:4,field:.4},whisper:{half:.9,dur:.14,color:teal,power:.4}});
   let struck=0,glow=.35;
-  return {music:'felix',
+  return {
    event(id,v,list){
     switch(id){
      case 'windup':speak(cry,v,times(bout,v,list[0]));s.windup(v,list);if(v==='high')say('high');return true;
