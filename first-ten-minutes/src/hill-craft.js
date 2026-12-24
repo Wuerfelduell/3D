@@ -69,8 +69,8 @@ export function*heath(material){
    .replace('#include <specularmap_fragment>','#include <specularmap_fragment>\n specularStrength*=shine;');
  };return m;
 }
-export function blade(g,x,y,z,h,r,c,lean=.5){
- const a=r()*TAU,w=.004+r()*.008,l=h*lean*(r()+.25),sx=cos(a)*w,sz=sin(a)*w,b=r()*TAU,tx=x+cos(b)*l,tz=z+sin(b)*l,i=g.pos.length/3,n=[cos(b)*.45,.85,sin(b)*.45];
+export function blade(g,x,y,z,h,r,c,lean=.5,wide=1){
+ const a=r()*TAU,w=(.004+r()*.008)*wide,l=h*lean*(r()+.25),sx=cos(a)*w,sz=sin(a)*w,b=r()*TAU,tx=x+cos(b)*l,tz=z+sin(b)*l,i=g.pos.length/3,n=[cos(b)*.45,.85,sin(b)*.45];
  g.vertex(x-sx,y-.02,z-sz,...n,c,1,0,0,.35);g.vertex(x+sx,y-.02,z+sz,...n,c,1,0,0,.35);
  const was=g.wind;g.wind=()=>[h*.22,x*2+z];g.vertex(tx,y+h,tz,...n,c,1,0,1,1.15);g.wind=was;g.indices.push(i,i+1,i+2);
 }
@@ -138,28 +138,30 @@ export function crystals(g,x,y,z,s,n,seed,{lean=[0,0],lit=1}={}){
 // Everything is drawn in its own light, so no lamp or star on the hill reaches it. Roofs are
 // clear, feet drown in the fog. mid is the middle of the ring, from..to its angles (0 is north,
 // PI/2 east), base the height of the fog it stands in.
-export function city(g,{mid=[22,20],from=.55,to=3.75,base=-19,smoke=[],hue=0x35555e,sights=true}={}){
- const r=rnd(4041),fog=color(hue),deep=[0x16303a,0x1d3d47,0x27505a,0x325f68],K=1.12,at=(a,q,fn)=>g.at(mid[0]+sin(a)*q,base,mid[1]-cos(a)*q,-a,fn);
- const wall=(x0,x1,y0,y1,z,c,z1=z)=>{const i=g.pos.length/3,f=(y)=>blend(fog,c,smooth(-3,8,y));for(const [x,y,Z] of [[x0,y0,z],[x1,y0,z1],[x1,y1,z1],[x0,y1,z]])g.vertex(x,y,Z,0,0,1,f(y),K);g.indices.push(i,i+1,i+2,i,i+2,i+3)};
- const tri=(a,b,t,z,c,z1=z)=>{const i=g.pos.length/3;for(const [x,y,Z] of [[...a,z],[...b,z],[...t,z1]])g.vertex(x,y,Z,0,0,1,blend(fog,c,smooth(-3,8,y)),K);g.indices.push(i,i+1,i+2)};
+export function city(g,{mid=[22,20],from=.55,to=3.75,base=-19,smoke=[],hue=0x4c6070,sights=true}={}){
+ const r=rnd(4041),fog=color(hue),deep=[0x111d2b,0x1b2c3d,0x2b4053,0x43586b],ember=color(0x8a6444),roof=color(0x5d7488),K=1.12,at=(a,q,fn)=>g.at(mid[0]+sin(a)*q,base,mid[1]-cos(a)*q,-a,fn);
+ // Street lamps colour the fog between the houses, the roofs stand clear above it.
+ const mist=c=>y=>blend(blend(fog,ember,1.1*smooth(-4,1,y)*smooth(9,2,y)),c,smooth(1,10,y));
+ const wall=(x0,x1,y0,y1,z,c,z1=z)=>{const i=g.pos.length/3,f=mist(c);for(const [x,y,Z] of [[x0,y0,z],[x1,y0,z1],[x1,y1,z1],[x0,y1,z]])g.vertex(x,y,Z,0,0,1,f(y),K);g.indices.push(i,i+1,i+2,i,i+2,i+3)};
+ const tri=(a,b,t,z,c,z1=z)=>{const i=g.pos.length/3;for(const [x,y,Z] of [[...a,z],[...b,z],[...t,z1]])g.vertex(x,y,Z,0,0,1,mist(c)(y),K);g.indices.push(i,i+1,i+2)};
  const light=(x,y,z,w=.42,h=.7)=>{const i=g.pos.length/3,c=color([0xffb65a,0xffa446,0xffc878,0x9fe0d0][min(3,floor(r()*3.2))]);for(const [p,q] of [[-1,-1],[1,-1],[1,1],[-1,1]])g.vertex(x+p*w/2,y+q*h/2,z,0,0,1,c,1.9);g.indices.push(i,i+1,i+2,i,i+2,i+3)};
  const rows=[[54,.052,7,1],[70,.048,10,1.15],[90,.044,13,1.35],[114,.042,17,1.6]];
  rows.forEach(([q,step,h0,s],k)=>{for(let a=from;a<to;a+=step*(.75+r()*.5))at(a+(r()-.5)*.01,q*(1+(r()-.5)*.13),()=>{
   const w=q*step*(.8+r()*.5),h=h0*(.55+r()*.75),c=tint(deep[k],.8+r()*.35),dark=tint(c,.8),d=w*.4,gable=r()<.55,p=w*(.25+r()*.35);
   wall(-w/2,w/2,-6,h,0,c);wall(w/2,w/2+.01,-6,h,0,dark,-d);wall(-w/2-.01,-w/2,-6,h,-d,dark,0);
-  if(gable){tri([-w/2-.2,h],[w/2+.2,h],[0,h+p],0,c)}else{const i=g.pos.length/3;for(const [x,y,z] of [[-w/2-.3,h,.3],[w/2+.3,h,.3],[w*.36,h+p*.8,-d*.6],[-w*.36,h+p*.8,-d*.6]])g.vertex(x,y,z,0,0,1,tint(c,.78),K);g.indices.push(i,i+1,i+2,i,i+2,i+3)}
+  if(gable){tri([-w/2-.2,h],[w/2+.2,h],[0,h+p],0,c)}else{const i=g.pos.length/3;for(const [x,y,z] of [[-w/2-.3,h,.3],[w/2+.3,h,.3],[w*.36,h+p*.8,-d*.6],[-w*.36,h+p*.8,-d*.6]])g.vertex(x,y,z,0,0,1,blend(c,roof,z<0?.62-.1*k:.2),K);g.indices.push(i,i+1,i+2,i,i+2,i+3)}
   for(let i=0;i<1+r()*2;i++){const x=(r()-.5)*w*.8,t=h+p*(.3+r()*.3),u=.35*s;wall(x-u,x+u,h-.5,t+1.6*s,-.2,dark);for(const o of [-.5,.5])wall(x+o*u-.12*s,x+o*u+.12*s,t+1.6*s,t+2.1*s,-.2,dark)}
   if(r()<.13&&smoke)smoke.push([0,mid[0]+sin(a)*q,base+h+p+1,mid[1]-cos(a)*q,1.6*s,(9+r()*9)*s,.32,4+r()*4]);
-  const n=floor(w/1.5/s),m=floor((h+1)/2.3/s);for(let i=0;i<n;i++)for(let j=0;j<m;j++)if(r()<.17)light((i-(n-1)/2)*1.45*s,h-1.3*s-j*2.2*s,.15,.4*s**.5,.66*s**.5);
+  const n=floor(w/1.5/s),m=floor((h+1)/2.3/s);for(let i=0;i<n;i++)for(let j=0;j<m;j++)if(r()<.36-.04*k)light((i-(n-1)/2)*1.45*s,h-1.3*s-j*2.2*s,.15,.4*s**.5,.66*s**.5);
  })});
  // Factory stacks.
  for(let i=0;i<13;i++){const a=mix(from,to,(i+r()*.8)/13),q=74+r()*46,h=17+r()*12;at(a,q,()=>{const c=tint(deep[2],.85+r()*.2);for(let j=0;j<3;j++){const u=1.1-j*.2;wall(-u,u,-6+(h+6)*j/3,-6+(h+6)*(j+1)/3,0,c)}wall(-1,1,h,h+.7,.1,tint(c,.8))});if(i%2)smoke.push([0,mid[0]+sin(a)*q,base+h+.6,mid[1]-cos(a)*q,3,17+r()*10,.55,9+r()*6])}
  // The great dome, the clock tower with its lit face, the ruin of St. Ebba on its rise.
  const dome=(s,c)=>{wall(-9*s,9*s,-6,9*s,0,c);wall(-5*s,5*s,9*s,13*s,-1,c);for(let i=0;i<10;i++){const u=i/10*PI,v=(i+1)/10*PI,j=g.pos.length/3;for(const [x,y] of [[0,13*s],[5.6*s*cos(u),13*s+6*s*sin(u)],[5.6*s*cos(v),13*s+6*s*sin(v)]])g.vertex(x,y,-1,0,0,1,tint(c,.8+.03*i),K);g.indices.push(j,j+1,j+2)}wall(-.8*s,.8*s,18.8*s,21.5*s,-.9,c);tri([-1*s,21.5*s],[1*s,21.5*s],[0,25*s],-.9,c);for(let i=0;i<9;i++)light((i-4)*1.0*s,10.8*s,-.8,.4*s,1.6*s);for(let i=0;i<8;i++)if(i%3)light((i-3.5)*2.1*s,5.5*s,.2,.6*s,1.6*s)};
  if(!sights)return;
- at(1.62,98,()=>dome(1.05,color(0x23505a)));
- at(2.5,84,()=>{const c=color(0x1b414c);wall(-2.6,2.6,-6,22,0,c);wall(-3.1,3.1,22,28,.3,c);for(const x of [-2.8,2.8])tri([x-.5,28],[x+.5,28],[x,31],.4,c);tri([-3,28],[3,28],[0,40],.2,tint(c,.85));wall(-3.3,3.3,21.6,22.2,.5,tint(c,1.3));const j=g.pos.length/3;g.vertex(0,25,.5,0,0,1,color(0xffe0a0),1.8);for(let i=0;i<=16;i++){const a=i*TAU/16;g.vertex(2.1*cos(a),25+2.1*sin(a),.5,0,0,1,color(0xffc870),1.5);if(i)g.indices.push(j,j+i,j+i+1)}g.rect([-.12,25,.6],[.12,25,.6],[.07,26.7,.6],[-.07,26.7,.6],0x10252c,K);g.rect([-.05,25.1,.6],[-.05,24.9,.6],[1.2,24.4,.6],[1.2,24.5,.6],0x10252c,K);for(const y of [6,11,16])light(0,y,.2,.5,1.4)});
- at(3.3,66,()=>{const c=color(0x15323c);for(let i=0;i<12;i++){const u=(i/12-.5)*34,v=((i+1)/12-.5)*34,y=x=>5*cos(x/34*PI)-1;const j=g.pos.length/3;for(const [x,Y] of [[u,-6],[v,-6],[v,y(v)],[u,y(u)]])g.vertex(x,Y,.4,0,0,1,blend(fog,c,smooth(-6,4,Y)),K);g.indices.push(j,j+1,j+2,j,j+2,j+3)}
+ at(1.62,98,()=>dome(1.05,color(0x2a4056)));
+ at(2.5,84,()=>{const c=color(0x1b2e43);wall(-2.6,2.6,-6,22,0,c);wall(-3.1,3.1,22,28,.3,c);for(const x of [-2.8,2.8])tri([x-.5,28],[x+.5,28],[x,31],.4,c);tri([-3,28],[3,28],[0,40],.2,tint(c,.85));wall(-3.3,3.3,21.6,22.2,.5,tint(c,1.3));const j=g.pos.length/3;g.vertex(0,25,.5,0,0,1,color(0xffe0a0),1.8);for(let i=0;i<=16;i++){const a=i*TAU/16;g.vertex(2.1*cos(a),25+2.1*sin(a),.5,0,0,1,color(0xffc870),1.5);if(i)g.indices.push(j,j+i,j+i+1)}g.rect([-.12,25,.6],[.12,25,.6],[.07,26.7,.6],[-.07,26.7,.6],0x10252c,K);g.rect([-.05,25.1,.6],[-.05,24.9,.6],[1.2,24.4,.6],[1.2,24.5,.6],0x10252c,K);for(const y of [6,11,16])light(0,y,.2,.5,1.4)});
+ at(3.3,66,()=>{const c=color(0x142536);for(let i=0;i<12;i++){const u=(i/12-.5)*34,v=((i+1)/12-.5)*34,y=x=>5*cos(x/34*PI)-1;const j=g.pos.length/3;for(const [x,Y] of [[u,-6],[v,-6],[v,y(v)],[u,y(u)]])g.vertex(x,Y,.4,0,0,1,blend(fog,c,smooth(-6,4,Y)),K);g.indices.push(j,j+1,j+2,j,j+2,j+3)}
   wall(-7,-6,3,10,0,c);wall(6,7,3,11,0,c);tri([-7.2,10],[-5.8,10],[-6.5,12],0,c);tri([5.8,11],[7.2,11],[6.5,13],0,c);tri([-6,8.6],[-6,3],[-2.4,3],0,c);tri([6,9.6],[2.6,3],[6,3],0,c);wall(-2.4,2.6,3,4.6,0,c);wall(-1.5,-1.1,3,9,0,c);wall(1.2,1.6,3,8.4,0,c);for(let i=0;i<6;i++){const a=PI*i/6,b=PI*(i+1)/6,R=1.35;tri([R*cos(a)+.05,8.6+R*1.2*sin(a)],[R*cos(b)+.05,8.6+R*1.2*sin(b)],[1.7*cos((a+b)/2)+.05,8.6+2.1*sin((a+b)/2)],0,c)}});
 }
 

@@ -140,7 +140,8 @@ export function createView(canvasNode){
  function add(w){
   if(!w.root)throw Error('World missing root');
   worlds[w.id]=w;
-  w.flares=(w.lamps||[]).map(([x,y,z,lum,col])=>{
+  // A lamp with a true in sixth place only brightens what is near: no halo, no draw call.
+  w.flares=(w.lamps||[]).filter(l=>!l[5]).map(([x,y,z,lum,col])=>{
    const spread=(w.room?2.06:4.6)*clamp(Math.sqrt((lum??4)/4),.35,1);
    const glowball=glow(flare,col===0x76dcff?col:new T.Color(col||0xffb565).lerp(pale,.35),spread,w.room?.56:.71);
    w.root.add(glowball);
