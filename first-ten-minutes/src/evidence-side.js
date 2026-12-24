@@ -4,7 +4,7 @@ import {glassware} from './clue-craft6.js';
 import {Contact} from './clue-craft2.js';
 import {shot} from './evidence3.js';
 import {listed} from './side.js';
-import {pinned,deposit,sootDoor,vigil,crate,bundle,bundleAt,niche,bench,painted,keepsake,lens,estate,fare,registerCase,pane,orrin,sideTable,tableTop,addendum,nightlight,lectern} from './clue-models-side.js';
+import {pinned,deposit,sootDoor,sootHeap,vigil,crate,bundle,bundleAt,niche,bench,painted,keepsake,lens,estate,fare,registerCase,pane,orrin,sideTable,tableTop,addendum,nightlight,lectern} from './clue-models-side.js';
 import {Bill,poster3,band,stall,bottle,box,mooring} from './bounty-models.js';
 // The things of the side jobs in their places, and the close-ups that show them.
 // The positions belong to plans-side.js.
@@ -53,6 +53,8 @@ function foundry(world){
  {const g=new Find();g.at(...bundleAt,.15,()=>bundle(g));candles.add(g.build('bundle',null,false))}
  put(root,'niche',p.niche,PI,34,niche);const seat=put(root,'niche_bench',[p.niche[0],0,p.niche[2]-.4],PI,30,bench),paint=put(root,'niche_paint',p.niche,PI,34,painted);
  const m=new Contact();m.add(p.crate[0],.012,p.crate[2],.78,.82,0,.85);m.add(p.door[0]+.45,.012,p.door[2],.9,1.5,0,.7);m.build(root);const b=new Contact();b.add(p.niche[0],.012,p.niche[2]-.4,1.9,.5,0,.7);const shade=b.build(root);
+ // The heap waits for whoever fights the shift. scene-side.js and fight-side.js move it.
+ const heap=world.heap=new T.Group(),floor=new Contact();put(heap,'soot_heap',[0,0,0],0,30,sootHeap,false);floor.add(0,.011,0,2.7,2.5,0,.8);floor.build(heap);root.add(heap);heap.visible=false;
  return (s,vision,time,dt,reading)=>{candles.visible=!done(s,'kg_kehrbuch_gelesen')||reading==='kg_kehrbuch';light.visible=done(s,'kg_schornstein_friedlich');seat.visible=shade.visible=done(s,'kg_nachtschicht_bank');paint.visible=done(s,'kg_nachtschicht_farbe')};
 }
 function studio(world){

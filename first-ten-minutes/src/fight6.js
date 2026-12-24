@@ -10,7 +10,7 @@ export const styles={
  // The shadow without its owner. It lies down, runs along the floor to your feet and
  // gets up behind you: whoever keeps looking at the floor knows from where.
  abzug(ctx){
-  const {bout,audio,bodies,say,burst,fx}=ctx,cry=voiceOf(ctx,'abzug'),s=song(ctx,{grip:{half:.5,dur:.16,color:cold,power:.4},floor:{half:.45,dur:.2,color:cold,field:.6}});
+  const {bout,audio,bodies,say,burst,fx}=ctx,cry=voiceOf(ctx,'abzug'),s=song(ctx,{grip:{half:.5,dur:.16,color:cold,power:.4},floor:{half:.45,dur:.2,color:cold,field:.6}},'dust');
   let sunk=0,from=null,feet=null,told=0;
   return {music:'abzug',
    event(id,v,list){
@@ -32,7 +32,7 @@ export const styles={
  },
  // The negative. Its flash is loud and bright, and it costs composure; covered eyes keep it.
  negativ(ctx){
-  const {bout,audio,bodies,view,say,burst}=ctx,cry=voiceOf(ctx,'negativ'),s=song(ctx,{flash:{color:white,dur:.14,rows:2,field:.55},over:{half:.42,dur:.2,color:white,field:.5}});
+  const {bout,audio,bodies,view,say,burst}=ctx,cry=voiceOf(ctx,'negativ'),s=song(ctx,{flash:{color:white,dur:.14,rows:2,field:.55},over:{half:.42,dur:.2,color:white,field:.5,look:'wind'}},'light');
   let light=0,due=0,gone=0,told=0;
   return {music:'negativ',
    event(id,v,list){
@@ -52,7 +52,7 @@ export const styles={
  },
  // Silver that has seen too many faces.
  slime(ctx){
-  const {bout,audio,say,burst}=ctx,cry=voiceOf(ctx,'slime'),s=song(ctx,{splash:{half:.55,dur:.16,color:silver,power:.6},acid:{half:.4,dur:.2,color:acid,rows:2,field:.55}}),out=new Set();
+  const {bout,audio,say,burst}=ctx,cry=voiceOf(ctx,'slime'),s=song(ctx,{splash:{half:.55,dur:.16,color:silver,power:.6},acid:{half:.4,dur:.2,color:acid,rows:2,field:.55}},'water'),out=new Set();
   let told=0;const pose=creature(ctx);
   return {music:'slime',
    event(id,v,list){
@@ -67,7 +67,7 @@ export const styles={
  },
  // Lucan Mews. He goes in and out of the mirrors, and whoever knows why breaks them.
  guest(ctx){
-  const {bout,audio,world,bodies,view,say,burst,halt,fx,lore}=ctx,cry=voiceOf(ctx,'guest'),s=song(ctx,{twelve:{half:.5,dur:.16,color:violet,power:.6},powder:{color:white,dur:.14,rows:2,field:.55},fall:{half:.45,dur:.2,color:violet,field:.55}});
+  const {bout,audio,world,bodies,view,say,burst,halt,fx,lore}=ctx,cry=voiceOf(ctx,'guest'),s=song(ctx,{twelve:{half:.5,dur:.16,color:violet,power:.6},powder:{color:white,dur:.14,rows:2,field:.55,look:'light'},fall:{half:.45,dur:.2,color:violet,field:.55}},'dust');
   const glass=world.mirrors||[],whole=new Set(glass.keys());let stir=.35,light=0,due=0,drink=0;const told={};
   const once=(k,n=3)=>{if((told[k]=(told[k]||0)+1)<=n)say(k)};
   const nearest=o=>{let best=-1,q=1e9;for(const i of whole){const d=Math.hypot(glass[i].x-o.x,glass[i].z-o.z);if(d<q){q=d;best=i}}return best};
@@ -80,7 +80,7 @@ export const styles={
      case 'vanish':for(let i=0;i<2;i++)s.air.wave({x,z,r0:1.6,r1:.15,dur:.28+i*.1,fade:.1,color:violet});return true;
      case 'return':s.air.wave({x,z,r0:.2,r1:1.9,dur:.3,color:pale,power:.8});burst(.14);return true;
      case 'glass':{
-      const i=nearest(v.inside?f:bout.p);if(i>=0){whole.delete(i);world.smash?.(i);const g=glass[i];s.air.wave({x:g.x,z:g.z,r0:.2,r1:2.4,dur:.3,fade:.3,color:pale})}
+      const i=nearest(v.inside?f:bout.p);if(i>=0){whole.delete(i);world.smash?.(i);const g=glass[i];s.air.wave({x:g.x,z:g.z,r0:.2,r1:2.4,dur:.3,fade:.3,color:pale,look:'light'})}
       audio.play('mirror_smash');burst(v.inside?.45:.3);halt(v.inside?.1:.04);if(!v.inside)say('glass_');return true}
      case 'thrown':cry.hurt(true);fx.burst('impact',1.5);for(let i=0;i<3;i++)s.air.wave({x,z,r0:.3,r1:1.8+i*.7,dur:.24+i*.1,fade:.3,color:i?violet:pale});say('thrown_');return true;
      case 'drained':say('drained_');return true;

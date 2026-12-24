@@ -96,11 +96,12 @@ function build(){
  // Duckweed on the shoulders.
  for(let i=0;i<16;i++){const a=mix(-1.9,1.9,i/15)+PI,r=.2+.05*random();from=c.pos.length/3;const x=r*1.05*sin(a),z=-.02+r*.72*cos(a),y=1.43-.32*(r-.15)-.03*random();c.pipe([[x,y,z,.012],[x*1.13,y-.05,z*1.15,.013],[x*1.17+.01*sin(i),y-.12-.09*random(),z*1.2,.002]],.012,i%3?WEED:MUD,4);tie(c,from,()=>[[chest,1]])}
 
- // The puddle: dark, sharp, with a pale edge. Three ripples run out of it.
+ // The puddle: dark, sharp, with a pale edge. Three ripples run out of it. Each dips
+ // below the stones here and there, so it is never a drawn circle.
  const edge=a=>.74+.09*sin(a*3+.6)+.05*sin(a*5+2)+.03*sin(a*9);
  c.bind(pool);c.grid(4,34,(q,p,u)=>{const a=u*tau,r=[.001,.5,.88,.97,1][q]*edge(a);return [r*1.08*sin(a),[.012,.013,.014,.018,.004][q],-.04+r*cos(a)]},q=>q<2?POOL:q<3?blend(POOL,RIM,.35):RIM,true,true);
  for(let i=0;i<7;i++){const a=i*2.4,r=.35+.06*i;c.ball(r*sin(a),.014,-.04+r*cos(a),.045+.02*sin(i),.006,.03,FOAM,7,3)}
- rings.forEach((b,i)=>{c.bind(b);c.grid(2,30,(q,p,u)=>{const a=u*tau,r=[.94,.975,1][q];return [r*sin(a),[.016,.026,.016][q],r*cos(a)]},RIPPLE,true,true)});
+ rings.forEach((b,i)=>{c.bind(b);c.grid(2,30,(q,p,u)=>{const a=u*tau,f=.5*sin(a*3+i*2.1)+.32*sin(a*5-i*1.3)+.18*sin(a*2+i),r=[.955,.98,1][q]*(1+.022*sin(a*4+i*1.7)+.014*sin(a*7-i));return [r*sin(a),[-.004,.012,-.004][q]+.017*f,r*cos(a)]},RIPPLE,true,true)});
  // The column behind him: three strands that wind round each other and curl at the top.
  for(let k=0;k<4;k++){from=c.pos.length/3;const turn=k/3*tau,thin=k===3;c.pipe(Array.from({length:16},(_,i)=>{const v=i/15,y=1.78*v**.9,at=min(3.999,y/1.52*4),q=Math.floor(at),f=at-q,A=spout[q],B=spout[min(4,q+1)],r=.075*(1-.6*v)+.13*exp(-v*9),a=turn+v*7.5,hook=ramp(.72,1,v);return [mix(A[0],B[0],f)+r*sin(a)+(thin?.09*v:0),y-.17*hook*hook*(k===1?1.6:1),mix(A[2],B[2],f)+r*cos(a)+.24*hook-(thin?.05:0),(thin?.028:.082)*(1-v)**.62*(1+.22*sin(v*17+k*2))+.09*exp(-v*13)*(thin?.3:1)+.002,.62+.38*v]}),.05,(q,p)=>p===(q>>1)%7?blend(DEEPER,FOAM,.55):blend(DEEPER,p%2?GREEN:MIST,.15+.03*q),7);tie(c,from,(x,y)=>{const t=clamp(y/1.52)*4-.35,i=max(0,min(4,Math.floor(t))),f=clamp(t-i);return [[column[i],1-f],[column[min(4,i+1)],f]]})}
  // The wave that he pushes over the floor: it stands up, curls and is gone.

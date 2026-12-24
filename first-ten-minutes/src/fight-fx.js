@@ -96,11 +96,14 @@ const gold=[2.5,1.25,.38],ivory=[2.3,1.85,1.05],steel=[1.15,1.75,2.1],ember=[2.6
 const matter={holt:[gold,[.2,.165,.125]],hound:[[.62,1.6,1.75],[.17,.24,.25]],warden:[teal,[.1,.11,.11]],zealots:[gold,[.16,.18,.24]],rook:[gold,[.13,.14,.18]],
  gasgeist:[[1.7,1.1,.32],[.22,.17,.08]],clockguard:[gold,[.17,.15,.11]],masked:[gold,[.17,.12,.12]],felix:[teal,[.1,.12,.16]],
  abzug:[[.5,.6,1.2],[.12,.1,.09]],negativ:[[1.6,1.6,1.45],[.13,.12,.12]],slime:[[1.1,1.35,1.5],[.24,.2,.15]],guest:[[.95,.6,1.7],[.24,.2,.17]],
- schlotgeist:[[2.2,.62,.12],[.07,.06,.055]],kanalgeist:[[1.7,1.1,.32],[.22,.17,.08]]};
+ guard:[gold,[.15,.13,.11]],eater:[[.25,1.1,1.15],[.07,.11,.12]],angel:[[2.6,1.35,.42],[.2,.15,.09]],miriam:[[1.3,1.6,1.7],[.13,.14,.17]],
+ drowned:[[.42,1.45,1.25],[.12,.24,.22]],weave:[[1.35,.85,1.9],[.2,.15,.28]],wren:[[1.6,1.1,1.9],[.19,.15,.23]],
+ sternlicht:[[1.9,2.1,2.4],[.22,.26,.33]],starling:[[1.8,1.75,2.3],[.13,.12,.18]],halbgott:[[2.6,2,1.1],[.27,.24,.18]],
+ schlotgeist:[[2.2,.62,.12],[.07,.06,.055]],kanalgeist:[[1.7,1.1,.32],[.22,.17,.08]],harker:[[2.2,1.5,.6],[.15,.14,.13]],vale:[[.9,1.7,.5],[.16,.22,.11]],ashdown:[steel,[.14,.17,.2]]};
 
 // foes: one or more opponents, each with a trail of their own. wet: the blow
 // falls on a street in the rain, so feet throw up water instead of dust.
-export function lights(scene,player,foes,wake=[.71,.96,1.16],{noise=null,kind='holt',wet=kind==='hound'}={}){
+export function lights(scene,player,foes,wake=[.71,.96,1.16],{noise=null,kind='holt',wet=['hound','harker','vale','ashdown'].includes(kind)}={}){
  const group=new T.Group();scene.add(group);
  const mine=makeTrail(group,player,[1.5,1.08,.58]),wakes=foes.map(f=>makeTrail(group,f,wake));
  const MAX=230,bits=Array.from({length:MAX},()=>({p:new Vector3(),v:new Vector3(),t:9,life:1,rgb:ivory})),[flesh,dust]=matter[kind]||matter.holt;

@@ -3,6 +3,7 @@
 import {createActor} from './cast.js';
 import {createGasghost} from './gasghost.js';
 import {extraSide,rivalsSide,crewSide} from './plans-side.js';
+import {createSoot} from './soot.js';
 import {places,views as clues,readPoster,buildTraces} from './evidence-side.js';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 export const builders={},endings={},poses={schmuggler:'bound'};
@@ -34,6 +35,8 @@ export function setup(stage,id,world){
  if(id==='revier')stage.poster=readPoster;
  if(id==='giesserei'){
   const g=stage.shift=createGasghost('soot'),[x,z]=rivalsSide.schlotgeist.at;g.root.position.set(x-2,.006,z);g.root.rotation.y=PI/2;g.root.visible=false;world.root.add(g.root);g.update(0,{kind:'rise',wind:.4,time:0});stage.rivals.schlotgeist=[g];
+  // What becomes of it: the heap is made with the things of the place.
+  world.soot=createSoot(world.heap);world.root.add(world.soot.root);stage.sunk=1;
  }else if(id==='gaskanaele'){
   // The same creature as at the front of the main. It has only moved on.
   stage.rivals.kanalgeist=[stage.vapour];stage.orrin=add(stage,world,'orrin',lies);
@@ -100,8 +103,18 @@ export function frame(stage,dt,t,s,mode,focus,vision){
  }
  if(w.id==='giesserei'){
   // The soot only gathers once somebody challenges it.
-  const g=stage.shift,on=mode==='hound'&&focus==='schlotgeist';if(on){if(!g.root.visible)stage.dust=0;stage.dust=stage.snap?1:Math.min(1,stage.dust+dt*.4);const [x,,z]=places.door;g.root.position.set(x+1.05,.006,z+.05);g.root.rotation.y=1.2;g.update(step,{kind:'rise',wind:stage.dust,time:t,speed:0,stride:0,look:0})}
-  if(mode!=='fight')g.root.visible=on;
+  const g=stage.shift,on=mode==='hound'&&focus==='schlotgeist';if(on){if(!g.root.visible)stage.dust=0;stage.dust=stage.snap?1:Math.min(1,stage.dust+dt*.4);g.root.position.set(places.door[0]+1.05,.006,places.door[2]+.05);g.root.rotation.y=1.2;g.update(step,{kind:'rise',wind:stage.dust,time:t,speed:0,stride:0,look:0})}
+  // Beaten, it falls apart where it stood up. The heap and its stove pipe stay there.
+  const won=mode==='won'&&focus==='schlotgeist',rest=has(s,'kg_schornstein_gewalt'),{soot}=w,[x,,z]=places.door;
+  if(won&&!stage.beaten){stage.sunk=0;stage.settled=false}stage.beaten=won;
+  if(mode!=='fight'){
+   if(rest&&!on){
+    if(!won)stage.sunk=1;else stage.sunk=Math.min(1,stage.sunk+dt/3.6);stage.drift=won?Math.min(1,(stage.drift||0)+dt*1.6):Math.max(0,(stage.drift||0)-dt*.5);
+    const k=stage.sunk,ash=.3+.7*k*k*(3-2*k);soot.fall(x+1.05,z+.05,ash,stage.drift*(1-.62*clamp((k-.55)/.45)),stage.snap?0:dt);
+    if(!stage.settled){g.root.position.set(x+1.05,.006,z+.05);g.root.rotation.y=1.2;for(let i=k===1||!k?14:1;i--;)g.update(i?.09:step,{kind:'down',wind:1,ash,time:t,speed:0,stride:0,look:0});stage.settled=k===1}
+   }else{soot.hide();stage.settled=false}
+   g.root.visible=on||rest;
+  }
  }
  if(w.id==='nordtor'){
   // Seen by whoever looks for him, and a little by everybody who stands close.

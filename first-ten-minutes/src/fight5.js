@@ -18,7 +18,7 @@ const voiceOf=(ctx,name)=>{const all=ctx.voices.foes(ctx.audio),cry=all[name]();
 export const styles={
  // The warder holds one note, and it eats at you until somebody cuts it off.
  guard(ctx){
-  const {bout,audio,say,burst,fx}=ctx,cry=voiceOf(ctx,'warder'),s=song(ctx,{note:{color:teal,dur:.22,rows:2,power:.8},forte:{half:.42,dur:.26,color:amber,rows:3,field:.45}});
+  const {bout,audio,say,burst,fx}=ctx,cry=voiceOf(ctx,'warder'),s=song(ctx,{note:{color:teal,dur:.22,rows:2,power:.8},forte:{half:.42,dur:.26,color:amber,rows:2,field:.45}});
   let waves=0;
   return {
    event(id,v,list){
@@ -29,7 +29,7 @@ export const styles={
    },
    update(dt){
     s.update(dt);const f=bout.f;
-    if(f.state==='note'&&f.t<2.4){waves-=dt;if(waves<=0){waves=.42;s.air.wave({x:f.x,z:f.z,r0:.4,r1:5.4,dur:1,fade:.2,color:teal,power:.2})}}
+    if(f.state==='note'&&f.t<2.4){waves-=dt;if(waves<=0){waves=.5;s.air.wave({x:f.x,z:f.z,r0:.4,r1:5.4,dur:.9,fade:.2,color:teal,power:.2})}}
    },dispose:()=>s.dispose()};
  },
  // The Voice Eater. In its silence everything else is quiet too.
@@ -41,8 +41,8 @@ export const styles={
    event(id,v,list){
     switch(id){
      case 'windup':speak(cry,v,times(bout,v,list[0]));s.windup(v,list);if(v==='silence')say('silence_');return true;
-     case 'vanish':for(let i=0;i<2;i++)s.air.wave({x:bout.f.x,z:bout.f.z,r0:1.8,r1:.2,dur:.3+i*.1,fade:.1,color:deep});return true;
-     case 'return':s.air.wave({x:bout.f.x,z:bout.f.z,r0:.2,r1:1.9,dur:.3,color:teal,power:.8});burst(.12);return true;
+     case 'vanish':for(let i=0;i<2;i++)s.air.wave({x:bout.f.x,z:bout.f.z,r0:1.8,r1:.2,dur:.3+i*.1,fade:.1,color:deep,look:'dust'});return true;
+     case 'return':s.air.wave({x:bout.f.x,z:bout.f.z,r0:.2,r1:1.9,dur:.3,color:teal,power:.8,look:'dust'});burst(.12);return true;
     }
    },
    pose(dt,time,f,body,m){gone+=((f.hidden?1:0)-gone)*(1-Math.exp(-dt*16));f.stride=0;body.root.position.set(f.x,.006,f.z);body.root.rotation.y=f.yaw;return pose(dt,time,f,body,m)},
@@ -50,7 +50,7 @@ export const styles={
  },
  // Bronze. It hardens, cracks, and every stroke goes on ringing over the floor.
  angel(ctx){
-  const {bout,audio,world,say,burst,halt,fx}=ctx,cry=voiceOf(ctx,'angel'),s=song(ctx,{bell:{half:.6,dur:.16,color:bronze,power:.6},fall:{half:.65,dur:.2,color:amber,rows:2,field:.6}}),run=rings(s,bout,bronze);
+  const {bout,audio,world,say,burst,halt,fx}=ctx,cry=voiceOf(ctx,'angel'),s=song(ctx,{bell:{half:.6,dur:.16,color:bronze,power:.6,look:'wind'},fall:{half:.65,dur:.2,color:amber,rows:2,field:.6,look:'dust'}}),run=rings(s,bout,bronze);
   let skin=0,told=0,glow=.5;
   const pose=creature(ctx,()=>({skin}));
   return {music:'angel',
@@ -58,9 +58,9 @@ export const styles={
     switch(id){
      case 'windup':if(v==='skin')cry.skin();else speak(cry,v,times(bout,v,list[0]));s.windup(v,list);if(v==='echo'&&told++<2)say('echo_');return true;
      case 'ring':run(v);audio.play('ringwave');glow=1;burst(.12);return true;
-     case 'skin':{const {x,z}=v.foe;s.air.wave({x,z,r0:1.6,r1:.4,dur:.35,color:bronze});say('skin_');return true}
+     case 'skin':{const {x,z}=v.foe;s.air.wave({x,z,r0:1.6,r1:.4,dur:.35,color:bronze,look:'light'});say('skin_');return true}
      case 'clang':audio.play('bronzeclang');fx.burst('parry',.8);burst(.16);say('clangskin');return true;
-     case 'cracked':{const {x,z}=v.foe;audio.play('bronzeclang');ctx.bank.play('guard_break');halt(.1);burst(.4);for(let i=0;i<3;i++)s.air.wave({x,z,r0:.3,r1:1.8+i*.7,dur:.22+i*.08,fade:.3,color:amber});say('skinbreak_');return true}
+     case 'cracked':{const {x,z}=v.foe;audio.play('bronzeclang');ctx.bank.play('guard_break');halt(.1);burst(.4);for(let i=0;i<3;i++)s.air.wave({x,z,r0:.3,r1:1.8+i*.7,dur:.22+i*.08,fade:.3,color:amber,look:'dust'});say('skinbreak_');return true}
     }
    },
    pose(dt,time,f,body,m){skin+=((f.skin>0?1:0)-skin)*(1-Math.exp(-dt*(f.skin>0?5:16)));body.root.position.set(f.x,.006,f.z);body.root.rotation.y=f.yaw;return pose(dt,time,f,body,m)},
@@ -68,7 +68,7 @@ export const styles={
  },
  // Miriam conducts seven stolen voices, and later the bell itself.
  miriam(ctx){
-  const {bout,audio,world,say,burst,halt,fx,view}=ctx,cry=voiceOf(ctx,'miriam'),s=song(ctx,{voices:{half:.6,dur:.24,color:teal,rows:2,power:.8},lullaby:{color:teal,dur:.3,rows:3},baton:{half:.5,dur:.12,color:white,power:.3}}),run=rings(s,bout,white);
+  const {bout,audio,world,say,burst,halt,fx,view}=ctx,cry=voiceOf(ctx,'miriam'),s=song(ctx,{voices:{half:.6,dur:.24,color:teal,rows:2,power:.8},lullaby:{color:teal,dur:.3,rows:2},baton:{half:.5,dur:.12,color:white,power:.3,look:'wind'}}),run=rings(s,bout,white);
   let sway=0,glow=.6,pulse=0,flash=0;
   return {music:'miriam',
    event(id,v,list){
@@ -79,7 +79,7 @@ export const styles={
       if(v==='toll')say('toll_');if(v==='mask')say('mask_');return true;
      case 'ring':run(v);audio.play('ringwave');sway=1;burst(.35);return true;
      case 'songbreak':cry.hush();audio.play('songbreak');burst(.3);if(!flash)say('songbreak_');return true;
-     case 'fork':{const {x,z}=bout.p;flash=.5;audio.play('fork');for(let i=0;i<3;i++)s.air.wave({x,z,r0:.3,r1:3+i*2,dur:.35+i*.14,fade:.3,color:i?teal:white});halt(.06);say('fork_');return true}
+     case 'fork':{const {x,z}=bout.p;flash=.5;audio.play('fork');for(let i=0;i<3;i++)s.air.wave({x,z,r0:.3,r1:3+i*2,dur:.35+i*.14,fade:.3,color:i?teal:white,look:i?'song':'light'});halt(.06);say('fork_');return true}
      case 'healed':{const {x,z}=v.foe;s.air.wave({x,z,r0:2.6,r1:.3,dur:.45,color:white});say('healed_');return true}
      case 'maskbreak':cry.hurt(true);fx.burst('impact',1.4);burst(.3);say('maskbreak_');return true;
      case 'phase':glow=1.2;sway=.7;return false;
@@ -87,7 +87,7 @@ export const styles={
    },
    update(dt){
     s.update(dt);flash=Math.max(0,flash-dt);view.blaze=Math.max(view.blaze||0,flash*.7);
-    const f=bout.f;if(f.state==='lullaby'&&f.t<2.8){pulse-=dt;if(pulse<=0){pulse=.6;s.air.wave({x:f.x,z:f.z,r0:.4,r1:6.8,dur:1.5,fade:.25,color:teal,power:.18})}}
+    const f=bout.f;if(f.state==='lullaby'&&f.t<2.8){pulse-=dt;if(pulse<=0){pulse=.75;s.air.wave({x:f.x,z:f.z,r0:.4,r1:6.8,dur:1.4,fade:.25,color:teal,power:.18})}}
     // The bell gathers before it strikes.
     const gather=f.state==='toll'?ramp(.4,2.2,f.t):0;sway=Math.max(gather,sway-dt*.28);glow+=((bout.over==='won'?.15:f.phase===2?1:.6)+.6*gather-glow)*(1-Math.exp(-dt*3));world.ring?.(sway);world.eye?.(glow);
    },

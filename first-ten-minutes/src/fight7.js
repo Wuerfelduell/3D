@@ -8,19 +8,19 @@ const voiceOf=(ctx,name,other)=>{const all=ctx.voices.foes(ctx.audio),cry=(all[n
 // A song fills the room around its singer until it is cut off.
 function chant(s,bout,f,k,color){
  const m=bout.def.moves[k],{from,radius}=m.song;let shut=0;
- s.air.field({reach:radius,color,at:()=>{const on=f.state===k&&f.t<m.hits.at(-1)[1];if(!on)shut+=.12;if(shut>1)return null;return [f.x,f.z,0,(.05+.11*ramp(0,from,f.t)+.025*Math.sin(f.t*9))*(1-shut)]}});
+ s.air.field({reach:radius,color,look:'song',at:()=>{const on=f.state===k&&f.t<m.hits.at(-1)[1];if(!on)shut+=.12;if(shut>1)return null;return [f.x,f.z,0,(.05+.11*ramp(0,from,f.t)+.025*Math.sin(f.t*9))*(1-shut)]}});
 }
 // Water runs over the floor exactly as fast as the rules say.
 function rings(s,bout,color,edge){
  const out=new Set();
- return r=>{if(out.has(r))return;out.add(r);[[0,.85,edge],[.3,.4,color],[.7,.22,color]].forEach(([lag,k,tone])=>s.air.follow({color:tone,at:()=>{if(!bout.rings.includes(r))return null;return [r.x,r.z,0,k*(1-ramp(r.max*.75,r.max,r.r))*(r.done?.55:1),Math.max(.05,r.r-lag)]}}))};
+ return r=>{if(out.has(r))return;out.add(r);[[0,.85,edge],[.3,.4,color],[.7,.22,color]].forEach(([lag,k,tone])=>s.air.follow({color:tone,look:'water',at:()=>{if(!bout.rings.includes(r))return null;return [r.x,r.z,0,k*(1-ramp(r.max*.75,r.max,r.r))*(r.done?.55:1),Math.max(.05,r.r-lag)]}}))};
 }
 // Soft waves around a singer, once every `every` seconds.
-const breath=(s,{every,color,reach,power=.2})=>{let wait=0;return (dt,f,on)=>{if(!on){wait=0;return}wait-=dt;if(wait<=0){wait=every;s.air.wave({x:f.x,z:f.z,r0:.4,r1:reach,dur:every*2.4,fade:.2,color,power})}}};
+const breath=(s,{every,color,reach,power=.2})=>{let wait=0;return (dt,f,on)=>{if(!on){wait=0;return}wait-=dt;if(wait<=0){wait=every;s.air.wave({x:f.x,z:f.z,r0:.4,r1:reach,dur:every*1.9,fade:.2,color,power,look:'song'})}}};
 export const styles={
  // The drowned man brings the canal with him. In his puddle nobody can reach him.
  drowned(ctx){
-  const {bout,audio,view,say,burst,fx}=ctx,cry=voiceOf(ctx,'drowned','eater'),s=song(ctx,{surge:{half:.55,dur:.2,color:foam,rows:2,power:.6},gurgle:{half:.55,dur:.15,color:water,power:.7,rows:2},drag:{half:.42,dur:.2,color:foam,field:.55}}),run=rings(s,bout,water,foam);
+  const {bout,audio,view,say,burst,fx}=ctx,cry=voiceOf(ctx,'drowned','eater'),s=song(ctx,{surge:{half:.55,dur:.2,color:foam,rows:2,power:.6},gurgle:{half:.55,dur:.15,color:water,power:.7,rows:2},drag:{half:.42,dur:.2,color:foam,field:.55}},'water'),run=rings(s,bout,water,foam);
   let gone=0,told=0;
   const pose=creature(ctx,()=>({hide:gone}));
   return {
@@ -38,7 +38,7 @@ export const styles={
  },
  // Dream threads that have pulled themselves into a shape and breathe like a child.
  weave(ctx){
-  const {bout,audio,world,say,burst,fx}=ctx,cry=voiceOf(ctx,'weave','eater'),s=song(ctx,{spin:{half:.55,dur:.13,color:violet,power:.7,rows:2},tear:{half:.6,dur:.16,color:pale,power:.7,rows:2},nightmare:{half:.62,dur:.22,color:violet,rows:3,field:.6}}),hum=breath(s,{every:.62,color:dream,reach:5.4});
+  const {bout,audio,world,say,burst,fx}=ctx,cry=voiceOf(ctx,'weave','eater'),s=song(ctx,{spin:{half:.55,dur:.13,color:violet,power:.7,rows:2},tear:{half:.6,dur:.16,color:pale,power:.7,rows:2},nightmare:{half:.62,dur:.22,color:violet,rows:2,field:.6}},'thread'),hum=breath(s,{every:.62,color:dream,reach:5.4});
   const pose=creature(ctx);let glow=.6,told=0;
   return {music:'miriam',
    event(id,v,list){
@@ -56,7 +56,7 @@ export const styles={
  },
  // Miss Wren. She was never strong, but everything here hangs on her threads.
  wren(ctx){
-  const {bout,bodies,audio,world,say,burst,halt,fx,view}=ctx,cry=voiceOf(ctx,'wren','miriam'),s=song(ctx,{shears:{half:.5,dur:.12,color:pale,power:.35},threads:{half:.6,dur:.15,color:violet,rows:2,power:.75}}),run=rings(s,bout,water,foam),hum=breath(s,{every:.6,color:violet,reach:6.8,power:.18});
+  const {bout,bodies,audio,world,say,burst,halt,fx,view}=ctx,cry=voiceOf(ctx,'wren','miriam'),s=song(ctx,{shears:{half:.5,dur:.12,color:pale,power:.35,look:'wind'},threads:{half:.6,dur:.15,color:violet,rows:2,power:.75}},'thread'),run=rings(s,bout,water,foam),hum=breath(s,{every:.6,color:violet,reach:6.8,power:.18});
   const shades=createShades();view.scene.add(shades.root);let shield=0,net=0,glow=.6,flash=0,weaving=.5,burst_=0;
   return {music:'miriam',
    event(id,v,list){
@@ -70,7 +70,7 @@ export const styles={
      case 'clang':audio.play('threadcut');fx.burst('parry',.5);burst(.1);say('clangshade');return true;
      case 'cracked':{const {x,z}=v.foe;burst_=1;audio.play('threadcut');ctx.bank.play('guard_break');halt(.1);burst(.4);for(let i=0;i<3;i++)s.air.wave({x,z,r0:.3,r1:1.8+i*.7,dur:.22+i*.08,fade:.3,color:pale});say('shadebreak_');return true}
      case 'songbreak':cry.hush?.();audio.play('songbreak');burst(.3);if(!flash)say('songcut_');return true;
-     case 'fork':{const {x,z}=bout.p;flash=.5;audio.play('threadcut');for(let i=0;i<3;i++)s.air.wave({x,z,r0:.3,r1:3+i*2,dur:.35+i*.14,fade:.3,color:i?violet:[1.4,1.05,.6]});halt(.06);say('threadlight_');return true}
+     case 'fork':{const {x,z}=bout.p;flash=.5;audio.play('threadcut');for(let i=0;i<3;i++)s.air.wave({x,z,r0:.3,r1:3+i*2,dur:.35+i*.14,fade:.3,color:i?violet:[1.4,1.05,.6],look:i?'thread':'light'});halt(.06);say('threadlight_');return true}
      case 'phase':glow=1.5;return false;
     }
    },

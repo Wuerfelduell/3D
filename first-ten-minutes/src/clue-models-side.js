@@ -49,6 +49,14 @@ export function sootDoor(g){
  // Wage slips that would not burn to the end.
  for(let i=0;i<13;i++){const a=(r()-.5)*2.6,d=.18+r()*.42,x=d*1.15*sin(a),z=.2+d*.8*cos(a),h=.12*max(0,1-d/.6);g.rotate(x,h+.012,z,(r()-.5)*.6,r()*TAU,(r()-.5)*.6,()=>g.grid(5,3,(u,v)=>[(u-.5)*.1,.006*sin(u*5+i)*v,(.5-v)*.05],{cell:'plan',uv:(u,v)=>[u*.6+.1,.3+v*.4],hue:(u,v)=>blend(0xd8c89c,0x120e0c,ease(.35,.75,crumb(u*4+i,v*3)+.3*abs(u-.5))),finish:.1,skip:(u,v)=>crumb(u*5+i*3,v*4)>.78}))}
 }
+// What the shift leaves behind when it falls apart: soot, clinker and the last slips.
+export function sootHeap(g){
+ const r=rnd(836),rim=a=>.86+.13*sin(a*2+.7)+.1*sin(a*3-1.1)+.06*sin(a*7+2),rise=(a,d)=>{const k=max(0,1-d);return .2*k**1.25*(.72+.5*cloud(4+2.4*d*sin(a),7+2.4*d*cos(a)))+.018*k*crumb(9+11*d*sin(a),4+11*d*cos(a))+.002};
+ g.grid(56,13,(u,v)=>{const a=u*TAU,d=v**.85,q=d*rim(a);return [q*sin(a),rise(a,d)-.012*ease(.93,1,v),q*cos(a)]},{turned:true,cell:'grey',hue:(u,v)=>blend(0x080707,0x2c2624,crumb(5+13*v*sin(u*TAU),8+13*v*cos(u*TAU))*(.6+.5*v)),finish:.05});
+ // Clinker that has rolled out of it.
+ for(let i=0;i<34;i++){const a=r()*TAU,d=.25+.85*r()**.7,s=.008+.022*r()*r(),q=d*rim(a);g.ball(q*sin(a),rise(a,min(1,d))+s*.3,q*cos(a),s,i%6?0x141110:0x3a2a22,.25,6,s*.7,s*(.7+.5*r()))}
+ for(let i=0;i<17;i++){const a=r()*TAU,d=.2+.85*r()**.8,q=d*rim(a),x=q*sin(a),z=q*cos(a);g.rotate(x,rise(a,min(1,d))+.012,z,(r()-.5)*.5,r()*TAU,(r()-.5)*.5,()=>g.grid(5,3,(u,v)=>[(u-.5)*.1,.007*sin(u*5+i)*v,(.5-v)*.052],{cell:'plan',uv:(u,v)=>[u*.6+.1,.3+v*.4],hue:(u,v)=>blend(0xd8c89c,0x120e0c,ease(.35,.75,crumb(u*4+i,v*3)+.3*abs(u-.5))),finish:.1,skip:(u,v)=>crumb(u*5+i*3,v*4)>.8}))}
+}
 // Three candles for the end of a shift, burnt down a little.
 export function vigil(g){for(const [x,z,h] of [[-.36,.42,.1],[.02,.56,.13],[.38,.4,.085]]){g.turn(x,.002,z,[[0,.05],[.004,.052],[.008,.03],[.009,0]],0xd8c8a0,.4,12);candle(g,x,.008,z,h,.019,true)}}
 // --- Ben's crate, with his book ------------------------------------------------------------------

@@ -115,12 +115,14 @@ function gasMaterial(base,u,name){
  };
  m.customProgramCacheKey=()=>'gasgeist';return m;
 }
-// Clouds: soft balls of gas that thin out as they grow.
+// Clouds of gas or soot that thin out as they grow.
 const puffMaterial=look=>new T.ShaderMaterial({uniforms:{low:{value:vec(...look.puff.slice(0,3))},high:{value:vec(...look.puff.slice(3))},glow:{value:vec(...look.glow)}},transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
  vertexShader:`attribute vec4 look;varying vec4 v;void main(){v=look;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=clamp(look.x*projectionMatrix[1][1]*420./max(.7,-p.z),1.,150.);}`,
- fragmentShader:`uniform vec3 low,high,glow;varying vec4 v;void main(){vec2 q=gl_PointCoord*2.-1.;float c=cos(v.w),s=sin(v.w);q=mat2(c,s,-s,c)*q;
-  float d=length(q*vec2(1.,1.25))+.16*sin(q.x*5.+v.w*3.)*sin(q.y*6.-v.w);d=max(0.,1.-d);float a=d*d*(3.-2.*d)*v.y;if(a<.004)discard;
-  vec3 t=mix(low,high,d*(.6+.4*sin(q.x*4.+q.y*5.+v.w*2.)))*(1.+v.z*.55)+glow*v.z*v.z*d*d;gl_FragColor=vec4(t*a,a*(.75-.25*clamp(v.z,0.,1.)));}`});
+ fragmentShader:`uniform vec3 low,high,glow;varying vec4 v;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;float c=cos(v.w),s=sin(v.w);q=mat2(c,s,-s,c)*q;
+  // Lumps and holes, no balls: the edge is eaten away, and heat shows only in the thick of it.
+  float n=.5+.25*sin(q.x*4.3+v.w*3.+1.7*sin(q.y*3.1-v.w))+.25*sin(q.y*6.1-v.w*2.+1.9*sin(q.x*5.3+v.w)),m=.5+.5*sin(q.x*11.+q.y*7.+4.*n+v.w*5.);
+  float d=1.-sqrt(r),a=smoothstep(0.,.5,d-.4*(1.-n)*(.55+.45*m));a*=v.y;if(a<.004)discard;
+  vec3 t=mix(low,high,d*(.35+.65*n))*(1.+v.z*.55)+glow*v.z*v.z*(.1*d+.95*smoothstep(.5,1.,n*.6+m*.4)*min(1.,d*2.2));gl_FragColor=vec4(t*a,a*(.8-.25*clamp(v.z,0.,1.)));}`});
 
 // Poses. body: how high it floats, lean ahead (metres at the head), sideways,
 // twist, nod of the hood, stretch. Then both hands (left one first, the right
