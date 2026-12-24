@@ -1,7 +1,7 @@
 import {build} from 'esbuild';
 import {launch} from './browser.mjs';
 import fs from 'node:fs';
-const ci=process.argv.includes('bare')?'const createActor=()=>null;':"import {createActor} from './src/cast.js';";
+const ci=process.argv.includes('bare')?'const createActor=()=>null;':"import './src/takes-page.js';import {createActor} from './src/cast.js';";
 const {outputFiles:[{text}]}=await build({stdin:{contents:`
 import {createView} from './src/view.js';
 import * as T from 'three';
@@ -23,7 +23,7 @@ window.draw=(location,target,pos,rot,mode='high')=>{
   view.draw(.016,3.1+i/60,p);
  }
 };
-`,resolveDir:process.cwd()},bundle:true,write:false});
+`,resolveDir:process.cwd()},bundle:true,write:false,loader:{'.bin':'dataurl'}});
 const b=await launch();
 try{
  const p=await b.newPage({viewport:{width:1440,height:840}});

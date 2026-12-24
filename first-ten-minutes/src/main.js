@@ -1,4 +1,5 @@
 import * as T from 'three';
+import './takes-page.js';
 import {createView} from './view.js';
 import {Stage} from './investigation.js';
 import {createFight} from './fight.js';

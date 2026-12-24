@@ -3,7 +3,7 @@ import {launch} from './browser.mjs';
 const {outputFiles:[{text}]}=await build({stdin:{contents:`
 import * as T from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {createActor as person} from './src/cast.js';
+import './src/takes-page.js';import {createActor as person} from './src/cast.js';
 import {createHound} from './src/hound.js';
 const createActor=id=>id==='hound'?createHound():person(id);
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
@@ -44,7 +44,7 @@ function draw(poses,mode='full'){
  renderer.render(scene,camera);
  return renderer.info.render;
 }
-window.draw=draw;`,resolveDir:process.cwd()},bundle:true,write:false});
+window.draw=draw;`,resolveDir:process.cwd()},bundle:true,write:false,loader:{'.bin':'dataurl'}});
 const b=await launch();
 try{
  const page=await b.newPage({viewport:{width:1440,height:840}});

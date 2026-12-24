@@ -4,6 +4,7 @@
 // speed in m/s. pop: sharpest change of a joint's turning between two pictures.
 // deep: how far a sole sinks into the ground, in cm. bend: straightest knee.
 import * as T from 'three';
+import './takes.mjs';
 import {createActor} from '../src/cast.js';
 import {Bout} from '../src/fight-rules.js';
 const {PI,sin,cos,abs,min,max,hypot,exp}=Math,wrap=a=>Math.atan2(sin(a),cos(a)),clamp=(v,a=0,b=1)=>min(b,max(a,v)),ramp=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
