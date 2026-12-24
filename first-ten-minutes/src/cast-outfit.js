@@ -160,7 +160,7 @@ export function harness(c,g,s,front,top,back,color,w=.016,o=.012,thick=.004,n=16
  const pts=Array.from({length:n+1},(_,j)=>{const d=run[96]*j/n;let k=1;while(k<96&&run[k]<d)k++;return fine[k-1].clone().lerp(fine[k],clamp((d-run[k-1])/max(1e-6,run[k]-run[k-1]),0,1))});
  const rings=pts.map((q,j)=>{
   const A=pts[min(n,j+1)].clone().sub(pts[max(0,j-1)]).normalize(),N=vec(0,-A.z,A.y).normalize();if(N.y<-.3||N.z*q.z<0&&abs(N.z)>.5)N.negate();N.x=s*.35*abs(N.y);N.normalize();
-  const X=vec().crossVectors(A,N).normalize(),lift=q.z>0?o:mix(o*.5,o,ramp(.2,.75,N.y));
+  const X=vec().crossVectors(A,N).normalize(),lift=o*(q.z>0?mix(1,.62,ramp(.55,.95,N.y)):mix(.5,.62,ramp(.2,.75,N.y)));
   return [[-1,-1.4],[-1,.6],[-.8,1],[.8,1],[1,.6],[1,-1.4]].map(([x,h])=>[...q.clone().addScaledVector(X,x*w).addScaledVector(N,lift+h*thick).toArray(),abs(x)===1?.72:1])});
  c.grid(n,5,(j,i)=>rings[j][i],color,false,false);
 }
@@ -441,6 +441,8 @@ export function shawl(c,p,b,g){
   const rx=mix(.066,.264,ramp(0,.5,h))+.006*h,f=g.at(a,min(y,1.5),.018)[2],z=mix(k*.066,f+k*(.026+.02*s),ramp(0,.4,h));
   return [sin(a)*(rx+drape+o),y+.014*(1-h)*s,z+k*(drape*1.3+o),(.92+drape*42)*(j===0?.7:1),arm,.62*ramp(.35,.95,h)*s**3]};
  c.grid(8,38,(j,i,u)=>at(j,u*tau),(j,i)=>j===7?dark:wool,true,true);
+ // Its inside, seen from the front where it hangs down behind.
+ c.grid(2,38,(j,i,u)=>{const q=at(4.4+1.8*j,u*tau,j===2?-.001:-.007);q[3]*=.7;return q},dark,true,false);
  // Fringe, a stitched green patch and the overlap in front.
  for(let i=0;i<44;i++){const a=i/44*tau,q=at(8,a),r=at(8,a+.05);c.face(q,r,[(q[0]+r[0])/2,q[1]-.032,(q[2]+r[2])/2,.8,q[4],q[5]],dark,true);c.face(q,r,[(q[0]+r[0])/2,q[1]-.032,(q[2]+r[2])/2,.8,q[4],q[5]],dark)}
  if(!['oda_vey','wahrsagerin'].includes(p.id)){const patch=cloth(0x5f6844);c.grid(3,3,(j,i)=>{const q=at(3.4+j*.75,-.98+i*.12,.004);return q},patch,false,true)}
@@ -448,6 +450,7 @@ export function shawl(c,p,b,g){
  const q=g.at(.06,1.35,.045);c.ball(...q,.011,.011,.005,brass,9,5);c.ball(q[0],q[1],q[2]+.004,.006,.006,.004,shade(0x8e2d29,1.2,.3),7,4);
  // White collar
  if(!['oda_vey','wahrsagerin'].includes(p.id))c.grid(3,22,(j,i,u)=>{const a=u*tau,r=[.05,.0535,.063,.077][j],y=[1.5,1.54,1.541,1.514][j];return [r*sin(a),y-.02*max(0,cos(a)),r*cos(a),[.6,.95,1.05,.9][j]]},silk,true,true);
+ return at;
 }
 
 export function basket(c,b,washing){
@@ -644,7 +647,7 @@ function cloak(c,p,b,g){
  const m=12,opening=[.3,.32,.36,.42,.52,.72,.98,1.18,1.26,1.26,1.25,1.25],back=[.3,.32,.37,.54,.85,1.3,1.75,2.02,2.03,1.9,1.75,1.65];
  const at=(j,u,o=0)=>{const h=j/m,t=h*10.9,i=min(10,Math.floor(t)),a0=mix(back[i],back[i+1],t-i),a=mix(a0,tau-mix(opening[i],opening[i+1],t-i),u),f=ramp(.15,.65,h),edge=1-ramp(0,.05,min(u,1-u)),calm=.2+.8*ramp(.05,.22,u);
   // Deep pipes of cloth: broad backs, narrow valleys. Room for both elbows. On the left it is pushed behind the arm with the candle.
-  const w=(1-2*abs(sin(a*5.5+.5+.5*sin(h*3)))**.6)*.016*f*calm+(sin(a*17+h*2))*.004*f*calm,room=.036*exp(-(((a-1.2)/.75)**2+((t-4)/1.5)**2))+.05*exp(-(((a-4.15)/.62)**2+((t-7)/2.1)**2)),q=over(p,t,a,.012+w+o+room),side=b.sides[0].arm.index,mine=sin(a)<0&&h<.62;
+  const w=(1-2*abs(sin(a*5.5+.5+.5*sin(h*3)))**.6)*.016*f*calm+(sin(a*17+h*2))*.004*f*calm,room=.036*exp(-(((a-1.2)/.75)**2+((t-4)/1.5)**2))+.08*exp(-(((a-4.3)/.75)**2+((t-6.4)/3)**2)),q=over(p,t,a,.012+w+o+room),side=b.sides[0].arm.index,mine=sin(a)<0&&h<.62;
   q[2]+=.03*edge*f-.018*ramp(.5,1,h);
   return [...q,(1+w*17)*(j===0?.6:1),mine?side:b.waist.index,mine?.55*ramp(.2,.42,h)*(1-ramp(.45,.62,h))*abs(sin(a))**3:.8*ramp(.42,1,h)]};
  c.grid(m,32,(j,i,u)=>at(j,u),wool,false,true);
@@ -680,7 +683,7 @@ function plaidshawl(c,p,b,g){
   const q=over(p,h*(mix(6.9,4.9,front)+2.4*back),a,.014+.03*h*sin(a)**2+w+o);q[2]-=k<0?.034*back**.5*exp(-(((h-.3)/.2)**2))-.014*back*h:0;return [...q,(.95+w*24)*(j===0?.6:1)]};
  checked(c,16,72,at,(j,i)=>plaid(j,i),true);
  const dark=shade(plaidTones[0],.55);
- c.grid(6,26,(j,i,u)=>{const q=at(j*16/6,u,-.018);q[3]*=.8;return q},dark,false,false);
+ c.grid(6,36,(j,i,u)=>{const q=at(j*16/6,u,j===6?-.001:-.018);q[3]*=.8;return q},dark,false,false);
  for(let i=0;i<64;i++){const u=i/64,q=at(16,u),r=at(16,u+.0135),e=[(q[0]+r[0])/2*1.01,(q[1]+r[1])/2-.034-.006*sin(i*5),(q[2]+r[2])/2*1.01,.8];c.face(q,r,e,plaidTones[i%4===3?3:0],true);if(i%2)c.face(q,r,e,dark)}
  for(const e of [0,1])c.pipe(Array.from({length:9},(_,i)=>{const q=at(i*2,e);return [q[0],q[1],q[2],.006]}),.006,plaidTones[e?0:2],5,false);
 }
