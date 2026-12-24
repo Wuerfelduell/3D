@@ -147,7 +147,7 @@ function ravens(root,mat,perches){
 }
 // ----------------------------------------------------------------
 export const buildEbba=inStages(function*(material){
- const root=new T.Group(),blocks=[],lamps=[],life=[],smoke=[],earthMat=turf(material),thin=airy(material),parts=new Map(),lands=new Map(),bones=new Carve();
+ const root=new T.Group(),blocks=[],lamps=[],life=[],smoke=[],earthMat=yield*turf(material),thin=airy(material),parts=new Map(),lands=new Map(),bones=new Carve();
  // Shared meshes by region, so the camera and the moon only draw what they see.
  const part=name=>{if(!parts.has(name))parts.set(name,[new Carve(),bones,new Etch()]);return parts.get(name)},put=(name,fn)=>fn(...part(name)),fine=(x,z)=>part(cell(x,z))[2];
  const earth=(x,z)=>{const k=(x<32?0:1)+(z<21?0:2);if(!lands.has(k))lands.set(k,new Carve());return lands.get(k)};
