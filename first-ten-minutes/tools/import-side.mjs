@@ -169,6 +169,10 @@ export default {
     const job=packed.find(k=>c.next===k+'_angebot');if(job&&jobs[job].not)flags(c,'hide_if_flags',...jobs[job].not);
    }
   }
+  // Taking a job said the same words twice, once more after "Den nächsten Schritt besprechen". Now the first page goes on by itself.
+  for(const id of ['nachtwaechter','kaminkehrer','fotografin','kutscher_tor','matrose','erbe'])for(const [k,n] of Object.entries(raw[id].nodes))if(/_annehmen$/.test(k)){
+   const stand=raw[id].nodes[k.replace(/annehmen$/,'stand')];if(stand.text===n.text)n.choices=structuredClone(stand.choices);
+  }
   // The smelling salts have no use here. His tonic has.
   raw.elias.nodes.watch.gives_items={tonikum:1};
   const {start}=raw.fenwick.nodes,sale=['verband','tonikum','bannsalz'],nodes=raw.fenwick.nodes;

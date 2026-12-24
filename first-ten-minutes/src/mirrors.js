@@ -11,6 +11,7 @@ import {beam,timber} from './docks-craft.js';
 import {oak,bottle} from './warehouse-craft.js';
 import {drape,swag,gold} from './lumen-craft.js';
 import {Glass} from './looking-glass.js';
+import {Traces,runner,strew} from './floor-craft.js';
 import {inStages} from './stages.js';
 const {sin,cos,sqrt,abs,max,min}=Math;
 const X0=2,X1=28,Z0=2,Z1=24.4,MID=14.25,HIGH=6.6,night=0x24303f,teal=0x35525c,plum=0x4a3160,cream=0xb79c74,red=0x7c2c2a,shade=0x8f62ff;
@@ -140,6 +141,15 @@ export const buildMirrors=inStages(function*(material){
  wax.cluster(3.55,.775,18.72,3,.08,{tall:.2});wax.cluster(3.0,0,20.9,6,.22,{tall:.34});wax.cluster(3.1,0,18.1,4,.16,{tall:.28});lamps.push([3.6,1.2,18.75,2],[3.15,.6,20.85,2.2]);block(3.5,17.95,4.7,19.15,.85);
  // Straw bales and a bucket keep the corners from looking swept.
  for(const [x,z,a] of [[26.6,22.9,.2]])front.at(x,0,z,a,()=>{});
+ // The way in: a runner from the door to the passage. Beside it the sand shows where
+ // the visitors went, and what they dropped.
+ runner(tent,15,14.7,23.4,2.3,{field:0x8a2420,dark:0x3a141c,edge:0xc09a4a,mark:0xd9c090});
+ const sand=new Traces(37),tone=0x2a160c;
+ for(const [pts,k] of [[[[15.4,22.4],[18.6,21.4],[21.6,20.2],[24.8,19.2],[25.8,17.2]],.34],[[[14.6,22],[11,20.6],[8,19.6],[6.2,19.4]],.36],[[[14.2,17.6],[11,16.6],[8.4,15.9],[6.4,15.8]],.3],[[[15.8,17.2],[19.4,16.4],[23.2,15.9],[25.8,16]],.3]])sand.way(pts,.6,k,tone);
+ const step=(x,z,a,s)=>{const c=cos(a),q=sin(a);sand.stain(x+s*.1*c,z-s*.1*q,.05,.13,a,.5,tone);sand.stain(x+s*.1*c-.17*q,z-s*.1*q-.17*c,.036,.045,a,.5,tone)};
+ for(const [x0,z0,x1,z1] of [[15.9,22.6,24.6,18.6],[13.8,21.4,6.8,18.9],[17,16.2,22.6,16.7],[12.9,17.2,7.4,17.9],[24.8,21.8,18.4,22.6]]){const l=Math.hypot(x1-x0,z1-z0),a=Math.atan2(x1-x0,z1-z0),n=Math.round(l/.62);for(let i=0;i<n;i++)step(x0+(x1-x0)*i/n+.1*sin(i*3),z0+(z1-z0)*i/n,a+.12*sin(i*5),i%2?1:-1)}
+ const aside=r=>{const x=3.4+r()*23.4,z=14.8+r()*8.2;return abs(x-15)<1.25||r()>.35+.65*min(1,abs(z-18.6)/3.6)?null:[x,z]};
+ strew(tent,420,aside,{w:.045,l:.045,colours:[red,cream,gold,0x3f8a86,0x6d3a8c],seed:3});strew(tent,260,r=>[3+r()*24,r()<.5?14.6+r()*1.6:21.6+r()*1.9],{w:.016,l:.2,colours:[0xc0a05a,0xa88848,0xd2b876],seed:6});strew(tent,30,aside,{w:.09,l:.16,colours:[0xc9b992,0xb5584a],seed:9});
  // Shadows without owners lie on the violet side.
  for(const [x,z] of [[7,4],[23,4],[4,8],[26,10],[15,12.6]])life.push([0,x,.02,z,1.9,.26,0x3a2c66]);life.push([1,10.5,4.2,20.5,.03],[1,20,4.2,19,.03]);
  for(const [x,y,z,e] of [[4.6,1.5,4.4,3.2],[9.2,1.6,4.2,2.6],[20.8,1.6,4.2,2.6],[25.4,1.5,4.4,3.2],[26,1.6,8.9,3],[4.2,1.6,11.4,2.6],[4,1.6,6.2,2.4],[15,2.6,5.6,3.6]])lamps.push([x,y,z,e,shade]);
@@ -149,7 +159,7 @@ export const buildMirrors=inStages(function*(material){
  for(const g of [back,great,film])g.bathe([...cool,[15,4.5,9,5,shade],[6,4.5,8,3,shade],[24,4.5,8,3,shade]],{gain:1.15,cold:1,floor:1.05,...violetish});
  for(const g of [front,tent,booth])g.bathe([...warm,[15,3,19,6],[7,2.6,19,3],[23,2.6,19,3]],{gain:1.15,cold:.7,floor:1,...violetish});
  const put=(g,shadow,name,plain=true)=>{const o=g.make(material,root,shadow);if(!o)return;o.name=name;if(!plain)o.layers.set(1);return o};
- put(back,false,'Behind the show');put(front,false,'The show');put(tent,false,'Canopy',false);put(great,true,'The great camera');put(booth,true,'Orsolya and tickets',false);put(film,false,'Film',false);put(wax,false,'Candles',false);
+ put(back,false,'Behind the show');put(front,false,'The show');put(tent,false,'Canopy',false);sand.make(root,'Footprints');put(great,true,'The great camera');put(booth,true,'Orsolya and tickets',false);put(film,false,'Film',false);put(wax,false,'Candles',false);
  const {u}=glass.make(root,twelve.length),flicker=flames(root,wax.flames),alive=quietLife(root,life,material.userData.noise),goal=new Float32Array(twelve.length);let all=0;
  return {root,room:true,blocks,lamps,span:[X0,Z0,X1,Z1],grounds:[['stone',[[X0-1,Z0-1,X1+1,MID]]],['sand',[[X0-1,MID,X1+1,Z1+1.6]]]],
   mood:{fog:0x2a2145,low:0x3b2d5e,east:0x4a3a66,density:.017,air:[.5,.2,.2,.3],sun:0xb7a2e8,sunlight:1.5,hemi:[0x9a90c8,0x5a4638,2.1],env:.4,lamps:2.1,up:0,lamp:1.15,exposure:1.36,from:[11,26,27]},

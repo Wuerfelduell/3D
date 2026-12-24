@@ -1,13 +1,13 @@
 import {Cutter,PI,tau,sin,cos,abs,max,min,exp,clamp,mix,ramp,vec,shade} from './cast-mesh.js';
 import {rnd} from './carve.js';
-import {puppet,poser,hanging,tie} from './puppet.js';
+import {reeling,puppet,poser,hanging,tie} from './puppet.js';
 
 // The drowned man from the coal cellar: Thorne's face, only bloated. The canal
 // runs out of his hair, his sleeves and his mouth, stands behind him as a column
 // and lies round his shoes as a puddle that wets nothing. He looks along +Z.
 const wet=(hex,k=1,rough=.4,kind=2)=>shade(hex,k,rough,.05,kind);
 const NAVY=wet(0x2d3b4b),COAT=wet(0x24303d),STAIN=wet(0x5b5437),MUD=wet(0x3f3b2c),LINEN=wet(0xa9b0a4,1,.45),VEST=wet(0x33383a),TIE=wet(0x16191d),SHOE=shade(0x15171b,1,.22,.08,1);
-const SKIN=shade(0x8b9d8e,1,.34,0,4),LIVID=shade(0x5c6f78,1,.34,0,4),BRUISE=shade(0x6d6076,1,.34,0,4),LIP=shade(0x58606e,1,.28,0,4),PIT=shade(0x0a0e12,1,.35,0,0),EYE=shade(0x9db0a6,.72,.16,0,0,-.22);
+const SKIN=shade(0x8b9d8e,1,.34,0,4),LIVID=shade(0x5c6f78,1,.34,0,4),BRUISE=shade(0x6d6076,1,.34,0,4),LIP=shade(0x58606e,1,.28,0,4),PIT=shade(0x0a0e12,1,.35,0,0),EYE=shade(0xb4c8b8,.8,.12,0,0,-.5),SOCKET=shade(0x23222e,1,.4,0,4);
 const HAIR=shade(0x1d252c,1,.34,.03,5),SHEEN=shade(0x39474f,1,.32,.03,5),WEED=shade(0x4d4826,1,.4,.02,5);
 const PAPER=shade(0xb9ab84,1,.5,0,0),INK=shade(0x4a5557,1,.6,0,0);
 // Negative light is lit by `castGlow`: the water glows a little from below.
@@ -46,7 +46,7 @@ function build(){
  // Sleeves too short by now, cuffs, and hands like gloves full of water.
  for(const {s,upper,fore,hand} of arms){
   const tone=(q,p)=>blend(NAVY,STAIN,ramp(.2,1,.5+.5*sin(p*2.1+q*1.7+s))*.7),y=1.375,z=-.01;
-  from=c.pos.length/3;c.pipe(Array.from({length:10},(_,i)=>{const v=i/9,x=mix(.15,.775,v);return [s*x,y-.004*sin(v*9),z,mix(.093,.067,v)*(1+.09*sin(v*29+s)+.1*exp(-((v-.6)**2)*60)),.72+.28*sin(v*29+s)**2]}),.08,tone,11);tie(c,from,x=>{const e=ramp(.46,.59,abs(x));return [[chest,(1-ramp(.17,.27,abs(x)))*.6],[upper,1-e-.0*(x)],[fore,e]]});
+  from=c.pos.length/3;c.pipe(Array.from({length:16},(_,i)=>{const v=i/15,x=mix(.15,.775,v);return [s*x,y-.004*sin(v*9),z,mix(.094,.066,v**.8)*(1+.045*sin(v*31+s)+.07*exp(-((v-.6)**2)*70)),.74+.26*sin(v*31+s)**2]}),.08,(q,p)=>tone(q*.6,p*.8),14);tie(c,from,x=>{const e=ramp(.46,.59,abs(x));return [[chest,(1-ramp(.17,.27,abs(x)))*.6],[upper,1-e-.0*(x)],[fore,e]]});
   c.bind(fore);c.pipe([[s*.75,y,z,.054],[s*.79,y,z,.06],[s*.815,y,z,.056]],.05,LINEN,10);
   c.bind(hand);c.pipe([[s*.79,y,z,.04],[s*.83,y,z,.045],[s*.875,y,z+.002,.052],[s*.915,y,z+.004,.046],[s*.93,y,z+.004,.03]],.04,(q,p)=>blend(SKIN,p%3?LIVID:BRUISE,.4+.3*sin(p*2+q)),9);
   for(let k=0;k<4;k++){const d=(k-1.5)*.027,l=[.075,.09,.085,.066][k];c.pipe([[s*.905,y-.004,z+.004-d*1.05,.0165],[s*(.905+l*.5),y-.012,z+.004-d*1.35,.0185],[s*(.905+l),y-.034,z+.004-d*1.5,.0165],[s*(.915+l*1.12),y-.05,z+.004-d*1.5,.005]],.016,q=>q>2?BRUISE:q>1?LIVID:blend(SKIN,LIVID,.3),6)}
@@ -62,24 +62,30 @@ function build(){
 
  // Thorne's head, swollen: heavy cheeks, no chin left, eyes far back.
  from=c.pos.length/3;c.bind(neck);c.pipe([[0,1.44,.0,.088],[0,1.49,.03,.082],[0,1.55,.06,.08]],.08,(q,p)=>blend(SKIN,LIVID,.4+.2*sin(p)),10);
- const H=[0,1.645,.105],n=24,m=17;c.bind(head);
+ // More points where the face is than at the back under the hair.
+ const H=[0,1.645,.105],n=34,m=25,dent=(d,w)=>exp(-d*d/(w*w));c.bind(head);
  c.grid(m,n,(q,p,u,v)=>{
-  const a=u*tau,b=PI*v-PI/2,up=sin(b),r=cos(b),face=max(0,cos(a)),side=abs(sin(a));let x=.128*r*sin(a),y=H[1]+.155*up,z=H[2]+.14*r*cos(a);
-  const jowl=exp(-((up+.42)**2)*9);x*=1+.2*jowl;z+=.016*jowl*face*side*2;
-  if(face>0){const near=(px,py,w)=>exp(-((x-px)**2+(y-py)**2)/w);z-=.034*(near(.05,1.672,.0009)+near(-.05,1.672,.0009))*face;z+=.016*(near(.047,1.712,.0009)+near(-.047,1.712,.0009));z+=.02*(near(.07,1.6,.0016)+near(-.07,1.6,.0016));z-=.02*near(0,1.555,.0009);z+=.012*near(0,1.5,.0012)}
-  return [x,y,z,.86+.14*up]},(q,p)=>{const f=cos(p/n*tau);const eye=f>.55&&f<.985&&q>8&&q<12;return eye?blend(LIVID,BRUISE,.6):blend(SKIN,q<6?BRUISE:LIVID,q<6?.5:.15+.25*sin(p*1.7+q*2.1)**2)},true);
- // Nose, brows, and eyes that catch some light.
- c.grid(5,8,(q,p,u,v)=>{const a=(u-.5)*PI*1.1,w=mix(.014,.036,v**1.4),out=mix(.014,.062,ramp(0,.85,v))*(v>.95?.55:1);return [w*sin(a),mix(1.7,1.605,v),H[2]+.118+out*max(0,cos(a)),.8+.2*cos(a)]},q=>blend(SKIN,LIVID,q>3?.45:.1),false,true);
+  const t=u*tau,a=t-.56*sin(t),b=PI*(v-.5)+.2*sin(tau*v),up=sin(b),r=cos(b),face=ramp(.0,.55,cos(a)),jowl=exp(-((up+.4)**2)*8);
+  let x=.124*r*sin(a)*(1+.17*jowl),y=H[1]+.155*up,z=H[2]+.138*r*cos(a);const X=abs(x);
+  if(face){
+   // The forehead bulges over deep sockets, the nose is broad and has lost its bone.
+   const ridge=.013*dent(X-.044,.034)*dent(y-1.706+.18*max(0,X-.05),.0145),eye=.036*dent(X-.049,.024)*dent(y-1.668,.02),k=ramp(1.712,1.612,y),nose=mix(.006,.043,k)*ramp(1.588,1.606,y)*ramp(1.735,1.69,y)*dent(x,mix(.0115,.021,k)),wing=.017*dent(X-.022,.0095)*dent(y-1.611,.0095);
+   // Cheeks full of water, a fold from the nose to the corner of the mouth, no chin to speak of.
+   const cheek=.02*dent(X-.07,.036)*dent(y-1.612,.034),bag=.007*dent(X-.05,.024)*dent(y-1.639,.0085),fold=.011*dent(X-.036-.42*max(0,1.602-y),.0075)*ramp(1.545,1.565,y)*ramp(1.612,1.595,y),chin=.017*dent(x,.034)*dent(y-1.503,.022),pout=.012*dent(x,.05)*dent(y-1.548,.034);
+   z+=face*(ridge-eye+nose+wing+cheek+bag-fold+chin+pout);x+=Math.sign(x)*face*.008*cheek/.02;
+  }
+  return [x,y,z,(.8+.2*up)*(face?1-face*min(.8,.62*dent(X-.047,.03)*dent(y-1.667,.024)+.5*dent(X-.036-.42*max(0,1.602-y),.009)*ramp(1.54,1.565,y)*ramp(1.615,1.595,y)+.42*dent(X-.026,.009)*ramp(1.6,1.63,y)*ramp(1.7,1.66,y)+.7*dent(X-.011,.008)*dent(y-1.596,.008)+.45*dent(x,.045)*dent(y-1.512,.009)+.3*dent(X-.082,.022)*dent(y-1.572,.03)):1)]},(q,p,u,v)=>{const t=u*tau,a=t-.56*sin(t),up=sin(PI*(v-.5)+.2*sin(tau*v)),f=cos(a),x=abs(.124*sin(a)),y=H[1]+.155*up;const socket=f>0?dent(x-.049,.026)*dent(y-1.667,.022):0,vein=ramp(.8,.99,abs(sin(p*1.31+q*.9+.8*sin(q*1.7))));return blend(blend(blend(SKIN,LIVID,.12+.45*vein+(up<-.45?.35:0)),BRUISE,clamp(.6*socket+.35*vein*(up<.2?1:.4))),SOCKET,.75*socket)},true);
+ // Eyes that catch some light.
  for(const s of [-1,1]){
-  c.ball(s*.051,1.666,H[2]+.098,.031,.025,.017,PIT,10,6);c.ball(s*.05,1.664,H[2]+.0985,.0205,.0195,.0185,(q,p)=>q>1&&q<5&&(p+1)%10<3?blend(EYE,LIVID,.55):EYE,10,7);
+  c.ball(s*.051,1.666,H[2]+.098,.031,.025,.017,SOCKET,10,6);c.ball(s*.05,1.664,H[2]+.1,.0205,.0195,.0185,(q,p)=>blend(EYE,LIVID,q<2||q>5?.45:p%5===1?.22:0),10,7);
   // Lids that no longer quite close, and the bags under them.
-  c.grid(3,7,(q,p,u,v)=>{const a=(u-.5)*2.5,b=mix(1.35,.12+.22*abs(u-.5)*(s*(u-.5)>0?2.2:1),v),k=.0225;return [s*.05+k*cos(b)*sin(a)*1.15,1.664+k*sin(b),H[2]+.0995+k*cos(b)*cos(a),.7+.3*v]},blend(LIVID,BRUISE,.6),false,true);
-  c.pipe([[s*.02,1.652,H[2]+.121,.004],[s*.048,1.632,H[2]+.122,.0105],[s*.078,1.638,H[2]+.106,.008],[s*.09,1.654,H[2]+.088,.003]],.006,blend(BRUISE,LIVID,.35),6);
-  c.pipe([[s*.016,1.708,H[2]+.143,.004],[s*.045,1.712,H[2]+.137,.0065],[s*.075,1.697,H[2]+.117,.005],[s*.095,1.676,H[2]+.09,.001]],.006,HAIR,4);
+  c.grid(3,7,(q,p,u,v)=>{const a=(u-.5)*2.5,b=mix(1.35,.62-.5*(u-.5)*s,v),k=.0225;return [s*.05+k*cos(b)*sin(a)*1.15,1.664+k*sin(b),H[2]+.0995+k*cos(b)*cos(a),.7+.3*v]},blend(BRUISE,SOCKET,.55),false,true);
+  
+  c.pipe([[s*.014,1.7,H[2]+.146,.003],[s*.036,1.713,H[2]+.146,.0075],[s*.062,1.71,H[2]+.132,.0065],[s*.086,1.692,H[2]+.104,.001]],.006,HAIR,5);
   c.ball(s*.138,1.645,H[2]-.005,.014,.034,.024,LIVID,7,5);
  }
  // The mouth stands open a little even at rest. It grows with the bone.
- c.bind(maw);c.ball(0,1.542,.215,.043,.034,.03,PIT,14,8);c.pipe(Array.from({length:17},(_,i)=>{const a=i/16*tau,sag=abs(sin(a))**3;return [.046*sin(a),1.543+.033*cos(a)-.018*sag,.238-.03*sag,.0075+.0035*(cos(a)<0?1:.2)+.0015*sin(i*2.4)]}),.008,(q,p)=>blend(LIP,BRUISE,.4+.3*sin(q*1.7)),6,false);
+ c.bind(maw);c.ball(0,1.541,.215,.037,.037,.03,PIT,14,8);c.pipe(Array.from({length:17},(_,i)=>{const a=i/16*tau,sag=abs(sin(a))**3;return [.039*sin(a),1.542+.036*cos(a)-.012*sag,.24-.026*sag,.0052+.0032*(cos(a)<0?1:.1)+.0012*sin(i*2.4)]}),.006,(q,p)=>blend(blend(LIP,LIVID,.4),SOCKET,p%3?.25:.6),6,false);
  // The lower teeth, brown from the canal.
  for(let i=0;i<5;i++)c.ball((i-2)*.0125,1.519+.002*(i%2),.233-.0035*abs(i-2),.0055,.008,.004,shade(0x8c8a68,.8,.4,0,0),5,3);
  c.pipe([[.008,1.52,.24,.006],[.01,1.49,.245,.0085],[.009,1.455,.244,.004],[.009,1.43,.243,.0075],[.009,1.415,.243,.001]],.006,DROP,5);
@@ -88,9 +94,9 @@ function build(){
  const locks=[[-1.35,.17],[1.35,.17],[-2.35,.19],[2.35,.19],[PI,.2],[-.55,.16],[.55,.16]].map(([a,r],i)=>({a,links:hanging(c,head,[[r*.62*sin(a),1.735,H[2]-.01+r*.62*cos(a)],[r*1.05*sin(a),1.63,H[2]-.02+r*1.05*cos(a)],[r*1.12*sin(a),i<5?1.44:1.56,H[2]-.03+r*1.1*cos(a)]],{stiff:58,damp:6,fall:.5,phase:i*2.1,air:.07},chains)}));
  const nearest=a=>locks.map((l,i)=>[i,abs(Math.atan2(sin(a-l.a),cos(a-l.a)))]).sort((p,q)=>p[1]-q[1]);
  c.bind(head);c.ball(0,1.72,H[2]-.022,.137,.108,.142,(q,p)=>p%3?HAIR:SHEEN,16,8,p=>[p[0],max(p[1],1.66),p[2],p[3]]);
- for(let i=0;i<112;i++){
-  const a=i*2.39996,ring=i/112,brow=abs(Math.atan2(sin(a),cos(a))),up=mix(1.1,.05,ring**.8),front=brow<.95,open=brow<.62,b=[.12*cos(up)*sin(a)*1.05,1.715+.105*sin(up)+(open?.012:0),H[2]-.02+.128*cos(up)*cos(a)],wild=.7+.6*random(),wide=i%5===1,long=(open?.045+.05*random():front?.13+.07*random():.2+.24*random())*(ring<.3?.8:1),tone=[HAIR,HAIR,SHEEN,HAIR,WEED,HAIR,SHEEN,HAIR,WEED][i%9],kick=(wide?.13:.075)*wild*(open?.75:1)*(ring<.45?.62:1),sw=(random()-.5)*(open?1.6:.8),w=.0085+.0075*random();
-  from=c.pos.length/3;c.pipe(Array.from({length:7},(_,k)=>{const v=k/6,r=kick*ramp(0,.45,v)*(1-.3*v)+.02*v,drop=long*v**1.7-(wide?.07:.03)*wild*sin(v*PI*.8)*(ring<.45?.4:ring<.75?1:.5),q=a+sw*v;return [b[0]+r*sin(q)*1.1+.008*sin(v*9+i),b[1]-drop,b[2]+r*cos(q)+.007*cos(v*8+i),w*(1-v)**.55*(1+.2*sin(v*13+i))+.0006,.5+.4*sin(up)+.3*v]}),.01,(q,p)=>blend(tone,SHEEN,p?0:.4),3,false);
+ const LOCKS=92;for(let i=0;i<LOCKS;i++){
+  const a=i*2.39996,ring=i/LOCKS,brow=abs(Math.atan2(sin(a),cos(a))),up=mix(1.1,.05,ring**.8),front=brow<.95,open=brow<.62,b=[.12*cos(up)*sin(a)*1.05,1.715+.105*sin(up)+(open?.012:0),H[2]-.02+.128*cos(up)*cos(a)],wild=.7+.6*random(),wide=i%5===1,long=(open?.035+.045*random():front?.085+.06*random():.2+.24*random())*(ring<.3?.8:1),tone=[HAIR,HAIR,SHEEN,HAIR,WEED,HAIR,SHEEN,HAIR,WEED][i%9],kick=(wide?.13:.075)*wild*(open?.75:1)*(ring<.45?.62:1),sw=(random()-.5)*(open?1.6:.8),w=.0095+.008*random();
+  from=c.pos.length/3;c.pipe(Array.from({length:6},(_,k)=>{const v=k/5,r=kick*ramp(0,.45,v)*(1-.3*v)+.02*v,drop=long*v**1.7-(wide?.07:.03)*wild*sin(v*PI*.8)*(ring<.45?.4:ring<.75?1:.5),q=a+sw*v;return [b[0]+r*sin(q)*1.1+.008*sin(v*9+i),b[1]-drop,b[2]+r*cos(q)+.007*cos(v*8+i),w*(1-v)**.55*(1+.2*sin(v*13+i))+.0006,.5+.4*sin(up)+.3*v]}),.01,(q,p)=>blend(tone,SHEEN,p?0:.4),3,false);
   const [[l0,d0],[l1,d1]]=nearest(a),f=d0/(d0+d1);tie(c,from,(x,y)=>{const loose=ramp(1.74,1.6,y),low=ramp(1.58,1.46,y);return [[head,1-loose],[locks[l0].links[0],loose*(1-f)*(1-low)],[locks[l1].links[0],loose*f*(1-low)],[locks[l0].links[1],loose*low]]});
  }
  // Duckweed on the shoulders.
@@ -122,32 +128,33 @@ const IDLE=pose(),DEEP=pose({y:-.2,pitch:.3,bend:.45,face:.5,R:[-.3,.5,.34],RD:[
 const PUSH={ready:.75,wind:pose({y:-.12,z:-.1,twist:-.62,yaw:-.12,pitch:.06,bend:.2,face:.02,R:[-.5,.86,-.22],RD:[-.35,-.5,-.75],L:[.2,1.02,.38],LD:[-.95,.1,.15],a:.35,c:1}),strike:pose({y:-.1,z:.16,twist:.5,pitch:.24,bend:.26,face:-.06,R:[-.06,1.1,.74],RD:[.05,.65,.75],a:.8,c:-.35}),after:pose({y:-.08,z:.1,twist:.3,pitch:.24,bend:.32,R:[-.16,.92,.6],RD:[0,.0,1],a:.3,c:0}),arc:[-.14,-.2,.1,0,0,0]};
 const SPEW={ready:.85,wind:pose({y:.03,z:-.12,pitch:-.2,bend:-.22,face:-.42,R:[-.12,1.3,.3],RD:[.75,.55,.25],a:.15,b:1,c:.5}),strike:pose({y:-.12,z:.16,pitch:.36,bend:.44,face:-.06,R:[-.3,.86,.46],RD:[-.1,-.5,.85],a:1.5,b:-.15,c:.1}),after:pose({y:-.1,z:.08,pitch:.3,bend:.4,face:.0,R:[-.28,.8,.4],RD:[0,-.7,.7],a:.7,b:.05})};
 const PULL={ready:.72,wind:pose({y:.05,z:-.12,pitch:-.12,bend:-.12,face:-.12,R:[-.4,1.86,.12],RD:[-.1,.9,.45],L:[.4,1.86,.12],LD:[.1,.9,.45],a:.9,b:.3,c:1.2}),strike:pose({y:-.26,z:.34,pitch:.5,bend:.42,face:-.3,R:[-.17,.66,.86],RD:[.05,-.45,.9],L:[.17,.66,.86],LD:[-.05,-.45,.9],a:1.2,c:-.4}),after:pose({y:-.36,z:.2,pitch:.5,bend:.5,face:-.1,R:[-.15,.36,.58],RD:[.05,-.85,.4],L:[.15,.36,.58],LD:[-.05,-.85,.4],a:.4,c:0}),arc:[0,.2,.25,0,.2,.25]};
-const REEL=pose({y:-.07,z:-.08,pitch:-.14,bend:-.2,roll:.09,face:-.75,tilt:.25,R:[-.62,.88,.26],RD:[-.45,-.55,.6],L:[.2,1.02,.32],a:1.15,b:.2,c:.4}),FOLD=pose({y:-.42,pitch:.36,bend:.55,face:.35,tilt:.2,R:[-.34,.3,.4],RD:[-.1,-1,.3],L:[.24,.4,.42],LD:[-.1,-1,.3],a:.6,c:-.3});
+const REEL=pose({y:-.07,z:-.08,pitch:-.14,bend:-.2,roll:.09,face:-.75,tilt:.25,R:[-.62,.88,.26],RD:[-.45,-.55,.6],L:[.2,1.02,.32],a:.9,b:.2,c:.4}),FOLD=pose({y:-.42,pitch:.36,bend:.55,face:.35,tilt:.2,R:[-.34,.3,.4],RD:[-.1,-1,.3],L:[.24,.4,.42],LD:[-.1,-1,.3],a:.6,c:-.3});
+// He folds over what is in him, and it comes up.
+const CHOKE=pose({y:-.2,z:.12,pitch:.4,bend:.66,roll:-.1,twist:.12,face:.18,tilt:-.25,R:[-.22,.44,.5],RD:[.05,-1,.35],L:[.1,.84,.44],a:1.05,b:-.1,c:.0}),dizzy=reeling(REEL,CHOKE,2.9,8);
 const moves={surge:[PUSH],gurgle:[SPEW],drag:[PULL]};
-function states({kind,wind,ash},set,add,idle){
+// How it waits: which number of the pose moves, how much, how quick, from when.
+const WAVES=[['roll',.06,.9],['x',.03,.9,.4],['pitch',.03,1.3,1],['twist',.06,.9,1.2],['tilt',.12,.9,-.7],['face',.05,1.3,.2],['R0',.05,.9,-.9],['R2',.04,1.1],['L1',.012,1.4]];
+function states(o,set,add,idle){const {kind,wind}=o;
  if(kind==='rise'){set(DEEP,idle,ramp(.75,1,wind));return 5}
- if(kind==='stagger'){set(idle,REEL,ramp(0,.9,wind));return 10}
+ if(kind==='stagger')return dizzy(o,set,add,idle);
  if(kind==='down'){set(idle,REEL,ramp(0,.35,wind));add(FOLD,ramp(.35,1,wind));return 8}
  set(idle,idle,0);return 6;
 }
 const DEPTH=2.05,SIZE=1.06;
 
 export function createDrowned(){
- const {mesh,arms,legs,belly,maw,jet,water,pool,rings,wave,column,drops,afloat,chains,parts}=build(),p=puppet({name:'Ertrunkener',mesh,size:SIZE,parts,arms,chains,idle:IDLE,moves,states,high:1,wide:2.9}),m=mesh.material,glow=m.userData.glow;
+ const {mesh,arms,legs,belly,maw,jet,water,pool,rings,wave,column,drops,afloat,chains,parts}=build(),p=puppet({name:'Ertrunkener',mesh,size:SIZE,parts,arms,chains,legs,gait:{ankle:.09,ball:.12,home:[.14,.06],toe:.2,near:.17,reach:.3,lift:.035,quick:.26,slow:.44,knee:[.15,0,1],gather:.36},waves:WAVES,idle:IDLE,moves,states,high:1,wide:2.9}),m=mesh.material,glow=m.userData.glow;
  let shine=.5,flash=0,rear=0,spray=0,crest=0,spread=1,ripple=0,sunk=0;const at=vec(),falls=drops.map((b,i)=>({b,t:-i*.17,from:vec(),i}));p.eye.position.set(0,.14,.13);
  // hide: how deep he has sunk. pool: how much of the puddle lies there.
  return {...p,update(dt,o={}){
-  const {kind='',wind=0,strike=0,hurt=0,rage=0,ash=0,time=0,hide=0,stride=0}=o,down=kind==='down',list=moves[kind],pace=clamp((o.speed||0)/1.5);
+  const {kind='',wind=0,strike=0,hurt=0,rage=0,ash=0,time=0,hide=0}=o,down=kind==='down',list=moves[kind],pace=clamp((o.speed||0)/1.5);
   sunk=max(hide,kind==='rise'?1-ramp(.55,.93,wind):0,down?ramp(.02,.5,ash):0);p.figure.position.y=-DEPTH*sunk;
   const ease=(a,b,k)=>mix(a,b,dt?1-exp(-dt*k):1);
-  p.update(dt,o,{bob:(.012*sin(time*1.4)-.03*abs(sin(stride*.8))*pace)*(down?0:1),lean:.05,limp:down||kind==='stagger'?.3:1,shake:kind==='gurgle'&&strike<.1?.05*ramp(.55,1,wind):kind==='drag'&&strike<.1?.03*ramp(.6,1,wind):0,loose:sunk<.5},cur=>{
+  p.update(dt,o,{bob:.012*sin(time*1.4)*(down?0:1),lean:.05,limp:down||kind==='stagger'?.3:1,shake:kind==='gurgle'&&strike<.1?.05*ramp(.55,1,wind):kind==='drag'&&strike<.1?.03*ramp(.6,1,wind):0,loose:sunk<.5},cur=>{
    const full=cur[23],gulp=.05*sin(time*2.6);belly.scale.set(1+.16*full,1+.12*full+.3*gulp*.2,1+.34*full+.4*gulp*.2);
    const open=max(0,cur[22]+gulp*.6);maw.scale.set(.75+.55*open,.35+1.5*open,.8+.4*open);maw.position.y=.015-.012*open;
-   const low=-cur[0]+.0;for(const {s,thigh,shin,foot} of legs){
-    const w=sin(stride*.8+(s>0?PI:0))*pace,lift=max(0,cos(stride*.8+(s>0?PI:0)))*pace,fold=clamp(low*2.1+.42*lift,-.05,1.5);
-    thigh.rotation.set(-cur[3]*.95-fold-.42*w-.1,s*.14,-cur[5]+s*.05*(1+fold),'YXZ');shin.rotation.set(1.95*fold+.1*w+.08,0,0);foot.rotation.set(-.95*fold+.3*w+.02,0,0);
-   }
    rear=ease(rear,cur[24]+.12*rage,7);
+   const knees=down?ramp(.24,.4,-cur[0]):0;return {off:sunk>.6,kneel:[knees,knees]};
   });
   // The water keeps to the floor, whatever he does.
   water.position.y=DEPTH*sunk/SIZE;

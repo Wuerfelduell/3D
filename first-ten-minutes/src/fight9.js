@@ -40,7 +40,7 @@ export const styles={
  starling(ctx){
   const {bout,bodies,audio,world,say,burst,halt,fx,view}=ctx,cry=voiceOf(ctx,'starling','miriam'),s=song(ctx,{lens:{half:.42,dur:.12,color:gold,power:.7},rain:{half:.55,dur:.13,color:white,rows:2,power:.65},harvest:{half:.4,dur:.3,color:teal,field:.5},star:{half:.62,dur:.24,color:white,rows:2,field:.6}},'light'),hum=breath(s,{every:.6,color:violet,reach:6.8,power:.18}),over=sky(world);
   let flash=0,told=0;
-  return {music:'miriam',
+  return {
    event(id,v,list){
     switch(id){
      case 'windup':
@@ -66,7 +66,7 @@ export const styles={
  halbgott(ctx){
   const {bout,bodies,audio,world,say,burst,halt,fx,view}=ctx,cry=voiceOf(ctx,'halbgott','miriam'),s=song(ctx,{hand:{half:.5,dur:.12,color:gold,power:.9,rows:2},rain:{half:.55,dur:.13,color:white,rows:2,power:.8},burn:{half:.32,dur:.14,color:gold,rows:2,power:.9,look:'fire'},star:{half:.66,dur:.26,color:white,rows:2,field:.75}},'light'),over=sky(world);
   const names=['elias2_','varenne2_','ashcombe_','molly_','benji_'];let flash=0,told=0;bodies[0].lights?.(5);world.lights?.(0);
-  return {music:'halbgott',
+  return {
    event(id,v,list){
     switch(id){
      case 'windup':speak(cry,v,times(bout,v,list[0]));s.windup(v,list);if(v==='star'){over.flare(1.3);say('fall_')}else if(!told++)say(bout.lore?'call_':'parryall_');return true;

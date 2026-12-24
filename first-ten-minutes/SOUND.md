@@ -38,7 +38,7 @@ Are the sung voices eerie or silly (Ash Warden, zealots, Rook's humming)? Do the
 - Places and cues: `src/sound5.js`. `air` holds what a place sings by itself: functions that play a piece and say after how many seconds they go on (the hum under the foundry, the lullaby in House Vey, the seven voices and the bell in the chamber).
 - Cues: `songhold` (seconds as second argument) and `songbreak`, which cuts it off, `ringwave bronzeclang whisper swallow silence fork lullaby mask bellcrack sevenfree`. `audio.silence(seconds)` turns everything of the place and the music off for that long.
 - Voices in `foes(audio)`: `warder()` with `baton note forte`; `eater()` with `whisper swallow silence`; `angel()` with `bell echo fall skin`; `miriam()` with `baton voices lullaby toll mask`. All have `hurt(heavy) stagger phase beaten hush`.
-- `bank.music(true,'angel')` plays the original's score "Der Engelswächter" (choir, bell and anvil), used for the clockwork guard, the angel and Miriam. The names in `src/samples.js` say who gets which piece.
+- `tune_angel` is the original's score "Der Engelswächter" (choir, bell and anvil). Who gets which piece: see Fight music below.
 
 ## Case 6
 
@@ -59,3 +59,10 @@ Are the sung voices eerie or silly (Ash Warden, zealots, Rook's humming)? Do the
 - Cues: `starname mirror starbreak starfade transform trainwhistle trainin cellgate`. `trainin` lasts about eight seconds, the brakes come after 4.6.
 - Voices in `foes(audio)`: `starlight()` with `sparks voice whip glare`; `starling()` with `lens rain voice harvest shadow star`; `halbgott()` with `hand rain burn star`. All have `hurt(heavy) stagger phase beaten hush`.
 - Music: `halbgott` has its own piece, a score of the original.
+
+## Fight music
+
+- `src/score.js` holds one entry for every opponent. Five recordings are shared, so each opponent gets its own tempo and key (`semis`), colour (`low`, `high`, `back`) and a part of its own, played live in time with the recording (`part`). `hot` is the second half of the fight.
+- `live` is the level of that part, `gain` that of the whole version. The hound, Rook, the angel, Lucan and the demigod have the plain recordings.
+- `fight.js` asks for the music by the opponent's kind. A new opponent needs an entry, the sound test checks that.
+- `node qa/listen.mjs <folder> <page> scores music` records all versions in a row, 16 seconds each.

@@ -37,7 +37,7 @@ export const buildWarehouse=inStages(function*(material){
  });
  shell.at(MID,0,Z1,PI,()=>shell.wall(-12,12,x=>roof(x+MID)+.45,brick,{hole:{x:0,w:1.5,y:1.72},seed:31}));
  // Old plaster has come off in large patches.
- const patch=(g,x,y,w,h,k)=>{const n=13,c=tint(0x84876f,.62+g.r()*.2),i=g.pos.length/3;g.vertex(x,y,.012,0,0,1,c,.03,x,y,1);for(let j=0;j<=n;j++){const a=j%n*TAU/n,q=.72+.34*abs(sin(j%n*4.7+k*3));g.vertex(x+w*q*cos(a),y+h*q*sin(a),.012,0,0,1,c,.03,0,0,.8);if(j)g.indices.push(i,i+j,i+j+1)}};
+ const patch=(g,x,y,w,h,k)=>{const n=13,c=tint(0x9c917c,.62+g.r()*.2),i=g.pos.length/3;g.vertex(x,y,.012,0,0,1,c,.03,x,y,1);for(let j=0;j<=n;j++){const a=j%n*TAU/n,q=.72+.34*abs(sin(j%n*4.7+k*3));g.vertex(x+w*q*cos(a),y+h*q*sin(a),.012,0,0,1,c,.03,0,0,.8);if(j)g.indices.push(i,i+j,i+j+1)}};
  yield;
  // --- Roof ---
  for(const s of [-1,1]){
@@ -129,7 +129,9 @@ export const buildWarehouse=inStages(function*(material){
  for(let i=0;i<34;i++){const a=r()*TAU,q=.5+r()*1.5,x=5.3+q*sin(a)*.9,z=15.4+q*cos(a);if(x<4.3)continue;south.at(x,.006+i*.0007,z,r()*6,()=>south.face([-.1,0,.14],[.1,0,.14],[.1,0,-.14],[-.1,0,-.14],tint(0xa9a184,.55+r()*.5),.04,{to:[0,1,0]}))}
  yield;
  // --- Lanterns on brackets ---
- for(const [x,z,s] of [[X0+.33,8.2,1],[X0+.33,15.9,1],[X1-.33,12.05,-1],[X1-.33,15.9,-1]].filter((_,i)=>i!==1)){const g=s>0?west:east,u=x+s*.62;g.rod([x,3.25,z],[u+s*.08,3.3,z],.026,iron,.6,6);g.line([[x,2.75,z],[x+s*.28,2.95,z],[x+s*.5,3.26,z]],.018,iron,.6,5);g.lantern(u,3.28,z,1);lamps.push([u,2.96,z,3.2])}
+ for(const [x,z,s] of [[X0+.33,8.2,1],[X0+.33,15.9,1],[X1-.33,12.05,-1],[X1-.33,15.9,-1]]){const g=s>0?west:east,u=x+s*.62;g.rod([x,3.25,z],[u+s*.08,3.3,z],.026,iron,.6,6);g.line([[x,2.75,z],[x+s*.28,2.95,z],[x+s*.5,3.26,z]],.018,iron,.6,5);g.lantern(u,3.28,z,1);lamps.push([u,2.96,z,3.2])}
+ // The choir's sheets are read by candlelight, in front of the shelves.
+ for(const [z,n] of [[16.05,5],[14.2,3]])wax.cluster(4.5,0,z,n,.13,{tall:.24});lamps.push([4.62,.62,16.0,2.6]);
  for(const x of [11.4,18.6]){south.rod([x,3.1,Z1-.05],[x,3.15,Z1-.62],.025,iron,.6,6);south.lantern(x,3.13,Z1-.58,.95);lamps.push([x,2.82,Z1-.62,2.6])}
  // What the windows give: cold light on everything that faces them.
  // near: the candles on the floor and the stands, too small for a lamp of their own.

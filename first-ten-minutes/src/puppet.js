@@ -1,8 +1,11 @@
 import * as T from 'three';
 import {PI,tau,sin,cos,abs,max,min,atan2,clamp,mix,ramp,vec} from './cast-mesh.js';
+import {swivel} from './motion.js';
+import {createTread} from './tread.js';
 
 // Moves a jointed figure that is no human from pose to pose: a body that leans,
-// two arms that reach for a point, and cloth or bells that swing behind.
+// two arms that reach for a point, legs that step where he has them, and cloth or
+// bells that swing behind.
 // A pose is a list of numbers; `poser` writes one down by name. Points and
 // directions are in the figure's own space, it looks along +Z, its left is +X.
 const slot={y:0,x:1,z:2,pitch:3,yaw:4,roll:5,bend:6,twist:7,face:8,tilt:9,R:10,RD:13,L:16,LD:19,a:22,b:23,c:24},SIZE=25;
@@ -10,6 +13,10 @@ export function poser(rest){
  const fill=(p,o)=>{for(const k in o)Array.isArray(o[k])?o[k].forEach((n,i)=>p[slot[k]+i]=n):p[slot[k]]=o[k];return p},base=fill(new Array(SIZE).fill(0),rest);
  return o=>fill(base.slice(),o||{});
 }
+// Knocked silly: from one pose into the other and back, for as long as it lasts.
+export const reeling=(a,b,quick=2.4,rate=9)=>({wind,age},set,add,idle)=>{const k=ramp(0,.9,wind);set(idle,a,k);add(b,k*(.5-.5*cos(age*quick)));return rate};
+// The hips lead, trunk and hands follow, the head comes last.
+const lead=Array.from({length:SIZE},(_,i)=>i<6?1.18:i<8?1:i<10?.78:1);
 // The same pose with left and right exchanged.
 export function mirrored(p){
  const q=p.slice();for(const k of [1,4,5,7,9])q[k]=-p[k];
@@ -27,11 +34,12 @@ export function bell(c,o,axis,len,r,tone,dark,n=9,warp){
 }
 
 const spring=(s,goal,stiff,damp,dt)=>{if(!dt){s.x=goal;s.v=0;return goal}for(let n=Math.ceil(dt/.012),h=dt/n;n--;){s.v+=((goal-s.x)*stiff-s.v*damp)*h;s.x+=s.v*h}return s.x};
-export function puppet({name,mesh,size=1,parts,arms,chains=[],idle,moves,states,high=1.2,wide=2.9}){
+export function puppet({name,mesh,size=1,parts,arms,chains=[],legs=null,gait,waves=[],idle,moves,states,high=1.2,wide=2.9}){
  const {hips,spine,chest,neck,head}=parts,root=new T.Group(),figure=new T.Group();root.name=name;figure.scale.setScalar(size);root.add(figure);figure.add(mesh);
  mesh.boundingSphere=new T.Sphere(vec(0,high,0),wide);
  const weapon=new T.Object3D(),weaponTip=new T.Object3D(),eye=new T.Object3D();root.add(weapon,weaponTip);head.add(eye);
- const rest=[hips,spine].map(b=>b.position.clone()),cur=idle.slice(),goal=idle.slice(),act={kind:'',beat:0,last:0,hit:false,spent:false,from:null,t:0};
+ const rest=[hips,spine].map(b=>b.position.clone()),cur=idle.slice(),now=idle.slice(),goal=idle.slice(),pace=new Array(SIZE).fill(0),tread=legs?createTread(legs,{size,...gait}):null,act={kind:'',beat:0,last:0,hit:false,spent:false,from:null,t:0,age:0,calm:1};
+ const restless=waves.map(([k,much,quick,when=0])=>[slot[k.replace(/\d/,'')]+(+k.match(/\d/)?.[0]||0),much,quick,when]);
  const m4=new T.Matrix4(),home=new T.Matrix4(),q0=new T.Quaternion(),q1=new T.Quaternion(),q2=new T.Quaternion(),S=vec(),D=vec(),Q=vec(),E=vec(),ex=vec(),ey=vec(),ez=vec();
  const jolt={x:0,v:0},way={known:false,x:0,z:0,yaw:0,ahead:0,side:0,turn:0};let struck=0,blows=0;
  for(const l of chains){l.len=l.to.length();l.dir=l.to.clone().normalize();l.p=vec();l.v=vec()}
@@ -44,8 +52,8 @@ export function puppet({name,mesh,size=1,parts,arms,chains=[],idle,moves,states,
   Object.assign(way,{known:true,x:r.x,z:r.z,yaw});
  }
  // Where the present blow stands: gathering, landing, or already spent.
- function drive(dt,{kind='',wind=0,strike=0,beat=0,ash=0}){
-  const list=moves[kind];
+ function drive(dt,{kind='',wind=0,strike=0,beat=0,ash=0,time=0}){
+  const list=moves[kind];act.age=kind===act.kind?act.age+dt:0;
   if(kind!==act.kind||beat!==act.beat){const was=list&&act.kind===kind&&beat>act.beat?list[act.beat%list.length]:null;Object.assign(act,{from:was?was.after||was.strike:null,last:act.kind===kind?strike:0,kind,beat,hit:false,spent:false,t:0})}
   if(strike>act.last+.002&&strike>.02){act.hit=true;act.spent=false}else if(act.hit&&strike<act.last-.002)act.spent=true;act.last=strike;
   let rate=6;
@@ -57,16 +65,24 @@ export function puppet({name,mesh,size=1,parts,arms,chains=[],idle,moves,states,
     set(act.from||idle,p.wind,ramp(0,p.ready??.8,wind));const coil=ramp(.8,1,wind)*(1-strike);goal[2]-=.06*coil;goal[6]-=.07*coil;rate=act.from?14:9;
     if(act.hit){act.t+=dt;add(p.strike,strike);if(p.after)add(p.after,.7*ramp(.1,.3,act.t)*strike);const w=4*strike*(1-strike);if(p.arc)for(let i=0;i<3;i++){goal[slot.R+i]+=p.arc[i]*w;goal[slot.L+i]+=p.arc[i+3]*w}rate=55}
    }
-  }else rate=states({kind,wind,ash},set,add,idle)??6;
-  const k=dt?1-Math.exp(-dt*rate):1;for(let i=0;i<SIZE;i++)cur[i]+=(goal[i]-cur[i])*k;
+  }else rate=states({kind,wind,ash,age:act.age},set,add,idle)??6;
+  // Mass: every part has to gather speed before it moves and loses it before it rests.
+  // A blow is so quick that this is hardly there, and it lands when it should.
+  if(!dt)for(let i=0;i<SIZE;i++){cur[i]=goal[i];pace[i]=0}
+  else for(let i=0;i<SIZE;i++){const w=rate>30?rate*2.8:rate*2.05*lead[i],e=Math.exp(-w*dt),d=cur[i]-goal[i],n=(pace[i]+w*d)*dt;cur[i]=goal[i]+(d+n)*e;pace[i]=(pace[i]-w*n)*e}
+  // Nobody waits like a photograph. Whoever strikes has no time for it.
+  act.calm=mix(act.calm,!kind?1:kind==='down'?0:.25,dt?1-Math.exp(-dt*5):1);
+  for(let i=0;i<SIZE;i++)now[i]=cur[i];for(const [i,much,quick,when] of restless)now[i]+=much*act.calm*sin(time*quick+when);
  }
  // Axes for a bone that points along d with its underside towards p.
  function frame(s,d,p,out){ex.copy(d).multiplyScalar(s);ey.copy(p).addScaledVector(d,-p.dot(d));if(ey.lengthSq()<1e-5)ey.set(0,-.2,-1).addScaledVector(d,-ey.dot(d));ey.normalize().negate();ez.crossVectors(ex,ey);return out.setFromRotationMatrix(m4.makeBasis(ex,ey,ez))}
- function reach(a,at){
-  const {s,upper,fore,hand,L1,L2}=a,g=i=>cur[at+i];
-  m4.multiplyMatrices(home,upper.parent.matrixWorld);S.copy(upper.position).applyMatrix4(m4);q0.setFromRotationMatrix(m4).invert();
+ function reach(a,at,dt){
+  const {s,upper,fore,hand,L1,L2}=a,g=i=>now[at+i];
+  m4.multiplyMatrices(home,upper.parent.matrixWorld);S.copy(upper.position).applyMatrix4(m4);q2.copy(q0.setFromRotationMatrix(m4));q0.invert();
   D.set(g(0),g(1),g(2)).sub(S);const far=D.length(),R=clamp(far,.12,L1+L2-.004);D.divideScalar(far||1);
-  Q.set(s*(a.out??.55),-1,-.45).addScaledVector(D,-(Q.dot(D)));if(Q.lengthSq()<1e-6)Q.set(0,-1,0);Q.normalize();
+  Q.set(s*(a.out??.55),-1,-.45).addScaledVector(D,-(Q.dot(D)));const sure=Q.length();if(sure<1e-3)Q.set(0,-1,0).addScaledVector(D,D.y);Q.normalize();
+  // The elbow goes round the arm to its new side, it never snaps over.
+  swivel(a.elbow??=vec(),q2,D,Q,clamp(sure*1.2),dt);
   const ca=clamp((L1*L1+R*R-L2*L2)/(2*L1*R),-1,1);E.copy(D).multiplyScalar(ca).addScaledVector(Q,Math.sqrt(1-ca*ca));
   const fx=(D.x*R-E.x*L1)/L2,fy=(D.y*R-E.y*L1)/L2,fz=(D.z*R-E.z*L1)/L2;
   frame(s,E,Q,q1);upper.quaternion.copy(q0.multiply(q1));E.set(fx,fy,fz).normalize();frame(s,E,Q,q2);fore.quaternion.copy(q1.invert().multiply(q2));
@@ -91,17 +107,19 @@ export function puppet({name,mesh,size=1,parts,arms,chains=[],idle,moves,states,
  function update(dt,o,{bob=0,lean=.05,shake=0,limp=1,loose=true}={},more){
   dt=clamp(dt,0,.1);feel(dt);drive(dt,o);const {hurt=0,look=0,time=0}=o;
   if(dt&&hurt>struck+.08){blows++;jolt.v+=7+13*hurt}struck=hurt;
-  const J=spring(jolt,0,150,11,dt),side=blows%2?1:-1,[y,x,z,pitch,yaw,roll,bend,twist,face,tilt]=cur,ahead=clamp(way.ahead*lean,-.2,.24),bank=clamp(way.side*.05+way.turn*.03,-.16,.16),jitter=shake*sin(time*53);
-  hips.position.set(rest[0].x+x-.04*J*side+jitter*.1,rest[0].y+y+bob,rest[0].z+z-.16*J);hips.rotation.set(pitch+ahead-.06*J,yaw,roll-bank,'YXZ');
-  spine.position.copy(rest[1]);spine.rotation.set(bend*.5-.12*J,twist*.5+.1*J*side,-bank*.3,'YXZ');chest.rotation.set(bend*.5-.18*J+.014*sin(time*1.5),twist*.5+.1*J*side,jitter,'YXZ');
+  const J=spring(jolt,0,150,11,dt),side=blows%2?1:-1,[y,x,z,pitch,yaw,roll,bend,twist,face,tilt]=now,ahead=clamp(way.ahead*lean,-.2,.24),bank=clamp(way.side*.05+way.turn*.03,-.16,.16),jitter=shake*sin(time*53);
+  // Shoulders swing against the legs.
+  const split=(tread?.split||0)*clamp(Math.hypot(way.ahead,way.side)*1.4);
+  hips.position.set(rest[0].x+x-.04*J*side+jitter*.1,rest[0].y+y+bob,rest[0].z+z-.16*J);hips.rotation.set(pitch+ahead-.06*J,yaw+.09*split,roll-bank,'YXZ');
+  spine.position.copy(rest[1]);spine.rotation.set(bend*.5-.12*J,twist*.5+.1*J*side-.12*split,-bank*.3,'YXZ');chest.rotation.set(bend*.5-.18*J+.014*sin(time*1.5),twist*.5+.1*J*side-.12*split,jitter,'YXZ');
   const up=face-(pitch+bend+ahead)*.85+.55*J,turn=clamp((look*.95-yaw-twist)*limp,-1.1,1.1);
   neck.rotation.set(up*.45,turn*.45,tilt*.4,'YXZ');head.rotation.set(up*.55,turn*.55,tilt*.6+.13*J*side+jitter,'YXZ');
-  more?.(cur,J);root.updateWorldMatrix(true,true);home.copy(figure.matrixWorld).invert();
-  reach(arms[0],slot.R);reach(arms[1],slot.L);root.updateWorldMatrix(false,true);if(loose)sway(dt,time);
+  const ground=more?.(now,J);tread?.update(dt,root,hips,way,ground);root.updateWorldMatrix(true,true);home.copy(figure.matrixWorld).invert();
+  reach(arms[0],slot.R,dt);reach(arms[1],slot.L,dt);root.updateWorldMatrix(false,true);if(loose)sway(dt,time);
  }
  // Where the weapon is, for its trail of light.
  const mark=(node,bone,x,y,z)=>{node.position.set(x,y,z).applyMatrix4(bone.matrixWorld);root.worldToLocal(node.position);node.updateMatrixWorld()};
- return {root,figure,weapon,weaponTip,eye,act,way,cur,update,mark,dispose(){root.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();mesh.skeleton.dispose()}};
+ return {root,figure,weapon,weaponTip,eye,act,way,cur:now,tread,update,mark,dispose(){root.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();mesh.skeleton.dispose()}};
 }
 // A row of links that swing behind each other. Give every link's joint and the end.
 export function hanging(c,parent,points,o,chains){let last=parent;return points.slice(0,-1).map((p,i)=>{last=c.joint(last,...p,'swing');chains.push({bone:last,to:vec(...points[i+1]).sub(vec(...p)),phase:0,i,...o});return last})}

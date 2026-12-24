@@ -40,7 +40,7 @@ export const styles={
  weave(ctx){
   const {bout,audio,world,say,burst,fx}=ctx,cry=voiceOf(ctx,'weave','eater'),s=song(ctx,{spin:{half:.55,dur:.13,color:violet,power:.7,rows:2},tear:{half:.6,dur:.16,color:pale,power:.7,rows:2},nightmare:{half:.62,dur:.22,color:violet,rows:2,field:.6}},'thread'),hum=breath(s,{every:.62,color:dream,reach:5.4});
   const pose=creature(ctx);let glow=.6,told=0;
-  return {music:'miriam',
+  return {
    event(id,v,list){
     switch(id){
      case 'windup':speak(cry,v,times(bout,v,list[0]));s.windup(v,list);if(v==='lullaby'){chant(s,bout,list[0],v,violet);say('cradle_')}if(v==='nightmare'&&told++<2)say('nightmare_');return true;
@@ -58,7 +58,7 @@ export const styles={
  wren(ctx){
   const {bout,bodies,audio,world,say,burst,halt,fx,view}=ctx,cry=voiceOf(ctx,'wren','miriam'),s=song(ctx,{shears:{half:.5,dur:.12,color:pale,power:.35,look:'wind'},threads:{half:.6,dur:.15,color:violet,rows:2,power:.75}},'thread'),run=rings(s,bout,water,foam),hum=breath(s,{every:.6,color:violet,reach:6.8,power:.18});
   const shades=createShades();view.scene.add(shades.root);let shield=0,net=0,glow=.6,flash=0,weaving=.5,burst_=0;
-  return {music:'miriam',
+  return {
    event(id,v,list){
     switch(id){
      case 'windup':

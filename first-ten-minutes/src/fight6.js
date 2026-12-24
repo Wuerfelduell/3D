@@ -12,7 +12,7 @@ export const styles={
  abzug(ctx){
   const {bout,audio,bodies,say,burst,fx}=ctx,cry=voiceOf(ctx,'abzug'),s=song(ctx,{grip:{half:.5,dur:.16,color:cold,power:.4},floor:{half:.45,dur:.2,color:cold,field:.6}},'dust');
   let sunk=0,from=null,feet=null,told=0;
-  return {music:'abzug',
+  return {
    event(id,v,list){
     switch(id){
      case 'windup':speak(cry,v,times(bout,v,list[0]));s.windup(v,list);if(v==='floor'&&told++<3)say('floor_');return true;
@@ -34,7 +34,7 @@ export const styles={
  negativ(ctx){
   const {bout,audio,bodies,view,say,burst}=ctx,cry=voiceOf(ctx,'negativ'),s=song(ctx,{flash:{color:white,dur:.14,rows:2,field:.55},over:{half:.42,dur:.2,color:white,field:.5,look:'wind'}},'light');
   let light=0,due=0,gone=0,told=0;
-  return {music:'negativ',
+  return {
    event(id,v,list){
     switch(id){
      case 'windup':speak(cry,v,times(bout,v,list[0]));s.windup(v,list);if(v==='flash'){due=1;if(told++<3)say('flash_')}return true;
@@ -54,7 +54,7 @@ export const styles={
  slime(ctx){
   const {bout,audio,say,burst}=ctx,cry=voiceOf(ctx,'slime'),s=song(ctx,{splash:{half:.55,dur:.16,color:silver,power:.6},acid:{half:.4,dur:.2,color:acid,rows:2,field:.55}},'water'),out=new Set();
   let told=0;const pose=creature(ctx);
-  return {music:'slime',
+  return {
    event(id,v,list){
     switch(id){
      case 'windup':speak(cry,v,times(bout,v,list[0]));s.windup(v,list);if(v==='wave'&&told++<2)say('wave_');return true;
@@ -71,7 +71,7 @@ export const styles={
   const glass=world.mirrors||[],whole=new Set(glass.keys());let stir=.35,light=0,due=0,drink=0;const told={};
   const once=(k,n=3)=>{if((told[k]=(told[k]||0)+1)<=n)say(k)};
   const nearest=o=>{let best=-1,q=1e9;for(const i of whole){const d=Math.hypot(glass[i].x-o.x,glass[i].z-o.z);if(d<q){q=d;best=i}}return best};
-  return {music:'guest',
+  return {
    event(id,v,list){
     const f=bout.f,{x,z}=f;
     switch(id){

@@ -5,13 +5,14 @@ import {Contact} from './clue-craft2.js';
 import {shot} from './evidence3.js';
 import {listed} from './side.js';
 import {pinned,deposit,sootDoor,sootHeap,vigil,crate,bundle,bundleAt,niche,bench,painted,keepsake,lens,estate,fare,registerCase,pane,orrin,sideTable,tableTop,addendum,nightlight,lectern} from './clue-models-side.js';
+import {seatSide} from './plans-side.js';
 import {Bill,poster3,band,stall,bottle,box,mooring} from './bounty-models.js';
 // The things of the side jobs in their places, and the close-ups that show them.
 // The positions belong to plans-side.js.
 const PI=Math.PI;
 export const places={board:[11.7,1.51,2.373],deposit:[14.3,1.06,2.85],door:[2.1,0,14.45],crate:[2.43,0,13.07],niche:[24.5,0,19.88],keepsake:[11.3,.95,3.42],estate:[31.62,1.036,10.2],fare:[16.35,.511,21.52],register:[29.48,1.62,39.29],orrin:[13.3,.9,4.2],table:[4.35,0,9.5],lectern:[11.9,0,3.78],wanted:[20.8,1.53,2.482],stall:[11,0,8.1],line:[49.14,0,21.14],seat:[53.5,.235,6.86]};
 export const views={
- kopfgeldbrett:shot([20.8,1.62,5.5],[20.8,1.52,2.44],44,.36),kg_ruderboot:shot([47.5,1.7,20.3],[50.3,-.35,21.95],48),
+ kopfgeldbrett:shot([20.8,1.62,5.5],[20.8,1.52,2.44],44,.36),kg_ruderboot:shot([47.2,2.5,18.6],[50.2,-.6,21.2],50),
  aushang:shot([12.1,1.62,4.2],[12.27,1.5,2.45],44,.36),kg_tern_wunsch:shot([14.28,2.02,3.95],[14.3,1.34,3.06],27),
  kg_schlot:shot([4.75,1.55,15.15],[2.3,.72,14.4],45),kg_kehrbuch:shot([3.42,1.42,13.2],[2.43,.52,13.05],33),kg_pausennische:shot([24.9,1.6,16.5],[24.5,1.15,19.85],42),
  kg_abzug:shot([11.28,1.72,4.1],[11.3,.96,3.42],25),kg_retuschauftrag:shot([31.05,1.8,10.2],[31.6,1.04,10.2],25),kg_fahrschein:shot([16.35,1.3,20.72],[16.38,.52,21.52],28),
@@ -67,7 +68,7 @@ function hall(world){
 }
 function square(world){
  const root=new T.Group(),p=places;world.root.add(root);const a=put(root,'fare',p.fare,PI,16,fare,false);
- const b=put(root,'stall',p.stall,.12,34,stall,true,Bill),m=new Contact();m.add(p.stall[0],.012,p.stall[2],1.2,.8,.12,.75);const c=m.build(root);thrown(world,root,bottle,1);
+ const b=put(root,'stall',p.stall,.12,34,stall,true,Bill),m=new Contact();m.add(p.stall[0],.012,p.stall[2],1.2,.8,.12,.75);m.add(seatSide[0],.012,seatSide[1],.68,.68,.25,.75);const c=m.build(root);thrown(world,root,bottle,1);
  return s=>{a.visible=active(s,'kg_letzte_fahrt');b.visible=c.visible=active(s,'kopfgeld_nachtkraemer')};
 }
 // What flies in a fight hangs unseen in the scene from the start. fight-side.js moves it.

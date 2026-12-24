@@ -68,7 +68,7 @@ function fotografin(c,p,b,g){
  c.bind(b.chest);for(let k=0;k<4;k++)c.ball(...g.at(0,1.235+k*.045,.012),.0052,.0052,.003,gilt,6,3);
  for(const s of [-1,1]){strand(c,[vec(0,1.49,g.at(0,1.485,.02)[2]),vec(s*.02,1.499,.105),vec(s*.036,1.488,.1),vec(s*.018,1.478,.106)],.0095,.005,ink,6,()=>vec(0,.2,1));strip(c,[[0,1.486],[s*.012,1.445],[s*.017,1.4]].map(([x,y])=>vec(x,y,g.at(0,y,.022)[2])),.0085,ink)}c.ball(0,1.488,g.at(0,1.485,.024)[2],.008,.0075,.006,ink,7,4);
  // Straps over both shoulders carry the camera on her chest.
- for(const s of [-1,1]){harness(c,g,s,[.06,1.19],.1,[.03,1.08],nut,.0125,.021);c.block(s*.079,1.36,g.at(s*.5,1.36,.026)[2],.03,.018,.005,brass)}
+ for(const s of [-1,1]){harness(c,g,s,[.06,1.19],.1,[.03,1.055],nut,.0125,.021);c.block(s*.079,1.36,g.at(s*.5,1.36,.026)[2],.03,.018,.005,brass)}
  // The jacket ends in a short skirt of its own over the gown.
  c.bind(b.waist);for(const back of [false,true])c.grid(3,34,(j,i,u)=>{const e=.03+.055*j,a=e+u*(tau-2*e),y=[1.085,1.045,.975,.925][j],q=g.at(a,y,[.008,.017,.024,.031][j]+.003*sin(a*9)*j/3-(back?.003:0));q[1]-=.02*(j/3)*(1+cos(a))*.5;q.push(back?.5:[.75,1,1,1.1][j]);return q},j=>j>1?p.edge:p.outer,false,back);c.bind(b.chest);
  const Y=1.15,Z=g.at(0,Y,.0)[2]+.052,box=leather(0x33231d),n=count(c);
@@ -158,7 +158,7 @@ function offizier(c,p,b,g){
  for(let j=0;j<4;j++)c.pipe(Array.from({length:9},(_,i)=>g.at(mix(-.34,.34,i/8),1.125+j*.07-.008*sin(PI*i/8),.012)),.004,gilt,4,false);
  c.grid(4,24,(j,i,u)=>{const a=.06+u*(tau-.12),r=[.07,.0705,.0705,.069,.06][j],y=[1.488,1.51,1.55,1.556,1.54][j];return [r*sin(a),y-.013*max(0,cos(a)),r*cos(a)-.003,[.7,1,1.05,1.1,.5][j]]},p.edge,false,true);
  // Boards with a heavy fringe: from far away they are what makes him an officer.
- epaulettes(c,p,b,p.edge);for(const l of b.sides){const s=l.s;c.bind(b.chest);c.ball(s*.226,1.492,.004,.036,.014,.05,gilt,12,5);for(let k=0;k<16;k++){const a=k*tau/16,X=s*.228+.036*sin(a),Z=.004+.05*cos(a);if(s*sin(a)<-.5)continue;c.pipe([[X,1.49,Z,.005],[X+s*.006*abs(sin(a)),1.462,Z*1.06,.0052],[X+s*.007*abs(sin(a)),1.44,Z*1.08,.004]],.005,brass,4,false)}}
+ epaulettes(c,p,b,p.edge);for(const l of b.sides){const s=l.s;c.bind(b.chest);c.ball(s*.226,1.476,.004,.036,.014,.05,gilt,12,5);for(let k=0;k<16;k++){const a=k*tau/16,X=s*.228+.036*sin(a),Z=.004+.05*cos(a);if(s*sin(a)<-.5)continue;c.pipe([[X,1.476,Z,.005],[X+s*.006*abs(sin(a)),1.45,Z*1.06,.0052],[X+s*.009*abs(sin(a)),1.428,Z*1.08,.004]],.005,brass,4,false)}}
  belt(c,p,b,g);c.bind(b.chest);strap(c,g,[[-1.2,1.49,.012],[-.4,1.32,.013],[.5,1.12,.013],[1.2,1.03,.014]],umber,.013,.0035,16);strap(c,g,[[-1.2,1.49,.012],[-2.4,1.36,.012],[-3.8,1.16,.013],[-5.1,1.03,.014]],umber,.013,.0035,16);
  for(let j=0;j<3;j++)c.ball(...g.at(.62+.13*j,1.33,.018),.0125,.0145,.004,j%2?gilt:pewter,8,4);
  // Scabbard at the left hip.
@@ -204,7 +204,7 @@ const short=({c,g,base,rnd,tint,lock},{part=.4,wild=0,long=1}={})=>{
 };
 export const ballWigs={
  mews(o){short(o,{part:.42,wild:.25,long:1.05})},
- student(o){short(o,{part:.3,wild:1,long:1.15});nest(o.c,o.base,o.rnd,o.tint,14,.036,.012)},
+ student(o){short(o,{part:.3,wild:1,long:1.15});nest(o.c,o.base,o.rnd,o.tint,12,.022,.012)},
  ashcombe(o){harbourWigs('miriam')(o);for(const s of [-1,1])for(let i=0;i<3;i++)o.lock([[s*(1.0+.08*i),1.742-.012*i,.01],[s*(1.1+.08*i),1.72-.012*i,.022],[s*(1.02+.08*i),1.7-.012*i,.02],[s*(1.12+.08*i),1.684-.012*i,.012]],.0085,o.tint()*1.05,.006,7)},
  fotografin(o){
   harbourWigs('miriam')(o);const {rnd,tint,lock}=o;

@@ -2,16 +2,18 @@
 // src/cast-hidden.js. Run it again after changing a figure's mesh:
 // node qa/hidden.mjs           looks at all figures and writes the list
 // node qa/hidden.mjs player    looks at one figure again
+// node qa/hidden.mjs --more    only adds what new gestures show, for unchanged meshes
 // node qa/hidden.mjs --check   compares trimmed and whole figures from new angles
 import fs from 'node:fs';
 import {build} from 'esbuild';
 import {launch} from './browser.mjs';
-const check=process.argv.includes('--check');
+const check=process.argv.includes('--check'),more=process.argv.includes('--more');
 const {outputFiles:[{text}]}=await build({stdin:{contents:`
 import * as T from 'three';
 import {createActor} from './src/cast.js';
 import {sets} from './src/cast-outfit.js';
-import {encode} from './src/cast-trim.js';
+import {encode,decode} from './src/cast-trim.js';
+import {hidden} from './src/cast-hidden.js';
 const S=1000,r=new T.WebGLRenderer(),rt=new T.WebGLRenderTarget(S,S),buf=new Uint8Array(S*S*4),base=new Uint8Array(S*S*4),gl=r.getContext();
 r.setSize(S,S);
 const mat=new T.MeshBasicMaterial({toneMapped:false});
@@ -45,13 +47,13 @@ const cell=['idle',[0],{pose:'cell'}];felix.push(cell);plates.push(cell);
 const lens=[...[0,1].map(variant=>['attack',blow,{variant}]),...[0,1,2,4].map(variant=>['voices',blow,{variant}]),['song',[.16,.4,.58]],['harvest',[.3,.46,.6]],['mask',[.26,.5,.76]],['toll',[.3,.48,.6]],['ready',[0]],['hurt',[.18]],['open',[.5]],['down',[.4,1]],['reel',[.35,.6]],['blind',[.4]]],stars=[...lens,...[0,1,2].map(variant=>['burn',blow,{variant}])];
 // The bounties: everything they pull out, and every pose that lasts.
 const bounty=(blows,poses)=>[...Object.entries(blows).flatMap(([a,n])=>Array.from({length:n},(_,variant)=>[a,[.14,.3,.47,.57,.66,.8],{variant}])),...poses.map(pose=>['idle',[0],{pose}]),['ready',[0]],['hurt',[.18]],['open',[.5]],['down',[.4,1]],...dazed],docker=bounty({throw:1},['bound','caught']);
-const moves={harker:bounty({hook:1,trip:2,mast:1,glare:1},['work','caught']),vale:bounty({powder:2,bottle:1,brew:1,crate:1},['peddle','caught']),ashdown:bounty({cutlass:2,kicks:4,whistle:1,flask:1,broadside:1},['watch','caught']),schmuggler:docker,schmuggler_b:docker,starling:lens,halbgott:stars,gouvernante_cell:[cell],miriam_cell:[cell,['idle',[0],{pose:'cell',look:.5}]],gouvernante:shears,benji:bed,mews:plates,fotografin:plates,offizier:drill,student:[['idle',[0],{pose:'sit'}]],kind_streuner:[['idle',[0],{pose:'sit'}]],orrin:[['idle',[0],{pose:'sit'}]],miriam:poem,miriam_bell:[...poem,['reel',[.35,.6]],['blind',[.4]]],chorwaechter:[...choir.slice(0,-2),['reel',[.35,.6]],['blind',[.4]],['song',[.5]],['open',[.5]]],crabb:duel,holt:dazed,souffleur:felix,zealot_a:choir,zealot_b:choir,rook_bare:[...swings('attack'),['feint',[.2,.4,.58,.75],{cap:1}],['guard',[.5,1],{cap:1}],['open',[.3,.7],{cap:1}],['ready',[0],{cap:1}],['hurt',[.18],{cap:1}],['down',[.5,1],{cap:1}],['idle',[0],{pose:'sit',cap:1}],['idle',[0],{pose:'sit'}],...dazed.map(a=>[...a,{cap:1}])]};
+const moves={harker:bounty({hook:1,trip:2,mast:1,glare:1},['work','caught','surrender']),vale:bounty({powder:2,bottle:1,brew:1,crate:1},['peddle','caught','surrender']),ashdown:bounty({cutlass:2,kicks:4,whistle:1,flask:1,broadside:1},['watch','caught','surrender']),schmuggler:docker,schmuggler_b:docker,starling:lens,halbgott:stars,gouvernante_cell:[cell],miriam_cell:[cell,['idle',[0],{pose:'cell',look:.5}]],gouvernante:shears,benji:bed,mews:plates,fotografin:plates,offizier:drill,student:[['idle',[0],{pose:'sit'}]],kind_streuner:[['idle',[0],{pose:'sit'}]],orrin:[['idle',[0],{pose:'sit'}]],miriam:poem,miriam_bell:[...poem,['reel',[.35,.6]],['blind',[.4]]],chorwaechter:[...choir.slice(0,-2),['reel',[.35,.6]],['blind',[.4]],['song',[.5]],['open',[.5]]],crabb:duel,holt:dazed,souffleur:felix,zealot_a:choir,zealot_b:choir,rook_bare:[...swings('attack'),['feint',[.2,.4,.58,.75],{cap:1}],['guard',[.5,1],{cap:1}],['open',[.3,.7],{cap:1}],['ready',[0],{cap:1}],['hurt',[.18],{cap:1}],['down',[.5,1],{cap:1}],['idle',[0],{pose:'sit',cap:1}],['idle',[0],{pose:'sit'}],...dazed.map(a=>[...a,{cap:1}])]};
 function views(id){
  const fights=id==='player'||id==='holt',list=[];
  const add=(action,progress,time,extra,cams)=>list.push([{action,progress,time,...extra},cams]);
  for(const t of [.4,1.3,2.2,3.6])add('talk',0,t,{talk:true,look:t%1-.5},near);
  // Gestures only come with time, so talks are played up to each of them.
- for(const t of [1.55,4.85,8.15])add('talk',0,t,{talk:true,play:t},[near[1],near[2],near[3],far[0],far[1]]);
+ for(const t of id==='player'?[1.55]:[1.55,4.85,8.15,14.75,18.05,21.35])add('talk',0,t,{talk:true,play:t},[near[1],near[2],near[3],far[0],far[1]]);
  add('idle',0,1,{},[...far,...near]);
  // Listening with the head to one side, and the small habit of each person.
  if(id!=='player'){add('talk',0,9.4,{talk:true,play:9.4,said:{age:9,lasts:1,phrases:[{time:1}]}},[...near,far[0]]);
@@ -59,7 +61,8 @@ function views(id){
  for(const s of [.4,1.6,2.7,3.8,5,6])add('walk',0,s,{speed:.4,stride:s},far);
  if(id==='player')for(const s of [.4,1.6,2.7,3.8,5,6])add('run',0,s,{speed:1,stride:s},far);
  if(fights){for(const a of ['attack','heavy','lunge'])for(const p of [.2,.35,.58,.75])add(a,p,1,{},far);
-  for(const [a,p] of [['parry',.5],['dodge',.45],['hurt',.18],['heal',.3],['heal',.5],['heal',.7],['heal',1],['inspect',.5],['victory',.5],['down',.5],['down',1],['roll',.15],['roll',.35],['roll',.5],['roll',.7]])add(a,p,1,{},far)}
+  for(const [a,p] of [['parry',.5],['dodge',.45],['hurt',.18],['heal',.3],['heal',.5],['heal',.7],['heal',1],['inspect',.5],['victory',.5],['down',.3],['down',.5],['down',.7],['down',1],['roll',.15],['roll',.35],['roll',.5],['roll',.7]])add(a,p,1,{},far)}
+ if(id==='player'){for(const p of [.2,.35,.58,.75])add('attack',p,1,{variant:1},far);for(let n=0;n<5;n++)add('idle',0,2,{idly:true,play:2,pastime:n,pastimeAt:.45},[...far,near[2],near[3]])}
  if(moves[id])for(const [action,steps,extra] of moves[id])for(const p of steps)add(action,p,1,extra||{},action==='reel'?[...far,near[2]]:far);
  return list;
 }
@@ -74,14 +77,16 @@ cam.position.set(Math.sin(angle)*d,at+h,Math.cos(angle)*d);cam.lookAt(0,at,0);
  r.setRenderTarget(rt);r.setClearColor(0,1);r.clear();r.render(scene,cam);r.readRenderTargetPixels(rt,0,0,S,S,into);
 }
 window.people=Object.keys(sets);
-window.look=id=>{
- const a=createActor(id,true),n=painted(a,true),seen=new Uint32Array(n);scene.add(a.root);let turn=0;
+window.look=(id,more)=>{
+ const a=createActor(id,true),n=painted(a,true),seen=new Uint32Array(n),turns=more?7:14;
+ const old=more&&hidden[id]?.[0]===n?decode(hidden[id][1]):null;if(more&&!old)throw Error(id+' has a new mesh and needs a whole run');
+ scene.add(a.root);let turn=0;
  // An open mouth and closed eyes have to be on show as well.
- for(const [state,cams] of views(id)){pose(a,state);for(const c of cams)for(let v=0;v<14;v++){
-  shoot(a,c,v*Math.PI/7+(turn+=.17),buf);
+ for(const [state,cams] of views(id))if(!more||state.play){pose(a,state);for(const c of cams)for(let v=0;v<turns;v++){
+  shoot(a,c,v*Math.PI*2/turns+(turn+=.17),buf);
   for(let i=0;i<buf.length;i+=4)if(buf[i+2]){const q=buf[i]|buf[i+1]<<8;if(q)seen[q-1]++}
  }}
- for(const jaw of [.05,.13])for(const lid of [1,.03])for(let v=-4;v<=4;v++)for(const h of [-.2,0,.25]){
+ if(!more)for(const jaw of [.05,.13])for(const lid of [1,.03])for(let v=-4;v<=4;v++)for(const h of [-.2,0,.25]){
   const set=()=>{a.root.traverse(o=>{if(o.name==='jaw')o.rotation.x=jaw});};
   a.update(0,{time:1});set();a.root.updateMatrixWorld(true);cam.position.set(Math.sin(v*.2)*.45,1.64*a.root.children[0].scale.y+h,Math.cos(v*.2)*.45+.05);cam.lookAt(0,1.64*a.root.children[0].scale.y,.05);
   r.setRenderTarget(rt);r.clear();r.render(scene,cam);r.readRenderTargetPixels(rt,0,0,S,S,buf);
@@ -90,8 +95,9 @@ window.look=id=>{
  scene.remove(a.root);
  // A few pixels in more than five hundred close pictures count as never, and
  // some more of them where a figure would not keep to its 16,000 triangles.
- let least=12;while(least<48&&seen.reduce((n,x)=>n+(x>least?1:0),0)>15900)least+=3;
- const shown=seen.map(x=>x>least?1:0);return [n,shown.reduce((s,x)=>s+x,0),encode(shown)];
+ const count=least=>seen.reduce((n,x,i)=>n+(x>least||old?.[i]?1:0),0);
+ let least=12;while(least<(more?999:48)&&count(least)>15900)least+=3;
+ const shown=seen.map((x,i)=>x>least||old?.[i]?1:0);return [n,shown.reduce((s,x)=>s+x,0),encode(shown)];
 };
 window.compare=id=>{
  const a=createActor(id,true),b=createActor(id);painted(a,false);painted(b,false);let bad=0,all=0,worst=0,k=0;
@@ -113,12 +119,14 @@ try{
   await page.addScriptTag({content:text});return page;
  };
  const pages=await Promise.all([open(),open(),open()]),page=pages[0];
- const people=process.argv.slice(2).filter(a=>a[0]!=='-'),ids=people.length?people:await page.evaluate(()=>window.people),list=people.length?{...(await import('../src/cast-hidden.js')).hidden}:{};
+ const people=process.argv.slice(2).filter(a=>a[0]!=='-'),ids=people.length?people:await page.evaluate(()=>window.people);
  const queue=[...ids],found={};
  await Promise.all(pages.map(async page=>{for(let id;id=queue.shift();){
   if(check){console.log(await page.evaluate(i=>window.compare(i),id));continue}
-  const [n,seen,runs]=await page.evaluate(i=>window.look(i),id);found[id]=[n,runs];console.log(id,n,'triangles,',seen,'ever seen');
+  const [n,seen,runs]=await page.evaluate(([i,m])=>window.look(i,m),[id,more]);found[id]=[n,runs];console.log(id,n,'triangles,',seen,'ever seen');
  }}));
+ // Read only now, so that several runs for different people can go side by side.
+ const list=people.length&&!check?{...(await import('../src/cast-hidden.js')).hidden}:{};
  for(const id of ids)if(found[id])list[id]=found[id];
  if(!check)fs.writeFileSync('src/cast-hidden.js','// Written by qa/hidden.mjs: triangle count and runs of seen and unseen triangles.\nexport const hidden='+JSON.stringify(list,null,0).replaceAll('"],','"],\n')+';\n');
 }finally{await b.close()}

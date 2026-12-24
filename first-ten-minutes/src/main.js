@@ -89,7 +89,7 @@ class Game{
  }
  render(){paint(this)}
  show(mode,focus=null){
-  if(this.mode!==mode)$('#toast').classList.remove('show');
+  if(this.mode!==mode){$('#toast').classList.remove('show');this.entered=performance.now()}
   this.mode=mode;this.focus=focus;this.pressed.clear();this.drag=null;this.stage.route=null;
   this.render();
  }
@@ -509,7 +509,7 @@ class Game{
     if(code==='KeyN'){this.trail();break}
     if(!list.length)break;
     if(enter||code==='KeyV')this.fact(list[this.cursor]);
-    else if(/^Digit[1-4]$/.test(code))this.fact(list[digit-1]);
+    else if(/^Digit[1-9]$/.test(code)){if(list[digit-1])this.fact(list[digit-1])}
     else if(['ArrowDown','ArrowUp','KeyW','KeyS'].includes(code)){
      this.cursor=(this.cursor+list.length+(['KeyW','ArrowUp'].includes(code)?-1:1))%list.length;this.render();this.audio.play('hover');
     }
@@ -552,13 +552,20 @@ class Game{
     this.audio.activate();if(e.button===0)this.bout?.press('light');if(e.button===2)this.pressed.add('Mouse1');return;
    }
    if(this.mode!=='play'||this.paused||this.busy)return;
-   this.audio.activate();this.drag={x:e.clientX,y:e.clientY,id:e.pointerId};
+   this.audio.activate();this.drag={x:e.clientX,y:e.clientY,id:e.pointerId,far:e.button?99:0,since:performance.now()};
    canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging');
   });
   window.addEventListener('pointerup',e=>{if(e.button===2)this.pressed.delete('Mouse1')});
   canvas.addEventListener('pointermove',e=>{
    if(this.drag?.id!==e.pointerId||this.mode!=='play'||this.paused||this.busy)return;
+   this.drag.far+=Math.abs(e.clientX-this.drag.x)+Math.abs(e.clientY-this.drag.y);
    this.stage.rotate(e.clientX-this.drag.x,e.clientY-this.drag.y);this.drag.x=e.clientX;this.drag.y=e.clientY;
+  });
+  // A short click without dragging answers to whatever E would do here. Not right after a page
+  // was closed: whoever clicks through a talk would start it all over again.
+  canvas.addEventListener('pointerup',e=>{
+   const d=this.drag,now=performance.now();if(d?.id!==e.pointerId||this.mode!=='play'||this.paused||this.busy)return;
+   if(d.far<6&&now-d.since<300&&now-this.entered>900&&now>this.quiet&&this.stage.near)this.interactNearby();
   });
   canvas.addEventListener('lostpointercapture',()=>{this.drag=null;canvas.classList.remove('dragging')});
   canvas.addEventListener('wheel',e=>{

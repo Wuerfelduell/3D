@@ -104,7 +104,7 @@ export const buildObservatory=inStages(function*(material,{dome=false,dress}={})
  if(!dome){chest(west,3.9,0,11.6,1.3,.5,.7,PI/2,0x4f3a2c);bottle(west,3.9,.5,11.3,.9);chest(west,3.95,.5,11.9,.5,.24,.4,PI/2+.2,0x6b4a34);block(3.4,10.8,4.4,12.4,.8);crate(east,16.6,0,15.0,.75,.5);crate(east,16.0,0,15.7,.6,.2);block(15.6,14.5,17.2,16.1,.8);
  west.at(5.9,0,15.9,2.5,()=>{const g=west;for(const s of [-1,1]){g.rod([s*.27,.06,.0],[s*.24,2.4,-.5],.03,0x6b4a34,-2,6);g.rod([s*.27,.06,-1.0],[s*.24,2.4,-.55],.025,0x6b4a34,-2,6)}for(let i=1;i<8;i++)g.box(0,i*.29,-.0-i*.06,.52,.035,.13,0x7a583e,-2)});block(5.3,15.2,6.7,16.7,2.2)}
  const own=dress?.({root,shell,trim,scope,west,east,floorThings,block,lamps,on,p,r})||{};
- for(const g of [shell,trim,scope,later,west,east,floorThings])g.bathe([...lamps,[CX,3,4,6,0x9fb0f0],[CX,5.5,7,5,0x9fa0f0]],{gain:1.1,cold:1,floor:.95});
+ for(const g of [shell,trim,scope,later,west,east,floorThings])g.bathe([...lamps,[CX,3,4,6,0x9fb0f0],[CX,5.5,7,5,0x9fa0f0]],{gain:dome?1.1:1.3,cold:dome?1:1.15,floor:dome?.95:1.3});
  yield;
  // --- Meshes ---
  const put=(g,shadow,name,plain=true)=>{const o=g.make(material,root,shadow);if(!o)return;o.name=name;if(!plain)o.layers.set(1);return o};
@@ -115,7 +115,7 @@ export const buildObservatory=inStages(function*(material,{dome=false,dress}={})
  for(let i=0;i<44;i++){const a=i*TAU/44,[x,,z]=p(a,0,R+.55);block(x-.62,z-.62,x+.62,z+.62,4)}
  return {root,room:true,blocks,lamps,span:[3,3,19,19],
   grounds:[['wood',[[2.2,2.6,19.8,19.8]]]],
-  mood:{fog:0x272b46,low:0x3c4666,east:0x5a4a72,density:.014,air:[.8,.13,.1,.35],sun:0xaab4ff,sunlight:3.0,hemi:[0x8a94c8,0x6a4c38,1.6],env:.42,lamps:2.0,up:0,lamp:1.2,exposure:1.22,from:[0,21,-24]},
+  mood:{fog:0x272b46,low:0x3c4666,east:0x5a4a72,density:.014,air:[.8,.13,.1,.35],sun:0xaab4ff,sunlight:3.0,hemi:[0x9aa6d2,0x86654c,2.3],env:.52,lamps:2.5,up:0,lamp:1.2,exposure:1.32,from:[0,21,-24]},
   // Case 9: he has gone and left the telescope pointing at his star.
   after(k){if(turned){old.visible=!k;turned.visible=!!k}},parts:{old,sky,...own},
   update(dt,t){material.userData.clock.value=t;flicker(t);alive(t)}};

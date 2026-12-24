@@ -21,7 +21,9 @@ export const movedSide={harker:[56.9,8.1]};
 export const heightsSide={aushang:1.75,kopfgeldbrett:1.75,kg_tern_wunsch:1.5,harker:1.7},reachSide={aushang:2.3,kopfgeldbrett:2.3,kg_tern_wunsch:1.9,harker:2.6};
 // Things that stand in the way: kind -> [place, half width, height], and blocks by place.
 export const standsSide={kanalgeist:['gaskanaele',.7,.05],vale:['nordtor',.4,1.8],ashdown:['docks',.4,1.8]};
-export const thingsSide={nordtor:[[10.55,7.75,11.45,8.45,.9,'stall']],giesserei:[[2.1,12.75,2.75,13.4,.5,'crate'],[23.5,19.2,25.5,19.75,.5,'bench']],kontor_thorne:[[4.05,9.2,4.65,9.8,.7,'table']],waisenhaus:[[11.55,3.5,12.25,4.05,1.2,'lectern']]};
+// Vale's crate beside his table. Once he is beaten he sits on it.
+export const seatSide=[11.98,7.93];
+export const thingsSide={nordtor:[[10.55,7.67,12.26,8.45,.9,'stall']],giesserei:[[2.1,12.75,2.75,13.4,.5,'crate'],[23.5,19.2,25.5,19.75,.5,'bench']],kontor_thorne:[[4.05,9.2,4.65,9.8,.7,'table']],waisenhaus:[[11.55,3.5,12.25,4.05,1.2,'lectern']]};
 // Which job a fact belongs to in the notebook, and the deductions made of them.
 export const sideFacts={kg_augen_retusche:'kg_totenbild',kg_tern_wille:'kg_totenbild',kg_totenbild_schluss:'kg_totenbild',kg_fonds_haus:'kg_kodizill',kg_wren_auslegung:'kg_kodizill',kg_kodizill_schluss:'kg_kodizill'};
 export const rivalsSide={
@@ -35,7 +37,7 @@ export const rivalsSide={
 // One stands at the bow, the other has climbed on the roof of the cabin: x, z, y.
 export const crewSide=[[29.6,21.5,-.25],[38.1,21.6,1.13]];
 // Where the camera may stand in a fight.
-export const roomsSide={schlotgeist:{x0:3.2,x1:30,z0:10.9,z1:19.6},kanalgeist:{x0:14.8,x1:29.4,z0:3.6,z1:13},
+export const roomsSide={schlotgeist:{x0:3.2,x1:30,z0:9.2,z1:19.6},kanalgeist:{x0:14.8,x1:29.4,z0:4.1,z1:12.4},
  harker:{x0:58.4,x1:84.4,z0:6.6,z1:19},vale:{x0:2.6,x1:19.4,z0:6.9,z1:18.6},ashdown:{x0:22.6,x1:43.4,z0:6.6,z1:18.4}};
 export const arenasSide={
  schlotgeist:{arena:{x0:4.2,z0:11.7,x1:19.4,z1:18.5},start:[11.2,14.8,6.4,14.4]},

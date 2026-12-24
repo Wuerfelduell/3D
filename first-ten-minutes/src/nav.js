@@ -66,8 +66,9 @@ export function nearby(state,world,p,vision,yaw,priority=null){
  return best;
 }
 export class Walk{
- constructor(solids,room,bounds=null){
-  this.lane=!room&&!bounds;this.solids=solids;this.away=new Set();this.bounds=bounds||(room?[1.02,2.35,36.57,18.271]:[.022,6.39,57.22,31.61]);
+ constructor(solids,room,bounds=null,hang=[]){
+  // Only the camera minds these: [x0,z0,x1,z1,low,high]. See lens.js.
+  this.hang=hang;this.lane=!room&&!bounds;this.solids=solids;this.away=new Set();this.bounds=bounds||(room?[1.02,2.35,36.57,18.271]:[.022,6.39,57.22,31.61]);
   this.bins=new Map();
   for(let q of solids){
    const [x,z,r,b]=q;
@@ -96,7 +97,7 @@ export class Walk{
   }
  }
  // Analytic ray / expanded-box intersection for the camera spring arm.
- ray(x,y,z,dx,dy,dz,ignore=null,r=.126){
+ ray(x,y,z,dx,dy,dz,ignore=null,r=.126,hang=this.hang){
   let limit=1;
   for(let [a,b,c,d,h,id] of this.solids){
    if(id&&(id===ignore||this.away.has(id))||h+r<Math.min(y,y+dy)||a-r>Math.max(x,x+dx)||b-r>Math.max(z,z+dz)||c+r<Math.min(x,x+dx)||d+r<Math.min(z,z+dz))continue;
@@ -104,6 +105,12 @@ export class Walk{
    const farX=((dx>0?c+r:a-r)-x)/(dx||-1e-8),farZ=((dz>0?d+r:b-r)-z)/(dz||-1e-8);
    const near=Math.max(nearX,nearZ,dy<0?(h+r-y)/dy:0,0),far=Math.min(farX,farZ,dy>0?(h+r-y)/dy:1);
    if(near<limit&&near<=far&&far>=0)limit=near;
+  }
+  // Whoever stands under such a thing still sees himself from behind.
+  for(const [a,b,c,d,y0,h] of hang){
+   if(x>a-r&&x<c+r&&z>b-r&&z<d+r&&y>y0-r&&y<h+r)continue;
+   let near=0,far=1;for(const [o,v,l,m] of [[x,dx,a-r,c+r],[z,dz,b-r,d+r],[y,dy,y0-r,h+r]]){if(Math.abs(v)<1e-8){if(o<l||o>m)far=-1;continue}const p=(l-o)/v,q=(m-o)/v;near=Math.max(near,Math.min(p,q));far=Math.min(far,Math.max(p,q))}
+   if(near<=far&&near<limit)limit=near;
   }
   return limit;
  }

@@ -13,6 +13,7 @@ import {buildTraces as buildTraces3,views as views3} from './evidence3.js';
 import {createWarden,createChoir} from './warden.js';
 import {createHound} from './hound.js';
 import {places,solids,Walk,delta,reach,nearby} from './nav.js';
+import {lens,own} from './lens.js';
 import {has,meets} from './case.js';
 import {buildEvidence} from './evidence.js';
 import {Mold} from './clue-craft.js';
@@ -142,7 +143,7 @@ export class Stage{
   }else{
    w=buildYard(view.material);yield;view.add(w);w.ready=true;return;
   }
-  w.blocks=solids(id,w.blocks);w.walk=new Walk(w.blocks,!!w.room,plans[id]?.bounds);w.step=plans[id]?.step;
+  w.blocks=solids(id,w.blocks);w.walk=new Walk(w.blocks,!!w.room,plans[id]?.bounds,[...own[id]||[],...lens[id]||[]]);w.step=plans[id]?.step;
   w.places=places(id);w.npcs=[];
   for(const a of w.places)if(a.npc){
    const actor=this.actors[a.id]=createActor(a.figure||a.id);a.actor=actor;
@@ -249,11 +250,14 @@ export class Stage{
  }
  // Standing before someone, the view swings a little aside, so that he is not hidden behind the hero's back.
  aside(a,ease=3.6){
-  const p=this.at,to=Math.atan2(a.x-p.x,a.z-p.z),range=this.active.room?3.364:3.766;let best=-9;
-  for(const turn of a.pose==='cell'?[.8,-.8]:[.46,-.66]){
-   const b=to+turn,free=this.active.walk.ray(p.x,1.22,p.z,-sin(b)*range,.6,-cos(b)*range,null,.165),score=min(free,.85)-(turn<0?.12:0);
+  const p=this.at,to=Math.atan2(a.x-p.x,a.z-p.z),range=this.active.room?3.364:3.766;let best=-9,free=0;
+  const look=turn=>{
+   const b=to+turn;free=this.active.walk.ray(p.x,1.22,p.z,-sin(b)*.985*range-.415*cos(b),.17*range,-cos(b)*.985*range+.415*sin(b),null,.165);const score=min(free,.85)-(turn<0?.12:0)-.06*max(0,abs(turn)-.66);
    if(score>best){best=score;this.peek=b}
-  }
+  };
+  (a.pose==='cell'?[.8,-.8]:[.46,-.66]).forEach(look);
+  // With a wall behind him on both sides, he is seen more from the side instead of from inside his hat.
+  if(best<.55)for(const k of [.9,1.3,1.7,2.1])[k,-k].forEach(look);
   this.peeked=a.id;this.ease=ease;
  }
  rotate(dx,dy){

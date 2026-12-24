@@ -20,7 +20,7 @@ import {fightHud} from './fight-hud.js';
 import {Walk} from './nav.js';
 const mix=(a,b,t)=>a+(b-a)*t,ramp=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 // Where the camera may stand: inside the walls, never behind the barrier.
-const room={holt:{x0:-8.8,x1:8.8,z0:-7.6,z1:8.8},hound:{x0:58.4,x1:84.4,z0:6.6,z1:19},warden:{x0:4.8,x1:21.2,z0:3.6,z1:18.7,posts:[6.2,19.8].flatMap(x=>[6.75,11,15.25].map(z=>[x,z]))},zealots:{x0:4.5,x1:25.5,z0:4,z1:19},rook:{x0:4.5,x1:25.5,z0:4,z1:19},...rooms4,...rooms5,...rooms6,...rooms7,...rooms9,...roomsSide};
+const room={holt:{x0:-7.35,x1:7.35,z0:-7.6,z1:8.8,posts:[[-3.76,-7.11],[3.76,-7.11],[-8.22,2.48],[8.22,2.48]]},hound:{x0:58.4,x1:84.4,z0:6.6,z1:19},warden:{x0:4.8,x1:21.2,z0:3.6,z1:18.7,posts:[6.2,19.8].flatMap(x=>[6.75,11,15.25].map(z=>[x,z]))},zealots:{x0:4.5,x1:25.5,z0:4,z1:19},rook:{x0:4.5,x1:25.5,z0:4,z1:19},...rooms4,...rooms5,...rooms6,...rooms7,...rooms9,...roomsSide};
 // Tall things in the yard that the camera must not look through: the two
 // leather bags, the training dummies and the lamp posts.
 const props=new Walk([[-8.2,.2,-6.6,1,3.1],[6.35,-2.95,7.95,-2.15,3.1],...[-1,1].flatMap(s=>[[s*5.75-1.65,-6.45,s*5.75+1.65,-5.35,2.3],[s*3.76-.15,-7.3,s*3.76+.15,-6.95,4],[s*8.22-.15,2.3,s*8.22+.15,2.65,4]])],true);
@@ -107,7 +107,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
    case 'vanish':mist.burst(at.set(f.x,.6,f.z),26,1.8);say('vanish');break;
    case 'return':mist.burst(at.set(f.x,.6,f.z),14,1.4);s.growl(.95,66,104,.42);break;
    case 'phase':
-    s.music(true,rook?'rook':style?.music);say(warden?'rage':rook?'rookphase':hound?'phase':kind+'phase');shake=.4;
+    s.music(true,kind,true);say(warden?'rage':rook?'rookphase':hound?'phase':kind+'phase');shake=.4;
     if(warden){voice.chord([62,63,69,74],1.7,.24,{rise:.3});ash?.burst(at.set(f.x,1.2,f.z),60,1.8)}else if(rook)throats[0]?.phase();else if(hound){s.howl(.3);mist.burst(at.set(f.x,.7,f.z),30,2)}
     break;
    case 'reform':say('reform');shake=.45;voice.hiss(1.2,.24);voice.chord([50,57,62,69],1.5,.2,{delay:.6,rise:.8});ash?.burst(at.set(f.x,1,f.z),70,1.7);break;
@@ -136,7 +136,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   else if(p.state==='heal'){action='heal';progress=clamp(p.t/1.25,0,1)}
   else if(p.state==='lamp'){action='inspect';progress=clamp(p.t/.72,.02,.98)}
   else if(p.state==='hurt'){action='hurt';progress=clamp(p.t/p.lock,0,1)}
-  else if(p.state==='dead'){action='down';progress=clamp(p.t/.9,0,1)}
+  else if(p.state==='dead'){action='down';progress=clamp(p.t/1.75,0,1)}
   else if(bout.over==='won'){action='victory';progress=clamp((ended-.6)/2.6,0,1)}
   else if(p.run&&v>3.8)action='run';
   // Backing away and side steps must not moonwalk: the legs follow the motion.
@@ -229,14 +229,15 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   near=mix(near,over==='won'?3.4:clamp(3.35+d*.13,3.55,4.6)+.7*beside,snap?1:1-Math.exp(-dt*3));
   const side=lean*mix(warden?2.35:2+.6*beside,warden?1.7:1.2+.35*beside,clamp((d-2)/6,0,1)),high=foes[kind].high||(hound?2.42:warden?2.55:2.34);
   at.set(p.x,1.5,p.z);
-  // Round the heads of the pillars, which stand out as high as the camera flies.
+  // Round the lamp posts and the heads of the pillars, which stand out as high as the camera flies.
   const around=v=>{for(const [x,z] of shots.posts||[]){const u=v.x-x,w=v.z-z,m=Math.hypot(u,w);if(m<.9&&m>.01){v.x=x+u/m*.9;v.z=z+w/m*.9}}};
   let s,c,free;
   const place=b=>{
    s=Math.sin(yaw+b);c=Math.cos(yaw+b);goal.set(p.x-s*near-c*side,high,p.z-c*near+s*side);
    goal.x=clamp(goal.x,shots.x0,shots.x1);goal.z=clamp(goal.z,shots.z0,shots.z1);
    around(goal);
-   const q=look.copy(goal).sub(at);free=(kind!=='holt'?world.walk:props).ray(at.x,at.y,at.z,q.x,q.y,q.z,null,.2);
+   // The limits of each fight keep the camera out of walls and beams, so lens.js is not asked here.
+   const q=look.copy(goal).sub(at);free=(kind!=='holt'?world.walk:props).ray(at.x,at.y,at.z,q.x,q.y,q.z,null,.2,[]);
    goal.copy(at).addScaledVector(q,Math.max(.22,free));return Math.hypot(goal.x-p.x,goal.z-p.z);
   };
   // With a wall at the hero's back the camera walks along it instead of into his coat.
@@ -268,7 +269,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   fx.update(step,!!s&&p.t>s.hit[0]-.12&&p.t<s.hit[1]+.06,bout.foes.map(o=>{const m=bout.moveOf(o);return !!m&&!o.hidden&&m.hits.some(([a,z])=>o.t>a-.12&&o.t<z+.06)}),dt);
   mist?.update(step,at.set(f.x,0,f.z),f.state==='down'?(f.t<2.4?26:0):f.hidden?20:f.phase===2?17:8);
   hud.frame(dt,yaw);
-  if(kind!=='holt'&&!bank_.on&&!bout.over&&bout.time>1.9&&!f.intro){bank_.on=true;bank_.music(true,rook?'rook':style?.music)}
+  if(kind!=='holt'&&!bank_.on&&!bout.over&&bout.time>1.9&&!f.intro){bank_.on=true;bank_.music(true,kind)}
   if(hound&&f.intro&&!bank_.cry){bank_.cry=true;bank_.play('hound_far');bank_.howl(.24)}
   if(warden&&f.intro&&!bank_.cry){bank_.cry=true;voice.chord([50,57,62],2.1,.2,{rise:1.2});voice.hiss(1.8,.2);ash?.burst(at.set(f.x,.4,f.z),40,1.4)}
   if(bout.over){

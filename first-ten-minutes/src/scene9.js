@@ -65,7 +65,8 @@ export function cast(stage,s,keep){
   // Whoever comes through the gate looks up at the star first.
   if(stage.active===v&&stage.snap&&stage.at.z>28)stage.pitch=done('case_09_showdown')?-.2:-.05;
   stage.homeward.set(0);tone(stage,v)}
- if(w.zellen?.ready)w.zellen.open(-1);
+ // Whatever was said can change the story in the middle of a talk. The bars stay open then.
+ if(w.zellen?.ready&&!(stage.barred>=0))w.zellen.open(-1);
  if(w.gueterbahnhof?.ready)block(w.gueterbahnhof,'ticket',done('c9_wrong'));
 }
 // The hill changes its light with the hour. The view has to be told when it is on show.
@@ -89,10 +90,12 @@ export function frame(stage,dt,t,s,mode,focus,vision){
  const star=stage.noon?.[w.id];if(star?.root.visible)star.update(t);
  if(w.id==='kuppel'){
   const g=stage.starlight,a=stage.professor,b=stage.demigod,talk=mode==='talk'&&focus==='sternspiegel9';
-  if(g.root.visible){const {k,to}=seen(g,7,3);g.root.rotation.y+=turn(g.root.rotation.y,k>.1||gate?to:0)*(1-Math.exp(-step*1.6));g.update(step,{kind:'rise',wind:gate?1:.3+.6*k,time:t,speed:0,stride:0,look:0})}
+  // On the pages before and after a fight the camera is your own eyes, wherever you came from.
+  const eye=(k,o,...pages)=>{const v=focus===k&&pages.includes(mode)&&gates[mode==='hound'?k:k+mode][0];return v?Math.atan2(v[0]-o.root.position.x,v[2]-o.root.position.z):null};
+  if(g.root.visible){const {k,to}=seen(g,7,3);g.root.rotation.y+=turn(g.root.rotation.y,eye('sternlicht',g,'hound')??(k>.1?to:0))*(1-Math.exp(-step*1.6));g.update(step,{kind:'rise',wind:gate?1:.3+.6*k,time:t,speed:0,stride:0,look:0})}
   // He looks into the mirror until somebody comes close enough to be greeted.
-  if(a.root.visible){const {k,to}=seen(a,4.6,3),ready=gate&&focus==='starling';a.root.rotation.y+=turn(a.root.rotation.y,ready||k>.2?to:PI)*(1-Math.exp(-step*2.4));a.update(step,{...still,time:t,action:ready?'ready':'idle'})}
-  if(b.root.visible){const {to}=seen(b,9,2);b.root.rotation.y+=turn(b.root.rotation.y,to)*(1-Math.exp(-step*3));b.lights?.(5);b.update(step,{...still,time:t,action:gate?'ready':'idle'})}
+  if(a.root.visible){const {k,to}=seen(a,4.6,3),ready=gate&&focus==='starling';a.root.rotation.y+=turn(a.root.rotation.y,eye('starling',a,'hound','won')??(k>.2?to:PI))*(1-Math.exp(-step*2.4));a.update(step,{...still,time:t,action:ready?'ready':'idle'})}
+  if(b.root.visible){const {to}=seen(b,9,2);b.root.rotation.y+=turn(b.root.rotation.y,eye('halbgott',b,'hound','won','lost')??to)*(1-Math.exp(-step*3));b.lights?.(5);b.update(step,{...still,time:t,action:gate?'ready':'idle'})}
   // The last choice: turn it, or break it.
   if(talk){stage.swung=stage.turning?Math.min(1,(stage.swung||0)+step*.3):0;w.mirror(stage.swung);if(stage.breaking){stage.broken=Math.min(1,(stage.broken||0)+step*.55);w.shatter(stage.broken)}else if(stage.broken){stage.broken=0;w.shatter(0)}}
   else if(!tale)stage.turning=stage.breaking=false;

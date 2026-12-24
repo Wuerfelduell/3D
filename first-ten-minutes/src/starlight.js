@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {Cutter,PI,tau,sin,cos,abs,max,min,exp,clamp,mix,ramp,vec,shade} from './cast-mesh.js';
 import {rnd} from './carve.js';
-import {puppet,poser,mirrored,hanging,tie} from './puppet.js';
+import {reeling,puppet,poser,mirrored,hanging,tie} from './puppet.js';
 
 // Case 9: the star that comes closer every day, and the light that dripped from it.
 
@@ -244,16 +244,20 @@ const GLARE={ready:.7,wind:pose({y:-.12,z:-.16,pitch:.16,bend:.52,face:.35,R:[-.
 const UNREST={ready:.75,wind:pose({y:-.2,z:-.04,pitch:.2,bend:.72,face:.75,R:[-.12,1.36,.4],RD:[.45,.75,.35],L:[.12,1.36,.4],LD:[-.45,.75,.35]}),strike:pose({y:.2,pitch:-.12,bend:-.3,face:-.5,R:[-.74,1.72,.12],RD:[-.8,.5,.1],L:[.74,1.72,.12],LD:[.8,.5,.1]}),after:pose({y:.04,pitch:.05,bend:.2,face:.2})};
 const SLACK=pose({y:-.1,z:-.06,roll:.12,twist:.2,pitch:.04,bend:.34,tilt:.4,face:.85,R:[-.52,.84,.2],RD:[-.4,-.8,.2],L:[.4,.72,.34],LD:[.1,-.95,.2]}),SPILT=pose({y:-.06,z:.02,pitch:.04,bend:-.08,tilt:.16,face:-.55,R:[-.3,1.98,.34],RD:[-.1,.9,.35],L:[.42,1.72,.42],LD:[.25,.75,.6]});
 const moves={sparks:[THROW,BACK,THROW,SHOWER],voice:[SING],whip:[LASHING],glare:[GLARE],unrest:[UNREST]};
-function states({kind,wind},set,add,idle){
+// It gathers up the light that runs out of it, and it runs through its fingers.
+const SCOOP=pose({y:-.16,z:.1,roll:-.1,twist:-.16,pitch:.26,bend:.56,tilt:-.28,face:.7,R:[-.2,.62,.62],RD:[.4,-.35,.8],L:[.2,.66,.6],LD:[-.4,-.35,.8]}),dizzy=reeling(SLACK,SCOOP,2.3,8);
+// How it waits: which number of the pose moves, how much, how quick, from when.
+const WAVES=[['roll',.05,.75],['twist',.08,.75,1.1],['tilt',.1,.55,.4],['face',.06,1.1],['R1',.06,1.3],['R0',.04,.9,1],['L1',.05,1.3,2.2],['L3',.2,.9]];
+function states(o,set,add,idle){const {kind,wind}=o;
  if(kind==='rise'){set(LYING,idle,ramp(.68,1,wind));return 5}
- if(kind==='stagger'){set(idle,SLACK,ramp(0,.9,wind));return 9}
+ if(kind==='stagger')return dizzy(o,set,add,idle);
  if(kind==='down'){set(idle,SLACK,ramp(0,.3,wind));add(SPILT,ramp(.2,.75,wind));return 7}
  set(idle,idle,0);return 6;
 }
 const TALL=1.06,NONE=.0008;
 export function createStarlight(){
  const {mesh,arms,chains,pool,crown,halves,rays,mouths,nova,stars,lash,parts}=drip();running(mesh.material);
- const p=puppet({name:'Fallen Starlight',mesh,size:TALL,parts,arms,chains,idle:IDLE,moves,states,high:1.15,wide:3.6}),m=mesh.material,{flow,climb,robe,hush,gone:lost,ring,face}=m.userData.u,glow=m.userData.glow;
+ const p=puppet({name:'Fallen Starlight',mesh,size:TALL,parts,arms,chains,waves:WAVES,idle:IDLE,moves,states,high:1.15,wide:3.6}),m=mesh.material,{flow,climb,robe,hush,gone:lost,ring,face}=m.userData.u,glow=m.userData.glow;
  p.eye.position.set(0,.03,.12);
  const tip=vec(),dir=vec(),last=vec(),drag=vec(),fwd=vec(0,0,1),quat=new T.Quaternion(),airs=chains.map(l=>l.air),falls=chains.map(l=>l.fall);
  let shine=.6,cloth=.5,flash=0,spin=0,flare=0,open=0,cord=0,wild=0,thrown=9;const shots=stars.map((b,i)=>({b,t:9,from:vec(),to:vec(),k:i/STARS}));

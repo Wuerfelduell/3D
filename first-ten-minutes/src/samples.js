@@ -1,16 +1,15 @@
+import {scores} from './score.js';
 // Sounds of the fights: loudness in LUFS, share of echo.
 const list={swing:[-27,.2],swing_heavy:[-25,.3],hit_flesh:[-20,.3],hit_heavy:[-20,.5],kf_stumpf:[-20,.3],block:[-21,.6],parry:[-20,.8],roll:[-26,.2],backstep:[-28,.2],player_hurt:[-22,.3],kf_spieler_schwer:[-19,.4],
  stagger:[-21,.6],riposte:[-20,.6],no_stamina:[-29,.1],guard_break:[-20,.6],victory:[-23,.6],hound_far:[-26,1.2],nerven:[-28,0]};
-const other={hound_far:'hund_fern'},tunes={fight:'tune_fight',rook:'tune_rook',angel:'tune_angel',guest:'tune_guest',
- // The opponents of cases 4 to 9. Whoever is missing here gets 'fight'.
- clock:'tune_angel',stage:'tune_rook',felix:'tune_rook',miriam:'tune_angel',weave:'tune_rook',wren:'tune_angel',negativ:'tune_rook',halbgott:'tune_star'};
+const other={hound_far:'hund_fern'};
 export function bank(audio){
  const ctx=()=>audio.live?audio.ctx:null;
  return {
   warm(){for(const k of ['tune_fight'])if(audio.ctx)audio.load(k)},
   play(name,delay=0){const [l,echo]=list[name]||[-24,.4];return audio.sample(other[name]||name,l,{delay,echo})},
-  // One piece at a time: 'fight', 'rook' or 'angel'.
-  music(on,name='fight'){audio.fightTune(on?tunes[name]||tunes.fight:null)},
+  // The piece of this opponent, see score.js. hot: from the second half of the fight on.
+  music(on,kind='hound',hot=false){audio.fightTune(on?scores[kind]||scores.hound:null,hot)},
   // Throat of the hound: a rasping low saw with fluttering air over it.
   growl(length=.8,from=74,to=58,vol=.3,delay=0){
    const c=ctx();if(!c)return;const t=c.currentTime+delay,g=c.createGain(),f=c.createBiquadFilter(),o=c.createOscillator(),o2=c.createOscillator(),am=c.createGain(),lfo=c.createOscillator(),depth=c.createGain();

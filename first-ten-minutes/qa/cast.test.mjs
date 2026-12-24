@@ -94,7 +94,7 @@ for(const id of ids)test('Articulated actor · '+id,()=>{
   const bones=mesh.skeleton.bones,hands=bones.filter(b=>b.name==='fist'),at=(b,a,q,v)=>{pose(a,q,v);return b.getWorldPosition(vec())};
   for(const [n,action,variant] of crooks)assert.ok(at(hands[n],action,.58,variant).z-at(hands[n],action,.46,variant).z>.25,action+variant);
   if(id==='harker')assert.ok(at(hands[0],'mast',.42).y-at(hands[0],'mast',.6).y>1,'comes down with the pole');
-  for(const [lasting,behind] of [['caught',true],['bound',id.startsWith('schmuggler')],['work'],['peddle'],['watch']]){
+  for(const [lasting,behind] of [['caught',true],['bound',id.startsWith('schmuggler')],['work'],['peddle'],['watch'],['surrender']]){
    actor.update(0,{time:2,pose:lasting});actor.root.updateMatrixWorld(true);mesh.skeleton.update();
    assert.ok(mesh.skeleton.boneMatrices.every(Number.isFinite),lasting);
    if(behind){const [a,b]=hands.map(h=>h.getWorldPosition(vec()));assert.ok(a.distanceTo(b)<.16&&a.z<0,lasting+' '+a.z+' '+a.distanceTo(b))}
