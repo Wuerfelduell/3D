@@ -6,17 +6,19 @@ import {iron,brass,crate,barrel} from './iron.js';
 import {quietLife,sack,coil,bucket,rat} from './life.js';
 import {gate,beam,boards,bolt,pulley,chain,hookAt,ladder,archWindow,timber,wet,rust,ashlar} from './docks-craft.js';
 import {chest,rack,bottle,gown,banner,lattice,truss,armillary,chair,ropeRing,oak,linen} from './warehouse-craft.js';
+import {inStages} from './stages.js';
 const {sin,cos,sqrt,abs,max,min,floor}=Math;
 // Warehouse 7, where the choir sings: brick and heavy timber, a wall of lattice
 // windows full of moonlit fog in the north, and between the freight what Miriam Vey
 // has made of it. warehouse-craft.js holds the pieces. The middle stays empty.
 const X0=3,X1=27,Z0=2,Z1=20,MID=15,EAVES=6.1,RISE=3.7,HATCH=[13.6,2.6,16.4,4],TRUSSES=[4.35,8.2,12.05,15.9,19.7];
 const roof=x=>EAVES+RISE*(1-abs(x-MID)/12);
-export function buildWarehouse(material){
+export const buildWarehouse=inStages(function*(material){
  const root=new T.Group(),blocks=[],lamps=[],life=[],r=rnd(707);
  // shell: brick and roof, throws the shadow that leaves only the windows open.
  const shell=new Stone(3),frame=new Stone(5),north=new Stone(7),west=new Stone(9),east=new Stone(11),south=new Stone(13),glass=new Stone(15),wax=new Stone(17),shellBars=new Stone(19);
  const block=(...a)=>blocks.push(a),brick=0x927d6a;
+ yield;
  // --- North wall: five windows, the highest in the middle ---
  const bays=[[5.4,1.75,3.0],[10.2,1.85,3.9],[15,1.95,4.9],[19.8,1.85,3.9],[24.6,1.75,3.0]],edges=[3,7.8,12.6,17.4,22.2,27],SILL=1.15;
  // Fog glows teal over the ground, further up the night is grey and full of clouds.
@@ -28,6 +30,7 @@ export function buildWarehouse(material){
    north.arch(x,s,.02,w,w,.34,.24,17,ashlar,{key:.08});north.jambs(x,w,s,SILL,ashlar,.3,.07);for(let u=-w-.15;u<w;u+=.7)north.block(x+u+.35,SILL-.08,.1,.69,.18,.36,tint(ashlar,.7+north.r()*.4));
   });
  });
+ yield;
  // --- Side walls and the south wall ---
  for(const s of [-1,1])shell.at(s<0?X0:X1,0,11,-s*PI/2,()=>{
   shell.wall(-9.05,9.05,()=>EAVES+.6,brick,{seed:s*5+20});
@@ -35,6 +38,7 @@ export function buildWarehouse(material){
  shell.at(MID,0,Z1,PI,()=>shell.wall(-12,12,x=>roof(x+MID)+.45,brick,{hole:{x:0,w:1.5,y:1.72},seed:31}));
  // Old plaster has come off in large patches.
  const patch=(g,x,y,w,h,k)=>{const n=13,c=tint(0x84876f,.62+g.r()*.2),i=g.pos.length/3;g.vertex(x,y,.012,0,0,1,c,.03,x,y,1);for(let j=0;j<=n;j++){const a=j%n*TAU/n,q=.72+.34*abs(sin(j%n*4.7+k*3));g.vertex(x+w*q*cos(a),y+h*q*sin(a),.012,0,0,1,c,.03,0,0,.8);if(j)g.indices.push(i,i+j,i+j+1)}};
+ yield;
  // --- Roof ---
  for(const s of [-1,1]){
   for(let i=0;i<30;i++){const a=i/30,b=(i+1)/30,y=u=>EAVES+.32+RISE*u,x=u=>MID+s*12*(1-u);shell.face([x(a),y(a),Z0-.2],[x(a),y(a),Z1+.2],[x(b)-s*.02,y(b)-.006,Z1+.2],[x(b)-s*.02,y(b)-.006,Z0-.2],tint(0x66563f,.6+shell.r()*.6),-2,{to:[-s*.3,-1,0],uv:[[0,0],[18,0],[18,.4],[0,.4]]});
@@ -44,6 +48,7 @@ export function buildWarehouse(material){
  beam(frame,[MID,EAVES+RISE+.12,Z0],[MID,EAVES+RISE+.12,Z1],.24,.28,wet);
  for(const z of TRUSSES)truss(frame,frame,X0,X1,z,EAVES,RISE);
  for(const s of [-1,1]){const x=s<0?X0+.17:X1-.17;beam(frame,[x,EAVES-.02,Z0],[x,EAVES-.02,Z1],.28,.3,timber);for(const z of TRUSSES)if(z<19)block(x-.2,z-.2,x+.2,z+.2,6);for(let i=1;i<TRUSSES.length;i++){const a=TRUSSES[i-1],b=TRUSSES[i];beam(frame,[x,3.55,a],[x,3.55,b],.14,.2,wet)}}
+ yield;
  // --- The gate to the quay ---
  {const g=south;g.at(MID,0,Z1,PI,()=>{
   gate(g,0,1.5,1.72,{c:0x5d4430});g.jambs(0,1.5,1.72,0,ashlar,.4,.1);g.arch(0,1.72,.05,1.5,1.5,.42,.28,13,ashlar,{key:.09,rough:.03});
@@ -57,6 +62,7 @@ export function buildWarehouse(material){
   for(const x of [-9.6,-7,7,9.8]){archWindow(g,x,3.4,1.1,1.8,{light:0,room:3})}
  });}
  block(X0-1,Z1-.12,X1+1,Z1+1,6);
+ yield;
  // --- The hatch behind the altar ---
  const [hx0,hz0,hx1,hz1]=HATCH,pit=-1.15;
  north.sheet(1,1,(u,v)=>[hx0-.2+(hx1-hx0+.4)*u,pit,hz1+.2-(hz1-hz0+.4)*v],0x050b0c,.9);
@@ -66,6 +72,7 @@ export function buildWarehouse(material){
  north.at(MID,0,hz0+.06,0,()=>ladder(north,.75,0,pit,.55));
  block(hx0-.75,Z0,hx1+.75,hz1+.14,.35);
  for(const [x,z] of [[14.3,3.1],[15.6,3.5]])life.push([0,x,pit+.2,z,1.7,1.0,0x3a7c76]);
+ yield;
  // --- Altar ---
  {const g=north;chest(g,14.15,0,5,1.62,.98,.92,.01);chest(g,15.85,0,5,1.62,.98,.92,-.015);g.box(MID,1.015,5,3.5,.07,1.06,tint(oak,1.05),-2);for(const z of [-.36,-.12,.12,.36])g.box(MID,1.05,5+z,3.46,.012,.22,tint(oak,.85+g.r()*.4),-2);
   // The cloth hangs over the front, with the eye and a frayed hem.
@@ -81,6 +88,7 @@ export function buildWarehouse(material){
  // The great cloth above, tied to the first truss.
  const cloth=new Stone(23),veil=new T.Group();banner(cloth,2.5,2.75,{seed:5});for(let i=0;i<7;i++)cloth.line([[-1.2+i*.4,-.02,.02],[-1.2+i*.4,.12,.0]],.012,0x8a7450,0,4);cloth.rod([-1.4,.1,0],[1.4,.1,0],.035,timber,0,7);
  veil.position.set(MID,5.72,4.5);root.add(veil);for(const s of [-1,1])chain(north,MID+s*1.2,EAVES-.15,5.8,4.5,.06);
+ yield;
  // --- West wall ---
  west.at(X0,0,11,PI/2,()=>{
   // Local x runs north: z = 11 - x.
@@ -93,6 +101,7 @@ export function buildWarehouse(material){
   ropeRing(g,.55,2.5,.42);
  });
  block(X0,2.4,4.15,5.5,2.7);block(X0,6,3.75,9.7,2);block(X0,12.9,4.2,16.65,2.9);block(X0,17.4,4.45,19.7,1.8);
+ yield;
  // --- East wall ---
  east.at(X1,0,11,-PI/2,()=>{
   // Local x runs south: z = 11 + x.
@@ -111,12 +120,14 @@ export function buildWarehouse(material){
  // Chain hoist on a runner under the second and third truss.
  beam(frame,[24.6,EAVES-.32,7.9],[24.6,EAVES-.32,12.4],.12,.24,0x39434a);
  const hoist=new Stone(25),swing=new T.Group();pulley(hoist,0,-.1,0,.2);chain(hoist,-.09,-.2,-1.75,0,.085);chain(hoist,.09,-.2,-1.75,0,.085);pulley(hoist,0,-1.85,0,.15);hookAt(hoist,0,-2.0,0,1.15);chain(hoist,.26,-.1,-2.5,.05,.05);swing.position.set(24.6,EAVES-.45,8.6);root.add(swing);
+ yield;
  // --- Freight Rook sits on, and what was knocked over ---
  chest(west,8.1,0,5.6,1.5,.46,.8,0,0x6b523a);chest(west,7.6,0,4.55,1.1,.62,.9,.08);crate(west,9.0,0,4.4,.8,-.12);sack(west,8.3,3.65,0,0x7c6c55);block(7.35,5.18,8.85,6.0,.46);block(7.0,4.0,9.45,5.18,.85);
  chest(east,22.3,0,4.5,1.6,.55,.9,-.06);chest(east,22.4,.55,4.5,1.1,.4,.75,.1);barrel(east,23.5,0,4.45);block(21.45,4.0,23.95,5.0,1);
  south.rotate(23.9,.21,18.65,0,.7,PI/2,()=>chair(south));block(23.4,18.3,24.5,19.1,.4);
  coil(south,6.2,19.1);bucket(south,20.9,19.35);
  for(let i=0;i<34;i++){const a=r()*TAU,q=.5+r()*1.5,x=5.3+q*sin(a)*.9,z=15.4+q*cos(a);if(x<4.3)continue;south.at(x,.006+i*.0007,z,r()*6,()=>south.face([-.1,0,.14],[.1,0,.14],[.1,0,-.14],[-.1,0,-.14],tint(0xa9a184,.55+r()*.5),.04,{to:[0,1,0]}))}
+ yield;
  // --- Lanterns on brackets ---
  for(const [x,z,s] of [[X0+.33,8.2,1],[X0+.33,15.9,1],[X1-.33,12.05,-1],[X1-.33,15.9,-1]].filter((_,i)=>i!==1)){const g=s>0?west:east,u=x+s*.62;g.rod([x,3.25,z],[u+s*.08,3.3,z],.026,iron,.6,6);g.line([[x,2.75,z],[x+s*.28,2.95,z],[x+s*.5,3.26,z]],.018,iron,.6,5);g.lantern(u,3.28,z,1);lamps.push([u,2.96,z,3.2])}
  for(const x of [11.4,18.6]){south.rod([x,3.1,Z1-.05],[x,3.15,Z1-.62],.025,iron,.6,6);south.lantern(x,3.13,Z1-.58,.95);lamps.push([x,2.82,Z1-.62,2.6])}
@@ -128,6 +139,7 @@ export function buildWarehouse(material){
  // Fog creeps in below the windows.
  for(const x of [4.6,7.8,11.2,18.9,22.3,25.4])life.push([0,x,.02,2.9,1.9,.3,0x2c6a63]);
  life.push([1,20.6,5.7,17.9,.02],[1,6.4,5.7,8.2,.02]);
+ yield;
  // --- Meshes ---
  const put=(g,shadow,name,plain=true,m=material,to=root)=>{const o=g.make(m,to,shadow);if(!o)return;o.name=name;if(!plain)o.layers.set(1);return o};
  put(shell,true,'Brick and roof');put(shellBars,true,'Window bars');put(frame,false,'Timber frame',false);put(north,true,'Altar and hatch');put(west,false,'West wall');put(east,false,'East wall');put(south,false,'South wall',false);
@@ -150,4 +162,4 @@ export function buildWarehouse(material){
   mood:{fog:0x1f3c40,low:0x2b5a57,east:0x357068,density:.02,air:[.8,.13,.1,.35],sun:0xa9dde2,sunlight:3.2,hemi:[0x8fb4b8,0x6a5640,1.9],env:.42,lamps:2.1,up:0,lamp:1.2,exposure:1.24,from:[6,22,-26]},
   eye,candles(k){fire.visible=k>.02;burning.color.setScalar(.12+.88*k)},
   update(dt,t){material.userData.clock.value=t;flicker(t);alive(t);scurry(t);eye.pulse(t);veil.rotation.x=.012*sin(t*.6);veil.rotation.y=.014*sin(t*.41);swing.rotation.x=.025*sin(t*.7);swing.rotation.z=.02*sin(t*.53+1)}};
-}
+});

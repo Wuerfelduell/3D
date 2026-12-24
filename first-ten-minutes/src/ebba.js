@@ -5,6 +5,7 @@ import {SHOPS,ROOMS} from './relief.js';
 import {mix,smooth,blend,waves,turf,bare,limb,vapour,chunk,airy,distant,tight,Etch} from './ebba-craft.js';
 import {buildChapel,HOLE} from './ebba-chapel.js';
 import {field,childrensGraves,robbed,hut,fence,gate,cell,PIT,LIGHTS,PERCH} from './ebba-graves.js';
+import {inStages} from './stages.js';
 // The graveyard and the burnt chapel of St. Ebba, on a rise above Kettlegate.
 // ebba-craft.js holds the tools, ebba-chapel.js the ruin, ebba-graves.js the graves,
 // the hut and the gate. This file has the ground, the trees, the view and the light.
@@ -145,19 +146,26 @@ function ravens(root,mat,perches){
  };
 }
 // ----------------------------------------------------------------
-export function buildEbba(material){
+export const buildEbba=inStages(function*(material){
  const root=new T.Group(),blocks=[],lamps=[],life=[],smoke=[],earthMat=turf(material),thin=airy(material),parts=new Map(),lands=new Map(),bones=new Carve();
  // Shared meshes by region, so the camera and the moon only draw what they see.
  const part=name=>{if(!parts.has(name))parts.set(name,[new Carve(),bones,new Etch()]);return parts.get(name)},put=(name,fn)=>fn(...part(name)),fine=(x,z)=>part(cell(x,z))[2];
  const earth=(x,z)=>{const k=(x<32?0:1)+(z<21?0:2);if(!lands.has(k))lands.set(k,new Carve());return lands.get(k)};
  const floor=new Carve(),pit=new Carve(),far=new Carve(),south=new Carve(),east=new Carve(),north=new Carve(),west=new Carve();
+ yield;
  const chapel=buildChapel({put,fine,floor,blocks,lamps,life,root,material});
+ yield;
  put('hut',(g,b)=>hut(g,b,blocks,lamps,life));put('gate',(g,b)=>gate(g,b,blocks,lamps,life));fence(put,blocks);
+ yield;
  put(cell(11,24),(g,_,etch)=>{robbed(g,pit,blocks,lamps);childrensGraves(g,etch,blocks,life,lamps)});
+ yield;
  trees(put,blocks);field(put,blocks,lamps,life);
+ yield;
  ground(earth,fine,blocks);hills(far);town(south,east,smoke);woods(north,west);
+ yield;
  // The moon falls through the great window and the gap in the west wall.
  for(const [x,z,w,h,a] of [[34.2,15.2,.5,6.6,.05],[35.5,16.4,.42,7.2,.045],[36.9,17.6,.5,7.6,.045],[33.4,17.9,.36,7.4,.035],[29.6,18.2,.7,5.6,.03]])smoke.push([1,x,.02,z,w,h,a]);
+ yield;
  // What only the eye sees goes on layer 1: the shiny floors do not mirror it.
  const quiet=m=>{if(m)m.layers.set(1);return m};
  for(const [k,[g,,etch]] of parts){
@@ -167,6 +175,7 @@ export function buildEbba(material){
   // Letters, lichen and the thick of the grass appear within some twenty metres.
   const lod=new T.LOD(),f=quiet(etch.make(earthMat,null,false)),c=f.geometry.boundingSphere.center;f.name=k+' fine';f.position.copy(c).negate();lod.position.copy(c);lod.addLevel(f,0);lod.addLevel(new T.Object3D(),21);root.add(lod);
  }
+ yield;
  bones.make(material,root).name='Bones';
  for(const g of lands.values())quiet(tight(g.make(earthMat,root,false),root)).name='Earth';
  quiet(floor.make(earthMat,root,false)).name='Flagstones';quiet(pit.make(earthMat,root)).name='Clay';quiet(tight(far.make(earthMat,root,false),root)).name='Hills';
@@ -179,4 +188,4 @@ export function buildEbba(material){
   mood:{fog:0x34474f,low:0x44585c,east:0x9c9871,axis:[0,0,-1],moon:[-.34,.42,-.84],from:[-14,17,-34],ember:[.4,.37,.24],density:.0155,air:[.45,.13,.45,.45],sun:0xb4cbe8,sunlight:2.4,hemi:[0x93abc8,0x4a5456,2.5],env:.46,lamps:3.1,up:3.1,lamp:1.3,exposure:1.45},
   door:chapel.door,
   update(dt,t){material.userData.clock.value=t;alive(t);drift(t);birds(t)}};
-}
+});
