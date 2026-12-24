@@ -15,6 +15,16 @@ export function trim(id,geometry){
  }
  geometry.setIndex(kept);return true;
 }
+// Back from the runs to one mark per triangle.
+export function decode(runs){
+ const seen=[];let show=1;
+ for(let i=0,run=0;i<runs.length;i++){
+  const v=runs.charCodeAt(i)-A-(runs.charCodeAt(i)>92?1:0);run+=v;if(v===WIDE)continue;
+  while(run>0){seen.push(show);run--}
+  show=1-show;
+ }
+ return seen;
+}
 export function encode(seen){
  const char=v=>String.fromCharCode(v+A>=92?v+A+1:v+A);let out='',show=true,run=0;
  const push=()=>{let r=run;while(r>=WIDE){out+=char(WIDE);r-=WIDE}out+=char(r)};

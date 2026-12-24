@@ -4,6 +4,20 @@ export const tau=PI*2, mix=(x,y,t)=>x+(y-x)*t, clamp=(x,a=0,b=1)=>max(a,min(b,x)
 export function ramp(a,b,x){const t=clamp((x-a)/(b-a));return t*t*(3-2*t)}
 export const vec=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const colors=new Map();
+// A forearm turns along with the hand. How far, for a hand turned like `end` on a forearm
+// turned like `arm`: more than half the way, and back to nothing where left and right meet.
+const turned=(arm,end)=>{
+ const w=arm.w*end.w+arm.x*end.x+arm.y*end.y+arm.z*end.z,y=arm.w*end.y-arm.y*end.w-arm.z*end.x+arm.x*end.z;
+ return 2*Math.atan2(w<0?-y:y,abs(w));
+};
+export function pronation(arm,end){const a=turned(arm,end);return .6*a*(1-ramp(2.2,3.1,abs(a)))}
+// The same in motion: past half a turn it goes on in the same direction, and it
+// never jumps. ease is 1 for a still picture.
+export function pronate(arm,end,memory,ease){
+ let a=turned(arm,end);const last=memory.twist||0;
+ if(ease<1){if(abs(a-last/.6)>PI)a+=a<0?tau:-tau;if(abs(a)>4.2)a-=a>0?tau:-tau;a=.6*a;return memory.twist=last+clamp(a-last,-1.6*ease,1.6*ease)}
+ return memory.twist=pronation(arm,end);
+}
 export function shade(c,m=1,rough=.79,metal=0,surface=0,emit=0){
   if(typeof c==='object')return {...c,r:c.r*m,g:c.g*m,b:c.b*m};
   let rgb=colors.get(c);
@@ -220,8 +234,10 @@ export class Cutter{
    if(cap)for(const j of [0,rows.length-1]){
      const [y,rx,rz,z=0,x=0,l=1]=rows[j];
      const c=typeof t==='function'?t(j,0,0,0):t;
-     const o=this.v([x,y,z,l*(j?1:.6)],c);
-     const p=Array.from({length:n},(_,i)=>this.v(xy(j,i,i/n),c));
+     // The lid of a bent shape lies in the middle of its own rim.
+     const rim=Array.from({length:n},(_,i)=>xy(j,i,i/n)),mid=warp?[0,1,2].map(k=>rim.reduce((m,q)=>m+q[k]/n,0)):[x,y,z];
+     const o=this.v([...mid,l*(j?1:.6)],c);
+     const p=rim.map(q=>this.v(q,c));
      for(let i=0;i<n;i++){
        let k=(i+1)%n;this.indices.push(o,j?p[i]:p[k],j?p[k]:p[i]);
      }

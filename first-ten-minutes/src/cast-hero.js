@@ -25,16 +25,24 @@ function crease(a,y){
 }
 const metres=(u,v)=>[u*3.25,v*3.25];
 
+// The body under the coat: drawn in at the belt, from there it runs into the
+// skirt without a ledge, and the shoulders reach out to the heads of the sleeves.
+function shell(g){
+ return {...g,at(a,y,o=0){
+  const q=g.at(a,y,o),k=ramp(1.085,1.035,y);if(k){const d=drapeAt(a,max(0,(1.052-y)/.652),o+.0016);q[0]=mix(q[0],d[0],k);q[2]=mix(q[2],d[2],k)}
+  const out=.012*exp(-(((y-1.455)/.035)**2))*sin(a)**2;q[0]+=q[0]<0?-out:out;return q;
+ }};
+}
 function body(c,p,b,g){
  c.bind(b.chest);
  const m=15,n=38,at=(a,y,o=0)=>{
-  const s=crease(a,y),blouse=.011*exp(-(((y-1.115)/.042)**2))*(1+.5*max(0,-cos(a))),blade=.007*exp(-(((y-1.36)/.07)**2+((abs(abs(a>PI?a-tau:a)-2.5))/.42)**2)),spine=-.006*exp(-(((a-PI)/.16)**2))*ramp(1.12,1.3,y);
+  const s=crease(a,y),blouse=.0045*exp(-(((y-1.125)/.042)**2))*(1+1.6*max(0,-cos(a))),blade=.007*exp(-(((y-1.36)/.07)**2+((abs(abs(a>PI?a-tau:a)-2.5))/.42)**2)),spine=-.006*exp(-(((a-PI)/.16)**2))*ramp(1.12,1.3,y);
   const q=g.at(a,y,o+blouse+blade+spine-.013*s);return [q,s];
  };
  c.grid(m,n,(j,i,u)=>{
   // More rows where the cloth gathers above the belt.
   const h=j/m,a=u*tau,y=mix(1.03,1.545,h**1.12),[q,s]=at(a,y),arm=.34*exp(-((abs(abs(a>PI?a-tau:a)-PI/2)/.3)**2))*exp(-(((y-1.38)/.11)**2));
-  return [...q,(1-arm-.52*clamp(s)+.16*clamp(-s))*(y<1.06?.7:1)*(1-.1*max(0,-cos(a))*exp(-(((a-PI)/.05)**2))),b.waist.index,1-ramp(1.05,1.17,y)];
+  return [...q,(1-arm-.52*clamp(s)+.16*clamp(-s))*(1-.1*max(0,-cos(a))*exp(-(((a-PI)/.05)**2))),b.waist.index,1-ramp(1.05,1.17,y)];
  },(j,i,u,v)=>v>.8?damp(wool,.55*ramp(.8,.97,v)):wool,true,false,(j,i)=>metres(i/n*1.12,mix(1.03,1.545,(j/m)**1.12)));
  // A second layer over the shoulder blades, as rain coats have it.
  const yoke=(j,u,o=0)=>{const a=mix(1.62,tau-1.62,u),k=max(0,-cos(a)),low=1.4-.075*k**.7+.012*cos(a*6),y=mix(low,1.512,(j/4)**.9);return g.at(a,y,.0085+.0035*(1-j/4)+.007*exp(-((abs(abs(a-PI)-.64)/.42)**2))*ramp(1.5,1.38,y)+o)};
@@ -56,7 +64,7 @@ function skirt(c,p,b,g){
   const a=mix(s?where(s-1):e,s<falls.length?where(s):tau-e,r),grown=k=>k<0||k>=falls.length?0:F(k)[2]*ramp(F(k)[3],F(k)[3]+.4,w)*(.6+.4*w);
   // The valley itself is narrow, and the cloth beside it rolls out.
   const v=r===0?grown(s-1):r===1?0:r<.2?.32*grown(s-1):r>.8?.3*grown(s):0,roll=r>.1&&r<.95?(r<.5?grown(s-1)*(1-r):grown(s)*r)*sin(PI*r)**.5:0;
-  const q=drapeAt(a,w,o-.058*v+.024*roll+(w<.12?.006*(1-w/.12):0));q[1]+=(.007*sin(a*3+1)-.014*v)*w*w;
+  const q=drapeAt(a,w,o-.058*v+.024*roll-(j?0:.009));q[1]+=(.007*sin(a*3+1)-.014*v)*w*w;
   return [...q,(1-.7*v+.15*roll)*(j?1:.62)*(j===m-1?.8:1),...hangs(net,a,w)];
  };
  const tone=j=>damp(wool,j<5?.0:j<7?.28:.75);
@@ -78,11 +86,11 @@ function skirt(c,p,b,g){
 function trimmings(c,p,b,g){
  c.bind(b.waist);
  // Half belt with two brass buttons, the mark of this coat.
- const ring=(j,u,o=0)=>{const a=PI+(u-.5)*1.72,h=[-.027,-.0255,.0255,.027][j];return [...g.at(a,1.058+h,[.006,.0205,.0205,.006][j]+o),[.5,1.05,1.15,.62][j]]};
+ const ring=(j,u,o=0)=>{const a=PI+(u-.5)*1.72,h=[-.027,-.0255,.0255,.027][j];return [...g.at(a,1.058+h,[.001,.0125,.0125,.001][j]+o),[.5,1.05,1.15,.62][j]]};
  c.grid(3,12,(j,i,u)=>ring(j,u),dark,false,false);
  for(const e of [0,1])c.quad(...[0,1,2,3].map(j=>ring(j,e)),shade(dark,.8),!e);
- for(const h of [-.019,.019])c.pipe(Array.from({length:9},(_,i)=>g.at(PI+(i/8-.5)*1.66,1.058+h,.0212)),.0012,thread,3,false);
- for(const s of [-1,1])knob(c,g,PI+s*.5,1.058,.0125,brass,.024);
+ for(const h of [-.019,.019])c.pipe(Array.from({length:9},(_,i)=>g.at(PI+(i/8-.5)*1.66,1.058+h,.0132)),.0012,thread,3,false);
+ for(const s of [-1,1])knob(c,g,PI+s*.5,1.058,.0125,brass,.016);
  c.bind(b.chest);
  // Double-breasted: the left side lies over the right one.
  strap(c,g,[[-.1,1.49,.005],[-.2,1.4,.005],[-.2,1.2,.005],[-.12,1.03,.005]],shade(wool,.5),.004,.0025,10);
@@ -116,7 +124,7 @@ function ribbon(c,path,w,thick,color,n){
 
 // Sleeves: one tube with folds that wind round the elbow and pile up at the cuff.
 function arm(c,p,b,l){
- const s=l.s,x=s*.232,rows=[[1.474,.016,.02],[1.467,.041,.046],[1.449,.058,.066],[1.42,.066,.0765],[1.38,.069,.08],[1.335,.0675,.077],[1.29,.0655,.073],[1.25,.0645,.071],[1.215,.063,.0695],[1.185,.0625,.068],[1.155,.062,.067],[1.125,.0615,.066],[1.095,.0605,.0645],[1.06,.0595,.063],[1.02,.0585,.061],[.985,.058,.06],[.955,.0585,.0595],[.93,.057,.058],[.905,.054,.055]];
+ const s=l.s,x=s*.232,rows=[[1.483,.014,.018],[1.478,.036,.043],[1.462,.055,.063],[1.432,.0655,.075],[1.39,.069,.0795],[1.338,.0675,.077],[1.29,.0655,.073],[1.25,.0645,.071],[1.215,.063,.0695],[1.185,.0625,.068],[1.155,.062,.067],[1.125,.0615,.066],[1.095,.0605,.0645],[1.06,.0595,.063],[1.02,.0585,.061],[.985,.058,.06],[.955,.0585,.0595],[.93,.057,.058],[.905,.054,.055]];
  c.bind(l.arm);
  const bend=[[1.21,.6,1.13,.8],[1.165,-.4,1.1,1],[1.1,.3,1.055,.7],[1.25,.2,1.2,.6]];
  const fold=(a,y)=>{
@@ -131,7 +139,7 @@ function arm(c,p,b,l){
  c.weld=true;
  c.grid(last,N,(j,i,u)=>{
   const [y,rx,rz]=rows[j],a=u*tau,f=j>1?fold(a,y):0,w=j<3?mix(1,1.09,j/3):1.09,near=max(0,-s*sin(a));
-  return [x-(j<6?s*(6-j)*.0078:0)+(rx*w-.0075*f)*sin(a),y-.004*f*0,(rz*w-.0075*f)*cos(a)-.003,(1-.42*clamp(f)+.1*clamp(-f*2))*(1-.3*near*exp(-(((y-1.4)/.06)**2)))*(j===last?.6:1),l.elbow.index,1-ramp(1.085,1.2,y),b.chest.index,j<6?[1,.92,.72,.48,.25,.09][j]:0].map((v,q)=>q===5&&j<6?0:v);
+  return [x-(j<6?s*(6-j)*.0078:0)+(rx*w-.0075*f)*sin(a),y-.004*f*0,(rz*w-.0075*f)*cos(a)-.003,(1-.42*clamp(f)+.1*clamp(-f*2))*(1-.3*near*exp(-(((y-1.4)/.06)**2)))*(j===last?.6:1),l.elbow.index,1-ramp(1.085,1.2,y),b.chest.index,j<6?[.56,.55,.5,.4,.25,.09][j]:0].map((v,q)=>q===5&&j<6?0:v);
  },(j,i,u,v)=>v<.3?damp(wool,.5*(1-v/.3)):wool,false,true,(j,i)=>metres(i/N*.42+s*.3,rows[j][0]));
  c.weld=false;
  c.bind(l.elbow);
@@ -154,18 +162,20 @@ function fist(c,p,b,l,x){
 }
 
 function boots(c,p,l){
+ // Shaft and shoe bend round the ankle together.
+ const ankle=(y,shoe)=>{const k=1-ramp(.085,.205,y);return shoe?[l.knee.index,1-k]:[l.foot.index,k]};
  const s=l.s,x=s*.096,mud=shade(0x2b2624,1,.5),top=shade(boot,1.12);
  c.bind(l.knee);
  // Trousers gathered over the shaft, then the shaft with folds at the ankle.
- c.grid(7,10,(j,i,u)=>{const a=u*tau,[y,rx,rz,z=0,t=1]=[[.1,.055,.06,0,.7],[.135,.0555,.063,-.001,.85],[.16,.0535,.06,-.002,.7],[.185,.058,.066,-.003,1],[.235,.0625,.072,-.007,1],[.285,.066,.076,-.01,1.05],[.312,.0685,.0775,-.011,1.1],[.314,.058,.066,-.011,.4]][j];return [x+(rx+.002*sin(a*3+j))*sin(a),y+.004*sin(a*2+j)*(j<5?1:0),rz*cos(a)+z,t]},boot);
+ c.grid(7,10,(j,i,u)=>{const a=u*tau,[y,rx,rz,z=0,t=1]=[[.1,.055,.06,0,.7],[.135,.0555,.063,-.001,.85],[.16,.0535,.06,-.002,.7],[.185,.058,.066,-.003,1],[.235,.0625,.072,-.007,1],[.285,.066,.076,-.01,1.05],[.312,.0685,.0775,-.011,1.1],[.314,.058,.066,-.011,.4]][j];return [x+(rx+.002*sin(a*3+j))*sin(a),y+.004*sin(a*2+j)*(j<5?1:0),rz*cos(a)+z,t,...ankle(y,false)]},boot);
  c.band(x,.302,-.011,.0705,.0798,.014,strapping,12);c.pipe([[-.009,-.011],[.009,-.011],[.009,.011],[-.009,.011],[-.009,-.011]].map(([d,h])=>[x+s*.0735,.302+h,-.011+d]),.0026,brass,4,false);
- for(let j=0;j<5;j++){const y=.158+.026*j,z=.061+.0024*j;for(const e of [-1,1])c.pipe([[x-e*.019,y,z,.0026],[x,y+.0065,z+.006,.0028],[x+e*.019,y+.013,z+.002,.0026]],.0027,shade(thread,.8),3,false)}
+ for(let j=0;j<5;j++){const y=.166+.026*j,z=.0605+.0011*j;for(const e of [-1,1])c.pipe([[x-e*.021,y,z-.004,.0026,1,...ankle(y)],[x,y+.0065,z+.0035,.0028,1,...ankle(y)],[x+e*.021,y+.013,z-.003,.0026,1,...ankle(y)]],.0027,shade(thread,.8),3,false)}
  c.bind(l.foot);
  // Sole with heel, welt, then the upper with a toe cap.
  c.body([[0,.003,.003,-.03,x],[0,.052,.046,-.03,x],[.028,.054,.05,-.03,x]],coalSole,10,null,false);
  const last=(u,rx,front,back)=>{const a=u*tau,k=cos(a),e=max(0,k)**1.4;return [x+s*.006*e+(rx-(.012*e))*sin(a),k>0?front*k:back*k]};
- const shoe=[[.007,.004,.01,.01,.5],[.006,.062,.2,.076,.5],[.026,.069,.208,.08,.8],[.036,.07,.208,.08,1.15],[.04,.0635,.199,.074,.6],[.062,.0635,.196,.074,.95],[.084,.06,.168,.072,1],[.103,.0555,.125,.068,1],[.124,.053,.088,.064,1],[.15,.0525,.066,.062,.85],[.168,.052,.06,.06,.7]];
- c.grid(shoe.length-1,14,(j,i,u)=>{const [y,rx,f,r,t]=shoe[j],[X,Z]=last(u,rx,f,r);return [X,y+(j<5&&Z>.1?.012*ramp(.12,.21,Z):0),Z,t*(j>4&&abs(Z-.142)<.012?.7:1)]},j=>j<3?coalSole:j<5?shade(thread,.62):j<7?mix3(boot,mud,.35):top);
+ const shoe=[[.007,.004,.01,.01,.5],[.006,.062,.2,.076,.5],[.026,.069,.208,.08,.8],[.036,.07,.208,.08,1.15],[.04,.0635,.199,.074,.6],[.062,.0635,.196,.074,.95],[.084,.06,.168,.072,1],[.103,.0555,.125,.068,1],[.124,.0555,.09,.066,1],[.15,.0575,.07,.0665,1],[.17,.059,.0665,.0665,1.05],[.174,.052,.058,.058,.4]];
+ c.grid(shoe.length-1,14,(j,i,u)=>{const [y,rx,f,r,t]=shoe[j],[X,Z]=last(u,rx,f,r);return [X,y+(j<5&&Z>.1?.012*ramp(.12,.21,Z):0),Z,t*(j>4&&abs(Z-.142)<.012?.7:1),...ankle(y,true)]},j=>j<3?coalSole:j<5?shade(thread,.62):j<7?mix3(boot,mud,.35):top);
 }
 const coalSole=shade(0x17140f,1,.8,0,1);
 const mix3=(a,b,t)=>({...a,r:mix(a.r,b.r,t),g:mix(a.g,b.g,t),b:mix(a.b,b.b,t),rough:mix(a.rough,b.rough,t)});
@@ -177,7 +187,7 @@ function neck(c,p,b){
 }
 
 export function dressHero(c,p,b){
- const g=form(p);
+ const g=shell(form(p));
  body(c,p,b,g);neck(c,p,b);
  const from=c.pos.length/3;trousers(c,p,b);
  // Bent double, the seat shows under the belt: there it is coat, not trousers.
