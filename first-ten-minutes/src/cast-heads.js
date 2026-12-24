@@ -8,7 +8,7 @@ import {heroCap,heroHair} from './cast-hero.js';
 // One sculpted skin per head. Brow, sockets, nose, lips and chin are pushed out
 // of the same surface, so light runs over them without seams. The numbers per
 // person follow the original portraits.
-const plain={w:1,jaw:1,long:0,nose:1,wing:1,hump:0,cheek:1,gaunt:.4,brow:1,lips:1,mouth:1,soft:1,chin:1,eye:1,open:1,slope:0,thick:1,stubble:0,lines:0,corner:0,iris:0x59707a,blush:.5,ear:1};
+const plain={cols:36,w:1,jaw:1,long:0,nose:1,wing:1,hump:0,cheek:1,gaunt:.4,brow:1,lips:1,mouth:1,soft:1,chin:1,eye:1,open:1,slope:0,thick:1,stubble:0,lines:0,corner:0,iris:0x59707a,blush:.5,ear:1};
 const people={
  player:{long:-.005,w:.935,jaw:.9,nose:.9,wing:.84,cheek:1.1,gaunt:.55,brow:.75,slope:.0014,thick:1.35,lips:.78,mouth:.86,open:.96,iris:0x587a6e,eye:1.17,chin:.85,corner:-.0004,cols:30,bend:.0005,stubble:.1},
  holt:{w:1.08,jaw:1.17,nose:1.2,wing:1.25,hump:.4,brow:1.7,gaunt:.2,slope:.003,thick:1.6,lines:1,open:.74,iris:0x5b7688,blush:.9,lips:.8},
@@ -16,12 +16,12 @@ const people={
  greta:{long:-.004,w:1,jaw:.88,nose:.86,wing:.9,brow:.35,slope:-.0026,thick:.75,open:1.03,iris:0x6d7a4c,lips:1.12,eye:1.1,blush:1,corner:.0012,gaunt:.1},
  kit:{long:-.011,w:1.03,jaw:.84,nose:.62,wing:.85,brow:.2,slope:-.001,thick:.8,open:1.14,iris:0x7c5a35,lips:.85,eye:1.22,blush:1,gaunt:0,cheek:.9,chin:.7,ear:1.12,corner:.001},
  pip:{long:-.01,w:1.03,jaw:.85,nose:.74,wing:.88,brow:.2,slope:-.002,thick:.8,open:1.12,iris:0x5e7a88,lips:.85,eye:1.2,blush:1.2,gaunt:0,cheek:.9,chin:.7,ear:1.12,corner:.0015},
- halloway:{w:.93,jaw:.86,long:.006,nose:1.32,wing:.95,hump:1,cheek:1.6,gaunt:1.6,brow:1.2,slope:-.0022,thick:.9,lines:1,open:.78,iris:0x6a6f5c,lips:.6,corner:-.0014,blush:.85,chin:1.25},
+ halloway:{age:.4,w:.93,jaw:.86,long:.006,nose:1.32,wing:.95,hump:1,cheek:1.6,gaunt:1.6,brow:1.2,slope:-.0022,thick:.9,lines:1,open:.78,iris:0x6a6f5c,lips:.6,corner:-.0014,blush:.85,chin:1.25},
  price:{w:1.07,jaw:1.2,nose:1.28,wing:1.35,hump:.3,cheek:1.1,gaunt:.1,brow:1.6,slope:.0012,thick:1.5,stubble:.55,lines:.6,open:.78,iris:0x6b5136,blush:1.3,lips:.8,chin:.8},
  rook:{w:.97,jaw:1,nose:.95,brow:.9,slope:.001,iris:0x5e7f94,stubble:.12,gaunt:.5},
  pimm:{w:.97,jaw:.88,nose:.9,wing:.88,brow:.3,slope:-.0012,thick:.75,iris:0x5f7a56,lips:1.05,eye:1.06,blush:1,corner:.0008},
- barnaby:{w:1,jaw:.98,nose:1.25,wing:1.25,cheek:1.4,gaunt:1.2,brow:1.4,slope:-.003,thick:1.4,stubble:.7,lines:1,open:.7,iris:0x66777a,blush:1.4,corner:-.001},
- elias:{w:.95,jaw:.95,nose:1.12,cheek:1.6,gaunt:1.7,brow:1.2,slope:-.0036,thick:1,stubble:.7,lines:.8,open:.78,iris:0x65757a,blush:.1,corner:-.0012},
+ barnaby:{age:.6,w:1,jaw:.98,nose:1.25,wing:1.25,cheek:1.4,gaunt:1.2,brow:1.4,slope:-.003,thick:1.4,stubble:.7,lines:1,open:.7,iris:0x66777a,blush:1.4,corner:-.001},
+ elias:{age:.6,w:.95,jaw:.95,nose:1.12,cheek:1.6,gaunt:1.7,brow:1.2,slope:-.0036,thick:1,stubble:.7,lines:.8,open:.78,iris:0x65757a,blush:.1,corner:-.0012},
  // Case 2. age: folds and spots, bend: a nose off the middle, cols: finer skin, bare: height of a receding hairline.
  ivy:{long:-.014,w:.95,jaw:.92,nose:.58,wing:.78,soft:1.1,brow:.25,slope:-.0014,thick:.9,open:1.02,iris:0x66794c,lips:1,eye:1.22,blush:1.05,gaunt:.05,cheek:1,chin:.75,corner:.0004,freckles:46,cols:40,bend:.0006,mouth:.88,bare:1.758},
  anselm:{long:.007,w:.95,jaw:.92,nose:1.32,wing:1.1,hump:.9,cheek:1.6,gaunt:1.7,brow:1.6,slope:-.0022,thick:2,lines:1.1,open:.76,iris:0x6d7f84,lips:.55,corner:-.0013,blush:.45,chin:1.2,ear:1.2,age:1,bare:1.783,cols:38,bend:.0016,shaggy:1},

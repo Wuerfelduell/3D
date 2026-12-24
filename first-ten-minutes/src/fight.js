@@ -20,7 +20,7 @@ import {fightHud} from './fight-hud.js';
 import {Walk} from './nav.js';
 const mix=(a,b,t)=>a+(b-a)*t,ramp=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 // Where the camera may stand: inside the walls, never behind the barrier.
-const room={holt:{x0:-8.8,x1:8.8,z0:-7.6,z1:8.8},hound:{x0:58.4,x1:84.4,z0:6.6,z1:19},warden:{x0:4.8,x1:21.2,z0:3.6,z1:18.7,posts:[6.2,19.8].flatMap(x=>[6.75,11,15.25].map(z=>[x,z]))},zealots:{x0:4.5,x1:25.5,z0:4,z1:19},rook:{x0:4.5,x1:25.5,z0:4,z1:19},...rooms4,...rooms5,...rooms6,...rooms7,...rooms9,...roomsSide};
+const room={holt:{x0:-7.35,x1:7.35,z0:-7.6,z1:8.8,posts:[[-3.76,-7.11],[3.76,-7.11],[-8.22,2.48],[8.22,2.48]]},hound:{x0:58.4,x1:84.4,z0:6.6,z1:19},warden:{x0:4.8,x1:21.2,z0:3.6,z1:18.7,posts:[6.2,19.8].flatMap(x=>[6.75,11,15.25].map(z=>[x,z]))},zealots:{x0:4.5,x1:25.5,z0:4,z1:19},rook:{x0:4.5,x1:25.5,z0:4,z1:19},...rooms4,...rooms5,...rooms6,...rooms7,...rooms9,...roomsSide};
 // Tall things in the yard that the camera must not look through: the two
 // leather bags, the training dummies and the lamp posts.
 const props=new Walk([[-8.2,.2,-6.6,1,3.1],[6.35,-2.95,7.95,-2.15,3.1],...[-1,1].flatMap(s=>[[s*5.75-1.65,-6.45,s*5.75+1.65,-5.35,2.3],[s*3.76-.15,-7.3,s*3.76+.15,-6.95,4],[s*8.22-.15,2.3,s*8.22+.15,2.65,4]])],true);
@@ -136,7 +136,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   else if(p.state==='heal'){action='heal';progress=clamp(p.t/1.25,0,1)}
   else if(p.state==='lamp'){action='inspect';progress=clamp(p.t/.72,.02,.98)}
   else if(p.state==='hurt'){action='hurt';progress=clamp(p.t/p.lock,0,1)}
-  else if(p.state==='dead'){action='down';progress=clamp(p.t/.9,0,1)}
+  else if(p.state==='dead'){action='down';progress=clamp(p.t/1.75,0,1)}
   else if(bout.over==='won'){action='victory';progress=clamp((ended-.6)/2.6,0,1)}
   else if(p.run&&v>3.8)action='run';
   // Backing away and side steps must not moonwalk: the legs follow the motion.
@@ -229,7 +229,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   near=mix(near,over==='won'?3.4:clamp(3.35+d*.13,3.55,4.6)+.7*beside,snap?1:1-Math.exp(-dt*3));
   const side=lean*mix(warden?2.35:2+.6*beside,warden?1.7:1.2+.35*beside,clamp((d-2)/6,0,1)),high=foes[kind].high||(hound?2.42:warden?2.55:2.34);
   at.set(p.x,1.5,p.z);
-  // Round the heads of the pillars, which stand out as high as the camera flies.
+  // Round the lamp posts and the heads of the pillars, which stand out as high as the camera flies.
   const around=v=>{for(const [x,z] of shots.posts||[]){const u=v.x-x,w=v.z-z,m=Math.hypot(u,w);if(m<.9&&m>.01){v.x=x+u/m*.9;v.z=z+w/m*.9}}};
   let s,c,free;
   const place=b=>{
