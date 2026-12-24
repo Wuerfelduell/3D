@@ -10,8 +10,7 @@ const spots={
  cheek:{at:[.03,.095,.02],out:[.85,-.1,.62],fingers:[-.16,.92,-.32],rub:[0,.006,.004],deep:.071},
  temple:{at:[.02,.158,.012],out:[.8,.05,.62],fingers:[-.32,.87,-.36],rub:[0,.004,.003],deep:.064},
  brow:{at:[.012,.172,.02],out:[.2,.12,1],fingers:[-.84,.5,.08],rub:[.011,0,0],deep:.076},
- cap:{at:[.03,.2,.02],out:[.62,.1,.78],fingers:[-.3,.9,-.25],rub:[0,0,0],deep:.13},
- neck:{at:[.0,.0,-.01],out:[.62,.0,-.8],fingers:[-.8,.3,-.5],rub:[0,.012,0],deep:.076}
+ cap:{at:[.03,.2,.02],out:[.62,.1,.78],fingers:[-.3,.9,-.25],rub:[0,0,0],deep:.13}
 };
 const away=new Vector3(),from=new Vector3(),point=new Vector3(),X=new Vector3(),Y=new Vector3(),Z=new Vector3(),basis=new Matrix4(),turn=new Quaternion();
 
