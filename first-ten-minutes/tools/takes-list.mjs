@@ -35,13 +35,12 @@ export const list={
  down_knees:{take:['139_17'],back:true,kind:'whole',home:'start',about:'on hands and knees, then flat'},
  down_seat:{take:['140_08'],back:true,kind:'whole',home:'start',about:'one hand, a seat, then on the back'},
  down_side:{take:['139_18'],back:true,kind:'whole',home:'start',about:'one hand, a seat, then on the side'},
- fall_front:{take:['90_16',1,3.6],kind:'whole',home:'start',about:'full length on the face'},
  fall_back:{take:['90_18',.5,2],kind:'whole',home:'start',about:'the ground pulled away'},
  // Fighting.
  guard_low:{take:['77_03',2.2],kind:'whole',loop:.8,home:'start',about:'ready to fight, low'},
  cut_down:{take:['02_07',.2,2.3],kind:'whole',home:'start',about:'both hands, from above'},
  cut_side:{take:['02_08',1.5,3.4],kind:'whole',home:'start',about:'from the shoulder across'},
  chop:{take:['79_01',.3,2.4],kind:'whole',home:'start',about:'an axe into wood'},
- punches:{take:['141_14',.4,2],kind:'whole',home:'start',about:'three punches'},
+ punches:{take:['141_14',.75,2],kind:'whole',home:'start',about:'three punches'},
  kicks:{take:['141_14',2,4],kind:'whole',home:'start',about:'three kicks to the front'},
 };

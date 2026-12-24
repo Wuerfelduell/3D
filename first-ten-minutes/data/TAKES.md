@@ -49,11 +49,10 @@ How to use them (list: tools/takes-list.mjs, loader: src/takes.js, layout: src/c
 | down_knees | 139_17, backwards | all | on hands and knees, then flat |
 | down_seat | 140_08, backwards | all | one hand, a seat, then on the back |
 | down_side | 139_18, backwards | all | one hand, a seat, then on the side |
-| fall_front | 90_16 | 1 to 3.6 | full length on the face |
 | fall_back | 90_18 | 0.5 to 2 | the ground pulled away |
 | guard_low | 77_03 | from 2.2 | ready to fight, low |
 | cut_down | 02_07 | 0.2 to 2.3 | both hands, from above |
 | cut_side | 02_08 | 1.5 to 3.4 | from the shoulder across |
 | chop | 79_01 | 0.3 to 2.4 | an axe into wood |
-| punches | 141_14 | 0.4 to 2 | three punches |
+| punches | 141_14 | 0.75 to 2 | three punches |
 | kicks | 141_14 | 2 to 4 | three kicks to the front |
