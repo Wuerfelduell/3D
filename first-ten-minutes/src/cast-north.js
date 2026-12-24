@@ -207,7 +207,7 @@ function astronom(c,p,b,g){
   c.pipe(Array.from({length:11},(_,j)=>lap(j,1)),.0038,brass,4,false);
   // Shoulder caps like the rim of an instrument.
   const l=b.sides[s<0?0:1];c.bind(l.arm);
-  const round=fights?12:16;if(p.duet!=='stars')for(const [y,r,t] of [[1.452,.071,brass],[1.436,.0765,blue],[1.42,.0745,brass]])c.pipe(Array.from({length:round+1},(_,i)=>{const a=i/round*tau;return [s*.228+r*sin(a),y+.012*-s*sin(a),r*1.08*cos(a)]}),t===brass?.0036:.009,t,fights?4:5,false);
+  const round=fights?12:16;if(p.duet!=='stars')for(const [y,r,t] of [[1.449,.056,brass],[1.436,.0635,blue],[1.42,.067,brass]])c.pipe(Array.from({length:round+1},(_,i)=>{const a=i/round*tau;return [s*.226+r*sin(a),y+.012*-s*sin(a),r*1.08*cos(a)]}),t===brass?.0036:.009,t,fights?4:5,false);
   c.bind(l.elbow);c.band(s*.232,.965,0,.062,.064,.005,brass,12);
   c.bind(b.chest);
  }
