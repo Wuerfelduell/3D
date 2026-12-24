@@ -10,7 +10,7 @@ import {launch} from './browser.mjs';
 const check=process.argv.includes('--check'),more=process.argv.includes('--more');
 const {outputFiles:[{text}]}=await build({stdin:{contents:`
 import * as T from 'three';
-import {createActor} from './src/cast.js';
+import './src/takes-page.js';import {createActor} from './src/cast.js';
 import {sets} from './src/cast-outfit.js';
 import {encode,decode} from './src/cast-trim.js';
 import {hidden} from './src/cast-hidden.js';
@@ -110,7 +110,7 @@ window.compare=id=>{
   bad+=here;worst=Math.max(worst,here);
  }}
  return id+': '+bad+' of '+all+' pixels differ, at most '+worst+' in one picture of '+S+' x '+S;
-};`,resolveDir:process.cwd()},bundle:true,write:false});
+};`,resolveDir:process.cwd()},bundle:true,write:false,loader:{'.bin':'dataurl'}});
 const b=await launch();
 try{
  const open=async()=>{

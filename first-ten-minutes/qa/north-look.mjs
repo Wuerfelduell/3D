@@ -5,7 +5,7 @@ import {mkdirSync,writeFileSync,existsSync} from 'node:fs';
 import {launch} from './browser.mjs';
 const [dir='qa/north',who='ghost',...only]=process.argv.slice(2);mkdirSync(dir,{recursive:true});
 const {outputFiles:[{text}]}=await build({stdin:{resolveDir:process.cwd(),contents:`
-import * as T from 'three';import {createGasghost} from './src/gasghost.js';${existsSync('src/clockwork.js')?"import {createClockwork} from './src/clockwork.js';":'const createClockwork=null;'}import {createActor} from './src/cast.js';
+import * as T from 'three';import {createGasghost} from './src/gasghost.js';${existsSync('src/clockwork.js')?"import {createClockwork} from './src/clockwork.js';":'const createClockwork=null;'}import './src/takes-page.js';import {createActor} from './src/cast.js';
 const W=460,H=460,r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.1;
 const scene=new T.Scene();scene.background=new T.Color(0x2b3138);scene.fog=new T.Fog(0x2b3138,8,22);const key=new T.DirectionalLight(0xffdfb3,2.2);key.position.set(2.4,3,2.6);const rim=new T.DirectionalLight(0x9fcbff,2.6);rim.position.set(-1.6,2,-2);
 scene.add(key,rim,new T.HemisphereLight(0xb0c7e0,0x59483a,.9));const floor=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshStandardMaterial({color:0x4a4d50,roughness:.9}));floor.rotation.x=-Math.PI/2;scene.add(floor);const grid=new T.GridHelper(20,20,0x2b2d33,0x5d626b);grid.position.y=.004;scene.add(grid);
@@ -32,7 +32,7 @@ window.film=name=>{const S=scenes[name],a=(${who==='ghost'}?createGasghost:creat
  for(let f=0;k<n&&f<900;f++){const t=f/60;if(S.go){const [x,z]=S.go(t);const v=Math.hypot(x-px,z-pz)*60;stride+=v/60*4.5;px=x;pz=z;a.root.position.set(x,0,z);S.v=v}
   a.update(f?1/60:0,{time:t+1,rage:S.rage||0,look:0,speed:S.v||0,stride,...S.act(t)});
   if(t>=S.at[k]-1e-6){const c=S.cams?.[k]||S.cam||[2.1,2.3,5.6];camera.position.set(...c);camera.lookAt(0,S.aim||1.05,S.cams?0:.7);r.render(scene,camera);g.drawImage(r.domElement,k%cols*W,Math.floor(k/cols)*H);k++}}
- let tri=0,calls=0;a.root.traverse(o=>{if(o.isMesh){tri+=o.geometry.index.count/3;calls++}});scene.remove(a.root);a.dispose();return {d:sheet.toDataURL('image/jpeg',.9),note:tri+' triangles, '+calls+' meshes'}};`},bundle:true,write:false});
+ let tri=0,calls=0;a.root.traverse(o=>{if(o.isMesh){tri+=o.geometry.index.count/3;calls++}});scene.remove(a.root);a.dispose();return {d:sheet.toDataURL('image/jpeg',.9),note:tri+' triangles, '+calls+' meshes'}};`},bundle:true,write:false,loader:{'.bin':'dataurl'}});
 const b=await launch();
 try{const page=await b.newPage();page.on('pageerror',e=>console.error(e));page.on('console',e=>{if(e.type()==='error')console.log(e.text().slice(0,1500))});await page.addScriptTag({content:text});
  for(const name of only.length?only:await page.evaluate(()=>window.names)){const r=await page.evaluate(n=>window.film(n),name);writeFileSync(`${dir}/${who}-${name}.jpg`,Buffer.from(r.d.split(',')[1],'base64'));console.log(name,r.note)}
