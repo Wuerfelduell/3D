@@ -9,7 +9,7 @@ const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 export const builders={},endings={},poses={schmuggler:'bound'};
 export const views={...clues};
 export const gates={
- schlotgeist:[[7.2,1.6,15.6],[3.1,1.3,13.7],44],schlotgeistwon:[[6.4,1.5,16.6],[2.6,.9,14.3],46],schlotgeistlost:[[7.4,1.5,18.4],[3,1.2,14.6],50],
+ schlotgeist:[[7.2,1.6,15.6],[3.1,1.3,13.7],44],schlotgeistwon:[[6.4,1.7,15.95],[3.85,.55,13.3],46],schlotgeistlost:[[7.4,1.5,18.4],[3,1.2,14.6],50],
  kanalgeist:[[26.4,1.65,7.5],[30.9,1.25,8.3],46],kanalgeistwon:[[32.3,1.6,7.9],[37.6,.95,6.3],46],kanalgeistlost:[[4.6,1.5,8.4],[12,1.4,7],50],
  harker:[[58.5,1.6,9.5],[60.7,1.3,6.9],44],harkerwon:[[59.1,1.4,10.1],[60.15,.95,7.4],42],harkerlost:[[53.2,1.5,12.4],[60,1.9,8],48],
  vale:[[12.6,1.6,11.4],[12.4,1.3,8.2],44],valewon:[[12.7,1.5,11.1],[12.5,.98,8.2],44],valelost:[[16.6,1.4,20.2],[13.4,1.3,8.4],46],
