@@ -35,7 +35,7 @@ export const rivalsSide={
 // One stands at the bow, the other has climbed on the roof of the cabin: x, z, y.
 export const crewSide=[[29.6,21.5,-.25],[38.1,21.6,1.13]];
 // Where the camera may stand in a fight.
-export const roomsSide={schlotgeist:{x0:3.2,x1:30,z0:10.9,z1:19.6},kanalgeist:{x0:14.8,x1:29.4,z0:3.6,z1:13},
+export const roomsSide={schlotgeist:{x0:3.2,x1:30,z0:9.2,z1:19.6},kanalgeist:{x0:14.8,x1:29.4,z0:4.1,z1:12.4},
  harker:{x0:58.4,x1:84.4,z0:6.6,z1:19},vale:{x0:2.6,x1:19.4,z0:6.9,z1:18.6},ashdown:{x0:22.6,x1:43.4,z0:6.6,z1:18.4}};
 export const arenasSide={
  schlotgeist:{arena:{x0:4.2,z0:11.7,x1:19.4,z1:18.5},start:[11.2,14.8,6.4,14.4]},

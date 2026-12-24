@@ -81,7 +81,7 @@ kbd{font-size:.72em;letter-spacing:.025em;min-width:1.8em;padding:.15em .48em;di
 .meter.soul i{background:linear-gradient(90deg,#488889,#a5dacd)}
 #hud.seer .top-left .crest,#hud.seer .guide.q{color:var(--jade);filter:drop-shadow(0 0 .4rem #55c2b9ae)}
 .objective{position:absolute;top:calc(3.16vh + 4.77rem);left:3.17vw;max-width:26rem;text-align:left;background:linear-gradient(90deg,#040a0ee0,#050a10c4 62%,#050a1000);padding:.42rem 4.4rem .46rem .9rem;border-left:1px solid var(--gold);line-height:1.24;font-size:1rem}
-.objective small{font-size:.584rem;letter-spacing:.15em;display:block;margin-bottom:.06rem}
+.objective small{font-size:.584rem;letter-spacing:.15em;display:block;margin-bottom:.06rem;white-space:nowrap}
 .bottombar{position:absolute;bottom:3.23vh;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:1.34rem;font-size:.917rem}
 .bottombar button{padding:.17rem .24rem}
 .interact{position:absolute;bottom:11.2vh;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:1.09rem;display:flex;align-items:center;gap:.56rem;justify-content:center;padding:.5rem 2.7rem;background:linear-gradient(90deg,transparent,#05090de0 16%,#05090de0 84%,transparent)}
@@ -190,7 +190,7 @@ kbd{font-size:.72em;letter-spacing:.025em;min-width:1.8em;padding:.15em .48em;di
  .pages{grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:.7rem}
  .leaf{border-left:none;border-top:1px solid var(--line);padding:.737rem 0 0}
  .journal header{gap:.57rem}.journal{padding:3vh 4vw}.journal footer{gap:.51rem}
- .top-left .status{width:9rem}.objective{max-width:83vw}
+ .top-left .status{width:9rem}.objective{max-width:83vw}.objective small{white-space:normal}
  .intro{padding-bottom:10vh}.intro article{width:90vw}
 }
 @media(max-height:610px){

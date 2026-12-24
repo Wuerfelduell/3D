@@ -236,7 +236,8 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
    s=Math.sin(yaw+b);c=Math.cos(yaw+b);goal.set(p.x-s*near-c*side,high,p.z-c*near+s*side);
    goal.x=clamp(goal.x,shots.x0,shots.x1);goal.z=clamp(goal.z,shots.z0,shots.z1);
    around(goal);
-   const q=look.copy(goal).sub(at);free=(kind!=='holt'?world.walk:props).ray(at.x,at.y,at.z,q.x,q.y,q.z,null,.2);
+   // The limits of each fight keep the camera out of walls and beams, so lens.js is not asked here.
+   const q=look.copy(goal).sub(at);free=(kind!=='holt'?world.walk:props).ray(at.x,at.y,at.z,q.x,q.y,q.z,null,.2,[]);
    goal.copy(at).addScaledVector(q,Math.max(.22,free));return Math.hypot(goal.x-p.x,goal.z-p.z);
   };
   // With a wall at the hero's back the camera walks along it instead of into his coat.

@@ -22364,8 +22364,29 @@
           ],
           "choices": [
             {
-              "text": "Den nächsten Schritt besprechen.",
-              "next": "kg_nachtschicht_stand"
+              "text": "Eine Bank hinstellen und eine gemeinsame Pause halten.",
+              "next": "kg_nachtschicht_bank",
+              "requires_quests_active": [
+                "kg_nachtschicht"
+              ],
+              "requires_flags": [
+                "kg_fenster_befragt",
+                "kg_pausennische_gelesen"
+              ]
+            },
+            {
+              "text": "Das Fenster übermalen und den Rundgang verlegen.",
+              "next": "kg_nachtschicht_farbe",
+              "requires_quests_active": [
+                "kg_nachtschicht"
+              ],
+              "requires_flags": [
+                "kg_fenster_befragt",
+                "kg_pausennische_gelesen"
+              ]
+            },
+            {
+              "text": "Erst die Spuren prüfen."
             }
           ]
         },
@@ -22588,8 +22609,27 @@
           ],
           "choices": [
             {
-              "text": "Den nächsten Schritt besprechen.",
-              "next": "kg_schornstein_stand"
+              "text": "Die Schicht hat Feierabend.",
+              "next": "kg_schornstein_bezahlt_friedlich",
+              "requires_quests_active": [
+                "kg_schornstein"
+              ],
+              "requires_flags": [
+                "kg_schornstein_friedlich"
+              ]
+            },
+            {
+              "text": "Der Schlot ist still, aber beschädigt.",
+              "next": "kg_schornstein_bezahlt_kampf",
+              "requires_quests_active": [
+                "kg_schornstein"
+              ],
+              "requires_flags": [
+                "kg_schornstein_gewalt"
+              ]
+            },
+            {
+              "text": "Ich gehe zur Gießerei."
             }
           ]
         },
@@ -23107,8 +23147,37 @@
           ],
           "choices": [
             {
-              "text": "Den nächsten Schritt besprechen.",
-              "next": "kg_totenbild_stand"
+              "text": "Das unveränderte Bild liefern und die Familie aufklären.",
+              "next": "kg_totenbild_original",
+              "requires_quests_active": [
+                "kg_totenbild"
+              ],
+              "requires_flags": [
+                "kg_abzug_gelesen",
+                "kg_retuschauftrag_gelesen",
+                "kg_tern_wunsch_gelesen"
+              ],
+              "requires_conclusions": [
+                "kg_totenbild_schluss"
+              ]
+            },
+            {
+              "text": "Die Retusche als solche kennzeichnen und der Familie lassen.",
+              "next": "kg_totenbild_retusche",
+              "requires_quests_active": [
+                "kg_totenbild"
+              ],
+              "requires_flags": [
+                "kg_abzug_gelesen",
+                "kg_retuschauftrag_gelesen",
+                "kg_tern_wunsch_gelesen"
+              ],
+              "requires_conclusions": [
+                "kg_totenbild_schluss"
+              ]
+            },
+            {
+              "text": "Ich brauche die drei Quellen und eine Schlussfolgerung."
             }
           ]
         },
@@ -23700,8 +23769,37 @@
           ],
           "choices": [
             {
-              "text": "Den nächsten Schritt besprechen.",
-              "next": "kg_kodizill_stand"
+              "text": "Den ganzen Wortlaut offenlegen und einen unabhängigen Verwalter bestellen lassen.",
+              "next": "kg_kodizill_offen",
+              "requires_quests_active": [
+                "kg_kodizill"
+              ],
+              "requires_flags": [
+                "kg_kodizill_original_gelesen",
+                "kg_kodizill_kopie_gelesen",
+                "kg_wren_befragt"
+              ],
+              "requires_conclusions": [
+                "kg_kodizill_schluss"
+              ]
+            },
+            {
+              "text": "Die Kohle direkt bezahlen lassen und beide Täuschungen vertraulich lassen.",
+              "next": "kg_kodizill_vergleich",
+              "requires_quests_active": [
+                "kg_kodizill"
+              ],
+              "requires_flags": [
+                "kg_kodizill_original_gelesen",
+                "kg_kodizill_kopie_gelesen",
+                "kg_wren_befragt"
+              ],
+              "requires_conclusions": [
+                "kg_kodizill_schluss"
+              ]
+            },
+            {
+              "text": "Ich prüfe beide Ansprüche."
             }
           ]
         },
@@ -23897,8 +23995,27 @@
           ],
           "choices": [
             {
-              "text": "Den nächsten Schritt besprechen.",
-              "next": "kg_landgang_stand"
+              "text": "Den Arbeitszettel als Zwangsvertrag anzeigen.",
+              "next": "kg_landgang_anzeige",
+              "requires_quests_active": [
+                "kg_landgang"
+              ],
+              "requires_flags": [
+                "kg_landgang_gerettet"
+              ]
+            },
+            {
+              "text": "Den Vorschuss anonym aus der Heuerkasse begleichen lassen.",
+              "next": "kg_landgang_ausloesen",
+              "requires_quests_active": [
+                "kg_landgang"
+              ],
+              "requires_flags": [
+                "kg_landgang_gerettet"
+              ]
+            },
+            {
+              "text": "Ich gehe zu den Gaskanälen."
             }
           ]
         },
@@ -25296,8 +25413,29 @@
           ],
           "choices": [
             {
-              "text": "Den nächsten Schritt besprechen.",
-              "next": "kg_letzte_fahrt_stand"
+              "text": "Die letzte Fahrt nach St. Ebba vollenden.",
+              "next": "kg_letzte_fahrt_ankunft",
+              "requires_quests_active": [
+                "kg_letzte_fahrt"
+              ],
+              "requires_flags": [
+                "kg_fahrschein_gelesen",
+                "kg_bell_register_gelesen"
+              ]
+            },
+            {
+              "text": "Ihm am Nordtor sagen, dass beide längst begraben sind.",
+              "next": "kg_letzte_fahrt_wahrheit",
+              "requires_quests_active": [
+                "kg_letzte_fahrt"
+              ],
+              "requires_flags": [
+                "kg_fahrschein_gelesen",
+                "kg_bell_register_gelesen"
+              ]
+            },
+            {
+              "text": "Ich suche den Namen."
             }
           ]
         },

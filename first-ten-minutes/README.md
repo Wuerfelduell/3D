@@ -35,6 +35,7 @@ Words painted into the world (letters, posters, books) follow the chosen languag
 | --- | --- |
 | WASD, Shift | Walk, run |
 | Mouse drag, arrow keys, wheel | Camera |
+| Short click | The same as E when somebody or something is near |
 | E | Talk, inspect |
 | Q | Spirit Sight |
 | J | Notebook, connect two facts |
@@ -64,4 +65,5 @@ Every enemy blow is announced. The enemy commits before it lands, so dodging lat
 - `npm run check`: plays the page from start to finish and tries real keys and mouse buttons. `node qa/play.mjs en drowned` and `node qa/play.mjs half` run the other endings, `node qa/play.mjs both` goes through both cases, `node qa/play.mjs second [runaway|anselm|good]` plays case 2 from the title, `node qa/play.mjs third [holt|bell]` case 3, `node qa/play.mjs fourth [mask|early|smash]` case 4, `node qa/play.mjs fifth [rust|veil|shatter]` case 5, `node qa/play.mjs sixth [seer|early|smash]` case 6, `node qa/play.mjs seventh [heir|piper|early|burn]` case 7, `node qa/play.mjs ninth [good|early|vey]` case 9, `node qa/play.mjs fifth to7` goes on from there to the end of case 7, `node qa/play.mjs saga` plays all of them. `quick` leaves out the pictures.
 - `node qa/play-side.mjs [two] [en] [quick] [<job>]`: plays the seven side jobs and the three bounties one after the other, `two` with the second answer each time. Plan and rules: [SIDE.md](SIDE.md).
 - `node qa/case2.mjs <folder>` (St. Ebba and the crypt, with their load), `node qa/case3.mjs <folder>` (docks, warehouse and their clues), `node qa/case3-scenes.mjs <folder> [scene]` (every talk, fight and ending of case 3), `node qa/case4-scenes.mjs <folder> [scene]` (the same for case 4), `node qa/case4-load.mjs` (what case 4 draws), `node qa/places5.mjs <folder>` and `node qa/case5-scenes.mjs <folder> [scene]` (places, talks, fights and endings of case 5), `node qa/places6.mjs <folder>` and `node qa/case6-scenes.mjs <folder> [scene]` (the same for case 6), `node qa/creatures.mjs <folder> [angel|eater][:movement]` (every movement of the Bronze Angel and the Voice Eater), `node qa/loads.mjs [names] [1..7]` (what each case builds while it is being played, which should be nothing), `node qa/camera.mjs [fight]` (the camera at every wall), `node qa/fight-look.mjs hound`, `node qa/closeups.mjs`, `node qa/cast-preview.mjs`: pictures to look at.
+- `node qa/lens.mjs [<place> ...]`: goes over the floor of every place, looks round everywhere and fails if a wall, a beam or a rock right before the lens hides half the view. After a place has changed, `node qa/lens.mjs write <place>` works out `src/lens.js` anew: boxes only the walking camera minds.
 - Set `CHROME_PATH` if Chrome is not installed in the usual place.

@@ -73,6 +73,7 @@ Measured at 9c6d0f3, averaged per frame with shadows and reflections: street 698
 1. `npm test`, then `npm run build`.
 2. `node qa/shots.mjs before` on 9c6d0f3, `node qa/shots.mjs after` on yours, then `node qa/shots.mjs compare before after`. Look at the pairs at full size.
 3. `node qa/controls.mjs` prints triangles and draw calls.
-4. Report the commit, what changed, the numbers, and what you need from the other files.
+4. If something of a place was added or moved: `node qa/lens.mjs <place>`. When it finds covered views, `node qa/lens.mjs write <place>`, then build again.
+5. Report the commit, what changed, the numbers, and what you need from the other files.
 
 Without a GPU everything is drawn in software: export `CHROME_PATH=/opt/pw-browsers/chromium`, pass only the views you need (`node qa/shots.mjs after kit,greta`), and do not judge speed there.
