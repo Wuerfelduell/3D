@@ -2,7 +2,7 @@
 // src/cast-hidden.js. Run it again after changing a figure's mesh:
 // node qa/hidden.mjs           looks at all figures and writes the list
 // node qa/hidden.mjs player    looks at one figure again
-// node qa/hidden.mjs --more    only adds what new gestures and steps show, for unchanged meshes
+// node qa/hidden.mjs --more    only adds what new gestures, steps and staggers show, for unchanged meshes
 // node qa/hidden.mjs --check   compares trimmed and whole figures from new angles
 import fs from 'node:fs';
 import {build} from 'esbuild';
@@ -84,7 +84,7 @@ window.look=(id,more)=>{
  const old=more&&hidden[id]?.[0]===n?decode(hidden[id][1]):null;if(more&&!old)throw Error(id+' has a new mesh and needs a whole run');
  scene.add(a.root);let turn=0;
  // An open mouth and closed eyes have to be on show as well.
- for(const [state,cams] of views(id))if(!more||state.play||state.action==='walk'||state.action==='idle'&&state.time>4){pose(a,state);for(const c of cams)for(let v=0;v<turns;v++){
+ for(const [state,cams] of views(id))if(!more||state.play||state.action==='walk'||state.action==='reel'||state.action==='idle'&&state.time>4){pose(a,state);for(const c of cams)for(let v=0;v<turns;v++){
   shoot(a,c,v*Math.PI*2/turns+(turn+=.17),buf);
   for(let i=0;i<buf.length;i+=4)if(buf[i+2]){const q=buf[i]|buf[i+1]<<8;if(q)seen[q-1]++}
  }}

@@ -1,4 +1,5 @@
 import {sin,abs,mix,ramp} from './cast-mesh.js';
+import {swayed} from './cast-blows.js';
 
 // Everyone fights in a stance of his own, and nobody ever stands still in it.
 // Numbers as in cast-foes.js: how far he stands higher, bends forward, turns to his
@@ -64,7 +65,8 @@ const oddities={
 export function bear(id,o,time,free){
  const s=bearing[id];if(!s)return o;
  for(let n=0;n<7;n++)o[n]+=s.base[n]*(.35+.65*free);
- for(const [n,much,quick,from] of s.waves)o[n]+=much*free*sin(quick*time+from);
+ // Who shifts his weight as in the recording needs less of the drawn one.
+ const own=swayed(id)?.6:1;for(const [n,much,quick,from] of s.waves)o[n]+=own*much*free*sin(quick*time+from);
  if(s.odd)oddities[s.odd](o,time,free);
  return o;
 }
