@@ -13,8 +13,46 @@ const kinds={
  restless:{stand:['stand_restless',.8,.7,.4,1],sit:['sit_restless',.7,.6,0,1]},
  still:{stand:['stand_still',.9,.5,.3,1]},
 };
-// Who is not `usual`. A name of `kinds`, or entries of one's own.
-const people={player:{stand:['stand_strong',.75,.5,0,1]}};
+// Who is not `usual`. A name of `kinds`, or entries of one's own (what is missing is `usual`).
+const people={
+ player:{stand:['stand_strong',.75,.5,0,1]},
+ // The station: Holt stands like a post, Marlowe lectures, Halloway cannot find a place for his feet.
+ holt:{...kinds.broad,talk:['talk_argue',.75,.4,.3,.85]},
+ marlowe:{stand:['stand_still',1,.6,.3,1],listen:['talk_listen',.55,.4,.2,.8],talk:['talk_teach',.8,.45,.3,.85]},
+ halloway:{stand:['stand_restless',.75,.8,.4,1.1],listen:['talk_listen',.9,.6,.3,1.15],talk:['talk_argue',.8,.5,.3,1.05],sit:['sit_restless',.8,.6,0,1.1]},
+ price:{stand:['stand_strong',.8,.7,.3,.9],talk:['talk_explain',.7,.45,.3,.9]},
+ price_lamp:{stand:['stand_strong',.8,.7,.3,.9],talk:['talk_explain',.7,.45,.3,.9]},
+ greta:{stand:['stand_lady',.9,.8,.3,1.05],talk:['talk_explain',.9,.5,.3,1.05]},
+ rook:{stand:['stand_easy',1,.8,.35,.85],talk:['talk_teach',.8,.5,.3,.85]},
+ rook_bare:{stand:['stand_easy',1,.8,.35,.85],talk:['talk_teach',.8,.5,.3,.85]},
+ // Children are never quite still, but with small bodies the ways are short.
+ ...Object.fromEntries(['kit','pip','molly','kind_streuner','lehrling','finch'].map((id,i)=>[id,{stand:['stand_restless',.7,.8,.4,1.1+.05*(i%3)],listen:['talk_listen',.8,.6,.3,1.15],talk:['talk_explain',.95,.6,.35,1.15],sit:['sit_restless',.6,.6,0,1.15]}])),
+ benji:{stand:['stand_easy',.6,.7,.3,1.1],listen:['talk_listen',.6,.6,.3,1],talk:['talk_explain',.6,.5,.3,1.05],sit:['sit_restless',.5,.6,0,1]},
+ // Weight of years: slower, and less of it in the talk.
+ ...Object.fromEntries(['anselm','agnes','nachtwaechter','wahrsagerin','turmwaechter'].map((id,i)=>[id,{stand:['stand_old',.85+.05*(i%3),.55,.3,.8+.05*(i%4)],listen:['talk_listen',.55,.45,.2,.8],talk:['talk_explain',.7,.45,.25,.8],sit:['sit_easy',.6,.5,0,.8]}])),
+ uhrmacherin:{stand:['stand_old',.8,.7,.3,1.05],talk:['talk_teach',.8,.55,.3,1]},
+ crabb:{stand:['stand_restless',.75,.7,.35,.9],talk:['talk_argue',.75,.5,.3,1]},
+ // People who explain for a living.
+ fenwick:{stand:['stand_easy',.8,.7,.3,.9],talk:['talk_teach',.95,.5,.3,.95]},
+ astronom:{stand:['stand_old',.8,.7,.3,.95],talk:['talk_teach',1,.55,.35,1.05]},
+ starling:{stand:['stand_still',.8,.6,.3,.9],talk:['talk_teach',.9,.5,.3,.95]},
+ maskenmacher:{stand:['stand_easy',.8,.7,.3,.95],talk:['talk_teach',.9,.5,.35,1.05]},
+ student:{stand:['stand_restless',.75,.7,.35,1],talk:['talk_teach',.9,.5,.3,1.1]},
+ matrose:{stand:['stand_strong',1,.7,.35,.8]},
+ // Heavy work, heavy stance.
+ ...Object.fromEntries(['moll','gaswerker','brannock','kutscher','kaminkehrer','harker','orrin'].map((id,i)=>[id,{stand:['stand_strong',.85+.05*(i%3),.65,.4,.85+.05*(i%4)],talk:[i%2?'talk_explain':'talk_argue',.8,.45,.3,.9]}])),
+ // Upright: rank, stage, good houses.
+ offizier:{stand:['stand_still',1,.5,.2,.9],talk:['talk_explain',.6,.4,.25,.9]},
+ diva:{stand:['stand_lady',.8,.7,.3,.85],talk:['talk_argue',.75,.5,.35,.9]},
+ ashcombe:{stand:['stand_lady',.6,.6,.3,.85],talk:['talk_teach',.6,.5,.3,.85],sit:['sit_easy',.5,.7,0,.85]},
+ sufragette:{stand:['stand_lady',.9,.8,.35,1.1],talk:['talk_argue',.9,.5,.35,1.05]},
+ gouvernante:{stand:['stand_still',.8,.6,.2,.85],listen:['talk_listen',.4,.5,.2,.7],talk:['talk_teach',.6,.55,.3,.8]},
+ gouvernante_cell:{stand:['stand_still',.8,.6,.2,.85],talk:['talk_teach',.6,.55,.3,.8]},
+ oda_vey:{stand:['stand_lady',.55,.6,.2,.75],listen:['talk_listen',.5,.5,.2,.8],talk:['talk_explain',.65,.5,.3,.85]},
+ // Somebody who is not all there moves as in deep water.
+ ...Object.fromEntries(['hester','hester_awake','hester_bed','lilian_echo','ivy'].map((id,i)=>[id,{stand:['stand_still',.75,.7,.3,.65+.05*(i%2)],listen:['talk_listen',.4,.5,.2,.65],talk:['talk_listen',.7,.6,.3,.75],sit:['sit_easy',.5,.6,0,.7]}])),
+ ...Object.fromEntries(['zealot_a','zealot_b','chorwaechter','miriam_bell','halbgott'].map((id,i)=>[id,{stand:['stand_still',.8,.5,.2,.75+.05*(i%3)],talk:['talk_teach',.6,.5,.25,.8]}])),
+};
 const slots=['stand','listen','talk','sit'];
 /** id: the person, mind: temper, body: the figure. The answer gives the numbers for
  *  this moment, or null. shares: how much of standing, listening, talking, sitting. */
