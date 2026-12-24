@@ -53,7 +53,7 @@ export const styles={
   const {bout,audio,world,say,burst,halt,fx}=ctx,cry=voiceOf(ctx,'angel'),s=song(ctx,{bell:{half:.6,dur:.16,color:bronze,power:.6},fall:{half:.65,dur:.2,color:amber,rows:2,field:.6}}),run=rings(s,bout,bronze);
   let skin=0,told=0,glow=.5;
   const pose=creature(ctx,()=>({skin}));
-  return {music:'angel',
+  return {
    event(id,v,list){
     switch(id){
      case 'windup':if(v==='skin')cry.skin();else speak(cry,v,times(bout,v,list[0]));s.windup(v,list);if(v==='echo'&&told++<2)say('echo_');return true;
@@ -70,7 +70,7 @@ export const styles={
  miriam(ctx){
   const {bout,audio,world,say,burst,halt,fx,view}=ctx,cry=voiceOf(ctx,'miriam'),s=song(ctx,{voices:{half:.6,dur:.24,color:teal,rows:2,power:.8},lullaby:{color:teal,dur:.3,rows:3},baton:{half:.5,dur:.12,color:white,power:.3}}),run=rings(s,bout,white);
   let sway=0,glow=.6,pulse=0,flash=0;
-  return {music:'miriam',
+  return {
    event(id,v,list){
     switch(id){
      case 'windup':
