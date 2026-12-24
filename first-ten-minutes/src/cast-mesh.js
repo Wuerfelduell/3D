@@ -4,6 +4,12 @@ export const tau=PI*2, mix=(x,y,t)=>x+(y-x)*t, clamp=(x,a=0,b=1)=>max(a,min(b,x)
 export function ramp(a,b,x){const t=clamp((x-a)/(b-a));return t*t*(3-2*t)}
 export const vec=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const colors=new Map();
+// A forearm turns along with the hand. How far, for a hand turned like `end` on a forearm
+// turned like `arm`: more than half the way, and back to nothing where left and right meet.
+export function pronation(arm,end){
+ const w=arm.w*end.w+arm.x*end.x+arm.y*end.y+arm.z*end.z,y=arm.w*end.y-arm.y*end.w-arm.z*end.x+arm.x*end.z,a=2*Math.atan2(w<0?-y:y,abs(w));
+ return .6*a*(1-ramp(2.2,3.1,abs(a)));
+}
 export function shade(c,m=1,rough=.79,metal=0,surface=0,emit=0){
   if(typeof c==='object')return {...c,r:c.r*m,g:c.g*m,b:c.b*m};
   let rgb=colors.get(c);
