@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {Carve,PI,TAU,rnd,tint,color,clamp} from './carve.js';
-import {mix,smooth,blend,waves,limb} from './ebba-craft.js';
+import {mix,smooth,blend,waves,swell,limb} from './ebba-craft.js';
 const {sin,cos,sqrt,abs,max,min,floor,hypot}=Math;
 // Tools for the crater hill of case 9: heath, dead pines, crystals of star glass,
 // the city far below in the fog, the sky full of stars and the falling splinters.
@@ -9,8 +9,8 @@ const {sin,cos,sqrt,abs,max,min,floor,hypot}=Math;
 // One tile of rough grass, 1.9 m wide: slope in red and green, brightness in blue,
 // in alpha how stubborn the grass is there, so worn places thin out blade by blade.
 function heathMap(){
- const W=512,M=W-1,r=rnd(9091),high=new Float32Array(W*W),lum=new Float32Array(W*W),rank=new Float32Array(W*W),soft=waves(41);
- for(let y=0;y<W;y++)for(let x=0;x<W;x++){const n=soft(x/8,y/8,3);high[y*W+x]=n*1.4;lum[y*W+x]=.24+.3*n+.05*r()}
+ const W=512,M=W-1,r=rnd(9091),high=new Float32Array(W*W),lum=new Float32Array(W*W),rank=new Float32Array(W*W),soft=swell(41,W,1/8,3);
+ for(let k=0;k<W*W;k++){const n=soft[k];high[k]=n*1.4;lum[k]=.24+.3*n+.05*r()}
  for(let i=0;i<900;i++){
   const cx=r()*W,cy=r()*W,s=1.4+r()*r()*7,l=.3+r()*.42,q=.6+r()*.5,a=r()*PI,ca=cos(a),sa=sin(a);
   for(let y=-s|0;y<=s;y++)for(let x=-s|0;x<=s;x++){const u=(x*ca+y*sa)/s,v=(y*ca-x*sa)/s/q,d=u*u+v*v;if(d>1)continue;const k=(cx+x&M)+(cy+y&M)*W;high[k]+=sqrt(1-d)*s*.2;lum[k]=l*(.72+.28*(1-d))}
@@ -20,9 +20,9 @@ function heathMap(){
   const cx=r()*W,cy=r()*W,strong=.2+.8*r(),turn=r()*TAU;
   for(let b=0;b<10;b++){
    let a=turn+(r()-.5)*2.4+(b%3?0:PI),x=cx+(r()-.5)*20,y=cy+(r()-.5)*20;const n=18+r()*36,bend=(r()-.5)*.05,l=.42+r()*.5,w=1.1+r()*1.1;
-   for(let t=0;t<n;t++){const f=t/n,h=2+3.6*sin(f*PI*.8),half=w*(1-f*f);
-    for(let s=-half;s<=half;s++){const k=(x-sin(a)*s&M)+(y+cos(a)*s&M)*W,z=h-abs(s)*.5;if(z+strong>high[k]-.8){high[k]=max(high[k]*.35,z);lum[k]=l*(.55+.6*f)*(s<0?.82:1.08);rank[k]=max(rank[k],.16+.84*strong*(1-.25*f))}}
-    x+=cos(a);y+=sin(a);a+=bend}
+   for(let t=0;t<n;t++){const f=t/n,h=2+3.6*sin(f*PI*.8),half=w*(1-f*f),sa=sin(a),ca=cos(a);
+    for(let s=-half;s<=half;s++){const k=(x-sa*s&M)+(y+ca*s&M)*W,z=h-abs(s)*.5;if(z+strong>high[k]-.8){high[k]=max(high[k]*.35,z);lum[k]=l*(.55+.6*f)*(s<0?.82:1.08);rank[k]=max(rank[k],.16+.84*strong*(1-.25*f))}}
+    x+=ca;y+=sa;a+=bend}
   }
  }
  const data=new Uint8Array(W*W*4);

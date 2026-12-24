@@ -11,12 +11,13 @@ import {beam,timber} from './docks-craft.js';
 import {oak,bottle} from './warehouse-craft.js';
 import {drape,swag,gold} from './lumen-craft.js';
 import {Glass} from './looking-glass.js';
+import {inStages} from './stages.js';
 const {sin,cos,sqrt,abs,max,min}=Math;
 const X0=2,X1=28,Z0=2,Z1=24.4,MID=14.25,HIGH=6.6,night=0x24303f,teal=0x35525c,plum=0x4a3160,cream=0xb79c74,red=0x7c2c2a,shade=0x8f62ff;
 // The twelve that break, in the order of the wall. x, z, direction, width, height.
 const twelve=[[4.3,2.75,.32,1.5,3.5],[6.7,2.5,.12,1.75,4.2],[9.15,2.45,0,1.35,3.3],[20.85,2.45,0,1.35,3.4],[23.3,2.5,-.12,1.75,4.3],[25.7,2.75,-.32,1.5,3.5],
  [27.3,5.9,-PI/2-.12,1.6,3.7],[27.45,8.9,-PI/2,1.9,4.3],[27.3,11.9,-PI/2+.12,1.6,3.6],[2.7,12.3,PI/2+.12,1.5,3.5],[8.7,13.78,PI,1.6,3.6],[21.3,13.78,PI,1.6,3.6]];
-export function buildMirrors(material){
+export const buildMirrors=inStages(function*(material){
  const root=new T.Group(),blocks=[],lamps=[],life=[],r=rnd(1306),glass=new Glass();
  const back=new Stone(31),front=new Stone(33),tent=new Stone(35),great=new Stone(37),booth=new Stone(39),film=new Stone(41),wax=new Stone(43);
  const block=(...a)=>blocks.push(a),flat=(g,a,b,c,d,col,o)=>g.face(a,b,c,d,col,.05,o);
@@ -36,6 +37,7 @@ export function buildMirrors(material){
   const [s,c]=[sin(turn),cos(turn)];glass.panel(x+s*.045,y+base+.03,z+c*.045,turn,w,h-.03,kind,seed,i);
   if(i>=0)glass.splinters(x+s*.1,y,z+c*.1,turn,w,h+base,i,r);
  }
+ yield;
  // --- North: behind the show ---
  // Walls that are nothing but arches behind arches, with iron piers in front of them.
  glass.panel(15,0,Z0+.02,0,X1-X0,HIGH,2,1.3,-1,false);glass.panel(X0+.02,0,(Z0+MID)/2,PI/2,MID-Z0,HIGH,2,4.1,-1,false);glass.panel(X1-.02,0,(Z0+MID)/2,-PI/2,MID-Z0,HIGH,2,7.7,-1,false);
@@ -50,6 +52,7 @@ export function buildMirrors(material){
  block(1,Z0-1,X1+1,Z0+.75,7);block(X0-1,1,X0+.32,Z1+1,7);block(X1-.32,1,X1+1,Z1+1,7);
  // The one the clue thread hangs at the west wall stands at z 9.2.
  block(1.9,8.3,2.75,10.1,4);
+ yield;
  // --- The great camera: a frame of brass, an iris that never quite closes, bellows as long as a wagon ---
  great.at(15,0,0,0,()=>{
   const g=great,y0=1.12,y1=4.12,W=1.62,z=4.05,wood=0x4a3026;
@@ -72,6 +75,7 @@ export function buildMirrors(material){
  });
  glass.panel(15,1.6,4.2,0,2.04,2.04,4,0,-1,false);
  block(13,1.5,17,4.6,3.4,'kabinett6');
+ yield;
  // --- Boards with the twelve cut out of black paper ---
  const cut=(g,x,y,z,s,k)=>{const c=0x140d1c;g.ball(x,y+.2*s,z,.07*s,c,0,8,.085*s,.006);g.sheet(6,4,(u,v)=>{const w=(.17-.1*v+.05*sin(v*PI))*s;return [x+(u*2-1)*w,y-.2*s+.36*s*v,z+.004]},c,0);if(k%2){g.face([x-.13*s,y+.25*s,z+.006],[x+.13*s,y+.25*s,z+.006],[x+.13*s,y+.27*s,z+.006],[x-.13*s,y+.27*s,z+.006],c,0,{to:[0,0,1]});g.face([x-.07*s,y+.26*s,z+.006],[x+.07*s,y+.26*s,z+.006],[x+.065*s,y+.4*s,z+.006],[x-.065*s,y+.4*s,z+.006],c,0,{to:[0,0,1]})}else for(const q of [-1,1])g.ball(x+q*.07*s,y+.17*s,z,.05*s,c,0,6,.07*s,.006)};
  for(const s of [-1,1])back.at(15+s*3.05,0,3.05,-s*.16,()=>{
@@ -82,12 +86,14 @@ export function buildMirrors(material){
  for(const s of [-1,1]){const x=15+s*3.1,z=4.05;great.box(x,.72,z,1.15,.05,.55,oak,-2);for(const a of [-1,1])for(const b of [-1,1])great.box(x+a*.5,.36,z+b*.2,.055,.72,.055,oak,-2);
   great.sheet(12,3,(u,v)=>[x-.6+1.2*u,.75-.36*(1-v)*(1+.25*sin(u*19)),z+.29+.025*sin(u*24)*(1-v)],0x5a2f6a,.08,{ao:(u,v)=>.6+.4*sin(u*24)});great.face([x-.6,.75,z-.28],[x+.6,.75,z-.28],[x+.6,.75,z+.29],[x-.6,.75,z+.29],0x5a2f6a,.08,{to:[0,1,0]});
   for(let i=0;i<4;i++)bottle(great,x-.42+i*.2,.755,z-.1+.12*(i%2),.62+.2*great.r(),[0x3f8078,0x7a5a8c,0x8a6a3c,0x54707c][(i+(s>0?2:0))%4]);wax.cluster(x+.34*s,.755,z+.06,4,.11,{tall:.24});lamps.push([x+.3*s,1.12,z+.3,1.7]);block(x-.6,z-.3,x+.6,z+.32,.9)}
+ yield;
  // --- Strips of film, wound over the roof and down to the floor ---
  const strip=(pts,w=.34)=>{const c=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),n=Math.round(c.getLength()*5),at=(u,v)=>{const p=c.getPointAt(min(1,max(0,u))),t=c.getTangentAt(min(1,max(0,u)));const a=2.2*sin(u*7+pts[0][0]),q=(v-.5)*w,l=Math.hypot(t.x,t.z)||1;return [p.x+(cos(a)*-t.z/l)*q,p.y+sin(a)*q*.9,p.z+(cos(a)*t.x/l)*q]};
   const ink=(u,v)=>{const f=u*n/2%1;return v<.14||v>.86?0x0c0a10:f<.12?0x0c0a10:[0x4c3a66,0x39304e,0x5a4a70][Math.floor(u*n/2)%3]};
   for(const flip of [false,true])film.sheet(n*2,4,at,ink,.55,{flip,ao:(u,v)=>.6+.5*abs(sin(u*9))})};
  strip([[12.6,6.6,3.4],[12.4,5.2,3.9],[13.2,4.6,4.3],[12.1,3.6,4.2],[11.2,4.4,3.6],[10.4,6.6,3.2]]);strip([[17.2,6.6,3.3],[17.6,5.3,3.9],[16.9,4.5,4.4],[18.1,3.4,4.3],[18.9,2.0,4.4],[19.7,.35,4.3],[20.6,.05,4.6],[21.3,.24,4.2]]);
  strip([[13.6,6.7,2.8],[14.2,5.4,3.3],[15.2,5.0,3.6],[16.0,5.6,3.2],[16.6,6.8,2.6]]);strip([[7.6,6.8,3.0],[8.0,5.7,3.6],[8.9,5.9,3.4],[9.4,6.8,2.8]]);strip([[21.4,6.8,3.1],[22,5.9,3.7],[22.9,5.6,3.5],[23.2,6.8,2.8]]);
+ yield;
  // --- The partition: two short walls of boards, lamps at their ends, an arch over the way through ---
  for(const s of [-1,1]){const a=s<0?X0:18.4,b=s<0?11.6:X1,m=(a+b)/2;
   front.box(m,2.3,MID,b-a,4.6,.24,s<0?0x2f4650:0x2f4650,.06);front.box(m,4.62,MID,b-a+.1,.16,.4,gold,.6);
@@ -98,6 +104,7 @@ export function buildMirrors(material){
  front.line(Array.from({length:19},(_,j)=>{const a=PI*j/18;return [15+3.4*cos(a),4.7+1.5*sin(a),MID]}),.12,0x33465a,.6,7);front.line(Array.from({length:19},(_,j)=>{const a=PI*j/18;return [15+3.15*cos(a),4.7+1.3*sin(a),MID+.05]}),.05,gild,.8,5);front.rod([11.6,4.7,MID],[18.4,4.7,MID],.09,0x33465a,.6,7);
  // An eye of brass looks back at the visitors.
  front.at(15,5.35,MID+.06,0,()=>{for(const s of [-1,1])front.line(Array.from({length:13},(_,j)=>{const u=j/12*2-1;return [u*1.05,s*.42*(1-abs(u)**1.8),0]}),.05,gild,.8,5);front.ball(0,0,0,.27,brass,.75,12,.27,.1);front.ball(0,0,.08,.12,0x10151c,.9,10,.12,.06);for(let i=0;i<9;i++){const a=(i-4)*.26;front.rod([.95*sin(a)*.8,.42*cos(a)+.05,0],[1.25*sin(a)*.95,.42*cos(a)+.05+.2*cos(a),0],.026,gild,.8,4,.01)}});
+ yield;
  // --- South: the show ---
  glass.panel(X0+.02,0,(MID+Z1)/2,PI/2,Z1-MID,5.2,0,2.1,-1,false);glass.panel(X1-.02,0,(MID+Z1)/2,-PI/2,Z1-MID,5.2,0,5.3,-1,false);glass.panel(15,0,Z1-.02,PI,X1-X0,5.2,0,3.7,-1,false);
  for(const [x,z,a,w,h,k] of [[5.9,Z1-.42,PI,1.7,3.1,1],[9.1,Z1-.42,PI,1.5,2.8,2],[20.4,Z1-.42,PI,1.5,2.8,3],[23.4,Z1-.42,PI,1.8,3.2,4],[26.2,Z1-.6,PI+.3,1.35,2.7,5],[X1-.5,16.4,-PI/2,1.6,2.9,6],[X1-.5,19,-PI/2,1.9,3.3,7],[X1-.5,21.6,-PI/2,1.6,2.9,8],[20.6,MID+.52,0,1.6,2.9,9],[23.4,MID+.52,0,1.8,3.2,10],[26.2,MID+.52,0,1.5,2.8,11],[9.6,MID+.52,0,1.6,2.9,12],[6.9,MID+.52,0,1.5,2.8,13]]){
@@ -121,6 +128,7 @@ export function buildMirrors(material){
  // Ticket booth, closed for the night.
  booth.at(12.1,0,Z1-.95,PI,()=>{const g=booth;g.box(0,.55,0,1.25,1.1,.95,0x6b2c26,.12);g.box(0,1.12,0,1.4,.07,1.1,gild,.7);for(const s of [-1,1])for(const q of [-1,1])g.turn(s*.58,1.15,q*.42,[[0,.05],[1.15,.04],[1.2,.07]],gold,.65,7);g.box(0,2.38,0,1.45,.12,1.15,0x6b2c26,.12);g.turn(0,2.44,0,[[0,.78],[.12,.7],[.38,.3],[.6,.08],[.72,.1],[.8,0]],cream,.1,12);for(let i=0;i<5;i++){const x=(i-2)*.24;g.face([x-.1,.2,.482],[x,.05,.482],[x+.1,.2,.482],[x,.98,.482],i%2?cream:gold,.2,{to:[0,0,1]})}
   drape(g,-.56,.56,1.18,2.32,.36,{c:0x2b4a78,folds:5,seed:9});g.box(.38,1.2,.4,.2,.1,.14,0x9c8b66,.05);g.turn(-.36,1.155,.44,[[0,.07],[.02,.075],[.03,.03],[.09,.06],[.1,0]],brass,.8,9,0,true)});block(11.3,Z1-1.55,12.95,Z1,2.6);
+ yield;
  // --- Madame Orsolya's corner: violet cloth, strings of beads, a table with cards ---
  const bead=(x,z0,z1,n)=>{for(let i=0;i<n;i++){const z=z0+(z1-z0)*(i+.5)/n,l=2.75-.5*sin(PI*(i+.5)/n)*(i%2?.8:1)-.2*booth.r(),m=11;for(let j=0;j<m;j++){const y=3.02-l*j/m;booth.ball(x+.012*sin(j+i),y,z,.026,[0xb98646,0x8a3d78,0x3f8a86,0xc9b37a][(i*3+j)%4],.75,5,.034)}}};
  booth.at(X0+.55,0,19.6,PI/2,()=>{drape(booth,-2.05,2.05,.03,3.1,0,{c:0x54307a,folds:11,deep:.13,seed:3});swag(booth,-2.05,0,3.15,.18,.5,{c:0x6d3a8c});swag(booth,0,2.05,3.15,.18,.5,{c:0x6d3a8c})});
@@ -135,6 +143,7 @@ export function buildMirrors(material){
  // Shadows without owners lie on the violet side.
  for(const [x,z] of [[7,4],[23,4],[4,8],[26,10],[15,12.6]])life.push([0,x,.02,z,1.9,.26,0x3a2c66]);life.push([1,10.5,4.2,20.5,.03],[1,20,4.2,19,.03]);
  for(const [x,y,z,e] of [[4.6,1.5,4.4,3.2],[9.2,1.6,4.2,2.6],[20.8,1.6,4.2,2.6],[25.4,1.5,4.4,3.2],[26,1.6,8.9,3],[4.2,1.6,11.4,2.6],[4,1.6,6.2,2.4],[15,2.6,5.6,3.6]])lamps.push([x,y,z,e,shade]);
+ yield;
  // --- Light, meshes ---
  const violetish={tone:[.62,.42,1.2]},warm=lamps.filter(l=>l[2]>MID-.5),cool=lamps.filter(l=>l[2]<MID+.2);
  for(const g of [back,great,film])g.bathe([...cool,[15,4.5,9,5,shade],[6,4.5,8,3,shade],[24,4.5,8,3,shade]],{gain:1.15,cold:1,floor:1.05,...violetish});
@@ -148,4 +157,4 @@ export function buildMirrors(material){
   // glass: how near the shadows come. smash: one of the twelve breaks. wreck: all of them. pour: the silver runs back.
   glass(k){u.stir.value=k;u.iris.value=.2+.75*k},smash(i){goal[i]=1},pour(k){u.pour.value=k},wreck(k){all=k;if(!k)goal.fill(0),u.broken.value.fill(0),u.all.value=0},
   update(dt,t){material.userData.clock.value=t;flicker(t);alive(t);u.time.value=t;const b=u.broken.value;for(let i=0;i<b.length;i++)b[i]+=(max(goal[i],all)-b[i])*(1-Math.exp(-dt*7));u.all.value+=(all-u.all.value)*(1-Math.exp(-dt*5))}};
-}
+});

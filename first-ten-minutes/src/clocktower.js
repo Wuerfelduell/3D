@@ -6,16 +6,18 @@ import {quietLife,sack,coil,bucket} from './life.js';
 import {beam,boards,bolt,gate,chain,timber,wet,rope,rust,ashlar} from './docks-craft.js';
 import {chest,chair,lattice,ropeRing,bottle,oak,linen} from './warehouse-craft.js';
 import {wheel,dial as face,bell,mantel,hoop,bronze} from './clock-craft.js';
+import {inStages} from './stages.js';
 const {sin,cos,sqrt,abs,max,min,floor,hypot}=Math;
 // The clock room under the bells: the great dial lit from outside is the lamp of
 // this room, and its light falls through wheels and pendulum onto the boards.
 // clock-craft.js holds the wheels. The middle stays empty.
 const X0=2,X1=28,Z0=2,Z1=22,H=8,CX=15,CY=5.1,R=2.8;
-export function buildClocktower(material){
+export const buildClocktower=inStages(function*(material){
  const root=new T.Group(),blocks=[],lamps=[],life=[],turning=[],r=rnd(333);
  const shell=new Stone(3),bars=new Stone(5),glass=new Stone(7),disc=new Stone(9),works=new Stone(11),frame=new Stone(13),west=new Stone(15),east=new Stone(17),south=new Stone(19);
  const block=(...a)=>blocks.push(a),wall=0x6f7480,trim=0x7d8590;
  const uv=(k)=>(u,v,p)=>[(p[0]+k)*COURSE*.62,p[1]*COURSE*.62],dim=(u,v,p)=>.6+.4*min(1,p[1]*.7);
+ yield;
  // --- North wall with the round opening of the dial ---
  shell.at(0,0,Z0,0,()=>{const q=R*1.06;
   for(const [a,b] of [[X0,CX-q],[CX+q,X1]])shell.sheet(16,6,(u,v)=>[a+(b-a)*u,(H+.6)*v,0],wall,-1,{uv:uv(0),ao:dim});
@@ -23,6 +25,7 @@ export function buildClocktower(material){
  // Stones round the dial, long and short.
  works.at(CX,CY,Z0,0,()=>{for(let i=0;i<30;i++)works.rotate(0,0,0,0,0,i*TAU/30,()=>works.block(0,R*1.12+.2,.04,.62,i%2?.42:.52,.26,tint(trim,.75+works.r()*.45)))});
  bars.at(CX,CY,Z0+.02,0,()=>disc.at(CX,CY,Z0+.02,0,()=>face(bars,disc,R)));
+ yield;
  // --- Side walls with tall lattice windows full of night ---
  const night=(x,y)=>tint(0x35588a,.62+.35*sin(x*1.7+y*2.3)*sin(y*.9)+.09*y).lerp(tint(0x6f93b0,1),max(0,.4-y*.09));
  for(const s of [-1,1]){const x=s<0?X0:X1,g=s<0?west:east,put=(m,fn)=>m.at(x,0,12,-s*PI/2,fn),cuts=[-10.1,-5.2,-.6,4,10.1],mid=[-7.6,-2.9,1.7,6.4],w=.95,sill=2.5,spring=4.9;
@@ -30,6 +33,7 @@ export function buildClocktower(material){
   for(const i of [1,2])put(g,()=>put(glass,()=>lattice(g,glass,mid[i],sill,w,spring,{sky:night,cell:.32})));
   put(g,()=>{for(const i of [1,2]){g.arch(mid[i],spring,.02,w,w,.34,.24,11,trim,{key:.08});g.jambs(mid[i],w,spring,sill,trim,.3,.07);g.block(mid[i],sill-.1,.12,2*w+.7,.2,.4,trim)}});
  }
+ yield;
  // --- South wall: arch to the stairs, iron door to the cellar stairs ---
  shell.at(CX,0,Z1,PI,()=>{shell.wall(-13.05,-4,()=>H+.6,wall,{seed:4,hole:{x:-9.4,w:.95,y:1.5}});shell.wall(-4,13.05,()=>H+.6,wall,{seed:8,hole:{x:0,w:1.35,y:1.75}})});
  south.at(CX,0,Z1,PI,()=>{const g=south;
@@ -44,11 +48,13 @@ export function buildClocktower(material){
   g.box(6.3,2.2,.05,1.5,1.7,.06,oak,-2);g.box(6.3,2.2,.085,1.3,1.5,.02,0x26302f,.1);for(let i=0;i<9;i++)g.box(6.3+.06*sin(i*4),2.8-i*.15,.1,.95-.2*abs(sin(i*3)),.05,.004,0xa39768);
  });
  block(X0,Z1-.12,CX-1.4,Z1+1,8);block(CX+1.4,Z1-.12,X1,Z1+1,8);block(CX-1.4,Z1+.05,CX+1.4,Z1+1,8);
+ yield;
  // --- Ceiling: boards on heavy beams, posts along the walls ---
  for(let i=0;i<20;i++){const x=X0+(i+.5)*1.3;shell.box(x,H+.45,12,1.28,.08,20.4,tint(0x5b4a38,.6+r()*.6),-2)}
  shell.box(CX,H+.62,12,27,.1,21.4,0x2a241e);
  for(const z of [4.2,8.4,12.6,16.8,20.4]){beam(frame,[X0,H+.18,z],[X1,H+.18,z],.32,.42,timber);for(const s of [-1,1]){const x=s<0?X0+.2:X1-.2;frame.box(x,H/2,z,.32,H,.32,tint(timber,.85),-2);frame.box(x,.16,z,.42,.32,.42,0x59666c,.1);beam(frame,[x,H-1.5,z],[x-s*1.4,H,z],.2,.24,wet);block(x-.22,z-.22,x+.22,z+.22,8)}}
  for(const x of [8.5,21.5]){beam(frame,[x,H-.1,Z0],[x,H-.1,Z1],.26,.3,wet)}
+ yield;
  // --- The works. Wheels with their own axle turn, the rest stands ---
  // [x, y, z, radius, teeth, speed, colour]
  const list=[[6.7,2.75,3.05,1.95,44,.11,bronze],[9.55,4.5,2.85,1.22,28,-.176,0x7c8286],[8.75,.62,2.7,.62,15,-.33,bronze],[10.6,2.35,2.6,.74,18,.3,0x8a6a3c],[4.7,5.3,2.75,1.0,24,-.2,0x7c8286],
@@ -65,9 +71,11 @@ export function buildClocktower(material){
  // Fence before the works, open at the crack between the wheels and at the shelf.
  for(const [x,l] of [[4.5,3.7],[11.0,7.6],[22.6,3.4]]){rail(works,x,4.28,l,0,true);block(x-.05,3.95,x+l+.05,4.5,1.15)}
  block(X0,Z0,8.6,4.0,6);block(8.6,Z0,10.4,3.5,6);block(10.4,Z0,19.2,4.0,6);block(19.2,Z0,22,4.1,2.4);block(22,Z0,X1,4.0,6);
+ yield;
  // --- Pendulum ---
  const bob=new Stone(60),swing=new T.Group();bob.rod([0,0,0],[0,-5.85,0],.045,0x8a6a3c,.6,8);bob.box(0,-.3,0,.3,.5,.1,iron,.6);bob.ball(0,-6.2,0,.42,bronze,.75,20,.42,.3);bob.at(0,-6.2,0,0,()=>{bob.rotate(0,0,0,PI/2,0,0,()=>bob.ring(0,0,0,.415,.025,brass,.9,24));bob.turn(0,-.62,0,[[0,0],[.04,.05],[.12,.03],[.2,.09],[.24,.06]],brass,.8,10);bob.turn(0,.36,0,[[0,.1],[.05,.12],[.12,.06],[.3,.05]],brass,.8,10)});
  swing.position.set(CX,7.9,3.35);root.add(swing);
+ yield;
  // --- Hettie's workshop in the south-west ---
  {const g=west;chest(g,4.1,0,18.7,2.2,.9,2.2,0,0x6b4e36);
   g.at(X0,0,18.7,PI/2,()=>{boards(g,-1.6,1.6,1.3,2.5,.04,0x54402e,{w:.4});for(let i=0;i<9;i++){const x=-1.35+i*.33;g.rod([x,2.4,.08],[x+.01,2.4-.25-.2*abs(sin(i*2)),.09],.012,i%2?oak:iron,.4,5);g.box(x,2.12-.2*abs(sin(i*2)),.1,.05+.04*(i%3),.07,.025,iron,.6)}for(const y of [2.75,3.4])g.box(0,y,.2,3.3,.05,.34,oak,-2);
@@ -79,14 +87,17 @@ export function buildClocktower(material){
   g.at(5.55,0,19.6,-1.9,()=>chair(g));bucket(g,3.0,20.6);crate(g,3.0,0,16.9,.62,.1);
   g.at(3.0,0,21.35,0,()=>{for(const [x,q,n] of [[0,.62,20],[.75,.45,16]])g.rotate(x,q*.96,0,-.18,0,.2,()=>wheel(g,q,n,{c:rust}))});}
  block(X0,17.55,5.25,19.85,1);block(5.25,19.25,5.9,20,.95);block(X0,20.8,4.4,Z1,1.3);block(X0,16.5,3.4,17.3,.65);
+ yield;
  // --- Tool shelf on the west wall ---
  west.at(X0,0,7.6,PI/2,()=>{const g=west;for(const s of [-1,1])g.box(s*.95,1.1,.3,.07,2.2,.5,timber,-2);for(const y of [.25,.7,1.06,1.62,2.1])g.box(0,y,.3,1.9,.045,.52,tint(oak,.9),-2);for(let i=0;i<5;i++){g.turn(-.75+i*.36,.72,.3,[[0,0],[0,.08],[.16,.08],[.2,.04],[.22,.045],[.22,0]],[0x5c4a36,0x3f7a70,0x6a5648][i%3],.4,9);if(i!==2)g.box(-.76+i*.38,1.72,.3,.28,.16,.3,tint(0x5b4634,.8+.1*i),-2)}for(let i=0;i<4;i++)g.rotate(-.6+i*.42,1.83,.1,0,0,0,()=>wheel(g,.14+.02*i,12,{c:bronze,d:.03,spokes:4}));for(let i=0;i<3;i++)chest(g,-.6+i*.6,.27,.3,.5,.26,.4,.05*i)});
  block(X0,6.55,2.62,8.65,2.2);
+ yield;
  // --- Where Felix hides: cot, candle, a book of parts ---
  {const g=west;for(const [x,z] of [[2.4,4.4],[3.3,4.4],[2.4,6.2],[3.3,6.2]])g.box(x,.2,z,.07,.4,.07,timber,-2);g.box(2.85,.36,5.3,.98,.08,1.95,timber,-2);g.sheet(6,10,(u,v)=>[2.38+.94*u,.42+.1*sin(PI*u)**.4+.02*sin(v*9+u*4),6.25-1.9*v],0x8a8a74,.04,{ao:(u,v)=>.7+.3*sin(v*14+u*3)*.5});g.sheet(8,7,(u,v)=>[2.34+1.02*u,.45+.13*sin(PI*u)**.35+.025*sin(v*15+u*7),6.3-1.15*v],0x4a5a62,.05,{ao:(u,v)=>.7+.3*sin(v*15+u*7)});g.ball(2.85,.56,4.62,.3,0xa09c86,.05,9,.09,.17);
   chest(g,3.75,0,4.75,.5,.46,.5,.1);g.cluster(3.75,.46,4.7,3,.08,{tall:.2});lamps.push([3.75,.9,4.75,2.2]);g.at(3.9,.47,4.93,.4,()=>g.box(0,.03,0,.2,.05,.15,0x5e2422,.1));
   g.rod([2.35,1.9,6.7],[2.35,1.9,4.2],.012,rope,0,4);g.sway((x,y)=>[max(0,1.9-y)*.02,y],()=>g.sheet(3,8,(u,v)=>[2.42+.03*sin(v*20),1.9-.95*(1-u),6.0-1.0*v],0x5c3a34,.05,{ao:(u,v)=>.65+.35*sin(v*20)}));}
  block(X0,4.2,3.4,6.35,.6);block(3.45,4.45,4.05,5.05,.5);
+ yield;
  // --- Old pictures of the choir, on a partition of boards ---
  east.at(26.1,0,5.6,-PI/2,()=>{const g=east;boards(g,-1.7,1.7,.05,3.0,0,0x5b4a38,{w:.24});boards(g,-1.7,1.7,.05,3.0,-.08,0x4a3c30,{w:.24});for(const x of [-1.72,1.72])g.box(x,1.55,-.04,.12,3.1,.2,timber,-2);
   const pic=(x,y,w,h,n,tilt)=>g.rotate(x,y,.05,0,0,tilt,()=>{g.box(0,0,0,w+.09,h+.09,.035,[0x3b2a1e,gold,0x2a2622][n%3],n%3===1?.6:.2);g.box(0,0,.02,w,h,.008,0xa8956c,.05);g.face([-w/2,-h/2,.0255],[w/2,-h/2,.0255],[w/2,-h*.08,.0255],[-w/2,-h*.08,.0255],0x5e5138,.05,{to:[0,0,1]});
@@ -94,6 +105,7 @@ export function buildClocktower(material){
    const m=max(3,floor(w/.075));for(let j=0;j<2;j++)for(let i=0;i<m-j;i++){const X=-w/2+(i+.5+j*.5)*w/m,Y=-h*.18+j*h*.2;g.face([X-.026,Y-.09,.027+.001*(1-j)],[X+.026,Y-.09,.027+.001*(1-j)],[X+.012,Y+.015,.027+.001*(1-j)],[X-.012,Y+.015,.027+.001*(1-j)],0xd2c49c,.05,{to:[0,0,1]});g.ball(X,Y+.03,.029,.015,0x3f3020,0,6,.018,.001);if((i*3+n+j)%4===0)for(const s of [-1,1])g.rod([X-.018,Y+.03-s*.018,.032],[X+.018,Y+.03+s*.018,.032],.0025,0xd8cfae,0,3)}});
   const gold=0x9a7038;[[-1.1,2.25,.8,.55],[-.1,2.35,.7,.5],[.95,2.25,.95,.62],[-1.15,1.45,.7,.5],[-.25,1.55,.85,.6],[.75,1.42,.6,.45],[1.35,1.5,.4,.5],[-.7,.85,.6,.42],[.5,.82,.7,.45]].forEach(([x,y,w,h],i)=>pic(x,y,w,h,i,(g.r()-.5)*.14))});
  block(25.95,3.7,26.35,7.4,3.1);
+ yield;
  // --- What else lies about ---
  crate(east,26.8,0,18.6,.95,.1);crate(east,26.75,0,17.6,.8,-.1);crate(east,26.8,.95,18.5,.7,.25);barrel(east,26.9,0,19.7);sack(east,25.9,19.4,0,0x7c6c55);sack(east,27.0,16.7,0,0x6e6350);coil(east,25.9,17.9);block(25.5,16.3,X1,20.2,1.6);
  east.at(27.2,0,11.6,-PI/2,()=>{for(const [x,q,n,c] of [[-.7,.85,26,rust],[.8,.62,18,bronze]])east.rotate(x,q*.98,.2,-.2,0,.1,()=>wheel(east,q,n,{c}));});block(26.7,9.7,X1,12.8,1.7);
@@ -101,11 +113,13 @@ export function buildClocktower(material){
  for(const [x,z,s,g] of [[X0+.4,12.4,1,west],[X1-.4,8.1,-1,east]]){g.rod([x-s*.4,3.0,z],[x+s*.35,3.1,z],.026,iron,.6,6);g.line([[x-s*.4,2.5,z],[x,2.75,z],[x+s*.25,3.06,z]],.018,iron,.6,5);g.lantern(x+s*.3,3.08,z,1);lamps.push([x+s*.3,2.76,z,3.4])}
  // Bell ropes come down through the ceiling and are tied to the wall.
  for(let i=0;i<4;i++)south.line([[17.4+i*.42,H,20.4],[17.45+i*.42,2.4+.2*sin(i*2),20.5],[17.6+i*.38,1.5,Z1-.1]],.022,i%2?0x9a4a3c:rope,0,5);
+ yield;
  // --- Light: the dial warms whatever faces it ---
  const glow=[[CX,CY,3.2,16],[CX-1.8,4,4,7],[CX+1.8,4,4,7]],cold=[[X0+1,4.6,14.9,4,0x8fb8e8],[X0+1,4.6,10.3,4,0x8fb8e8],[X1-1,4.6,9.1,4,0x8fb8e8],[X1-1,4.6,13.7,4,0x8fb8e8],[CX,6,18,4,0x8fb8e8]];
  for(const g of [shell,frame,works,west,east,south,bars])g.bathe([...lamps,...glow,...cold],{gain:1.25,cold:1.1,floor:1.15});
  // Light in the dust, from the dial down to the boards.
  const beams=new Stone(33);for(const [o,w,k] of [[-1.5,1.5,.7],[-.2,2.2,1],[1.2,1.6,.8]])beams.sheet(6,8,(u,v)=>[CX+o+(u-.5)*w*1.6,(CY+1.6)*(1-v)+.02,Z0+.5+9.6*v],(u,v)=>tint(0xffc878,.075*k*sin(u*PI)**1.4*(1-v)**.8*min(1,v*5+.1)),0,{ao:()=>1});
+ yield;
  // --- Meshes ---
  const put=(g,shadow,name,plain=true,m=material,to=root)=>{const o=g.make(m,to,shadow);if(!o)return;o.name=name;if(!plain)o.layers.set(1);return o};
  put(shell,true,'Tower walls');put(bars,true,'Bars and hands');put(works,true,'Works');put(frame,false,'Beams and posts',false);put(west,false,'West side',false);put(east,false,'East side',false);put(south,false,'South side',false);put(glass,false,'Night behind the windows',false);
@@ -125,4 +139,4 @@ export function buildClocktower(material){
   update(dt,t){material.userData.clock.value=t;flicker(t);alive(t);
    // The wheels move in small steps, like a clock.
    const s=floor(t)+min(1,(t%1)*5);for(const [p,v] of turning)p.rotation.z=-s*v;swing.rotation.z=.2*sin(t*PI/2)}};
-}
+});

@@ -43,7 +43,7 @@ export function lightfield(){
      #include <lights_fragment_begin>`)
     .replace('#include <lights_fragment_end>',`
      vec3 lfUp=normal*mat3(viewMatrix);
-     float lfReach=fieldTone.y>0.?exp(-pow(max(0.,abs(lfSpot.y-2.1)-.6)/fieldTone.y,2.)):1.;
+     float lfHigh=max(0.,abs(lfSpot.y-2.1)-.6)/max(.01,fieldTone.y),lfReach=fieldTone.y>0.?exp(-lfHigh*lfHigh):1.;
      float lfFacing=clamp(.3+.62*dot(lfUp.xz,lfAt.yz)+.3*lfUp.y,0.,1.);
      #ifdef FIGURE
      // Pure amber turns brown wool orange, so people get a paler lamplight.
@@ -60,12 +60,14 @@ export function lightfield(){
     .replace('#include <fog_fragment>',`
      #ifdef USE_FOG
       float reachFog=length(vRay),mid=cameraPosition.y+vRay.y*.55;
-      float thick=fogDensity*(airShape.x+(1.-airShape.x)*exp(-max(0.,mid)*airShape.y));
-      float air=1.-exp(-thick*thick*reachFog*reachFog);
-      float east=max(0.,dot(vRay,airAxis)/max(.01,reachFog));
-      vec3 mistHue=mix(fogColor,airLow,exp(-max(0.,lfSpot.y)*.42));
-      mistHue=mix(mistHue,airEast,min(1.,pow(east,5.)*airShape.z*exp(-abs(vRay.y/reachFog-.02)*13.)));
-      mistHue+=lfHue*lfAt.r*airShape.w*exp(-pow(max(0.,lfSpot.y-2.6)*.3,2.));
+      float east=max(0.,dot(vRay,airAxis)/max(.01,reachFog)),up=max(0.,lfSpot.y-2.6)*.3;
+      // One call for all three, products instead of powers.
+      vec3 fall=exp(vec3(-max(0.,mid)*airShape.y,-max(0.,lfSpot.y)*.42,-up*up));
+      float thick=fogDensity*(airShape.x+(1.-airShape.x)*fall.x)*reachFog;
+      vec2 veil=exp(vec2(-thick*thick,-abs(vRay.y/reachFog-.02)*13.));float air=1.-veil.x;
+      vec3 mistHue=mix(fogColor,airLow,fall.y);
+      mistHue=mix(mistHue,airEast,min(1.,east*east*east*east*east*airShape.z*veil.y));
+      mistHue+=lfHue*lfAt.r*airShape.w*fall.z;
       // Deep in the fog a lit window fades together with its wall.
       float lfPeak=max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b));
       gl_FragColor.rgb*=mix(1.,min(1.,.12/max(.001,lfPeak)),smoothstep(.62,.9,air));

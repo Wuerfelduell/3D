@@ -10,6 +10,22 @@ export function waves(seed){
  const one=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),a=smooth(0,1,x-i),b=smooth(0,1,y-j);return mix(mix(at(i,j),at(i+1,j),a),mix(at(i,j+1),at(i+1,j+1),a),b)};
  return (x,y,o=3)=>{let s=0,k=.5,t=0;for(;o--;k*=.5){s+=k*one(x,y);t+=k;x=x*2.03+17.3;y=y*2.03+9.1}return s/t};
 }
+// The same waves for a whole tile of W by W points, 'step' apart. Column and row
+// are worked out once each, which is several times faster than point by point.
+export function swell(seed,W,step,o){
+ const r=rnd(seed),v=Float32Array.from({length:4096},r),out=new Float32Array(W*W),col=new Uint8Array(W),part=new Float64Array(W);
+ let grow=1,dx=0,dy=0,k=.5,all=0;
+ for(;o--;k*=.5){
+  for(let x=0;x<W;x++){const u=x*step*grow+dx,i=Math.floor(u);col[x]=i&63;part[x]=smooth(0,1,u-i)}
+  for(let y=0;y<W;y++){
+   const u=y*step*grow+dy,j=Math.floor(u),b=smooth(0,1,u-j),top=(j&63)<<6,low=((j+1)&63)<<6;
+   for(let x=0,n=y*W;x<W;x++,n++){const i=col[x],e=(i+1)&63,a=part[x],p=v[i+top],q=v[i+low],up=p+(v[e+top]-p)*a;out[n]+=k*(up+(q+(v[e+low]-q)*a-up)*b)}
+  }
+  all+=k;dx=dx*2.03+17.3;dy=dy*2.03+9.1;grow*=2.03;
+ }
+ for(let n=0;n<out.length;n++)out[n]/=all;
+ return out;
+}
 // Small things for the earth material: letters, lichen, blades. They are only drawn
 // near the camera. follow() takes over the place where another mesh is being built.
 export class Etch extends Carve{
@@ -21,8 +37,8 @@ export class Etch extends Carve{
 // One tile of rough turf, 2.7 m wide: slope in red and green, brightness in blue.
 // Alpha says how stubborn the grass is there, so worn places thin out blade by blade.
 function turfMap(){
- const W=1024,M=W-1,r=rnd(6071),high=new Float32Array(W*W),lum=new Float32Array(W*W),rank=new Float32Array(W*W),soft=waves(88);
- for(let y=0;y<W;y++)for(let x=0;x<W;x++){const n=soft(x/16,y/16,4);high[y*W+x]=n*1.4;lum[y*W+x]=.24+.3*n+.05*r()}
+ const W=1024,M=W-1,r=rnd(6071),high=new Float32Array(W*W),lum=new Float32Array(W*W),rank=new Float32Array(W*W),soft=swell(88,W,1/16,4);
+ for(let k=0;k<W*W;k++){const n=soft[k];high[k]=n*1.4;lum[k]=.24+.3*n+.05*r()}
  // Pebbles and crumbs of earth.
  for(let i=0;i<2600;i++){
   const cx=r()*W,cy=r()*W,s=1.5+r()*r()*8,l=.3+r()*.42,q=.6+r()*.5,a=r()*PI,ca=Math.cos(a),sa=Math.sin(a);
@@ -36,16 +52,16 @@ function turfMap(){
   for(let b=0;b<11;b++){
    let a=turn+(r()-.5)*2.6+(b%3?0:PI),x=cx+(r()-.5)*24,y=cy+(r()-.5)*24;const n=22+r()*44,bend=(r()-.5)*.045,l=.42+r()*.5,w=1.3+r()*1.3;
    for(let t=0;t<n;t++){
-    const f=t/n,h=2+3.6*Math.sin(f*PI*.8),half=w*(1-f*f);
-    for(let s=-half;s<=half;s++){const k=(x-Math.sin(a)*s&M)+(y+Math.cos(a)*s&M)*W,z=h-Math.abs(s)*.5;if(z+strong>high[k]-.8){high[k]=Math.max(high[k]*.35,z);lum[k]=l*(.55+.6*f)*(s<0?.82:1.08);rank[k]=Math.max(rank[k],.16+.84*strong*(1-.25*f)*(.9+.1*warm))}}
-    x+=Math.cos(a);y+=Math.sin(a);a+=bend;
+    const f=t/n,h=2+3.6*Math.sin(f*PI*.8),half=w*(1-f*f),sa=Math.sin(a),ca=Math.cos(a);
+    for(let s=-half;s<=half;s++){const k=(x-sa*s&M)+(y+ca*s&M)*W,z=h-Math.abs(s)*.5;if(z+strong>high[k]-.8){high[k]=Math.max(high[k]*.35,z);lum[k]=l*(.55+.6*f)*(s<0?.82:1.08);rank[k]=Math.max(rank[k],.16+.84*strong*(1-.25*f)*(.9+.1*warm))}}
+    x+=ca;y+=sa;a+=bend;
    }
   }
  }
  const data=new Uint8Array(W*W*4);
  for(let y=0;y<W;y++)for(let x=0;x<W;x++){
-  const k=y*W+x,i=k*4,at=(a,b)=>high[(a&M)+(b&M)*W];
-  data[i]=clamp(128+(at(x-1,y)-at(x+1,y))*20,0,255);data[i+1]=clamp(128+(at(x,y-1)-at(x,y+1))*20,0,255);data[i+2]=clamp(lum[k]*255,0,255);data[i+3]=clamp(rank[k]*255,0,255);
+  const k=y*W+x,i=k*4;
+  data[i]=clamp(128+(high[(x-1&M)+y*W]-high[(x+1&M)+y*W])*20,0,255);data[i+1]=clamp(128+(high[x+(y-1&M)*W]-high[x+(y+1&M)*W])*20,0,255);data[i+2]=clamp(lum[k]*255,0,255);data[i+3]=clamp(rank[k]*255,0,255);
  }
  const t=new T.DataTexture(data,W,W);t.wrapS=t.wrapT=T.RepeatWrapping;t.generateMipmaps=true;t.anisotropy=4;
  t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;return t;

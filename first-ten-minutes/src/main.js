@@ -110,11 +110,12 @@ class Game{
   this.storageOK=write(slot,copy);this.lastSave=this.clock;
  }
  preference(){write(prefs,{lang:this.lang,quality:this.quality,sound:this.audio.enabled,level:this.audio.level})}
- async fade(action){
+ // Behind the veil. place: where it leads, built piece by piece, so the page never stands still.
+ async fade(action,place){
   if(this.busy)return;this.busy=true;this.pressed.clear();this.drag=null;
   $('#toast').classList.remove('show');$('#veil').classList.add('active');
   try{
-   await wait(this.calm?32:338);await nextFrame();action();await this.view.ready();
+   await wait(this.calm?32:338);while(place&&!this.lay(place,24))await nextFrame();await nextFrame();action();await this.view.ready();
    this.stage.snap=true;this.view.force();this.draw(.016);await nextFrame();await nextFrame();
    this.now=performance.now();
   }catch(e){failure(e)}
@@ -127,10 +128,10 @@ class Game{
  }
  start(fresh,wish=''){
   this.audio.play('bell');
+  const s=starts[wish]?.()||(fresh?newCase():structuredClone(this.saved));
   this.fade(()=>{
    this.view.resize(this.quality,false);
-   this.s=starts[wish]?.()||(fresh?newCase():structuredClone(this.saved));
-   const s=this.s;this.vision=false;
+   this.s=s;this.vision=false;
    this.stage.set(s.map,...s.location,s.yaw);
    if(s.stage==='intro'){this.page=0;this.show('intro');this.save()}
    else if(s.stage==='brief')this.begin('marlowe','brief_01');
@@ -153,7 +154,7 @@ class Game{
   else if(this.mode==='won'&&rivals[this.rival]?.then){this.rival=rivals[this.rival].then;this.audio.play('transform');this.stage.cast(this.s);this.show('hound',this.rival)}
   else if(this.mode==='lost'&&rivals[this.rival]?.story)this.free();
   else if(this.mode==='lost')this.action('retry');
-  else if(this.mode==='ending'&&this.back){const [map,at]=this.back;this.back=null;this.audio.play('door');this.fade(()=>{this.arrive(map,at)})}
+  else if(this.mode==='ending'&&this.back){const [map,at]=this.back;this.back=null;this.audio.play('door');this.fade(()=>{this.arrive(map,at)},map)}
   else if(this.mode==='won'||this.mode==='ending')this.free();
   else if(this.mode==='result')this.free();
  }
@@ -226,7 +227,7 @@ class Game{
   const {map,at}=doors[a.id];this.fade(()=>{this.arrive(map,at);
    this.greet(map);
    if(map==='crypt'&&!this.s.flags.includes('crypt_seen')){flag(this.s,'crypt_seen');this.popup(this.t('Etwas aus Asche steht vor Hester. An der Wand entlang kommst du unbemerkt zum Altar.','Something made of ash stands before Hester. Keep to the wall to reach the altar unnoticed.'),'eye',7200)}
-   if(map==='warehouse'&&!this.s.flags.includes('hall_seen')){flag(this.s,'hall_seen');this.popup(this.t('Zwei in grauen Kutten singen vor dem Altar. Noch haben sie dich nicht bemerkt.','Two in grey robes are singing before the altar. They have not noticed you yet.'),'eye',6200)}});
+   if(map==='warehouse'&&!this.s.flags.includes('hall_seen')){flag(this.s,'hall_seen');this.popup(this.t('Zwei in grauen Kutten singen vor dem Altar. Noch haben sie dich nicht bemerkt.','Two in grey robes are singing before the altar. They have not noticed you yet.'),'eye',6200)}},map);
  }
  // What strikes you the first time you enter a place.
  greet(map){
@@ -237,7 +238,7 @@ class Game{
   this.fade(()=>{
    const s=this.s;this.arrive(to,arrivals[to]);this.greet(to);
    if(to==='ashgrove'&&!s.clues.length)this.popup(this.t('Finde Greta am Blumenstand.','Find Greta at the flower stall.'),'pin',4020);
-  });
+  },to);
  }
  inspect(a){
   const s=this.s;this.reading={...a};
@@ -300,6 +301,8 @@ class Game{
  }
  // While you read, the places you are likely to enter next get ready, a piece
  // at a time. Nothing of it is needed: whoever is faster waits a little longer.
+ // Builds on a place for about so many milliseconds. True once it stands.
+ lay(id,ms){for(const end=performance.now()+ms;performance.now()<end;)if(this.stage.prepare(id))return true;return false}
  foresee(now){
   if(this.busy||this.paused||document.hidden||['play','fight','open','boot'].includes(this.mode)||now-this.stirred<450||now-this.built<90)return;
   const world=this.view.world,next=[];
@@ -311,7 +314,7 @@ class Game{
    else if(this.s.map==='revier'&&!this.s.flags.includes('training_done'))next.unshift('yard');
   }
   const id=next.find(m=>m&&this.stage.knows(m)&&!this.view.worlds[m]?.warm);if(!id)return;
-  if(this.stage.prepare(id)){const w=this.view.worlds[id];w.warm=true;this.view.ahead(w.root)}
+  if(this.lay(id,8)){const w=this.view.worlds[id];w.warm=true;this.view.ahead(w.root)}
   this.built=performance.now();
  }
  disposeFight(){
@@ -332,13 +335,13 @@ class Game{
   const scene=scenes[id];
   if(scene){
    const at=this.stage.at;this.back=scene.back||[this.s.map,[at.x,at.z,this.stage.yaw]];
-   this.fade(()=>{if(scene.at)this.stage.set(...scene.at);this.stage.cast(this.s,scene.keep??null);scene.show?.(this.stage,this);this.show('ending',id);this.save()});
+   this.fade(()=>{if(scene.at)this.stage.set(...scene.at);this.stage.cast(this.s,scene.keep??null);scene.show?.(this.stage,this);this.show('ending',id);this.save()},scene.at?.[0]);
    return;
   }
   if(end.case==='case_02'){
    // You hear it at the station, but you see what became of them at St. Ebba.
    const at=this.stage.at;this.back=[this.s.map,[at.x,at.z,this.stage.yaw]];
-   this.fade(()=>{this.stage.set('ebba',32,30,Math.PI);this.stage.active.door?.(id==='c2_anselm'||id==='c2_runaway'?0:1);this.stage.cast(this.s,id==='c2_anselm'?null:'ivy');if(id==='c2_anselm')this.stage.hide('anselm');if(id==='c2_runaway')this.stage.lost(true);this.show('ending',id);this.save()});
+   this.fade(()=>{this.stage.set('ebba',32,30,Math.PI);this.stage.active.door?.(id==='c2_anselm'||id==='c2_runaway'?0:1);this.stage.cast(this.s,id==='c2_anselm'?null:'ivy');if(id==='c2_anselm')this.stage.hide('anselm');if(id==='c2_runaway')this.stage.lost(true);this.show('ending',id);this.save()},'ebba');
    return;
   }
   this.fade(()=>{this.stage.cast(this.s,'price');this.show('ending',id);this.save()});
@@ -454,7 +457,7 @@ class Game{
    const back=this.mode==='hound'&&rivals[this.rival]?.back;if(back)this.stage.set(this.s.map,...back);
    this.free();
   }
-  if(cmd==='fight'||cmd==='retry')this.fade(()=>this.fight(this.rival||'hound'));
+  if(cmd==='fight'||cmd==='retry')this.fade(()=>this.fight(this.rival||'hound'),rivals[this.rival||'hound']?.map);
   if(Object.hasOwn(starts,cmd)){this.wish=cmd;if(this.saved)this.show('confirm');else this.start(true,cmd)}
   if(cmd.startsWith('to-'))this.depart(cmd.slice(3));
   if(cmd==='go')this.go();

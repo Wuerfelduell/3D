@@ -10,6 +10,7 @@ import {beam,wet,rope,slack} from './docks-craft.js';
 import {chest} from './warehouse-craft.js';
 import {basket} from './docks-craft.js';
 import {Threads,web,loom,heald,batten,shuttle,mill,gear,blaze,cracks,herbs,yarn,bobbin,thrown,stool,shelf,dream,plum,linen,lilac,mint,W,F,B,FELL,ROLL} from './loom-craft.js';
+import {inStages} from './stages.js';
 const {sin,cos,sqrt,abs,max,min}=Math;
 const X0=3,X1=21,Z0=3,Z1=17,MID=10,LOW=2.4,RISE=2.8,LX=12,LZ=4.7,AX=18,AY=1.98,AZ=4.35;
 // Damp and greenish near the floor, sooty above, with old stains.
@@ -17,16 +18,18 @@ const low=color(0x5c7a7c),mid_=color(0x7d7492),high=color(0x544c70),wash=color(0
 const stone=0x74708f,deep=0x5b5478,pale=0x958fae,brick=0x8d6660;
 // Height of the vault over any place.
 const bay=x=>x<9?6:x<15?12:18,arc=t=>LOW+RISE*sqrt(max(0,1-t*t)),roof=(x,z)=>max(arc((x-bay(x))/3),arc((z-MID)/7));
-export function buildDreamCellar(material){
+export const buildDreamCellar=inStages(function*(material){
  const root=new T.Group(),blocks=[],lamps=[],life=[],r=rnd(717),block=(...a)=>blocks.push(a);
  const shell=new Stone(3),north=new Stone(5),west=new Stone(7),east=new Stone(9),south=new Stone(11),wax=new Stone(13),frame=new Stone(15),signs=new Stone(17),jars=new Stone(19);
  const side=(k,fn)=>{const [x,z,a]=[[LX,Z0,0],[X1,MID,-PI/2],[LX,Z1,PI],[X0,MID,PI/2]][k],own=[north,east,south,west][k],all=[shell,own,wax,jars];let i=0;const go=()=>i<all.length?all[i++].at(x,0,z,a,go):fn(own);go()};
+ yield;
  // --- Vaults and ribs ---
  for(const x of [6,12,18]){
   shell.vault(x,MID,3,7,LOW,RISE,deep,18);
   for(const s of [-1,1])south.rib(Array.from({length:27},(_,i)=>{const t=-cos(i/26*PI);return [x+3*t*s,arc(t)-.01,MID+7*t]}),.2,.15,tint(pale,.95));
  }
  for(const x of [9,15])south.rib(Array.from({length:27},(_,i)=>{const t=-cos(i/26*PI);return [x,arc(t)-.01,MID+7*t]}),.42,.26,brick);
+ yield;
  // --- The four sides. Local x runs along the wall, z into the room ---
  const shaft=(g,x,s=1)=>{g.at(x,0,.05,0,()=>g.turn(0,0,0,[[0,.4],[.14,.4],[.2,.31],[.27,.33],[.33,.22],[1.9,.2],[2.0,.27],[2.1,.28],[2.3,.4],[2.42,.42],[2.44,0]].map(([a,b])=>[a,b*s]),pale,.08,12,0,true))};
  const niche=(g,x,w,y,d,o={})=>{g.arch(x,y,.03,w,w,.3,.2,o.n||11,o.c||brick,{key:.06});g.jambs(x,w,y,o.base||0,pale,.24,.06);shell.recess(x,w,y,d,deep,{base:o.base||0,seed:x,dark:o.dark??.34})};
@@ -56,6 +59,7 @@ export function buildDreamCellar(material){
   g.rod([dx-.95,1.1,.02],[dx-.95,1.1,.1],.02,iron,.6,5);
   for(const s of [-1,1])lampAt(g,s*3,3.2,.2,LX-s*3,Z1-.75,2.4);
  });
+ yield;
  // --- The loom ---
  frame.at(LX,0,LZ,0,()=>signs.at(LX,0,LZ,0,()=>loom(frame,signs)));block(LX-3.05,Z0,LX+3.05,5.9,3.9,'webstuhl8');
  // Cloth: tight from the reed to the roll, round it, then in folds to the floor. The pattern of light lies just above.
@@ -69,11 +73,13 @@ export function buildDreamCellar(material){
   T_.line([[LX+x*.72,3.42,LZ+B+.1],[LX+x*.78,3.02,LZ+B+.31],[LX+x*.9,2.45,LZ-.1],[LX+x*.97,1.95,LZ+.1],[LX+x,FELL[0],LZ+FELL[1]]],{kind:.25,hue:min(1,max(0,hue)),w:.0056,power:1.35})}
  // What comes down through the crown of the vault.
  for(let i=0;i<130;i++){const u=T_.r()-.5,v=T_.r()-.5,x=u*2.5,z=LZ-.15+v*1.1,c=T_.r();T_.line([[LX+x*1.35,roof(LX+x*1.35,z)+.02,z],[LX+x*1.05,4.2,z*.7+(LZ+B)*.3],[LX+x*.95,3.42,LZ+B+.1]],{hue:c<.5?.05:.95,w:.0052,power:.8+.6*T_.r()})}
+ yield;
  // --- Threads under the whole vault ---
  const top=(x,z)=>[x,roof(x,z)-.03,z],spot=()=>top(3.5+T_.r()*17,3.6+T_.r()*13);
  for(let i=0;i<120;i++){const a=spot(),d=Math.hypot(a[0]-LX,a[2]-LZ);if(d<2)continue;const q=(T_.r()-.5)*1.7,e=[LX+q+.55*(q>0?1:-1),4.12+.1*T_.r(),LZ-.1];T_.hang(a,e,min(.12+.09*d*T_.r(),max(.05,(a[1]-4)*.8)),13,{hue:T_.r()<.5?.08+.2*T_.r():.8+.2*T_.r(),power:.5+.35*T_.r()})}
  for(let i=0;i<64;i++){const a=spot(),b=spot(),l=Math.hypot(a[0]-b[0],a[2]-b[2]);if(l<1.5||l>7)continue;const free=min(a[1],b[1])-3.55;T_.hang(a,b,min(.25+l*.2*T_.r(),max(.1,free*.95)),12,{hue:T_.r()<.55?.05+.15*T_.r():.85+.15*T_.r(),power:.55+.3*T_.r()})}
  for(let i=0;i<150;i++){const a=spot(),inside=a[0]>4.4&&a[0]<19.6&&a[2]>7&&a[2]<15.8,l=min(a[1]-(inside?3.5:1.9),.35+T_.r()*T_.r()*2.6);if(l<.15)continue;T_.line([a,[a[0]+.01,a[1]-l*.5,a[2]],[a[0],a[1]-l,a[2]+.01]],{hue:T_.r()<.6?.05:.95,power:.6+.4*T_.r()})}
+ yield;
  // --- The web of the second half, spun between floor, walls and vault ---
  const mid=[LX,4.74,LZ+.3],ends=[];
  for(let i=0;i<36;i++){const a=(i+.35*(T_.r()-.5))/36*TAU,dx=sin(a),dy=cos(a);let p=mid;
@@ -86,6 +92,7 @@ export function buildDreamCellar(material){
  flat(LX-4.6,3.6,LX+4.6,9.6,.7,.16,0);flat(LX-6.5,3.4,LX+6.5,12.4,.95,.2,1,.017);flat(LX-5,3.4,LX+5,10.6,0,.5,2,.018);
  T_.halo([LX,3.0,LZ-.9],2.6,.75,.24,0);T_.halo(mid,.9,1,2.2,1);T_.halo(mid,3.2,.95,.6,1);T_.halo([LX,2,LZ+.6],3.4,0,.3,2);
  const light=T_.make(root);
+ yield;
  // --- Sacks where the boy sleeps, a stool, wool ---
  north.at(0,0,0,0,()=>{for(const [x,z,y,s,l] of [[7.55,4.15,0,1,.1],[8.3,4.1,0,1.05,-.1],[7.6,4.75,0,.95,0],[8.35,4.85,0,1,.15]])north.rotate(x,.13,z,PI/2,x*2,0,()=>sack(north,0,0,-.35,0x77694f,.92*s,l))});
  north.sheet(16,12,(u,v)=>{const x=7.28+1.36*u,z=3.92+1.42*v,e=min(1,8*min(u,1-u))*min(1,8*min(v,1-v));return [x,.05+.2*e**.5+.02*sin(x*7)*sin(z*6)*e,z]},0x6d5f4c,.05,{flip:true,ao:(u,v)=>.6+.4*min(1,6*min(u,1-u,v,1-v))+.08*sin(u*31)*sin(v*23)});
@@ -93,6 +100,7 @@ export function buildDreamCellar(material){
  block(7.2,3.8,8.75,5.4,.5,'saecke');
  stool(west,8.35,6.15,.5);block(8.15,5.95,8.55,6.35,.5);
  basket(west,7.55,0,5.95,.27,.3);for(const [x,z,q,c] of [[7.45,5.9,.12,0x8d6fc4],[7.66,6.02,.11,0x3f9d92],[7.55,5.82,.1,0xb9a98a],[7.58,6.08,.1,0x6a4a86]])yarn(west,x,.24,z,q,c);yarn(west,8.1,0,6.62,.09,0x3f9d92);block(7.25,5.65,7.85,6.25,.4);
+ yield;
  // --- The wheel, its race and the gears that bring its turning to the loom ---
  for(const [x0,z0,x1,z1] of [[16.2,3.35,19.8,3.55],[16.2,5.0,19.8,5.2],[16.2,3.55,16.4,5.0],[19.6,3.55,19.8,5.0]])north.box((x0+x1)/2,.17,(z0+z1)/2,x1-x0,.34,z1-z0,tint(stone,.8),.05);
  north.face([16.4,.24,5],[19.6,.24,5],[19.6,.24,3.55],[16.4,.24,3.55],0x16323a,.95,{to:[0,1,0]});
@@ -102,6 +110,7 @@ export function buildDreamCellar(material){
  const GB=[17.19,1.686],GC=[16.39,1.686];
  for(const [x,h] of [[GB[0],GB[1]],[GC[0],GC[1]]]){beam(north,[x,0,5.05],[x,h+.2,5.05],.18,.16,tint(plum,.95));north.box(x,.06,5.05,.4,.12,.4,wet,-2);north.box(x,h,5.14,.24,.22,.05,brass,.75)}beam(north,[GC[0]-.2,.6,5.05],[GB[0]+.2,.6,5.05],.12,.12,wet);
  block(15.5,Z0,19.95,5.75,3.6);
+ yield;
  // --- Along the walls ---
  crate(west,3.62,0,3.72,.92,.06);crate(west,4.6,0,3.62,.78,-.1);crate(west,3.66,.92,3.66,.66,.24);wax.cluster(4.6,.78,3.66,5,.16,{tall:.28});lamps.push([4.6,1.25,3.85,2]);barrel(west,3.5,0,4.72,.37);barrel(west,3.52,0,5.55,.33);block(X0,Z0,5.05,4.15,1.6);block(X0,4.15,3.95,5.95,1);
  for(let i=0;i<3;i++)dream(west,jars,5.35+i*.3,0,3.5+.12*(i%2),1.25,i);
@@ -128,11 +137,13 @@ export function buildDreamCellar(material){
  for(const [g,a,b,n] of [[west,[X0+.3,2.75,6.2],[X0+.3,2.75,9.9],6],[west,[X0+.35,2.7,10.6],[X0+.35,2.7,13.6],5],[east,[X1-.35,2.72,9.4],[X1-.35,2.72,14.6],8],[west,[3.4,2.5,Z0+.35],[8.4,2.5,Z0+.35],6]]){slack(g,a,b,.1,{r:.012,c:rope,n:8});for(let i=0;i<n;i++){const t=(i+.6)/n,y=a[1]-.4*t*(1-t)-.12;herbs(g,a[0]+(b[0]-a[0])*t,y,a[2]+(b[2]-a[2])*t,.85+.3*g.r(),[0x5f7350,0x6d6a48,0x74608a,0x4f6b5c][i%4])}}
  for(let i=0;i<26;i++){const x=4.4+r()*15.2,z=4.2+r()*12,y=max(3.6,roof(x,z)-.35-r()*.9),a=r()*TAU,q=.1+.05*r(),h=q*1.3,c=tint(0xb9ad86,.7+.4*r());if(abs(x-LX)<3.4&&z<6.3)continue;
   south.sway((u,v)=>[max(.01,y+.2-v)*.12,x*3+z],()=>south.at(x,y,z,a,()=>{const e=.03;south.face([-q*.5,-h,e],[q*.5,-h*.94,0],[q*.46,0,e*.5],[-q*.5,.0,0],c,.05);south.face([q*.5,-h*.94,-.003],[-q*.5,-h,e-.003],[-q*.5,0,-.003],[q*.46,0,e*.5-.003],tint(c,.7),.05);for(let j=0;j<4;j++)south.face([-q*.34,-h*(.24+j*.17)-.006,e*.8],[q*(.3-.12*(j%2)),-h*(.24+j*.17)-.006,e*.45],[q*(.3-.12*(j%2)),-h*(.24+j*.17)+.006,e*.45],[-q*.34,-h*(.24+j*.17)+.006,e*.8],0x3a2f3c,0);south.rod([0,0,.01],[0,roof(x,z)-y,.01],.003,0x6a6288,.2,3)}))}
+ yield;
  // --- Light, baked into what stands still ---
  lamps.push([LX-1.6,1.5,LZ+1.7,2.4,lilac],[LX+1.6,1.5,LZ+1.7,2.4,lilac],[LX,2.6,Z0-.3,2.6,lilac]);
  const near=[...lamps,[LX,3.9,LZ+.9,4,lilac],[6,3.4,7,4.6,lilac],[6,3.3,13,4,mint],[18,3.4,7,4.2,mint],[18,3.3,13,4.4,lilac],[12,3.3,9,5.5,lilac],[12,3.2,14,4,lilac],[LX-1.4,2.3,Z0-.5,2.6,lilac],[LX+1.4,2.3,Z0-.5,2.6,lilac],[AX-.2,1.2,Z0+.1,1.8,mint],[LX-2.6,2.2,7.4,1.8],[LX+2.6,2.2,7.4,1.8]],bake={gain:1.15,cold:1.05,floor:1.05};
  for(const g of [shell,north,west,east,south,frame])g.bathe(near,bake);const local=(x,y,z)=>near.map(([a,b,c,...o])=>[a-x,b-y,c-z,...o]);
  for(const [x,z] of [[17.4,4.6],[18.8,4.6],[6,6],[19.8,12],[4.4,10]])life.push([0,x,.05,z,1.5,.26,0x4c4a78]);life.push([1,AX+.75,3.7,4.3,.26],[1,AX+.55,3.7,4.35,.26],[2,8.5,2.4,4.2],[2,X1-.7,1.5,14.7]);
+ yield;
  // --- Meshes ---
  const put=(g,shadow,name,plain=true,m=material,to=root)=>{const o=g.make(m,to,shadow);if(!o)return;o.name=name;if(!plain)o.layers.set(1);return o};
  const own=()=>{const m=new T.MeshPhongMaterial({vertexColors:true,shininess:material.shininess,specular:material.specular});m.onBeforeCompile=material.onBeforeCompile;m.customProgramCacheKey=material.customProgramCacheKey;Object.assign(m.userData,material.userData);return m};
@@ -149,6 +160,7 @@ export function buildDreamCellar(material){
  const glut=put(ember,false,'Embers',true,hot);glut.visible=false;
  const list=[];for(let i=0;i<7;i++)list.push([LX-2.1+i*.7,.55+.2*(i%2),LZ+1.02,1.05+.25*(i%3),.02+.05*abs(i-3)]);for(let i=0;i<6;i++)list.push([LX-2.3+i*.92,1.5,LZ+.1,1.15,.26+.05*abs(i-2.5)]);for(const s of [-1,1])list.push([LX+s*W,.9,LZ+F+.1,1,.3],[LX+s*W,2.2,LZ+F,.95,.42]);for(let i=0;i<7;i++)list.push([LX-2.4+i*.8,3.3,LZ+F-.05+(i%2)*-.8,1.1+.2*(i%2),.48+.03*abs(i-3)]);
  const fire=blaze(root,list,material.userData.noise),flicker=flames(root,wax.flames),alive=quietLife(root,life,material.userData.noise);
+ yield;
  // --- Walls for feet and camera ---
  block(1,1,X1+2,Z0+.1,6);block(1,Z1-.1,4.75,20.4,6);block(6.45,Z1-.1,X1+2,20.4,6);block(4.75,17.7,6.45,20.4,6);block(1,1,X0+.08,20,6);block(X1-.08,1,X1+2,20,6);
  let bright=.6,work=0,black=0,loose=0,way=0;
@@ -172,4 +184,4 @@ export function buildDreamCellar(material){
    if(work>0){way=(way+dt*.42*work)%(TAU*12*13);pose()}
    if(glut.visible)hot.color.setScalar(min(1,black*1.6)*(.72+.2*sin(t*2.3)+.08*sin(t*11)));
   }};
-}
+});

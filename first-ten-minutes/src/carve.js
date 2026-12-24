@@ -200,12 +200,12 @@ export function masonry(noise){
    .replace('#include <specularmap_fragment>','#include <specularmap_fragment>\n specularStrength*=mix(.065,.95,clamp(f,0.,1.))+damp*.3;')
    .replace('#include <opaque_fragment>',`if(pane>.5){
      vec3 view=normalize(vViewPosition);
-     float skin=pow(max(0.,1.-abs(dot(normal,view))),3.);
+     float skin=1.-min(1.,abs(dot(normal,view)));skin*=skin*skin;
      vec2 tile=floor(q*vec2(6.,4.));float tilt=fract(sin(dot(tile,vec2(12.9,78.2))+f)*437.5);
      // vColor above one lights the lamp in the room, below it the room is asleep.
      outgoingLight=room*vec3(.95,1.16,1.12)*vColor*1.95+(vec3(.014,.023,.038)*(.45+tilt*.7+q.y*.5)+vec3(.07,.1,.14)*skin*(.5+tilt))*(1.-.8*min(1.,vColor.r));
     }else if(f>1.1){outgoingLight=diffuseColor.rgb*f*(.96+.04*sin(wind*6.7+vReal.x*3.+sin(wind*11.)))+outgoingLight*.1;}
-    else if(f>.45)outgoingLight+=diffuseColor.rgb*.45*pow(max(0.,1.-abs(dot(normal,normalize(vViewPosition)))),2.);
+    else if(f>.45){float rim=1.-min(1.,abs(dot(normal,normalize(vViewPosition))));outgoingLight+=diffuseColor.rgb*.45*rim*rim;}
     #include <opaque_fragment>`);
  };return m;
 }

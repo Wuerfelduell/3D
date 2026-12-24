@@ -9,6 +9,7 @@ import {iron,brass,gild,barrel} from './iron.js';
 import {hoop,bronze} from './clock-craft.js';
 import {buildObservatory,telescope} from './observatory.js';
 import {createStar} from './starlight.js';
+import {inStages} from './stages.js';
 const {sin,cos,abs,max,min,exp,hypot,round}=Math;
 const clamp=(v,a=0,b=1)=>max(a,min(b,v)),ease=k=>k*k*(3-2*k);
 // The middle of the fight, the mirror, and where the star stands seen from there.
@@ -75,11 +76,12 @@ export function lightsHome(from=[22,7.6,8]){
  root.visible=false;
  return {root,set(v){k=v;root.visible=v>.001;if(root.visible)place(0)},update(t){if(root.visible)place(t)}};
 }
-export function buildDome(material){
+export const buildDome=inStages(function*(material){
  const w=buildObservatory(material,{dome:true,dress}),{root,lamps,parts}=w,r=rnd(1889),basic=o=>{o.layers.set(1);return o};
  // The sky lies behind the star, so it may not write its depth.
  {const old=parts.sky;old.material=new T.MeshBasicMaterial({vertexColors:true,depthWrite:false,fog:false});old.renderOrder=-5;const c=old.geometry.attributes.color;if(c)for(let i=0;i<c.count;i++)c.setXYZ(i,c.getX(i)*.85,c.getY(i)*.8,c.getZ(i)*.85)}
  const star=createStar({size:26,glow:1.1,close:.6});star.root.position.set(...STAR);root.add(star.root);
+ yield;
  // --- The mirror: disc and ring turn together about the yoke ---
  const swing=new T.Group();swing.position.set(...GLASS);root.add(swing);swing.name='Mirror';
  const ring=new Stone(61),face=new Stone(63),image=new Stone(65);
@@ -89,11 +91,13 @@ export function buildDome(material){
  face.sheet(40,8,(u,v)=>{const a=u*TAU,q=1.01*(1-v)+.0001;return [q*sin(a),q*cos(a),.07*(1-q*q)+.012]},(u,v)=>tint(0x7f98b4,.5+.75*v),.97,{ao:()=>1,flip:true});
  for(const [g,name,shadow] of [[ring,'Ring of the mirror',true],[face,'Glass of the mirror',false]]){const o=g.make(material,swing,shadow);o.name=name}
  spark(image,0,0,.1,.86,0xfff2cc,.1);const inside=add('Star in the mirror',image.make(material,null,false).geometry,{order:3});inside.scale.z=.05;inside.position.z=.1;swing.add(inside);
+ yield;
  // --- Splinters: the same disc in seventy pieces, each with a way to fly ---
  const pieces=[],pos=[],col=[];for(let j=0;j<4;j++)for(let i=0;i<9+j*3;i++){const n=9+j*3,q0=j/4,q1=(j+1)/4,a=(i+r()*.5)*TAU/n,b=(i+1+r()*.3)*TAU/n,P=(t,q)=>[q*sin(t),q*cos(t),.03],tri=[P(a,q0),P(b,q0+.08),P((a+b)/2,q1)],m=[0,1].map(k=>(tri[0][k]+tri[1][k]+tri[2][k])/3);pieces.push({tri,m,v:[m[0]*(1.2+r()*2.4)+(r()-.5),1.2+r()*3.2+m[1]*1.4,1.6+r()*4.6],s:[(r()-.5)*13,(r()-.5)*13]});for(let k=0;k<3;k++){pos.push(0,0,0);const c=tint([0x9fc4ff,0xdfeaff,0x5f86c8][(k+i)%3],k===j%3?1:.12+.3*r());col.push(c.r,c.g,c.b)}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.boundingSphere=new T.Sphere(new T.Vector3(...GLASS),12);
  const bits=add('Splinters',g,{order:3});root.add(bits);
  const fling=k=>{const p=g.attributes.position,t=k*1.5;pieces.forEach(({tri,m,v,s},i)=>{const cs=cos(s[0]*t),sn=sin(s[0]*t),cc=cos(s[1]*t),ss=sin(s[1]*t);tri.forEach(([x,y],j)=>{let X=x-m[0],Y=y-m[1],Z=0;[X,Y]=[X*cs-Y*sn,X*sn+Y*cs];[X,Z]=[X*cc,X*ss];const fall=GLASS[1]+m[1]+v[1]*t-4.9*t*t;p.setXYZ(i*3+j,GLASS[0]+m[0]+v[0]*t+X,max(.012+.01*(i%5),fall)+(fall>.03?Y:Y*.05),GLASS[2]+v[2]*min(t,1.1)+Z)})});p.needsUpdate=true};fling(0);
+ yield;
  // --- Light: the shaft through the slit, what drips from the eyepiece, its pool on the floor ---
  const beams=new Stone(33),A=[STAR[0]-11,STAR[1]-3,STAR[2]-MID[1]].map(v=>v/hypot(STAR[0]-11,STAR[1]-3,STAR[2]-MID[1]));
  for(const [o,wide,k,far] of [[0,1.5,.9,0],[-.95,.5,.55,1.2],[1.05,.6,.6,.7],[.15,2.7,.42,-.6]])beams.sheet(8,10,(u,v)=>{const z=MID[1]+far+1.2-(MID[1]+far+1.2-2.4)*v,l=(MID[1]+far+1.2-z)/-A[2];return [11+o*(1+.3*(1-v))+(u-.5)*wide*(1.5-.5*v),.02+A[1]*l,z]},(u,v)=>tint(0xb9ccf2,.085*k*sin(u*PI)**1.6*(.35+.65*v)*min(1,v*7+.05)*min(1,(1-v)*5)),0,{ao:()=>1});
@@ -103,6 +107,7 @@ export function buildDome(material){
   // The pool: rings of light on the boards with torn edges.
   for(let i=0;i<30;i++){const e=drip.pos.length/3,a=i*TAU/30,b=(i+1)*TAU/30,q=t=>.75+.13*sin(t*3+1)+.09*sin(t*5),p=(t,k)=>[x+k*q(t)*sin(t),.014,z+1.05+k*q(t)*cos(t)*.8];drip.vertex(x,.014,z+1.05,0,1,0,tint(0xdce9ff,.85),0);for(const [t,k,l] of [[a,.55,.5],[b,.55,.5],[a,1,.0],[b,1,.0]])drip.vertex(...p(t,k),0,1,0,tint(0xbdd4ff,l),0);drip.indices.push(e,e+1,e+2,e+1,e+3,e+4,e+1,e+4,e+2)}}
  const pool=add('Dripping light',drip.make(material,null,false).geometry);root.add(pool);
+ yield;
  // --- Five lights. Each has the same number of corners, so n of them are the first n pieces ---
  const five=new Stone(37);for(const {at,c} of stolen)spark(five,...at,.36,c,.13);
  const bells=add('Five lights',five.make(material,null,false).geometry,{order:3}),one=bells.geometry.index.count/5;root.add(bells);
@@ -136,4 +141,4 @@ export function buildDome(material){
   if(f){f.t+=dt/1.5;const q=clamp(f.t);way(f,q,here);way(f,min(1,q+.03),then);dir.subVectors(then,here);if(dir.lengthSq()>1e-8)homeward.quaternion.setFromUnitVectors(up,dir.normalize());homeward.position.copy(here);homeward.material.color.set(f.c);homeward.material.opacity=min(1,q*9)*(1-.6*q);homeward.scale.setScalar(1.15-.5*q);if(f.t>=1)flights.shift()}
  };
  return w;
-}
+});

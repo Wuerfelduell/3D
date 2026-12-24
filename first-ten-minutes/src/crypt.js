@@ -5,11 +5,12 @@ import * as T from 'three';
 import {PI,TAU,rnd,tint} from './carve.js';
 import {Stone,flames,drawings,cells,stone,deep,pale,mossy,wax,copper,verdigris,oldwood,iron,brass,ROW,COURSE} from './crypt-craft.js';
 import {quietLife,rat} from './life.js';
+import {inStages} from './stages.js';
 const {sin,cos,sqrt,abs,max,min,floor}=Math;
 // The hall in metres: piers stand on both lines, B is half a bay, the vaults spring at Y.
 const WEST=4.2,EAST=21.8,NORTH=2.5,SOUTH=19.5,MID=13,PIER=6.8,A=6.5,B=2.125,Y=2.4,RISE=3.1,R=1.775,BAYS=[4.625,8.875,13.125,17.375],PIERS=[6.75,11,15.25];
 const round=t=>sqrt(max(0,1-t*t)),nave=x=>Y+RISE*round(x/A),aisle=x=>Y+R*round(x/B),teal=0x5fe0d0,moon=0xbfe0ff;
-export function buildCrypt(material){
+export const buildCrypt=inStages(function*(material){
  const root=new T.Group(),blocks=[],lamps=[],life=[];
  // shell and solid are mirrored in the wet floor, trim is not. Only solid throws shadows, or the vault would swallow them.
  const shell=new Stone(11),solid=new Stone(17),apse=new Stone(21),north=new Stone(23),middle=new Stone(27),south=new Stone(29),art=new Stone(31),trim=z=>z<4?apse:z<11?north:z<18?middle:south;
@@ -19,6 +20,7 @@ export function buildCrypt(material){
  // Runs the same drawing in several builders that share a frame.
  const all=[shell,solid,apse,north,middle,south,art],frame=(x,y,z,turn,fn)=>{let k=0;const go=()=>k<all.length?all[k++].at(x,y,z,turn,go):fn();go()};
 
+ yield;
  // --- Vaults, ribs and arcades ---
  for(const z of BAYS){
   const t=trim(z);shell.vault(MID,z,A,B,Y,RISE,deep,16);
@@ -44,6 +46,7 @@ export function buildCrypt(material){
   for(const z of PIERS)frame(s<0?WEST:EAST,0,z,-s*PI/2,()=>{const t=trim(z);for(let i=0;i<7;i++)t.chip(0,.17+i*.3,0,i%2?.52:.44,.29,.1,tint(stone,.95+t.r()*.4));t.block(0,2.2,.02,.56,.1,.26,pale);t.block(0,2.31,.05,.64,.12,.32,pale)});
  }
 
+ yield;
  // --- Things that repeat along the walls ---
  // Single stones that have worked loose from the courses.
  const loose=(t,x0,x1,y0,y1,n,ok=()=>true)=>{for(let i=0;i<n;i++){const two=t.r()<.3?2:1,w=(.26+t.r()*.3)*(two>1?1.3:1),x=x0+w/2+(x1-x0-w)*t.r(),y=(Math.round((y0+(y1-y0)*t.r())/ROW)+two/2)*ROW;if(ok(x,y))t.chip(x,y,0,w,ROW*two-.02,.015+t.r()*.035,tint(stone,.72+t.r()*.42))}};
@@ -69,6 +72,7 @@ export function buildCrypt(material){
   block(x-.22,z-.22,x+.22,z+.22,h);
  };
 
+ yield;
  // --- Aisle walls, bay by bay ---
  const bays=[
   // Two chests above each other, candles at their feet.
@@ -105,6 +109,7 @@ export function buildCrypt(material){
   draw('stain'+i%2,1.7,1.5,.5,1.7,.012);draw('stain'+(i+1)%2,-1.75,1.3,.5,1.9,.012);
  }));
 
+ yield;
  // --- North wall, apse and altar ---
  frame(MID,0,NORTH,0,()=>{
   const t=apse;
@@ -183,6 +188,7 @@ export function buildCrypt(material){
  pedestal(10.25,4.5,.78,5,1.5);pedestal(9.72,4.28,.46,4,0.01);pedestal(15.75,4.5,.78,5,1.5);pedestal(16.28,4.3,.5,4,0.01);
  pedestal(6.2,7.52,.72,5,1.3);pedestal(19.8,7.52,.62,4,1.3);pedestal(6.2,14.45,.62,4,1.2);pedestal(19.8,11.78,.74,5,1.2);
 
+ yield;
  // --- Ends of the aisles ---
  for(const s of [-1,1]){
   // North: a veiled saint in the west, an empty stand and urns in the east.
@@ -203,6 +209,7 @@ export function buildCrypt(material){
   });
  }
 
+ yield;
  // --- South wall and the stairs ---
  frame(MID,0,SOUTH,PI,()=>{
   const t=south;
@@ -233,12 +240,14 @@ export function buildCrypt(material){
  for(const [x,i,n] of [[12.02,1,3],[13.96,2,3],[12.05,4,2],[13.98,6,2]])candles(south,x,(i+1)*STEP,Z0+(i+.42)*TREAD,n,.07,i===2||i===1?.9:.35,{tall:.2});
  candles(south,11.35,0,19.2,4,.13,1.1,{tall:.2});candles(south,14.7,0,19.22,3,.11,.9,{tall:.16});
 
+ yield;
  // --- Hanging lamps ---
  const hang=(x,z)=>{const t=trim(z);t.chain(x,Y+R,3.3,z);t.lantern(x,3.3,z);lamps.push([x,2.95,z,3])};
  hang(19.8,8.875);hang(6.2,13.125);hang(19.8,17.375);hang(6.2,17.375);hang(19.8,13.125);
  // One of them swings, as if somebody had just passed.
  const swing=new Stone(41);swing.chain(0,0,-.88,0);swing.lantern(0,-.88,0);lamps.push([6.2,2.95,8.875,3]);
 
+ yield;
  // --- Along the floor ---
  const r=rnd(612);
  for(const [n,x,z,a] of [[0,13,16.6,.02],[1,11.5,14.5,-.03],[2,13.05,12.3,-.015],[3,14.7,14.1,.04],[1,9.2,11.3,.03],[0,16.6,10.6,-.05],[3,9.5,16.3,-.02],[2,17.3,16.4,.03],[3,11.2,10.2,.02]]){
@@ -257,10 +266,12 @@ export function buildCrypt(material){
   for(const [x,z,a,l] of [[-.2,.05,.3,.5],[-.12,-.1,.1,.42],[-.25,-.05,-.2,.36]])t.at(x,.6,z,a,()=>{t.rod([-l/2,0,0],[l/2,0,0],.042,copper,.75,8);t.flange([l/2,0,0],[1,0,0],.04);t.flange([-l/2,0,0],[1,0,0],.04)});
   t.turn(.32,.55,.05,[[0,.055],[.09,.055],[.13,.02],[.2,.012]],0x5a6a60,.7,8);t.rod([.1,.565,.2],[.3,.565,.16],.014,iron,.7,5);t.ring(.33,.565,.155,.03,.012,iron,.7,8,.6,5.4)});block(17.2,2.78,18.2,3.35,.6);
 
+ yield;
  // --- Walls the hero and the camera feel ---
  block(2,-1,3.2,24.6,6);block(3.2,-1,WEST,24.6,6);block(EAST,-1,23,24.6,6);block(3.2,-1,10.5,NORTH,6);block(15.5,-1,23,NORTH,6);block(10.5,-1,15.5,1.3,6);
  block(3.2,SOUTH,11.8,24.6,6);block(14.2,SOUTH,23,24.6,6);block(11.8,19.62,14.2,20.4,.5);block(11.8,20.4,14.2,21.5,1.2);block(11.8,21.5,14.2,24.6,6);
 
+ yield;
  // --- Baked light, meshes, movement ---
  for(const g of [shell,solid,apse,north,middle,south])g.bathe(lamps,{gain:1.15,cold:.9,floor:.95});
  const lit=[apse,north,middle,south].flatMap(g=>g.flames);
@@ -289,7 +300,7 @@ export function buildCrypt(material){
     world.depths=world.depths?.filter(d=>d.parent===body||d.removeFromParent()&&false)}
   }};
  return world;
-}
+});
 // The eye before the altar: a round of dark flagstones, grooves, and an inlay of its own that can go out.
 export function eyeCircle(material,root){
  const x=MID,z=7.3,bed=new Stone(5),ink=new Stone(6);

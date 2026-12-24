@@ -6,16 +6,18 @@ import {quietLife,sack,coil,bucket,broom,handLantern,rat} from './life.js';
 import {cat} from './cat.js';
 import {vapour} from './ebba-craft.js';
 import {front,leaf,canopy,crane,tackle,barge,jetty,ladder,bollard,slack,stall,net,anchor,planks,coalHeap,winch,basket,trough,rowboat,ivy,spark,beam,boards,timber,wet,rope,rust,quay,slate,ashlar} from './docks-craft.js';
+import {inStages} from './stages.js';
 const {sin,cos,sqrt,abs,max,min,floor,hypot}=Math;
 // The canal docks at night, after the picture of the harbour in the original:
 // brick warehouses and a wet quay in the north, black water, a lit bridge and the
 // city's outline under the moon in the south. docks-craft.js holds the pieces.
 const FRONT=5.85,EDGE=18.92,WATER=-1.15,GATE=[33,1.5,1.72];
-export function buildDocks(material){
+export const buildDocks=inStages(function*(material){
  const root=new T.Group(),lamps=[],life=[],smoke=[],blocks=[],blots=[];
  // Walls throw the shadows. The rest is cut into stretches that can leave the view.
  const walls=new Stone(3),west=new Stone(5),mid=new Stone(7),east=new Stone(11),edge=new Stone(13),low=new Stone(17),loose=new Stone(37),looseEast=new Stone(43),curb=new Stone(41),pierA=new Stone(19),pierB=new Stone(23),town=new Stone(29),lights=new Stone(31);
  const part=x=>x<25?west:x<41?mid:east,block=(x0,z0,x1,z1,h)=>blocks.push([x0,z0,x1,z1,h]);
+ yield;
  // --- Warehouses along the north ---
  const row=[
   [-20,20,8.6,3.4,{plain:true,rows:[4.6],cols:[-6,-2,2,6],lit:.2,brick:0x5d5560}],
@@ -37,6 +39,7 @@ export function buildDocks(material){
  sign(root,'PIKE & DAUGHTER',6,4.35,FRONT+.27,4.4,.62,0,'','#33261f');
  sign(root,'SALT  ·  TALLOW  ·  OIL',47.6,4.35,FRONT+.27,5.2,.62,0,'','#2a2a22');
  for(const [t,s,x,y] of [['NIGHT|TIDE','Lock gates shut|from ten o’clock|until the bell',29.9,1.62],['WANTED','Strong hands|for barge work|Ask for Tobias',41.35,1.6],['NOTICE','No open flame|near the oil store',52.2,1.6]])sign(root,t,x,y,FRONT+.2,.5,.68,0,s,'paper');
+ yield;
  // --- The double door ---
  const leaves=[-1,1].map(s=>{const g=new Stone(40+s),p=new T.Group();leaf(g,s,GATE[1],GATE[2],0x5d4430);for(const y of [.3,1.6])g.rod([0,y-.12,.0],[0,y+.12,.0],.05,iron,.5,7);
   if(s>0)g.box(-.42,1.36,.07,.2,.26,.05,0x2b3338,.6);
@@ -57,6 +60,7 @@ export function buildDocks(material){
  const fan=new Stone(51);fan.sheet(12,12,(u,v)=>[GATE[0]+(u-.5)*(2.9+v*5.4),.021,FRONT+.05+v*7.4],(u,v)=>tint(0xff9d45,.62*(1-v)**1.5*sin(PI*u)**.8*min(1,.35+v*6)),0,{flip:true});
  const spill=new T.Mesh(fan.make(new T.MeshBasicMaterial({vertexColors:true}),null,false).geometry,new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false,side:T.DoubleSide,opacity:0}));spill.name='Light from the gate';spill.visible=false;spill.renderOrder=2;spill.layers.set(1);root.add(spill);
 
+ yield;
  // --- The way in, west ---
  const gx=1.75;
  walls.at(gx,0,12.4,PI/2,()=>{
@@ -75,9 +79,11 @@ export function buildDocks(material){
  // The lane beyond it, seen for a moment through the arch.
  walls.at(-9,0,11.6,PI/2,()=>west.at(-9,0,11.6,PI/2,()=>front(walls,west,11,9,3,{plain:true,rows:[1.6,4.8],cols:[-3,0,3],lit:.5,brick:0x5d5560,depth:4})));
  block(1,4,gx+.2,9.9,4.7);block(1,13.3,gx+.2,19.2,4.7);block(-1,9.8,1.4,13.4,3);
+ yield;
  // --- East: a closed yard wall with stacked freight ---
  walls.at(58,0,12.4,-PI/2,()=>east.at(58,0,12.4,-PI/2,()=>front(walls,east,13,6.4,2.6,{seed:9,brick:0x6f6468,rows:[4.4],cols:[-4,4],lit:.4,door:{x:0,w:1.5,y:1.6},wood:0x37413c,depth:10})));
  block(57.6,4,60,19.2,8);
+ yield;
  // --- Quay edge ---
  for(let j=0;j<84;j++){const x=-12+j*.98;if(x>62)break;curb.block(x+.49,.0,EDGE-.3,.965,.11,.66,tint(quay,.78+curb.r()*.38),.12);curb.face([x,.053,EDGE-.62],[x+.965,.053,EDGE-.62],[x+.965,.053,EDGE+.02],[x,.053,EDGE+.02],tint(quay,.85+curb.r()*.4),.16,{to:[0,1,0]});
   if(x<19||x>23)curb.block(x+.49,-.26,EDGE+.0,.96,.42,.18,tint(quay,.6+curb.r()*.35))}
@@ -88,10 +94,12 @@ export function buildDocks(material){
  const rails=0x3a444c;for(const z of [12.35,13.25])curb.box(27,.008,z,49.4,.016,.055,rails,.8);
  for(const s of [-1,1]){const pts=[];for(let i=0;i<=10;i++){const a=i/10*PI/2;pts.push([33+s*.45+ (3.4-s*.45)*(1-cos(a)),.008,FRONT+.4+3.1+(3.4-s*.45)*sin(a)])}for(let i=1;i<pts.length;i++){const [a,b]=[pts[i-1],pts[i]];curb.rotate((a[0]+b[0])/2,.008,(a[2]+b[2])/2,0,Math.atan2(b[0]-a[0],b[2]-a[2]),0,()=>curb.box(0,0,0,.055,.017,hypot(b[0]-a[0],b[2]-a[2])+.02,rails,.8))}curb.box(33+s*.45,.008,FRONT+1.9,.055,.017,3.2,rails,.8)}
  for(const [x,z] of [[10.4,9.6],[24.2,11.2],[43.4,10.3],[52.4,10.8]]){curb.box(x,.009,z,.9,.018,.34,0x13181a);for(let j=0;j<10;j++)curb.box(x+(j-4.5)*.088,.021,z,.036,.028,.32,iron,.7);life.push([0,x,.04,z,1,1])}
+ yield;
  // --- Bollards, ropes ---
  for(const [x,z] of [[7.4,17.7],[13.6,17.7],[26.6,17.7],[34.2,17.7],[40.2,17.75],[46.3,17],[56,17.7]]){bollard(edge,x,z);block(x-.3,z-.3,x+.3,z+.3,.75);blots.push([x,z,.7])}
  slack(edge,[7.55,.5,17.75],[13.45,.5,17.75],.4,{r:.026,n:14});// Mooring lines run over the edge of the quay and down to the deck.
  for(const [x,u,v,y,z] of [[26.6,27.3,28.6,.12,20.9],[40.2,40.4,40.7,.02,20.5],[34.2,34.0,33.5,-.2,20.02]]){slack(edge,[x+.05,.4,17.95],[u,.1,EDGE+.02],.05,{r:.028,n:5});slack(edge,[u,.1,EDGE+.02],[v,y,z],.12,{r:.028,n:6})}
+ yield;
  // --- Goods. Every heap keeps at least 1.6 m to the next ---
  const pile=(g,list)=>{for(const [k,x,z,y=0,s,a] of list)k==='c'?crate(g,x,y,z,s||.86,a??((x*7%5)-2)*.03):k==='b'?barrel(g,x,y,z,s||.38):sack(g,x,z,y,s||0x7c6c55,1,a||0)};
  pile(loose,[['c',3.0,7.0,0,1],['c',3.1,7.95,0,.8],['c',3.05,7.0,1,.75,.2],['b',4.1,6.8],['b',4.55,7.5],['s',3.9,7.75],['c',11.3,6.8,0,.95],['c',11.35,6.8,.95,.7,.15],['b',12.25,6.75],
@@ -115,13 +123,16 @@ export function buildDocks(material){
  looseEast.rotate(48.0,.05,6.45,-.24,.1,.1,()=>anchor(looseEast,1.05));block(47.3,5.9,48.7,6.75,1.6);
  bucket(looseEast,44.2,17.6);coil(looseEast,55.0,16.3);broom(loose,13.3,6.4,6.1);
 
+ yield;
  // --- Crane ---
  walls.at(52.5,0,15.2,-.62,()=>east.at(52.5,0,15.2,-.62,()=>crane(walls,east)));block(50.6,13.4,54.4,17.0,4);
  const load=new T.Group(),hook=new Stone(60);tackle(hook,5.0);load.position.set(52.5+6.4*sin(-.62),9.15,15.2+6.4*cos(-.62));root.add(load);hook.make(material,load,false).name='Hook of the crane';
+ yield;
  // --- Lamps on the quay ---
  for(const [g,x,z] of [[west,11.9,17.75],[mid,24.7,16.4],[mid,38.9,10.2],[east,48.6,11.2]].filter(([,x])=>x!==38.9)){lamp(g,lamps,x,z);block(x-.26,z-.26,x+.26,z+.26,3.9);blots.push([x,z,.97],[x,z,.536])}
  wallLamp(mid,lamps,30.95,3.35,FRONT+.12,0);wallLamp(west,lamps,20.4,3.3,FRONT+.1,0);wallLamp(east,lamps,54.6,3.3,FRONT+.1,0);wallLamp(west,lamps,7.9,3.3,FRONT+.1,0);
  {const x=40.2,z=8.0;mid.rod([x,3.2,z],[x,3.0,z],.012,iron,.5,4);mid.lantern(x,3.02,z,.95);lamps.push([x,2.72,z,3.4])}
+ yield;
  // --- Piers ---
  const slats=[walls,pierA,pierB];walls.at(21,0,EDGE-.1,0,()=>pierA.at(21,0,EDGE-.1,0,()=>jetty(walls,pierA,4,8.7,WATER)));walls.at(47,0,EDGE-.1,0,()=>pierB.at(47,0,EDGE-.1,0,()=>jetty(walls,pierB,4,6.3,WATER)));
  for(const [x0,x1,z1] of [[19,23,27.4],[45,49,25]]){block(x0-.45,EDGE-.15,x0,z1+.3,.4);block(x1,EDGE-.15,x1+.45,z1+.3,.4);block(x0,z1-.05,x1,z1+.4,.4)}
@@ -130,6 +141,7 @@ export function buildDocks(material){
  // A lantern on a pole at each end.
  for(const [g,x,z,e] of [[pierA,22.75,20.2,1.5],[pierB,45.3,24.6,2]]){g.rod([x,-.1,z],[x,2.5,z],.05,timber,0,7);g.rod([x,2.4,z],[x-(x>30?-.42:.42),2.46,z],.022,iron,.6,5);const u=x-(x>30?-.4:.4);g.lantern(u,2.44,z,.85);lamps.push([u,2.15,z,e]);block(x-.1,z-.1,x+.1,z+.1,2.2)}
  pile(pierB,[['b',48.4,24.3],['c',48.35,23.3,0,.8]]);block(47.9,22.8,49,24.8,1);coil(pierB,45.7,20.1);pierB.at(48.5,0,21.2,.2,()=>basket(pierB,0,0,0,.26,.3,9));
+ yield;
  // --- Boats, each rocks on its own ---
  const afloat=(x,z,turn,fn)=>{const a=new Stone(70+floor(x)),b=new Stone(71),p=new T.Group();fn(a,b);p.position.set(x,WATER,z);p.rotation.y=turn;root.add(p);a.make(material,p).name='Hull';const m=b.make(material,p,false);if(m)m.name='On deck';return p};
  const lighter=afloat(34.6,21.7,0,(a,b)=>{barge(a,b,14.4,3.5);b.rod([-5.6,1.2,0],[-5.6,2.6,0],.035,timber,0,6);b.lantern(-5.6,2.7,0,.8)});
@@ -139,6 +151,7 @@ export function buildDocks(material){
  // Old piles in the water, further out.
  for(let i=0;i<9;i++)low.turn(3+i*1.5,-2.4,24.6+sin(i*2.1)*.12,[[0,.17],[2.9+.4*abs(sin(i*5)),.14],[2.93+.4*abs(sin(i*5)),0]],wet,-2,8);beam(low,[3,-.5,24.5],[15,-.45,24.5],.12,.2,wet);
  skyline(town,lights,smoke);
+ yield;
  // --- Meshes ---
  for(const [g,shadow,name] of [[walls,true,'Walls, crane, piers'],[west,false,'Docks west'],[mid,false,'Docks middle'],[east,false,'Docks east'],[edge,true,'Quay'],[low,false,'Quay wall'],[loose,false,'Loose things west'],[looseEast,false,'Loose things east'],[curb,false,'Coping and rails'],[pierA,false,'Pier A'],[pierB,false,'Pier B'],[town,false,'City']]){const m=g.make(material,root,shadow);m.name=name;if(g===loose||g===looseEast||g===curb||g===low)m.layers.set(1)}
  const far=lights.make(new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false,side:T.DoubleSide}),root,false);far.name='Lights of the city';far.renderOrder=2;
@@ -157,7 +170,7 @@ export function buildDocks(material){
    lighter.position.y=WATER+sin(t*.8)*.03;lighter.rotation.x=sin(t*.63)*.008;for(const [b,k] of [[dinghy,1.3],[second,1.1]]){b.position.y=WATER+.02+sin(t*k)*.045;b.rotation.x=sin(t*k*.8+1)*.03}
    load.rotation.z=sin(t*.55)*.022;load.rotation.x=sin(t*.43+1)*.017;if(open)spill.material.opacity=open*(.93+.05*sin(t*7.3)+.04*sin(t*11.9));
   }};
-}
+});
 // Across the water: a low bridge on arches with its lamps, and the old town with
 // dome, spires and chimneys against the sky.
 function skyline(g,lights,smoke){
