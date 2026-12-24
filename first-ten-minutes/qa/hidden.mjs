@@ -2,16 +2,18 @@
 // src/cast-hidden.js. Run it again after changing a figure's mesh:
 // node qa/hidden.mjs           looks at all figures and writes the list
 // node qa/hidden.mjs player    looks at one figure again
+// node qa/hidden.mjs --more    only adds what new gestures show, for unchanged meshes
 // node qa/hidden.mjs --check   compares trimmed and whole figures from new angles
 import fs from 'node:fs';
 import {build} from 'esbuild';
 import {launch} from './browser.mjs';
-const check=process.argv.includes('--check');
+const check=process.argv.includes('--check'),more=process.argv.includes('--more');
 const {outputFiles:[{text}]}=await build({stdin:{contents:`
 import * as T from 'three';
 import {createActor} from './src/cast.js';
 import {sets} from './src/cast-outfit.js';
-import {encode} from './src/cast-trim.js';
+import {encode,decode} from './src/cast-trim.js';
+import {hidden} from './src/cast-hidden.js';
 const S=1000,r=new T.WebGLRenderer(),rt=new T.WebGLRenderTarget(S,S),buf=new Uint8Array(S*S*4),base=new Uint8Array(S*S*4),gl=r.getContext();
 r.setSize(S,S);
 const mat=new T.MeshBasicMaterial({toneMapped:false});
@@ -75,14 +77,16 @@ cam.position.set(Math.sin(angle)*d,at+h,Math.cos(angle)*d);cam.lookAt(0,at,0);
  r.setRenderTarget(rt);r.setClearColor(0,1);r.clear();r.render(scene,cam);r.readRenderTargetPixels(rt,0,0,S,S,into);
 }
 window.people=Object.keys(sets);
-window.look=id=>{
- const a=createActor(id,true),n=painted(a,true),seen=new Uint32Array(n);scene.add(a.root);let turn=0;
+window.look=(id,more)=>{
+ const a=createActor(id,true),n=painted(a,true),seen=new Uint32Array(n),turns=more?7:14;
+ const old=more&&hidden[id]?.[0]===n?decode(hidden[id][1]):null;if(more&&!old)throw Error(id+' has a new mesh and needs a whole run');
+ scene.add(a.root);let turn=0;
  // An open mouth and closed eyes have to be on show as well.
- for(const [state,cams] of views(id)){pose(a,state);for(const c of cams)for(let v=0;v<14;v++){
-  shoot(a,c,v*Math.PI/7+(turn+=.17),buf);
+ for(const [state,cams] of views(id))if(!more||state.play){pose(a,state);for(const c of cams)for(let v=0;v<turns;v++){
+  shoot(a,c,v*Math.PI*2/turns+(turn+=.17),buf);
   for(let i=0;i<buf.length;i+=4)if(buf[i+2]){const q=buf[i]|buf[i+1]<<8;if(q)seen[q-1]++}
  }}
- for(const jaw of [.05,.13])for(const lid of [1,.03])for(let v=-4;v<=4;v++)for(const h of [-.2,0,.25]){
+ if(!more)for(const jaw of [.05,.13])for(const lid of [1,.03])for(let v=-4;v<=4;v++)for(const h of [-.2,0,.25]){
   const set=()=>{a.root.traverse(o=>{if(o.name==='jaw')o.rotation.x=jaw});};
   a.update(0,{time:1});set();a.root.updateMatrixWorld(true);cam.position.set(Math.sin(v*.2)*.45,1.64*a.root.children[0].scale.y+h,Math.cos(v*.2)*.45+.05);cam.lookAt(0,1.64*a.root.children[0].scale.y,.05);
   r.setRenderTarget(rt);r.clear();r.render(scene,cam);r.readRenderTargetPixels(rt,0,0,S,S,buf);
@@ -91,8 +95,9 @@ window.look=id=>{
  scene.remove(a.root);
  // A few pixels in more than five hundred close pictures count as never, and
  // some more of them where a figure would not keep to its 16,000 triangles.
- let least=12;while(least<48&&seen.reduce((n,x)=>n+(x>least?1:0),0)>15900)least+=3;
- const shown=seen.map(x=>x>least?1:0);return [n,shown.reduce((s,x)=>s+x,0),encode(shown)];
+ const count=least=>seen.reduce((n,x,i)=>n+(x>least||old?.[i]?1:0),0);
+ let least=12;while(least<(more?999:48)&&count(least)>15900)least+=3;
+ const shown=seen.map((x,i)=>x>least||old?.[i]?1:0);return [n,shown.reduce((s,x)=>s+x,0),encode(shown)];
 };
 window.compare=id=>{
  const a=createActor(id,true),b=createActor(id);painted(a,false);painted(b,false);let bad=0,all=0,worst=0,k=0;
@@ -114,12 +119,14 @@ try{
   await page.addScriptTag({content:text});return page;
  };
  const pages=await Promise.all([open(),open(),open()]),page=pages[0];
- const people=process.argv.slice(2).filter(a=>a[0]!=='-'),ids=people.length?people:await page.evaluate(()=>window.people),list=people.length?{...(await import('../src/cast-hidden.js')).hidden}:{};
+ const people=process.argv.slice(2).filter(a=>a[0]!=='-'),ids=people.length?people:await page.evaluate(()=>window.people);
  const queue=[...ids],found={};
  await Promise.all(pages.map(async page=>{for(let id;id=queue.shift();){
   if(check){console.log(await page.evaluate(i=>window.compare(i),id));continue}
-  const [n,seen,runs]=await page.evaluate(i=>window.look(i),id);found[id]=[n,runs];console.log(id,n,'triangles,',seen,'ever seen');
+  const [n,seen,runs]=await page.evaluate(([i,m])=>window.look(i,m),[id,more]);found[id]=[n,runs];console.log(id,n,'triangles,',seen,'ever seen');
  }}));
+ // Read only now, so that several runs for different people can go side by side.
+ const list=people.length&&!check?{...(await import('../src/cast-hidden.js')).hidden}:{};
  for(const id of ids)if(found[id])list[id]=found[id];
  if(!check)fs.writeFileSync('src/cast-hidden.js','// Written by qa/hidden.mjs: triangle count and runs of seen and unseen triangles.\nexport const hidden='+JSON.stringify(list,null,0).replaceAll('"],','"],\n')+';\n');
 }finally{await b.close()}
