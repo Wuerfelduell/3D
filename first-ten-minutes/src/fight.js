@@ -136,7 +136,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
   else if(p.state==='heal'){action='heal';progress=clamp(p.t/1.25,0,1)}
   else if(p.state==='lamp'){action='inspect';progress=clamp(p.t/.72,.02,.98)}
   else if(p.state==='hurt'){action='hurt';progress=clamp(p.t/p.lock,0,1)}
-  else if(p.state==='dead'){action='down';progress=clamp(p.t/.9,0,1)}
+  else if(p.state==='dead'){action='down';progress=clamp(p.t/1.75,0,1)}
   else if(bout.over==='won'){action='victory';progress=clamp((ended-.6)/2.6,0,1)}
   else if(p.run&&v>3.8)action='run';
   // Backing away and side steps must not moonwalk: the legs follow the motion.
