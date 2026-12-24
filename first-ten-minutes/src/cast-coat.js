@@ -10,7 +10,7 @@ export const skirtHeight=w=>mix(TOP,HEM,w);
 // w from the belt to the hem, o away from the body.
 export function drapeAt(a,w,o=0){
  const s=sin(a),k=cos(a),f=w**.88;
- return [s*(mix(.177,.335,f)+o),skirtHeight(w),k*(mix(k>0?.137:.127,k>0?.25:.292,f)+o)-.006*w];
+ return [s*(mix(.171,.335,f)+o),skirtHeight(w),k*(mix(k>0?.13:.121,k>0?.25:.292,f)+o)-.006*w];
 }
 export const frontEdge=w=>GAP+.1*w**1.3;
 const angleOf=(i,w)=>{const e=frontEdge(w);return e+i/(COLS-1)*(2*PI-2*e)};
@@ -24,7 +24,8 @@ export function coatBones(c,base,waist){
 export function hangs({nodes,waist},a,w){
  const e=frontEdge(w),q=clamp((a-e)/(2*PI-2*e))*(COLS-1),i=min(COLS-2,Math.floor(q)),f=q-i;
  let r=0;while(r<ROWS.length-2&&ROWS[r+1]<w)r++;
- const g=clamp((w-ROWS[r])/(ROWS[r+1]-ROWS[r])),id=(row,col)=>row?nodes[(row-1)*COLS+col].index:waist.index;
+ // Close to the belt the cloth lies tight, further down it goes with the net.
+ const q0=clamp((w-ROWS[r])/(ROWS[r+1]-ROWS[r])),g=r?q0:q0**1.5,id=(row,col)=>row?nodes[(row-1)*COLS+col].index:waist.index;
  if(!r)return [id(1,i),(1-f)*g,id(1,i+1),f*g];
  return [id(r,i),(1-f)*(1-g),id(r,i+1),f*(1-g),id(r+1,i),(1-f)*g,id(r+1,i+1)];
 }

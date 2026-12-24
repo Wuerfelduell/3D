@@ -11,6 +11,7 @@ import {crafts,craftBones,craftScores,craftMoves,lastingPoses,leap,boots as kick
 import {createFooting,createHolds,roll} from './footing.js';
 import {trained,candlelit,dazed,weigh,fighter} from './cast-foes.js';
 import {coatBones,createCoat} from './cast-coat.js';
+import {hang,shrug} from './cast-girdle.js';
 
 // The world owns heading and translation. Inside the mesh, distances and all
 // inverse-kinematic targets are in the same model space, independent of scale.
@@ -27,13 +28,14 @@ function makeBones(c,p){
  const brows=[-1,1].map(s=>j(head,s*.032,1.7,.088,'brow'));
  const pack=j(waist,-.136,1.013,-.156,'case');
  const sides=[-1,1].map(s=>{
-   const arm=j(chest,s*.232,1.441,0,'upper arm');
+   const collar=j(chest,s*.045,1.452,-.012,'collar bone');
+   const high=p.hero?1.427:1.441,arm=j(collar,s*.232,high,0,'upper arm'),half=j(collar,s*.232,high,0,'shoulder');
    const elbow=j(arm,s*.232,1.143,0,'forearm');
    const hand=j(elbow,s*.232,.839,.015,'fist');
    const thigh=j(waist,s*.096,.933,0,'thigh');
    const knee=j(thigh,s*.096,.509,0,'shin');
    const foot=j(knee,s*.096,.104,0,'ankle');
-   return {s,arm,elbow,hand,thigh,knee,foot};
+   return {s,collar,half,arm,elbow,hand,thigh,knee,foot};
  });
  const tails=[-1,1].map(s=>j(waist,s*.073,1.053,0,'tail'));
  const cane=j(sides[0].hand,-.232,.839,.015,'oak cane');
@@ -67,7 +69,7 @@ function steady(memory,turn,dir,ease){
   memory.slerp(turn,ease);turn.copy(memory);
  }else{memory.copy(turn);memory.known=true}
 }
-const aq=Q(),bq=Q(),cq=Q(),wq=Q(),rq=Q(),armQ=Q();
+const collarQ=Q(),aq=Q(),bq=Q(),cq=Q(),wq=Q(),rq=Q(),armQ=Q();
 const rel=(bone,parent,world)=>{bone.quaternion.copy(parent).invert().multiply(world)};
 const spin=(t,x,y,z)=>t.setFromEuler(E.set(x,y,z,'YXZ'));
 function limbs(parentQ,upper,lower,end,target,pole,endQ,memory=null,ease=1,soft=0){
@@ -342,7 +344,7 @@ function rig(c,p,b,mesh,id){
  const weaponTip=weapon?new T.Object3D():null;
  if(weaponTip){weaponTip.position.y=p.duet?{conductor:-.4,plates:-.62,shears:-.5,lens:-.24,lamp:-1.3,queen:-.77}[p.duet]||-.16:p.hero?-.863:p.tool?({truncheon:-.63,rapier:-.86,sabre:-.8}[p.tool]||-.65):-.726;weapon.add(weaponTip)}
  // Shoulders sit closer than the pattern pieces were cut.
- for(const l of b.sides)l.arm.position.x-=l.s*(p.strides?.04:p.lady?.048:p.kid?.03:.02);
+ for(const l of b.sides){l.arm.position.x-=l.s*(p.strides?.04:p.lady?.048:p.kid?.03:.02);l.half.position.copy(l.arm.position)}
 
 const heavens=b.rays?createHeavens(b,(...a)=>trace(...a)):null,craft=b.craft?createCraft(b,(...a)=>trace(...a),p,mesh.material):null;
  const twohanded=['candlestick','bellstick'].includes(p.tool);
@@ -411,7 +413,7 @@ const heavens=b.rays?createHeavens(b,(...a)=>trace(...a)):null,craft=b.craft?cre
  let walking=0,strode=false,loose=0,lastFall=0,dip=0;const shift=vec();
  // A change of action starts from the pose on screen, keeps the swing the joints
  // had and lets go of both quickly.
- const legs=new Set(b.sides.flatMap(l=>[l.thigh,l.knee,l.foot])),joints=[b.waist,b.chest,...c.bones.filter(o=>![c.bones[0],b.waist,b.chest,b.cap,b.mask,b.phial,b.lens,b.book,b.hold,b.pan,...b.snips||[],...b.webs||[],b.wound,...b.lash?.flat()||[],b.bell,b.clapper,...b.loose||[],...b.flames,...b.coat?.nodes||[],b.wrap,...b.scarf].includes(o))],shown=joints.map(b=>({q:b.quaternion.clone(),p:b.position.clone(),lastQ:Q(),lastP:vec()})),drift=joints.map(()=>({q:Q(),p:vec(),spin:vec(),v:vec()}));
+ const legs=new Set(b.sides.flatMap(l=>[l.thigh,l.knee,l.foot])),joints=[b.waist,b.chest,...c.bones.filter(o=>![c.bones[0],b.waist,b.chest,b.cap,b.mask,b.phial,b.lens,b.book,b.hold,b.pan,...b.snips||[],...b.webs||[],b.wound,...b.lash?.flat()||[],b.bell,b.clapper,...b.loose||[],...b.flames,...b.coat?.nodes||[],b.wrap,...b.scarf,...b.sides.map(l=>l.half)].includes(o))],shown=joints.map(b=>({q:b.quaternion.clone(),p:b.position.clone(),lastQ:Q(),lastP:vec()})),drift=joints.map(()=>({q:Q(),p:vec(),spin:vec(),v:vec()}));
  const still=Q(),turnQ=Q();
  let lastFlash=0,lastDelta=0,lastKey='',lastProgress=0,age=9,span=.2,flipShown=0,flipDrift=0,hits=0,talkAge=0,told=0,turns=0,heed=0,met=9,acting=null,shownAct=0,engaged=0;
  const acts=talks[id]||talks[p.id]||talks.anyone,habit=p.hero?null:habits[id]||habits[p.id]||acts.find(touching)||null;
@@ -701,7 +703,7 @@ const heavens=b.rays?createHeavens(b,(...a)=>trace(...a)):null,craft=b.craft?cre
        spring('ty'+n,.045*s+.089*step+.079*twist-way.turn*.05,60,7,delta),
        spring('tz'+n,.031*s+.049*s*abs(footPhase)+.072*dodge*side+.104*s*phaseLean+way.pushX*.01+.02*s*abs(way.turn),60,7,delta));
      o.copy(b.chest.position).applyQuaternion(wq).add(b.waist.position);
-     o.add(g.copy(l.arm.position).applyQuaternion(cq));
+     o.add(g.copy(l.arm.position).add(l.collar.position).applyQuaternion(cq));
      const armPhase=s*late;
      const reach=walkMix*(.157+.143*run);
      const armIdle=.027*sin(1.7*t+s)+.015*breath;
@@ -859,7 +861,13 @@ const heavens=b.rays?createHeavens(b,(...a)=>trace(...a)):null,craft=b.craft?cre
      }
      f.set(s*mix(mix(.289,.95,bent),1.25,over),mix(-.73,-.3,over),mix(mix(-1,-.45,bent),.15,over)).lerp(p.duet?axis.set(s*1.15,-.65,-.3):elbowOut,p.duet?stance:s>0&&p.tool==='rapier'?stance:s>0&&twohanded?gripped:0);if(p.slouch&&s>0)f.lerp(axis.set(.42,-1,.12),sat);
      if(p.hero&&healing)f.lerp(g.set(s*.85,-.75,.3),healing);
-     limbs(cq,l.arm,l.elbow,l.hand,dest,f,armQ,p.hero&&s>0?null:grips[s<0?1:2],delta?1-Math.exp(-delta*7):1,p.hero?hit?0:1:p.duet||p.tool?0:1-ramp(0,.3,stance));
+     // The shoulder goes along with the arm: once to see where the arm wants to
+     // go, then again from the lifted shoulder.
+     const soft=p.hero?hit?0:1:p.duet||p.tool?0:1-ramp(0,.3,stance);
+     limbs(cq,l.arm,l.elbow,l.hand,dest,f,armQ,null,1,soft);
+     shrug(l.collar,s,g.copy(h).applyQuaternion(rq.copy(cq).invert()),.012*breath,0);
+     collarQ.copy(cq).multiply(l.collar.quaternion);o.copy(b.chest.position).applyQuaternion(wq).add(b.waist.position).add(g.copy(l.collar.position).applyQuaternion(cq)).add(g.copy(l.arm.position).applyQuaternion(collarQ));
+     limbs(collarQ,l.arm,l.elbow,l.hand,dest,f,armQ,p.hero&&s>0?null:grips[s<0?1:2],delta?1-Math.exp(-delta*7):1,soft);
      if(p.hero&&s>0){fore[0].copy(h).multiplyScalar(-l.elbow.position.y).add(o);fore[1].copy(dest)}
      if(activeHand)b.flames.forEach(torch=>upright(torch,armQ));
      if(activeHand&&b.clapper)rel(b.clapper,armQ,spin(rq,1.5*lean.x+.05*sin(t*2.3),0,1.5*lean.z+.06*sin(t*1.9)));
@@ -875,6 +883,7 @@ const heavens=b.rays?createHeavens(b,(...a)=>trace(...a)):null,craft=b.craft?cre
    }
    if(p.lady&&p.duet)widen(max(stance*(1-sat)*(1-knees),0));
    joints.forEach((o,i)=>{if(i>1&&!legs.has(o))settle(i,o)});
+   for(const l of b.sides)l.half.quaternion.identity().slerp(l.arm.quaternion,.5);
    if(b.cap)headgear();
    if(b.mask)unmask(action,F);
    if(b.phial)prompter(action,F);else if(b.book)b.book.scale.setScalar(max(.001,1-ramp(.02,.4,max(stance,woven,jailed))));
@@ -1043,6 +1052,7 @@ export function createActor(id='player',whole=false){
  outfit(c,p,b);
  visage(c,p,b);
  props(c,p,b);finishing(c,p,b);
+ hang(c,b,{spine:true});
  const mesh=c.finish(p.ghost,p.duet===true||!!p.bell||!!b.lights||!!b.cage);if(p.strides)p.lady=false;if(b.lights)mesh.material.userData.glow.value=1;if(!whole)trim(id,mesh.geometry);
  return rig(c,p,b,mesh,id);
 }

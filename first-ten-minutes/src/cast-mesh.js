@@ -220,8 +220,10 @@ export class Cutter{
    if(cap)for(const j of [0,rows.length-1]){
      const [y,rx,rz,z=0,x=0,l=1]=rows[j];
      const c=typeof t==='function'?t(j,0,0,0):t;
-     const o=this.v([x,y,z,l*(j?1:.6)],c);
-     const p=Array.from({length:n},(_,i)=>this.v(xy(j,i,i/n),c));
+     // The lid of a bent shape lies in the middle of its own rim.
+     const rim=Array.from({length:n},(_,i)=>xy(j,i,i/n)),mid=warp?[0,1,2].map(k=>rim.reduce((m,q)=>m+q[k]/n,0)):[x,y,z];
+     const o=this.v([...mid,l*(j?1:.6)],c);
+     const p=rim.map(q=>this.v(q,c));
      for(let i=0;i<n;i++){
        let k=(i+1)%n;this.indices.push(o,j?p[i]:p[k],j?p[k]:p[i]);
      }
