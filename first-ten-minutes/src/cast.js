@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {Cutter,pronation,PI,tau,sin,cos,abs,max,min,sqrt,clamp,mix,ramp,vec} from './cast-mesh.js';
+import {Cutter,pronation,pronate,PI,tau,sin,cos,abs,max,min,sqrt,clamp,mix,ramp,vec} from './cast-mesh.js';
 import {sets,outfit,props} from './cast-outfit.js';
 import {visage} from './cast-heads.js';
 import {trim} from './cast-trim.js';
@@ -12,6 +12,7 @@ import {createFooting,createHolds,roll} from './footing.js';
 import {trained,candlelit,dazed,weigh,fighter} from './cast-foes.js';
 import {coatBones,createCoat} from './cast-coat.js';
 import {hang,shrug} from './cast-girdle.js';
+import {feel as skinOf,lay} from './cast-touch.js';
 import {fall,rolled,struck,pastimes,blow as blows} from './cast-moves.js';
 
 // The world owns heading and translation. Inside the mesh, distances and all
@@ -92,7 +93,7 @@ function limbs(parentQ,upper,lower,end,target,pole,endQ,memory=null,ease=1,soft=
  rel(upper,parentQ,aq);
  if(twist){
   // The hand stays where it is, only the bone under it turns round its own length.
-  const a=pronation(bq,endQ);bq.multiply(tq.setFromAxisAngle(up,a));end.position.x=-.015*sin(a);end.position.z=.015*cos(a);
+  const a=memory?pronate(bq,endQ,memory,ease):pronation(bq,endQ);bq.multiply(tq.setFromAxisAngle(up,a));end.position.x=-.015*sin(a);end.position.z=.015*cos(a);
  }
  rel(lower,aq,bq);rel(end,bq,endQ);
 }
@@ -122,6 +123,14 @@ for(const m of Object.values(temper))m.stoop??=0;
 // Gestures while talking. A hand: side (0 both), place, finger direction, turn.
 const open=[.3,1.13,.33],talks={
  anyone:[{hands:[[-1,open,[.25,.12,1],1.2]],up:.6,s:-1},{hands:[[0,[.27,1.1,.3],[.35,.1,1],1.1]],up:.5,tilt:.05}],
+ pimm:[{hands:[[-1,[.2,1.42,.34],[.02,.95,.3],0]],up:.8,s:-1},{hands:[[-1,[.09,1.6,.2],[-.6,.72,-.25],.3]],slant:.2,tilt:.05,s:-1},{hands:[[-1,[.34,1.16,.34],[.35,.2,1],1.2]],up:.6,smile:.3,s:-1}],
+ barnaby:[{hands:[[-1,[.24,1.02,.38],[.1,-.35,.95],.1]],slant:.4,s:-1},{hands:[[1,[.1,1.5,.1],[-.6,.6,-.5],.4]],touch:'neck',close:0,slant:.5,tilt:-.08,s:1},{hands:[[0,[.3,1.08,.34],[.3,.05,1],1.25]],up:.7,slant:.4}],
+ elias:[{hands:[[-1,[.06,1.31,.25],[-.8,.5,-.05],1.3]],slant:.7,tilt:.06,s:-1},{hands:[[-1,[.4,1.2,.3],[.7,.15,.7],.5]],up:.4,s:-1},{hands:[[0,[.17,1.1,.36],[-.35,.2,.9],.9]],slant:.6}],
+ pip:[{hands:[[-1,[.46,1.38,.2],[.8,.4,.3],.2]],up:.9,smile:.3,s:-1},{hands:[[-1,[.14,1.64,.17],[-.6,.72,-.3],.3]],touch:'cap',tilt:.07,s:-1},{hands:[[-1,[.3,1.2,.36],[.25,.3,1],1.2]],up:.8,smile:.4,s:-1}],
+ rook:[{hands:[[1,[.36,1.22,.32],[.5,.35,.8],1.1]],up:.5,smile:.3,s:1},{hands:[[1,[.12,1.45,.24],[-.5,.8,-.1],.3]],slant:-.3,tilt:-.05,s:1},{hands:[[1,[.22,1.18,.4],[-.05,.1,1],.9]],slant:-.4,s:1}],
+ orrin:[{hands:[[-1,[.28,1.1,.34],[.2,.1,1],1.2]],slant:.4,s:-1},{hands:[[-1,[.08,1.32,.25],[-.75,.55,-.05],1.2]],slant:.7,tilt:.06,s:-1},{hands:[[-1,[.38,1.24,.32],[.5,.35,.75],.6]],up:.6,s:-1}],
+ enoch:[{hands:[[0,[.2,1.1,.34],[-.2,.15,1],1.1]],slant:.7},{hands:[[-1,[.12,1.46,.24],[-.5,.8,-.1],.3]],slant:.8,tilt:.07,s:-1},{hands:[[-1,[.36,1.14,.34],[.4,.1,.9],1]],up:.6,slant:.6,s:-1}],
+ schmuggler:[{hands:[[-1,[.36,1.16,.33],[.45,.1,.9],.7]],slant:-.4,s:-1},{hands:[[1,[.2,1.3,.36],[-.1,.5,.85],.2]],slant:-.5,s:1},{hands:[[0,[.32,1.14,.32],[.4,.15,.9],1.2]],up:.7}],
  marlowe:[{hands:[[-1,[.02,1.17,.4],[-.5,-.35,.8],0]],slant:-.4,s:-1},{hands:[[-1,[.29,1.2,.34],[.2,.25,1],1.2]],up:.7,s:-1},{hands:[[-1,[.2,1.33,.36],[-.15,.75,.65],0]],slant:-.6,s:-1}],
  greta:[{hands:[[-1,[.05,1.33,.275],[-.85,.42,-.05],0]],slant:.6,tilt:.08,s:-1},{hands:[[-1,[.42,1.25,.3],[.75,.1,.65],.6]],up:.5,s:-1},{hands:[[-1,[.24,1.12,.33],[.15,.05,1],1.3]],slant:.4,s:-1}],
  kit:[{hands:[[1,[.3,1.2,.34],[.2,.2,1],1.3]],up:1,smile:.4,s:1},{hands:[[1,[.46,1.36,.26],[.85,.25,.45],0]],up:.6,s:1},{hands:[[1,[.285,1.63,.1],[-.8,.5,-.12],0]],tilt:-.12,smile:.3,s:1}],
@@ -138,7 +147,7 @@ const open=[.3,1.13,.33],talks={
  fenwick:[{hands:[[-1,[.075,1.5,.235],[-.5,.8,-.12],0]],slant:-.3,tilt:.04,s:-1},{hands:[[-1,[.3,1.12,.33],[.25,.12,1],1.25]],up:.7,s:-1},{hands:[[-1,[.16,1.29,.36],[-.15,.55,.8],0]],slant:-.5,s:-1}],
  // Case 5. Lilian only turns the crank, Oda never lets go of her handkerchief.
  lilian_echo:[{hands:[[-1,[.03,.97,.34],[-.65,-.35,.6],.5]],up:.7,tilt:.07,s:-1},{hands:[[-1,[.08,.93,.36],[-.65,-.35,.6],.5]],slant:.5,tilt:-.08,s:-1},{hands:[[-1,[.05,.985,.32],[-.65,-.35,.6],.5]],up:.5,smile:.4,s:-1}],
- oda_vey:[{hands:[[1,[.04,1.46,.24],[-.5,.8,-.1],.6]],slant:.8,tilt:.07,s:1},{hands:[[-1,[.28,1.13,.32],[.2,.1,1],1.2]],up:.6,slant:.5,s:-1},{hands:[[-1,[.08,1.33,.25],[-.7,.6,0],1.4]],slant:.7,tilt:-.06,s:-1}],
+ oda_vey:[{hands:[[1,[.04,1.46,.24],[-.5,.8,-.1],.6]],touch:null,slant:.8,tilt:.07,s:1},{hands:[[-1,[.28,1.13,.32],[.2,.1,1],1.2]],up:.6,slant:.5,s:-1},{hands:[[-1,[.08,1.33,.25],[-.7,.6,0],1.4]],slant:.7,tilt:-.06,s:-1}],
  brannock:[{hands:[[-1,[.2,1.26,.38],[-.1,.3,1],0]],slant:-.6,s:-1},{hands:[[0,[.3,1.12,.33],[.3,.1,1],1.2]],up:.7},{hands:[[1,[.12,1.45,.25],[-.5,.8,-.1],.2]],slant:.4,tilt:.05,s:1}],
  nachtwaechter:[{hands:[[-1,[.1,1.46,.25],[-.55,.75,-.1],0]],up:.4,tilt:.05,s:-1},{hands:[[-1,[.38,1.17,.34],[.45,.15,.9],.9]],up:.6,s:-1},{hands:[[1,[.33,1.42,.4],[.12,.6,.78],.2]],up:.8,s:1}],
  waescherin:[{hands:[[-1,[.24,1.0,.2],[-.8,-.4,-.1],.8]],up:.5,s:-1},{hands:[[-1,[.3,1.15,.34],[.25,.15,1],1.2]],up:.8,s:-1},{hands:[[-1,[.14,1.45,.24],[-.5,.8,-.1],.3]],slant:.6,tilt:.07,s:-1}],
@@ -177,7 +186,7 @@ const open=[.3,1.13,.33],talks={
  ashdown:[{hands:[[-1,[.3,1.14,.34],[.3,.2,1],1.1]],up:.5,s:-1},{hands:[[-1,[.2,1.32,.38],[-.05,.6,.8],.4]],slant:-.5,s:-1},{hands:[[1,[.34,1.18,.34],[.35,.3,.9],1.2]],up:.7,smile:.5,tilt:.06,s:1}],
  // St. Brigid's. Miss Wren never raises her voice.
  molly:[{hands:[[-1,[.3,1.12,.33],[.25,.12,1],1.2]],up:.5,s:-1},{hands:[[-1,[.035,1.535,.215],[-.2,.95,-.1],.4]],slant:.3,tilt:.07,s:-1},{hands:[[-1,[.38,1.2,.32],[.55,.2,.8],.3]],up:.6,slant:.4,tilt:-.06,s:-1}],
- benji:[{hands:[[-1,[.1,1.62,.17],[-.6,.75,-.3],.4]],slant:.5,tilt:.08,s:-1},{hands:[[0,[.26,1.08,.3],[.25,.15,1],1.2]],up:.7,slant:.3},{hands:[[1,[.12,1.36,.25],[-.7,.6,0],1.2]],tilt:-.08,s:1}],
+ benji:[{hands:[[-1,[.1,1.62,.17],[-.6,.75,-.3],.4]],touch:'brow',slant:.5,tilt:.08,s:-1},{hands:[[0,[.26,1.08,.3],[.25,.15,1],1.2]],up:.7,slant:.3},{hands:[[1,[.12,1.36,.25],[-.7,.6,0],1.2]],tilt:-.08,s:1}],
  gouvernante:[{hands:[[-1,[.28,1.14,.34],[.2,.2,1],1.2]],up:.5,smile:.3,s:-1},{hands:[[-1,[.09,1.3,.25],[-.75,.6,-.02],1.2]],slant:.5,tilt:.08,s:-1},{hands:[[-1,[.2,1.02,.36],[.05,-.35,.95],.1]],up:.3,smile:.4,tilt:-.06,s:-1}],
  // Case 7. Edmund does not get up for anyone, Jasper shows what he plays.
  finch:[{hands:[[-1,[.105,1.42,.2],[-.6,.76,-.12],.5]],slant:.4,tilt:.06,s:-1},{hands:[[-1,[.31,1.13,.33],[.3,.15,1],1.2]],up:.9,s:-1},{hands:[[-1,[.17,1.33,.36],[-.1,.75,.6],.2]],up:.6,slant:.5,tilt:-.05,s:-1}],
@@ -186,6 +195,24 @@ const open=[.3,1.13,.33],talks={
  sufragette:[{hands:[[-1,[.2,1.3,.42],[.02,.6,.8],.9]],up:.4,slant:-.3,s:-1},{hands:[[-1,[.3,1.54,.3],[.1,.98,.12],.5]],slant:-.7,s:-1},{hands:[[-1,[.38,1.18,.36],[.45,.2,.85],1.1]],up:.8,s:-1}],
  rattenfaenger:[{hands:[[-1,[.015,1.475,.23],[.0,-.6,.8],0],[1,[.05,1.405,.3],[-.75,.5,.2],.6]],up:.6,slant:.3,s:1},{hands:[[1,[.34,1.16,.33],[.35,.2,.95],1.2]],up:.7,smile:.3,s:1},{hands:[[-1,[.3,1.2,.4],[.2,.55,.8],0]],slant:.5,tilt:.07,s:-1}],
  holt:[{hands:[[1,[.3,1.16,.33],[.25,.12,1],1.3]],up:.6,smile:.4,s:1},{hands:[[1,[.19,1.32,.36],[-.1,.5,1],0]],slant:-.4,s:1},{hands:[[1,[.17,1.05,.24],[-.85,-.1,.3],0]],smile:.3,s:1}]
+};
+// Nobody talks with the arms alone. A hand before the body takes its shoulder
+// along, one held out opens the chest, a raised one straightens the back, one
+// at the face draws the head to it, and two open hands lift the shoulders.
+const joined=a=>{
+ if(!a.hands.length)return {turn:0,lean:0,lift:0,toward:0,close:0,...a};
+ const [side,[x,y,z]]=a.hands[0],face=y>1.38&&z<.31&&x<.2,both=!side||a.hands.length>1;
+ return {turn:both?0:-side*.85*(.27-x),lean:face?.05:y>1.45?-.06:.03+.35*(z-.3),lift:both?.06:y>1.45?.035:.015,toward:face&&!both?-side*.055:0,close:x<.2&&z<.31?1:0,touch:face&&!both?y>1.565?'temple':y>1.5?'cheek':'chin':null,...a};
+};
+// Gestures anybody with a free hand knows, on the side they use.
+const common=s=>[{hands:[[s,[.38,1.27,.29],[.6,.5,.55],.7]],up:.5,s},{hands:[[s,[.19,1.21,.41],[-.06,.28,1],.75]],slant:-.2,s},{hands:[[s,[.06,1.29,.255],[-.78,.56,-.04],1.3]],slant:.5,tilt:-s*.05,s}],
+ wide={hands:[[0,[.37,1.2,.29],[.62,.32,.7],1.35]],up:1,tilt:.07};
+const bare={marlowe:1,greta:1,kit:1,ivy:1,anselm:1,pimm:1,pip:1,barnaby:2,elias:2,price:2,halloway:2,fenwick:1,brannock:2,oda_vey:1,waescherin:1,kaminkehrer:2,mews:2,fotografin:1,student:2,nate:2,souffleur:1,maskenmacher:2,lehrling:1,gaswerker:1,astronom:2,bram:2,starling:1,vale:1,ashdown:1,schmuggler:2,molly:1,benji:2,gouvernante:1,finch:1,matrose:1,sufragette:1,holt:1,orrin:1,enoch:2,anyone:2};
+const speaking=(id,own)=>{
+ const k=talks[id]?id:talks[own]?own:'anyone',s=talks[k].find(a=>a.hands[0][0])?.hands[0][0]||-1,more=bare[k]?common(s):[],list=[...talks[k]];
+ // Not the one they already have.
+ for(const a of more)if(!talks[k].some(o=>o.hands.some(h=>h[1].every((v,i)=>abs(v-a.hands[0][1][i])<.075))))list.push(a);
+ if(bare[k]>1)list.push(wide);return list.map(joined);
 };
 // Small habits while nobody speaks: a hand to the own face, a look at what the
 // hands hold. dip: how far the head goes down. Most take theirs from the list above.
@@ -422,9 +449,11 @@ const heavens=b.rays?createHeavens(b,(...a)=>trace(...a)):null,craft=b.craft?cre
  // had and lets go of both quickly.
  const legs=new Set(b.sides.flatMap(l=>[l.thigh,l.knee,l.foot])),joints=[b.waist,b.chest,...c.bones.filter(o=>![c.bones[0],b.waist,b.chest,b.cap,b.mask,b.phial,b.lens,b.book,b.hold,b.pan,...b.snips||[],...b.webs||[],b.wound,...b.lash?.flat()||[],b.bell,b.clapper,...b.loose||[],...b.flames,...b.coat?.nodes||[],b.wrap,...b.scarf,...b.sides.map(l=>l.half)].includes(o))],shown=joints.map(b=>({q:b.quaternion.clone(),p:b.position.clone(),lastQ:Q(),lastP:vec()})),drift=joints.map(()=>({q:Q(),p:vec(),spin:vec(),v:vec()}));
  const still=Q(),turnQ=Q();
+ const doings=[{act:null,v:0},{act:null,v:0}],mien={up:0,slant:0,smile:0,tilt:0,dip:0,turn:0,lean:0,lift:0,toward:0,close:0};
  let tired=0,lungs=0,shiftAt=-1;const places=b.sides.map(()=>({x:0,z:0,yaw:0}));
- let lastFlash=0,lastDelta=0,lastKey='',lastProgress=0,age=9,span=.2,flipShown=0,flipDrift=0,dropShown=0,dropDrift=0,hits=0,talkAge=0,told=0,turns=0,heed=0,met=9,busyHour=-1,doing=null,acting=null,shownAct=0,engaged=0;
- const acts=talks[id]||talks[p.id]||talks.anyone,habit=p.hero?null:habits[id]||habits[p.id]||acts.find(touching)||null;
+ let lastFlash=0,lastDelta=0,lastKey='',lastProgress=0,age=9,span=.2,flipShown=0,flipDrift=0,dropShown=0,dropDrift=0,hits=0,talkAge=0,told=0,turns=0,heed=0,met=9,busyHour=-1,doing=null,engaged=0;
+ const acts=speaking(id,p.id),habit=p.hero?null:joined(habits[id]||habits[p.id]||acts.find(touching)||{hands:[],dip:.12,tilt:.06});
+ const contacts={},dabAt=vec(),dabQ=Q();for(const a of p.hero?[]:[...acts,habit])if(a.touch){const s=a.hands[0][0];contacts[a.touch+s]??=skinOf(c,b.head,s,a.touch,p.lady?.86:p.kid?.96:p.belly?1.1:1)}
  const hash=n=>{const v=sin(n*127.1+phase*31.7)*43758.5453;return v-Math.floor(v)};
  function update(dt=1/60,state={}){
    // Who has not learned to reel or to shade the eyes just flinches.
@@ -526,9 +555,14 @@ const heavens=b.rays?createHeavens(b,(...a)=>trace(...a)):null,craft=b.craft?cre
    const jolt=spring('jolt',flinch*.55,150,13,delta),blow=foe?spring('blow',0,64,8.5,delta):0,hitSide=hits%2?1:-1;
    const leanZ=spring('leanZ',clamp(way.pushZ*.011,-.15,.17)*(tuck?0:1),70,11,delta),leanX=spring('leanX',clamp(way.pushX*.009-way.turn*way.ahead*.011,-.14,.14)*(tuck?0:1),70,11,delta);
 
+   // What is said: phrases with pauses, a gesture for most of them.
+   // With the words known, phrases and pauses follow the sentences.
+   let line=Math.floor(talkAge/3.3),r=talkAge/3.3-line,busy=line<3?.72:.42,open=.05,asks=0;
+   if(said&&talkAge>0){let from=0;line=0;const list=said.phrases;while(line<list.length-1&&talkAge>from+list[line].time)from+=list[line++].time;const q=list[line];r=min(1,(talkAge-from)/q.time);busy=1-.5/q.time;open=.16/q.time;asks=q.asks?ramp(.35,.8,r):0}
+   const phrase=line+3*turns;
    // Nobody stands like a post: weight goes from leg to leg, eyes wander.
-   const calm=(1-walkMix)*(1-speech*.6)*(1-stance)*(examining?0:1)*(1-sat)*(1-knees)*(1-.7*sung)*(1-slept),restless=mind.nerves?1.7:1;
-   const turnAt=Math.floor(t*restless/5.7),leg=spring('leg',(hash(turnAt+11)>.5?1:-1)*(.6+.4*hash(turnAt+12)),9,5,delta)*calm*(p.lady?.8:1);
+   const calm=(1-walkMix)*(1-speech*.3)*(1-stance)*(examining?0:1)*(1-sat)*(1-knees)*(1-.7*sung)*(1-slept),restless=mind.nerves?1.7:1;
+   const turnAt=Math.floor(t*restless/5.7),leg=spring('leg',asked?(hash(phrase+511)>.5?1:-1)*(.45+.5*hash(phrase+512)):(hash(turnAt+11)>.5?1:-1)*(.6+.4*hash(turnAt+12)),9,5,delta)*calm*(p.lady?.8:1);
    const glanceAt=Math.floor(t*restless/3.9),wander=spring('wander',hash(glanceAt+31)>.5?(hash(glanceAt+32)-.5)*1.25:0,26,9.5,delta)*calm*(1-speech)*(1-.8*heed);
    // Now and then the detective lifts the lantern and looks into the dark.
    const seek=p.hero?spring('seek',hash(glanceAt+61)>.72?1:0,16,8,delta)*calm:0;
@@ -542,23 +576,26 @@ const heavens=b.rays?createHeavens(b,(...a)=>trace(...a)):null,craft=b.craft?cre
    // In a fight the knees stay springy.
    const spry=stance*(1-walkMix)*(hit||knock||tuck||hurtW?0:1),pulse=spring('spry',spry,60,14,delta)*sin(t*4.4);
 
-   // What is said: phrases with pauses, a gesture for most of them.
-   // With the words known, phrases and pauses follow the sentences.
-   let line=Math.floor(talkAge/3.3),r=talkAge/3.3-line,busy=line<3?.72:.42,open=.05,asks=0;
-   if(said&&talkAge>0){let from=0;line=0;const list=said.phrases;while(line<list.length-1&&talkAge>from+list[line].time)from+=list[line++].time;const q=list[line];r=min(1,(talkAge-from)/q.time);busy=1-.5/q.time;open=.16/q.time;asks=q.asks?ramp(.35,.8,r):0}
    const voice=speech*ramp(0,open,r)*(1-ramp(busy,busy+.07,r))*(talkAge>0?1:0);
    const syllable=abs(sin(t*8.3+1.3*sin(t*2.7)))**.8*(.6+.4*sin(t*3.9+2));
-   // One gesture at a time: the next one waits until the hand is back.
+   // One gesture flows into the next: while the old one fades, the new one comes.
    const pastime=(t+phase*3)/11.7,round=Math.floor(pastime);if(asked||action!=='idle')engaged=round;
    const idling=habit&&idly?calm:habit&&round!==engaged&&(!p.duet||b.rays)&&!hum&&hash(round+140)>.3?calm*ramp(.1,.2,pastime-round)*(1-ramp(.36,.46,pastime-round)):0;
-   const next=talkAge>0&&speech>.02?line%4!==3?acts[(line+turns+Math.floor(phase))%acts.length]:null:idling?habit:null,wanted=!next?0:next===habit&&!asked?idling:speech*ramp(.03,.27,r)*(1-ramp(.62,.95,r));
-   if(!delta||next&&shownAct<.02)acting=next;
-   shownAct=clamp(spring('act',acting===next?wanted:0,110,21,delta));
-   const act=acting,show=shownAct>.002?shownAct:0;
+   const gestureOf=n=>n%4!==3?acts[(n+turns+Math.floor(phase))%acts.length]:null,next=talkAge>0&&speech>.02?gestureOf(line):idling?habit:null;
+   const flows=talking&&gestureOf(line)&&gestureOf(line+1)&&(!said||line<said.phrases.length-1),wanted=!next?0:next===habit&&!asked?idling:speech*ramp(.03,.27,r)*(1-(flows?.35:1)*ramp(.66,.95,r));
+   if(!delta){doings[0].act=next;doings[1].act=null}
+   else if(next&&doings[0].act!==next&&doings[1].act!==next){const spare=doings[0].v<doings[1].v?doings[0]:doings[1];if(spare.v<.02)spare.act=next}
+   for(const n in mien)mien[n]=0;
+   doings.forEach((o,i)=>{o.v=clamp(spring('act'+i,!o.act?0:o.act===next?wanted:next&&asked?.65*speech*(1-ramp(.06,.26,r)):0,110,21,delta));if(o.v<.002)o.v=0;else if(o.act)for(const n in mien)mien[n]+=o.v*(o.act[n]||0)});
    // Listening: the head a little to one side, eyes on the other, a nod now and then.
    const ear=Math.floor(t/3.1),since3=t-ear*3.1,agree=heed*(hash(ear+77)>.42?1:0)*sin(PI*clamp(since3/.95))*sin(tau*1.5*clamp(since3/.95)),cock=spring('cock',(hash(Math.floor(t/6.3)+88)-.5)*.22,14,7,delta)*heed;
    const greeting=p.hero?0:sin(PI*clamp((met-.22)/.8));
    const stress=voice*sin(t*4.1)*(.6+.4*sin(t*1.7));
+   // The words that matter come with a nod and a beat of the hand. Whoever starts
+   // a sentence looks aside for a moment and comes back to the other with its end.
+   const pace=.54+.05*min(3,mind.stoop||0)-.1*(mind.nerves||0),at=max(0,talkAge)/pace,word=Math.floor(at),accent=p.hero?0:voice*(hash(word+307)>.4?.5+.5*hash(word+341):.1)*ramp(0,.32,at-word)*(1-ramp(.32,1,at-word));
+   const averted=spring('aside',talking&&r<.3&&hash(phrase+401)>.42?(hash(phrase+402)>.5?1:-1)*(.12+.2*hash(phrase+403)):0,30,9,delta)*speech,askew=spring('askew',talking?(hash(phrase+431)-.5)*.17:0,18,7.5,delta)*speech;
+   const joining=1-.55*sat,turned=joining*mien.turn,leant=joining*mien.lean;
 
    let height=.942+bounce-.034*walkMix-.024*run-.069*stance-.205*dodge-.052*hurtW-.109*examining-.41*knock-.4*tuck-low-.035*load-.03*drive-.03*jolt-.013*pulse-.012*abs(leg)-.03*gasp-mass*(.045*drive+.022*load)-(p.hero?.04*parry+.05*dodge+.03*hurtW+.03*healing:0);
    const own=strokes&&ahead[id]?going(ahead[id][action][abs(variant)%art.length],F):null,weight=foe?weigh(id,{action:part&&action==='down'?'':action,variant,F,time:t,blow,side:hitSide}):null,whole=part?weight?weight.map((v,i)=>v+(part[2][i]||0)):part[2]:weight,bodily=whole?whole.map((v,i)=>v*(action==='song'?1:stance)+(own?.[i]||0)):own||[0,0,0,0,0,0],toes=bodily[5],rim=p.bell?.085*sin(stride)*ramp(.1,.8,way.v)*(1-knees):0,aside=(bodily[6]||0)-.7*rim,air=craft?leap(action,F):0;height+=toes+.45*abs(rim)+air;
@@ -648,14 +685,15 @@ const heavens=b.rays?createHeavens(b,(...a)=>trace(...a)):null,craft=b.craft?cre
    b.waist.position.z+=bodily[4];b.waist.position.x+=.12*aside;b.waist.rotation.y+=.35*bodily[2];b.waist.rotation.x+=.2*bodily[1];b.waist.rotation.z-=.2*aside;
    if(slack){b.waist.rotation.x-=.36*slack;b.waist.rotation.z-=.1*slack}
    if(slept)b.waist.rotation.x+=.12*slept;
+   if(turned||leant){b.waist.rotation.y+=.35*turned;b.waist.position.x-=.09*turned;b.waist.position.z-=.25*leant}
    if(L){const r=b.waist.rotation;r.x+=L[0]*leisure;r.y+=L[1]*leisure;r.z+=L[2]*leisure;b.waist.position.x+=L[9]*leisure}
    if(S)b.waist.rotation.x+=S[3];
    if(healing&&p.hero)b.waist.rotation.x+=.05*healing;
    if(B){const r=b.waist.rotation;r.x+=B[1];r.y+=B[2];r.z+=B[3];b.waist.position.x+=B[9];b.waist.position.z+=B[10]}
    if(falls){const v=fall.body(F),r=b.waist.rotation;b.waist.position.x=mix(b.waist.position.x,v[2],falls);b.waist.position.z=mix(b.waist.position.z,v[1],falls);r.set(mix(r.x,v[3],falls),mix(r.y,v[4],falls),mix(r.z,v[5],falls))}
    settle(0,b.waist);wq.copy(b.waist.quaternion);
-   b.chest.rotation.set(.013+.012*breath+.121*run+.21*examining+.19*attackLean-.08*load+.33*dodge-.272*hurtW-.219*knock+1.02*tuck+low*1.6+.035*stress+.75*leanZ-.26*jolt+.035*(mind.stoop||0)+.5*gasp+.05*gasps+(p.dock==='patrol'?.42:.1)*sat+(single?.3:.2)*knees-.05*sung+mass*(.17*attackLean-.1*load)+(p.hero?.085*run+.1*parry-.1*hurtW+.16*healing+.36*tuck:0),
-     -.235*late+.021*sway+.17*look+.2*wander-.386*stance+.87*twist+.34*parry-.37*dodge*side+.141*knock+.3*jolt*hitSide+.05*show*(act?.s||1)+(p.hero?.34*hurtW*hitSide-.5*tuck+.16*healing+.2*knock:0),
+   b.chest.rotation.set(.013+.012*breath+.121*run+.21*examining+.19*attackLean-.08*load+.33*dodge-.272*hurtW-.219*knock+1.02*tuck+low*1.6+.02*stress+.016*accent+leant+.75*leanZ-.26*jolt+.035*(mind.stoop||0)+.5*gasp+.05*gasps+(p.dock==='patrol'?.42:.1)*sat+(single?.3:.2)*knees-.05*sung+mass*(.17*attackLean-.1*load)+(p.hero?.085*run+.1*parry-.1*hurtW+.16*healing+.36*tuck:0),
+     -.235*late+.021*sway+.17*look+.2*wander-.386*stance+.87*twist+.34*parry-.37*dodge*side+.141*knock+.3*jolt*hitSide+turned+.35*averted+(p.hero?.34*hurtW*hitSide-.5*tuck+.16*healing+.2*knock:0),
      -.013*sway-.045*lift-.32*dodge*side+.091*hurtW+.044*attackLean+.02*speech*sin(t*1.3)+.045*song-.75*leanX+.1*jolt*hitSide+.105*leg+(p.hero?.16*knock:0),'YXZ');
    b.chest.rotation.x+=.8*bodily[1]-.13*singing+.13*woven;b.chest.rotation.y+=.06*woven*sin(1.7*time);if(p.duet&&hum){b.chest.rotation.z+=.085*hum*sin(time*1.7);b.chest.rotation.y+=.1*hum*sin(time*1.7+.4)}b.chest.rotation.y+=.65*bodily[2];b.chest.rotation.z-=.8*aside;
    if(slack){b.chest.rotation.x+=.06*slack;b.chest.rotation.z-=.15*slack}
@@ -667,10 +705,10 @@ const heavens=b.rays?createHeavens(b,(...a)=>trace(...a)):null,craft=b.craft?cre
    if(falls){const v=fall.body(F),r=b.chest.rotation;r.set(mix(r.x,v[6]+.02*breath*(1-lying),falls),mix(r.y,v[7],falls),mix(r.z,v[8],falls))}
    settle(1,b.chest);cq.copy(wq).multiply(b.chest.quaternion);
    // The head stays level and arrives a little after the shoulders.
-   const nod=voice*(.045*sin(t*5.1)+.03*sin(t*2.3))+speech*(1-voice)*.05*max(0,sin(t*1.9))**6+.085*agree+.17*greeting+(act?.dip||0)*show-.05*asks;
+   const nod=voice*(.045*sin(t*5.1)+.03*sin(t*2.3))+speech*(1-voice)*.05*max(0,sin(t*1.9))**6+.085*agree+.17*greeting+mien.dip-.05*asks;
    const whip=spring('whip',jolt,95,9,delta),turnHead=spring('head',clamp(way.turn*.09,-.35,.35)*(1-stance*.6),60,12,delta);
-   b.head.rotation.set(.018*cos(t*2.152)+nod-.15*run+.19*examining-.146*hurtW-.126*dodge+.42*knock+.62*tuck+.052*stance+.032*(p.warden?1:0)-.55*leanZ+.2*jolt-.42*whip-bounce*.9-.1*attackLean+.1*gasp+(p.dock==='patrol'?.3:.12)*sat+(single?.18:.42)*knees-.1*sung-.12*(p.dock==='habit'?load:0)-mass*(.13*attackLean-.08*load)+(p.hero?.06*healing-.085*run-.08*parry-.12*hurtW+.3*tuck:0),
-     look*.798+wander*.75+.122*late-(.65+.22*mass)*twist+.127*stance+.05*sin(t*.718)*(1-.6*speech)+.05*speech*sin(t*1.45)*sin(t*.61)+turnHead-.3*whip*hitSide+(p.hero?.3*tuck+.1*healing-.2*hurtW*hitSide:0),.018*sway-.02*lift+.187*dodge*side+.045*speech*sin(1.31*t+phase)+cock+.05*asks*speech+.5*leanX+(act?.tilt||0)*show-.03*song,'YXZ');
+   b.head.rotation.set(.018*cos(t*2.152)+nod+.05*accent-.5*leant+.06*abs(averted)-.15*run+.19*examining-.146*hurtW-.126*dodge+.42*knock+.62*tuck+.052*stance+.032*(p.warden?1:0)-.55*leanZ+.2*jolt-.42*whip-bounce*.9-.1*attackLean+.1*gasp+(p.dock==='patrol'?.3:.12)*sat+(single?.18:.42)*knees-.1*sung-.12*(p.dock==='habit'?load:0)-mass*(.13*attackLean-.08*load)+(p.hero?.06*healing-.085*run-.08*parry-.12*hurtW+.3*tuck:0),
+     look*.798+wander*.75+.122*late-(.65+.22*mass)*twist+.127*stance+.05*sin(t*.718)*(1-.6*speech)+.05*speech*sin(t*1.45)*sin(t*.61)+turnHead+averted-.5*turned-.3*whip*hitSide+(p.hero?.3*tuck+.1*healing-.2*hurtW*hitSide:0),.018*sway-.02*lift+.187*dodge*side+.045*speech*sin(1.31*t+phase)+cock+.05*asks*speech+.5*leanX+mien.tilt+mien.toward+askew-.03*song,'YXZ');
    if(jailed>.002)imprisoned(t,away);
    if(craft&&lasts>.002&&poses[lasting]){const [bend,tip,turned]=poses[lasting][2],k=lasts*(1-stance);b.chest.rotation.x+=bend*k;b.head.rotation.x+=tip*k;b.head.rotation.y=mix(b.head.rotation.y,turned+.35*look,k*.85)}
    b.head.rotation.x+=bodily[3]-.34*singing+.2*woven;if(p.duet&&hum)b.head.rotation.z+=.1*hum*sin(time*1.7);b.head.rotation.y-=(shaded?-.3:.7)*bodily[2];b.head.rotation.z+=.45*aside;
@@ -686,10 +724,10 @@ const heavens=b.rays?createHeavens(b,(...a)=>trace(...a)):null,craft=b.craft?cre
    // Faces: brows, eyes and the corners of the mouth.
    const bother=mind.nerves||0,think=sin(t*.83)*sin(t*.37+1);
    const pain=clamp(hurtW+jolt*1.2),effort=max(drive,load*.6,parry);
-   const up=spring('up',(mind.up||0)+.35*think+.9*max(0,stress)+(act?.up||0)*show+.7*asks*speech+.25*heed+.6*greeting-.7*effort+.3*pain,80,15,delta);
-   const slant=spring('slant',(mind.slant||0)-1.1*effort+.9*pain-.35*stance+(act?.slant||0)*show,70,14,delta);
+   const up=spring('up',(mind.up||0)+.35*think+.9*max(0,stress)+mien.up+.7*asks*speech+.25*heed+.6*greeting-.7*effort+.3*pain,80,15,delta);
+   const slant=spring('slant',(mind.slant||0)-1.1*effort+.9*pain-.35*stance+mien.slant,70,14,delta);
    b.brows.forEach((o,i)=>{const s=i?1:-1;o.position.y=browY+.0026*up+(i?.0009:-.0009)*think;o.rotation.z=-s*(.13*slant)});
-   const smile=spring('smile',(mind.smile||0)*(1-.5*stance)+(act?.smile||0)*show+(mind.smile>-.2?.35*greeting:0)-.9*pain-.4*effort,60,14,delta);
+   const smile=spring('smile',(mind.smile||0)*(1-.5*stance)+mien.smile+(mind.smile>-.2?.35*greeting:0)-.9*pain-.4*effort,60,14,delta);
    b.smile.position.y=smileY+.0024*smile;b.smile.scale.x=1+.05*smile+voice*(.09*sin(t*6.7)-.05);
    b.jaw.rotation.x=(.014+.118*syllable)*voice+.13*hurtW+.1*clamp(jolt)+.055*phaseLean*(action==='heavy'||action==='lunge'?1.6:1)+.02*run*(1+breath)+.12*gasp*(1+.4*sin(time*7.5))+sung*(.115+.07*sin(time*2.1)+.035*sin(time*3.3))+.2*singing*(1+.12*sin(time*11))+(action==='chorus'?.17*ramp(.05,.3,F)*(1-ramp(.7,1,F)):0);
    if(part&&stance>.1){const cry={aria:.13,choir:.2,high:.27,whisper:.05,voices:.17,toll:.22,burn:.1}[action];if(cry)b.jaw.rotation.x+=cry*ramp(.47,.55,F)*(1-ramp(.72,.95,F))+(action==='high'?.1*ramp(.14,.26,F)*(1-ramp(.72,.95,F)):0)}
@@ -871,22 +909,29 @@ const heavens=b.rays?createHeavens(b,(...a)=>trace(...a)):null,craft=b.craft?cre
        armQ.slerp(aq.setFromUnitVectors(down,f.set(-s*.28,-.18-.12*s*cast,.95).normalize()).multiply(bq.setFromAxisAngle(down,s*.15)),k);
      }
      // Hands follow the words, then return to where they rest.
-     const mine=!act||activeHand||laid>.3&&!p.wrapped&&!p.scribe&&!p.slouch||vMove||stance>.3?null:act.hands.find(h=>!h[0]||h[0]===s);
-     if(mine&&show){
-       const [,to,fingers,roll=0]=mine,small=.018*voice,k=show;
-       f.set(s*to[0]+s*small*sin(t*4.3),to[1]+small*1.3*cos(t*5.2),to[2]+small*sin(t*3.7));
+     let handed=0,close=0;
+     if(!(activeHand||laid>.3&&!p.wrapped&&!p.scribe&&!p.slouch||vMove||stance>.3))for(const {act,v:k} of doings){
+       const mine=k&&act?.hands.find(h=>!h[0]||h[0]===s);if(!mine)continue;
+       const [,to,fingers,roll=0]=mine,small=.018*voice;
+       if(act.touch){
+        trace(b.head,dabAt,dabQ);lay(contacts[act.touch+s],sin(t*2.7),dabAt,dabQ,b.head.scale,f,aq);
+        dest.lerp(f,k);dest.z+=.05*(1-handed)*sin(k*PI);armQ.slerp(aq,k);handed=max(handed,k);close=mix(close,act.close,k);continue;
+       }
+       f.set(s*to[0]+s*small*sin(t*4.3),to[1]+small*cos(t*3.1)-(to[0]>.17?.032:.01)*accent,to[2]+small*sin(t*3.7)+(to[0]>.17?.02:0)*accent);
        if(p.scribe&&s<0){f.x+=.03*sin(t*1.7)+.005*sin(t*19)*voice;f.y+=.005*sin(t*23)*voice}
-       dest.lerp(f,k);dest.z+=.07*sin(k*PI);dest.x+=s*.05*sin(k*PI);
+       const arc=(1-handed)*sin(k*PI);dest.lerp(f,k);dest.z+=.07*arc;dest.x+=s*.05*arc;
        aq.setFromUnitVectors(down,f.set(s*fingers[0],fingers[1],fingers[2]).normalize());
        bq.setFromAxisAngle(down,s*(roll+.12*small*sin(t*4)));aq.multiply(bq);armQ.slerp(aq,k);
+       handed=max(handed,k);close=mix(close,act.close,k);
      }
-     if(p.dock&&!p.armed){
+     if(!p.hero){
        // A wrist turns with the arm, never quicker than its owner could.
-       const w=wrists[s<0?0:1];if(delta&&w.known){w.rotateTowards(armQ,delta*(stance>.3?18:9));armQ.copy(w)}else{w.copy(armQ);w.known=true}
+       const w=wrists[s<0?0:1];if(delta&&w.known&&(p.dock&&!p.armed||stance<.3&&!activeHand)){w.rotateTowards(armQ,delta*(stance>.3?18:9));armQ.copy(w)}else{w.copy(armQ);w.known=true}
      }
-     const bent=p.id==='price'&&own&&!(p.lamp&&s>0)?1-.75*(mine?show:0):p.hero&&s>0?.7*healing:0;
+     const bent=p.id==='price'&&own&&!(p.lamp&&s>0)?1-.75*handed:p.hero&&s>0?.7*healing:0;
      // Overhead the elbow points outward, so the arm never snaps over.
-     const over=ramp(1.4,1.72,dest.y);
+     // A hand at the own face keeps the elbow down.
+     const over=ramp(1.4,1.72,dest.y)*(1-close);
      if(twohanded&&s>0){
        // The free hand follows the grip, but never through its own shoulder
        // and never faster than a wrist can turn.
@@ -894,7 +939,7 @@ const heavens=b.rays?createHeavens(b,(...a)=>trace(...a)):null,craft=b.craft?cre
        f.subVectors(dest,o);f.z=max(f.z,.1);dest.copy(o).add(f);const near=f.length();if(near<.2)dest.copy(o).addScaledVector(f.divideScalar(near),.2);
        if(delta&&palm.known){palm.rotateTowards(armQ,delta*16);armQ.copy(palm)}else{palm.copy(armQ);palm.known=true}
      }
-     if(part&&!part[s<0?0:1][7]&&bound<.3){f.subVectors(dest,o);f.z=max(f.z,-.12+.3*(1-ramp(.12,.3,abs(f.x))));const near=f.length();if(near<.27)f.multiplyScalar(.27/near);dest.copy(o).add(f)}
+     if(part&&!part[s<0?0:1][7]&&bound<.3&&close<1){f.subVectors(dest,o);f.z=max(f.z,-.12+.3*(1-ramp(.12,.3,abs(f.x))));const near=f.length();if(near<.27)f.multiplyScalar(.27/near);dest.lerp(f.add(o),1-close)}
      if(falls){
        const v=fall.hands(F),n=s<0?0:6;dest.lerp(f.set(v[n],v[n+1],v[n+2]),falls);
        armQ.slerp(aq.setFromUnitVectors(down,f.set(v[n+3],v[n+4],v[n+5]).normalize()),falls);
@@ -906,12 +951,13 @@ const heavens=b.rays?createHeavens(b,(...a)=>trace(...a)):null,craft=b.craft?cre
      }
      f.set(s*mix(mix(.289,.95,bent),1.25,over),mix(-.73,-.3,over),mix(mix(-1,-.45,bent),.15,over)).lerp(p.duet?axis.set(s*1.15,-.65,-.3):elbowOut,p.duet?stance:s>0&&p.tool==='rapier'?stance:s>0&&twohanded?gripped:0);if(p.slouch&&s>0)f.lerp(axis.set(.42,-1,.12),sat);
      if(p.hero&&healing)f.lerp(g.set(s*.85,-.75,.3),healing);
+     if(close)f.lerp(g.set(s*.2,-1,.45),close*ramp(1.25,1.45,dest.y));
      if(falls)f.lerp(g.set(s*1.1,mix(-.4,.5,lying),mix(-.7,-.25,lying)),falls);
      // The shoulder goes along with the arm: once to see where the arm wants to
      // go, then again from the lifted shoulder.
      const soft=p.hero?hit?0:1:p.duet||p.tool?0:1-ramp(0,.3,stance);
      limbs(cq,l.arm,l.elbow,l.hand,dest,f,armQ,null,1,soft);
-     shrug(l.collar,s,g.copy(h).applyQuaternion(rq.copy(cq).invert()),(p.hero?.02:.012)*breath+(L?L[14]*leisure:0)+.05*max(0,stress)*speech+.1*jolt+.07*hurtW+(p.hero?.05*load:0),s<0&&L?-.4*L[14]*leisure:0);
+     shrug(l.collar,s,g.copy(h).applyQuaternion(rq.copy(cq).invert()),(p.hero?.02:.012)*breath+(L?L[14]*leisure:0)+.03*max(0,stress)*speech+joining*mien.lift+.1*jolt+.07*hurtW+(p.hero?.05*load:0),s<0&&L?-.4*L[14]*leisure:0);
      collarQ.copy(cq).multiply(l.collar.quaternion);o.copy(b.chest.position).applyQuaternion(wq).add(b.waist.position).add(g.copy(l.collar.position).applyQuaternion(cq)).add(g.copy(l.arm.position).applyQuaternion(collarQ));
      limbs(collarQ,l.arm,l.elbow,l.hand,dest,f,armQ,p.hero&&s>0?null:grips[s<0?1:2],delta?1-Math.exp(-delta*7):1,soft,true);
      if(p.hero&&s>0){fore[0].copy(h).multiplyScalar(-l.elbow.position.y).add(o);fore[1].copy(dest)}
