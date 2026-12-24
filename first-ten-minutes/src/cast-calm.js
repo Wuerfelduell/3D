@@ -15,7 +15,7 @@ const kinds={
 };
 // Who is not `usual`. A name of `kinds`, or entries of one's own (what is missing is `usual`).
 const people={
- player:{stand:['stand_strong',.75,.5,0,1]},
+ player:{stand:['stand_strong',.75,.5,0,1],guard:['guard_sway',.8,.3,0,.9]},
  // The station: Holt stands like a post, Marlowe lectures, Halloway cannot find a place for his feet.
  holt:{...kinds.broad,talk:['talk_argue',.75,.4,.3,.85]},
  marlowe:{stand:['stand_still',1,.6,.3,1],listen:['talk_listen',.55,.4,.2,.8],talk:['talk_teach',.8,.45,.3,.85]},
@@ -53,9 +53,10 @@ const people={
  ...Object.fromEntries(['hester','hester_awake','hester_bed','lilian_echo','ivy'].map((id,i)=>[id,{stand:['stand_still',.75,.7,.3,.65+.05*(i%2)],listen:['talk_listen',.4,.5,.2,.65],talk:['talk_listen',.7,.6,.3,.75],sit:['sit_easy',.5,.6,0,.7]}])),
  ...Object.fromEntries(['zealot_a','zealot_b','chorwaechter','miriam_bell','halbgott'].map((id,i)=>[id,{stand:['stand_still',.8,.5,.2,.75+.05*(i%3)],talk:['talk_teach',.6,.5,.25,.8]}])),
 };
-const slots=['stand','listen','talk','sit'];
+const slots=['stand','listen','talk','sit','guard'];
 /** id: the person, mind: temper, body: the figure. The answer gives the numbers for
- *  this moment, or null. shares: how much of standing, listening, talking, sitting. */
+ *  this moment, or null. shares: how much of standing, listening, talking, sitting, and
+ *  of waiting for a blow (only for those with a `guard` of their own). */
 export function manner(id,mind={},body={}){
  const own=people[id]??people[body.id]??((mind.stoop||0)>1.9?'old':mind.nerves>.45?'restless':body.lady?'lady':body.belly?'broad':null),mine={...usual,...typeof own==='string'?kinds[own]:own};
  const out=Object.assign(new Float32Array(LAYER),{share:0,stepped:[0,0]}),feet=new Float32Array(6);let seen=false;
@@ -63,8 +64,8 @@ export function manner(id,mind={},body={}){
  let start=0;for(const c of id)start=(start*31+c.charCodeAt(0))%9973;
  return (t,shares,dt)=>{
   out.fill(0);out.share=0;
-  for(let n=0;n<4;n++){
-   const w=shares[n];if(!(w>.004))continue;
+  for(let n=0;n<5;n++){
+   const w=shares[n];if(!(w>.004)||!mine[slots[n]])continue;
    const [name,strength,head,hands,speed]=mine[slots[n]],v=sample(name,start+t*speed);if(!v)continue;
    const k=w*strength;out.share+=w;
    for(let c=0;c<9;c++)out[c]+=k*v[c];

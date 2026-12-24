@@ -54,6 +54,8 @@ export function createHolds(count){
   clear(){for(const h of all)Object.assign(h,{on:false,seam:false,known:false,x:0,z:0,yaw:0,lift:0,hop:1})},
   // The pose is about to jump: go on from where the feet are.
   seam(){for(const h of all)h.seam=true},
+  // Something else moved this foot. It was last seen here.
+  shown(i,x,z,yaw){Object.assign(all[i],{X:x,Z:z,Yaw:yaw,tx:x,tz:z,known:true,on:false,hop:1,vx:0,vz:0,vyaw:0})},
   // v: speed of the body. A pose never carries a foot much faster than that.
   update(i,dt,stands,x,z,yaw,off,v=0){
    const h=all[i];h.lift=0;if(h.known&&Math.hypot(x-h.tx,z-h.tz)>dt*(6+3*v))h.seam=true;h.tx=x;h.tz=z;

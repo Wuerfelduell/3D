@@ -8,11 +8,15 @@
 //  whole  the complete body, layout below as `whole` in src/cast-takes.js
 //  layer  what a quiet recording adds to a pose: small turns and shifts around its
 //         middle, and the places where a foot is set down anew
-//  cycle  one double step of walking or running, over its phase from 0 to 1
+//  body   one double step of walking or running, the mean of several recordings and
+//         of left and right: what hips, chest and head do over it. It begins when
+//         the left foot is under the body.
+//  foot   the same for one foot. The first half is the ground, the second the air.
 import fs from 'node:fs';
 import {Euler,Quaternion,Vector3} from 'three';
 import {measure,blend,shifted,heading} from './bvh.mjs';
 import {list} from './takes-list.mjs';
+import {roll} from '../src/footing.js';
 
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),mid=v=>v.reduce((a,b)=>a+b,0)/v.length;
 const between=(a,b)=>a.clone().invert().multiply(b),bend=q=>{const e=new Euler().setFromQuaternion(q,'YXZ');return [e.x,e.y,e.z]};
@@ -65,12 +69,73 @@ const tables={
   return {rows:out,rate:30/every};
  },
 };
+// A forward roll, over its progress in the fight from 0 to 1 instead of seconds. The game
+// moves the body, so the way of the recording is laid along the way there. The figure rolls
+// about its middle, as in cast.js: the pose is given as seen from that turning frame, and
+// number 51 says how far it has turned. lift corrects how high the body is.
+tables.roll=(F,{way:road,lift=[[0,0],[1,0]],frames=26})=>{
+ const a=F[0].p,b=F.at(-1).p,dir=Math.atan2(b.x-a.x,b.z-a.z),L=F.map(o=>shifted(o,0,0,-dir)),z0=L[0].p.z,z1=L.at(-1).p.z,far=L.map(o=>(o.p.z-z0)/(z1-z0)),x0=mid(L.map(o=>o.p.x));
+ // How low could it go? A leap over nothing looks silly.
+ // The outermost places of head, back, seat and knees in a thick coat, and how thick they are.
+ const drop=L.map(o=>{
+  const V=(x,y,z)=>new Vector3(x,y,z),chest=V(0,.125,0).applyQuaternion(o.q).add(o.p),C=v=>v.applyQuaternion(o.chest).add(chest),neck=C(V(0,.46,0)),H=v=>v.applyQuaternion(o.head).add(neck);
+  return Math.min(...o.feet.map(f=>f.p.y-.07),...o.hands.map((h,i)=>C(h.p.clone().add(V((i?1:-1)*.2,.36,0))).y-.1),...[V(0,.22,-.03),V(0,.1,-.1),V(0,.12,.08)].map(v=>H(v).y-.085),...[V(-.2,.36,0),V(.2,.36,0),V(0,.36,-.08),V(0,.15,-.1)].map(v=>C(v).y-.095),...[V(-.1,-.02,-.08),V(.1,-.02,-.08)].map(v=>v.applyQuaternion(o.q).add(o.p).y-.1))}),
+  calm=drop.map((_,i)=>mid(drop.slice(Math.max(0,i-2),i+3)));
+ const lean=[];L.forEach((o,i)=>{const up=new Vector3(0,1,0).applyQuaternion(o.q);let p=Math.atan2(up.z,up.y);if(i){while(p<lean[i-1]-Math.PI)p+=2*Math.PI;while(p>lean[i-1]+Math.PI)p-=2*Math.PI}lean.push(p)});
+ const made=Array.from({length:frames},(_,n)=>{
+  const u=n/(frames-1),w=road(u);let i=0;while(i<far.length-2&&far[i+1]<w)i++;const k=Math.min(1,Math.max(0,(w-far[i])/Math.max(1e-6,far[i+1]-far[i]))),o=blend(L[i],L[i+1],k);
+  const p=lean[i]+(lean[i+1]-lean[i])*k,s=u*u*(3-2*u),turn=p-(lean[0]+(lean.at(-1)-2*Math.PI-lean[0])*s),back=new Quaternion().setFromAxisAngle(new Vector3(1,0,0),-turn),at=new Vector3(0,.52*(1-Math.cos(turn)),-.52*Math.sin(turn));
+  const h=Math.max(1,lift.findIndex(e=>e[0]>=u)),[ua,ya]=lift[h-1],[ub,yb]=lift[h],down=calm[i]+(calm[i+1]-calm[i])*k-ya-(yb-ya)*(u-ua)/(ub-ua),place=v=>new Vector3(v.x-x0,v.y-down,v.z-o.p.z).sub(at).applyQuaternion(back);
+  return {turn,p:place(o.p),q:back.clone().multiply(o.q),chest:back.clone().multiply(o.chest),head:back.clone().multiply(o.head),hands:o.hands,
+   feet:o.feet.map(f=>{const v=new Vector3(Math.sin(f.yaw)*Math.cos(f.pitch),-Math.sin(f.pitch),Math.cos(f.yaw)*Math.cos(f.pitch)).applyQuaternion(back);return {p:place(f.p),pitch:Math.atan2(-v.y,Math.hypot(v.x,v.z)),yaw:Math.atan2(v.x,v.z),knee:f.knee.clone().applyQuaternion(back)}})};
+ });
+ const {turns,rows}=tables.whole(made);rows.forEach((r,i)=>r.push(made[i].turn));return {turns,rows,rate:frames-1};
+};
 export {tables,seam,placed,mirrored,rounded,apart,wrap,mid,between,bend,measure,blend,shifted,heading};
 
+// Every full double step in some recordings, as functions of its phase.
+function strides(folder,names){
+ const out=[],rate=120;
+ for(const name of names){
+  const F=measure(folder+'/'+name.split('_')[0].padStart(3,'0')+'/'+name+'.bvh',rate).frames,a=F[0].p,b=F.at(-1).p,way=Math.atan2(b.x-a.x,b.z-a.z),v=Math.hypot(b.x-a.x,b.z-a.z)/(F.length-1)*rate;
+  const L=F.map(o=>shifted(o,0,0,-way)).map(o=>({y:o.p.y,x:o.p.x,z:o.p.z-0,turns:[bend(o.q),bend(between(o.q,o.chest)),bend(between(o.chest,o.head))],
+   // The sole as it lies flat: where it would stand without the rolling over heel and ball.
+   feet:o.feet.map(f=>{const [up,on]=roll(f.pitch);return {z:f.p.z-on-o.p.z,lift:f.p.y-up,pitch:f.pitch}})}));
+  for(const k of [0,1]){
+   const cross=[];for(let i=1;i<L.length;i++){const p=L[i-1].feet[k].z,q=L[i].feet[k].z;if(p>0&&q<=0)cross.push(i-1+p/(p-q))}
+   for(let n=1;n<cross.length;n++){const from=cross[n-1],T=cross[n]-from;if(T>rate*.45&&T<rate*1.6)out.push({v,T:T/rate,mirror:k===0,k,at:(get,p)=>{const i=Math.min(L.length-1.001,Math.max(0,from+p*T)),j=Math.floor(i),u=i-j;return get(L[j])*(1-u)+get(L[j+1])*u}})}
+  }
+ }
+ return out;
+}
+const cycles={
+ body(folder,{cycles,frames=24}){
+  const all=strides(folder,cycles),m=o=>o.mirror?-1:1;
+  // height, side; turns of hips, chest and head: forward, round, sideways
+  const take=[[o=>o.y,0],[o=>o.x,1],...[0,1,2].flatMap(j=>[[o=>o.turns[j][0],0],[o=>o.turns[j][1],1],[o=>o.turns[j][2],1]])];
+  const rows=Array.from({length:frames},(_,i)=>take.map(([get,odd])=>mid(all.map(s=>{const line=(s.at(get,1)-s.at(get,0))*(i/frames-.5);return (odd?m(s):1)*(s.at(get,i/frames)-line)}))));
+  for(let c=0;c<take.length;c++){const a=mid(rows.map(r=>r[c]));rows.forEach(r=>r[c]-=a)}
+  // Left and right are the same half a round apart.
+  for(let i=0;i<frames/2;i++)take.forEach(([,odd],c)=>{const a=rows[i],b=rows[i+frames/2],k=odd?-1:1,h=(a[c]+k*b[c])/2;a[c]=h;b[c]=k*h});
+  return {rows,rate:frames,speed:mid(all.map(s=>s.v)),steps:all.length};
+ },
+ foot(folder,{cycles,frames=40}){
+  const all=strides(folder,cycles),made=all.map(s=>{
+   const g=k=>p=>s.at(o=>o.feet[s.k][k],p),z=g('z'),lift=g('lift'),pitch=g('pitch'),e=.004,rests=p=>lift(p)<.03&&Math.abs((z(p+e)-z(p-e))/(2*e*s.T)+s.v)<.4*s.v;
+   let off=0,on=0;while(off<.7&&rests(off+.005))off+=.005;while(on>-.4&&rests(on-.005))on-=.005;
+   const back=z(off),front=z(1+on),A=(front-back)/2,c=(front+back)/2;
+   return {A,c,share:off-on,row:i=>{const u=i/frames,p=u<.5?on+(off-on)*2*u:off+(1+on-off)*(2*u-1);return [u<.5?1-4*u:(z(p)-c)/A,u<.5?0:Math.max(0,lift(p)),pitch(p)]}};
+  }).filter(s=>s.share>.18&&s.A>.1);
+  const rows=Array.from({length:frames},(_,i)=>{const r=made.map(s=>s.row(i));return r[0].map((_,c)=>{const v=r.map(x=>x[c]).sort((a,b)=>a-b);return mid(v.slice(v.length>>2,Math.ceil(v.length*.75)))})});
+  return {rows,rate:frames,reach:mid(made.map(s=>s.A)),middle:mid(made.map(s=>s.c)),share:mid(made.map(s=>s.share)),steps:made.length};
+ },
+};
 export function make(folder,entry){
+ if(entry.cycles)return cycles[entry.kind](folder,entry);
  const [take,from=0,to]=entry.take,rate=30,file=folder+'/'+take.split('_')[0].padStart(3,'0')+'/'+take+'.bvh';
  let all=measure(file,rate).frames;if(entry.mirror)all=all.map(mirrored);
  let a=Math.round(from*rate),b=to?Math.min(all.length,Math.round(to*rate)):all.length;
+ if(entry.kind==='roll')return tables.roll(all.slice(a,b),entry);
  if(entry.back){all=all.slice(a,b).reverse();a=0;b=all.length}
  if(entry.loop)[a,b]=seam(all,a,b,Math.round(entry.loop*rate));
  return tables[entry.kind](entry.loop?placed(rounded(all,a,b,Math.round(entry.loop*rate)),entry):placed(all.slice(a,b),entry),entry,{all,a,b});
@@ -80,14 +145,14 @@ export function pack(made){
  for(const [name,{entry,rows,turns,rate=30,...more}] of Object.entries(made)){
   const n=rows[0].length,scale=Array.from({length:n},(_,c)=>turns&&c<turns.length*4?1:Number(Math.max(1e-4,...rows.map(r=>Math.abs(r[c]))).toPrecision(5))*1.0001);
   const data=new Int16Array(n*rows.length);rows.forEach((r,i)=>r.forEach((v,c)=>data[i*n+c]=Math.max(-32767,Math.min(32767,Math.round(v/scale[c]*32767)))));
-  head[name]={at,frames:rows.length,rate,...(entry.loop||entry.kind==='cycle'?{loop:1}:{}),...(turns?{turns}:{}),scale,...more};parts.push(data);at+=data.length;
+  head[name]={at,frames:rows.length,rate,...(entry.loop||entry.cycles?{loop:1}:{}),...(turns?{turns}:{}),scale,...more};parts.push(data);at+=data.length;
  }
  let text=JSON.stringify(head);const bytes=()=>Buffer.byteLength(text);while(bytes()%4)text+=' ';
  const size=Buffer.alloc(4);size.writeUInt32LE(bytes());return Buffer.concat([size,Buffer.from(text),...parts.map(d=>Buffer.from(d.buffer))]);
 }
 if(process.argv[1]?.endsWith('takes.mjs')){
  const folder=process.argv[2];if(!folder)throw Error('node tools/takes.mjs <folder with the recordings>');
- const made={};for(const [name,entry] of Object.entries(list)){made[name]={entry,...make(folder,entry)};console.log(name.padEnd(16),entry.kind.padEnd(6),entry.take.join(' ').padEnd(18),made[name].rows.length+' pictures',made[name].rows[0].length+' numbers')}
+ const made={};for(const [name,entry] of Object.entries(list)){made[name]={entry,...make(folder,entry)};console.log(name.padEnd(16),entry.kind.padEnd(6),(entry.cycles?.length+' recordings').replace('undefined recordings','')+(entry.take||[]).join(' ').padEnd(18),made[name].rows.length+' pictures',made[name].rows[0].length+' numbers')}
  const bin=pack(made);fs.writeFileSync('data/takes.bin',bin);
  fs.writeFileSync('data/TAKES.md',`# Recorded movements
 
@@ -117,7 +182,7 @@ How to use them (list: tools/takes-list.mjs, loader: src/takes.js, layout: src/c
 
 | Name here | Recording | Seconds | Used for |
 |---|---|---|---|
-${Object.entries(list).map(([n,e])=>`| ${n} | ${e.take[0]}${e.mirror?', mirrored':''}${e.back?', backwards':''} | ${e.take[2]?(e.take[1]||0)+' to '+e.take[2]:e.take[1]?'from '+e.take[1]:'all'} | ${e.about||''} |`).join('\n')}
+${Object.entries(list).map(([n,e])=>`| ${n} | ${e.cycles?e.cycles.join(', '):e.take[0]}${e.mirror?', mirrored':''}${e.back?', backwards':''} | ${e.cycles?'double steps':e.take[2]?(e.take[1]||0)+' to '+e.take[2]:e.take[1]?'from '+e.take[1]:'all'} | ${e.about||''} |`).join('\n')}
 `);
  console.log(Math.ceil(bin.length/1024)+' KiB');
 }

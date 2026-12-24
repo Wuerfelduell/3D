@@ -39,6 +39,11 @@ How to use them (list: tools/takes-list.mjs, loader: src/takes.js, layout: src/c
 | sit_easy | 114_05 | all | sitting on a chair |
 | sit_restless | 13_06 | from 14 | sitting, elbows on the knees and up again |
 | guard_sway | 77_03 | from 2.2 | ready to fight, weight from leg to leg |
+| walk_body | 35_01, 35_05, 35_30, 07_01, 08_01, 16_15, 136_21, 136_22 | double steps | walking: hips, chest, head |
+| walk_foot | 35_01, 35_05, 35_30, 07_01, 08_01, 16_15, 136_21, 136_22 | double steps | walking: one foot |
+| run_body | 09_01, 09_05, 09_11, 16_35, 35_17, 35_22 | double steps | running: hips, chest, head |
+| run_foot | 09_01, 09_05, 09_11, 16_35, 35_17, 35_22 | double steps | running: one foot |
+| roll | 127_24 | 0.27 to 1.95 | the roll in a fight |
 | reel_back | 76_11 | 0.3 to 2.1 | thrown back, large quick steps |
 | reel_side | 23_12 | 0 to 1.4 | shoved from the side |
 | reel_hands | 76_03 | 3.8 to 6.3 | hands at the head, reeling on the spot |

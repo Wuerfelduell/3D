@@ -6,6 +6,7 @@
 //  travel  shown on the spot, the way is kept as two more numbers
 //  back    from its end to its start: getting up becomes sinking down
 //  mirror  left and right change places
+//  cycles  the recordings a double step is taken from (kinds body and foot)
 export const list={
  // Standing about. Each goes round without a seam.
  stand_easy:{take:['140_06'],kind:'layer',loop:1,about:'standing, weight from leg to leg'},
@@ -23,6 +24,13 @@ export const list={
  sit_restless:{take:['13_06',14],kind:'layer',loop:1,about:'sitting, elbows on the knees and up again'},
 
  guard_sway:{take:['77_03',2.2],kind:'layer',loop:.8,about:'ready to fight, weight from leg to leg'},
+ // Walking and running, the mean of many steps of several people.
+ walk_body:{cycles:['35_01','35_05','35_30','07_01','08_01','16_15','136_21','136_22'],kind:'body',about:'walking: hips, chest, head'},
+ walk_foot:{cycles:['35_01','35_05','35_30','07_01','08_01','16_15','136_21','136_22'],kind:'foot',about:'walking: one foot'},
+ run_body:{cycles:['09_01','09_05','09_11','16_35','35_17','35_22'],kind:'body',about:'running: hips, chest, head'},
+ run_foot:{cycles:['09_01','09_05','09_11','16_35','35_17','35_22'],kind:'foot',about:'running: one foot'},
+ // The detective's roll. The way is the one of step() in src/fight-rules.js.
+ roll:{take:['127_24',.27,1.95],kind:'roll',lift:[[0,.06],[.07,.05],[.14,.11],[.21,-.01],[.36,-.02],[.43,.05],[.57,.06],[.7,.06],[.79,.1],[1,.08]],way:u=>{const f=u=>u<.8?8.2*(u-.31*u*u):8.2*(.8-.31*.64)+2*(u-.8);return f(u)/f(1)},about:'the roll in a fight'},
  // Out of balance. The way stands apart, see `travel`.
  reel_back:{take:['76_11',.3,2.1],kind:'whole',home:'start',travel:.5,about:'thrown back, large quick steps'},
  reel_side:{take:['23_12',0,1.4],kind:'whole',home:'start',travel:.5,about:'shoved from the side'},
