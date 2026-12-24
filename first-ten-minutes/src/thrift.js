@@ -9,7 +9,30 @@ const swap=(chunk,from,to)=>{
  T.ShaderChunk[chunk]=s.replace(from,to);
 };
 swap('lights_fragment_begin','( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap','( receiveShadow && dot( geometryNormal, directLight.direction ) > 0.0 ) ? getShadow( directionalShadowMap');
+// A lamp behind a surface, or too far away, is told by two short products. Roots
+// and powers are only worked out for lamps that do shine on it.
+swap('lights_pars_begin',`light.direction = normalize( lVector );
+		float lightDistance = length( lVector );
+		light.color = pointLight.color;
+		light.color *= getDistanceAttenuation( lightDistance, pointLight.distance, pointLight.decay );
+		light.visible = ( light.color != vec3( 0.0 ) );`,`float squared = dot( lVector, lVector );
+		light.visible = squared < pointLight.distance * pointLight.distance && dot( lVector, geometryNormal ) > 0.0 && pointLight.color != vec3( 0.0 );
+		if ( light.visible ) {
+			float lightDistance = sqrt( squared );
+			light.direction = lVector / lightDistance;
+			light.color = pointLight.color * getDistanceAttenuation( lightDistance, pointLight.distance, pointLight.decay );
+		}`);
+swap('lights_pars_begin','getPointLightInfo( const in PointLight pointLight, const in vec3 geometryPosition,','getPointLightInfo( const in PointLight pointLight, const in vec3 geometryPosition, const in vec3 geometryNormal,');
+swap('lights_fragment_begin','getPointLightInfo( pointLight, geometryPosition,','getPointLightInfo( pointLight, geometryPosition, geometryNormal,');
 swap('lights_fragment_begin','RE_Direct( directLight','if ( directLight.visible ) RE_Direct( directLight');
+// Dull stone and plaster have a shine nobody sees. Only what is polished or wet
+// pays for one, and only where the highlight is.
+swap('lights_phong_pars_fragment','reflectedLight.directSpecular += irradiance * BRDF_BlinnPhong( directLight.direction, geometryViewDir, geometryNormal, material.specularColor, material.specularShininess ) * material.specularStrength;',`if ( dotNL > 0.0 && material.specularStrength > 0.07 ) {
+		vec3 halfway = normalize( directLight.direction + geometryViewDir );
+		float nh = saturate( dot( geometryNormal, halfway ) );
+		if ( ( 1.0 - nh ) * material.specularShininess < 9.0 )
+			reflectedLight.directSpecular += irradiance * F_Schlick( material.specularColor, 1.0, saturate( dot( geometryViewDir, halfway ) ) ) * ( 0.25 * D_BlinnPhong( material.specularShininess, nh ) * material.specularStrength );
+	}`);
 swap('shadowmap_pars_fragment','uv -= f * texelSize;\n\t\t\tshadow = (',`uv -= f * texelSize;
 			vec4 rim = vec4( texture2DCompare( shadowMap, uv + vec2( - dx, - dy ), shadowCoord.z ), texture2DCompare( shadowMap, uv + vec2( 2.0 * dx, - dy ), shadowCoord.z ),
 			 texture2DCompare( shadowMap, uv + vec2( - dx, 2.0 * dy ), shadowCoord.z ), texture2DCompare( shadowMap, uv + 2.0 * texelSize, shadowCoord.z ) );
