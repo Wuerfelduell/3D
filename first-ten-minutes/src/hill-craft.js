@@ -8,15 +8,17 @@ const {sin,cos,sqrt,abs,max,min,floor,hypot}=Math;
 // ---------------------------------------------------------------- heath
 // One tile of rough grass, 1.9 m wide: slope in red and green, brightness in blue,
 // in alpha how stubborn the grass is there, so worn places thin out blade by blade.
-function heathMap(){
+function*heathMap(){
  const W=512,M=W-1,r=rnd(9091),high=new Float32Array(W*W),lum=new Float32Array(W*W),rank=new Float32Array(W*W),soft=swell(41,W,1/8,3);
  for(let k=0;k<W*W;k++){const n=soft[k];high[k]=n*1.4;lum[k]=.24+.3*n+.05*r()}
+ yield;
  for(let i=0;i<900;i++){
   const cx=r()*W,cy=r()*W,s=1.4+r()*r()*7,l=.3+r()*.42,q=.6+r()*.5,a=r()*PI,ca=cos(a),sa=sin(a);
   for(let y=-s|0;y<=s;y++)for(let x=-s|0;x<=s;x++){const u=(x*ca+y*sa)/s,v=(y*ca-x*sa)/s/q,d=u*u+v*v;if(d>1)continue;const k=(cx+x&M)+(cy+y&M)*W;high[k]+=sqrt(1-d)*s*.2;lum[k]=l*(.72+.28*(1-d))}
  }
  // Blades grow out of tufts, later ones lie on top.
  for(let i=0;i<950;i++){
+  if(i%250===0)yield;
   const cx=r()*W,cy=r()*W,strong=.2+.8*r(),turn=r()*TAU;
   for(let b=0;b<10;b++){
    let a=turn+(r()-.5)*2.4+(b%3?0:PI),x=cx+(r()-.5)*20,y=cy+(r()-.5)*20;const n=18+r()*36,bend=(r()-.5)*.05,l=.42+r()*.5,w=1.1+r()*1.1;
@@ -26,13 +28,13 @@ function heathMap(){
   }
  }
  const data=new Uint8Array(W*W*4);
- for(let y=0;y<W;y++)for(let x=0;x<W;x++){const k=y*W+x,i=k*4,at=(a,b)=>high[(a&M)+(b&M)*W];data[i]=clamp(128+(at(x-1,y)-at(x+1,y))*20,0,255);data[i+1]=clamp(128+(at(x,y-1)-at(x,y+1))*20,0,255);data[i+2]=clamp(lum[k]*255,0,255);data[i+3]=clamp(rank[k]*255,0,255)}
+ for(let y=0;y<W;y++){if(y%256===0)yield;for(let x=0;x<W;x++){const k=y*W+x,i=k*4,at=(a,b)=>high[(a&M)+(b&M)*W];data[i]=clamp(128+(at(x-1,y)-at(x+1,y))*20,0,255);data[i+1]=clamp(128+(at(x,y-1)-at(x,y+1))*20,0,255);data[i+2]=clamp(lum[k]*255,0,255);data[i+3]=clamp(rank[k]*255,0,255)}}
  const t=new T.DataTexture(data,W,W);t.wrapS=t.wrapT=T.RepeatWrapping;t.generateMipmaps=true;t.anisotropy=4;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;return t;
 }
 // 'finish' is the kind: 0 ground (uv: how grassy, how scorched;
 // below 0 it lies open and the wet floor under it shows), 1 blade of grass, 2 stone and slab.
-export function heath(material){
- const map=heathMap(),m=new T.MeshPhongMaterial({vertexColors:true,shininess:24,specular:0x6d7884,side:T.DoubleSide});
+export function*heath(material){
+ const map=yield*heathMap(),m=new T.MeshPhongMaterial({vertexColors:true,shininess:24,specular:0x6d7884,side:T.DoubleSide});
  m.customProgramCacheKey=()=>'heath of the crater hill';
  m.onBeforeCompile=s=>{
   s.uniforms.heathMap={value:map};s.uniforms.patina={value:material.userData.noise};s.uniforms.wind=material.userData.clock;

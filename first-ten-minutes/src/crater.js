@@ -38,7 +38,7 @@ function ground(g){
  for(let j=0;j<zs.length-1;j++)for(let i=0;i<nx-1;i++){const x=(xs[i]+xs[i+1])/2,z=(zs[j]+zs[j+1])/2;if(hypot(x-CX,z-CZ)<R-1)continue;const a=base+j*nx+i;g.indices.push(a,a+nx,a+nx+1,a,a+nx+1,a+1)}
 }
 export const buildCrater=inStages(function*(material){
- const root=new T.Group(),blocks=[],lamps=[],life=[],smoke=[],blots=[],r=rnd(909),earth=heath(material);
+ const root=new T.Group(),blocks=[],lamps=[],life=[],smoke=[],blots=[],r=rnd(909),earth=yield*heath(material);
  const block=(...a)=>blocks.push(a);
  const soil=new Carve(),grass=[0,1,2,3,4,5].map(()=>new Carve()),stones=new Carve(),walls=new Stone(3),trim=new Stone(5),wood=new Stone(7),north=new Stone(9),far=new Stone(11),glass=new Stone(13),town=new Stone(15),dome=new Stone(17),copperShell=new Stone(21),behind=new Stone(23),twigs=new Stone(25),things=new Stone(19);
  yield;

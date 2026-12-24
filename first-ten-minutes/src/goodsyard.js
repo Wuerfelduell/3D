@@ -25,7 +25,7 @@ function cinders(g){
  for(let j=1;j<ZS.length;j++)for(let i=0;i<mx;i++){const a=c+(j-1)*(mx+1)+i;g.indices.push(a,a+1,a+mx+2,a,a+mx+2,a+mx+1)}
 }
 export const buildGoodsYard=inStages(function*(material){
- const root=new T.Group(),blocks=[],lamps=[],life=[],smoke=[],blots=[],r=rnd(711),earth=heath(material),block=(...a)=>blocks.push(a);
+ const root=new T.Group(),blocks=[],lamps=[],life=[],smoke=[],blots=[],r=rnd(711),earth=yield*heath(material),block=(...a)=>blocks.push(a);
  const soil=new Carve(),lines=new Stone(3),walls=new Stone(5),trim=new Stone(7),south=new Stone(9),coal=new Stone(11),posts=new Stone(13),wood=new Stone(15),things=new Stone(17),far=new Stone(19),town=new Stone(21);
  cinders(soil);
  yield;

@@ -36,9 +36,10 @@ export class Etch extends Carve{
 // ---------------------------------------------------------------- earth
 // One tile of rough turf, 2.7 m wide: slope in red and green, brightness in blue.
 // Alpha says how stubborn the grass is there, so worn places thin out blade by blade.
-function turfMap(){
+function*turfMap(){
  const W=1024,M=W-1,r=rnd(6071),high=new Float32Array(W*W),lum=new Float32Array(W*W),rank=new Float32Array(W*W),soft=swell(88,W,1/16,4);
  for(let k=0;k<W*W;k++){const n=soft[k];high[k]=n*1.4;lum[k]=.24+.3*n+.05*r()}
+ yield;
  // Pebbles and crumbs of earth.
  for(let i=0;i<2600;i++){
   const cx=r()*W,cy=r()*W,s=1.5+r()*r()*8,l=.3+r()*.42,q=.6+r()*.5,a=r()*PI,ca=Math.cos(a),sa=Math.sin(a);
@@ -48,6 +49,7 @@ function turfMap(){
  }
  // Blades grow out of tufts, later ones lie on top.
  for(let i=0;i<2300;i++){
+  if(i%250===0)yield;
   const cx=r()*W,cy=r()*W,strong=.2+.8*r(),turn=r()*TAU,warm=r();
   for(let b=0;b<11;b++){
    let a=turn+(r()-.5)*2.6+(b%3?0:PI),x=cx+(r()-.5)*24,y=cy+(r()-.5)*24;const n=22+r()*44,bend=(r()-.5)*.045,l=.42+r()*.5,w=1.3+r()*1.3;
@@ -59,18 +61,18 @@ function turfMap(){
   }
  }
  const data=new Uint8Array(W*W*4);
- for(let y=0;y<W;y++)for(let x=0;x<W;x++){
+ for(let y=0;y<W;y++){if(y%256===0)yield;for(let x=0;x<W;x++){
   const k=y*W+x,i=k*4;
   data[i]=clamp(128+(high[(x-1&M)+y*W]-high[(x+1&M)+y*W])*20,0,255);data[i+1]=clamp(128+(high[x+(y-1&M)*W]-high[x+(y+1&M)*W])*20,0,255);data[i+2]=clamp(lum[k]*255,0,255);data[i+3]=clamp(rank[k]*255,0,255);
- }
+ }}
  const t=new T.DataTexture(data,W,W);t.wrapS=t.wrapT=T.RepeatWrapping;t.generateMipmaps=true;t.anisotropy=4;
  t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;return t;
 }
 // Earth, grass blades, leaves, flagstones and clay. 'finish' is the kind:
 // 0 ground (uv: how grassy, how much of it lies bare so the wet cobbles below
 // show), 1 blade or leaf, 2 flagstone (uv: soot, damp), 3 clay.
-export function turf(material){
- const map=turfMap(),m=new T.MeshPhongMaterial({vertexColors:true,shininess:26,specular:0x6d7884,side:T.DoubleSide});
+export function*turf(material){
+ const map=yield*turfMap(),m=new T.MeshPhongMaterial({vertexColors:true,shininess:26,specular:0x6d7884,side:T.DoubleSide});
  m.customProgramCacheKey=()=>'turf of St. Ebba';
  m.onBeforeCompile=s=>{
   s.uniforms.turfMap={value:map};s.uniforms.patina={value:material.userData.noise};s.uniforms.wind=material.userData.clock;
