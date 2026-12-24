@@ -414,7 +414,7 @@ function tunic(c,p,b,g){
  c.bind(b.chest);
  strap(c,g,[[-.07,1.5,.004],[-.13,1.3,.004],[-.1,1.0,.004]],shade(p.outer,.65),.001,.003,12);
  for(let j=0;j<5;j++)for(const s of [-1,1])button(c,g,s*(.3+.03*j),1.1+j*.07,.0095,brass,.005);
- const w=p.belly?1.14:1;
+ const w=p.belly?1.14:1.12;
  c.grid(4,24,(j,i,u)=>{const a=.06+u*(tau-.12),r=[.066,.0665,.0665,.065,.058][j]*w,y=[1.49,1.51,1.543,1.546,1.53][j];return [r*sin(a),y-.013*max(0,cos(a)),r*cos(a)-.003,[.7,1,1.05,1.1,.5][j]]},p.edge,false,true);
  c.pipe(Array.from({length:19},(_,i)=>{const a=.07+i/18*(tau-.14);return [.063*w*sin(a),1.5485-.013*max(0,cos(a)),.063*w*cos(a)-.003]}),.0028,silk,4,false);
  for(const s of [-1,1])c.ball(s*.028,1.514,.0605*w,.006,.006,.003,gilt,6,4);
