@@ -38,7 +38,7 @@ Are the sung voices eerie or silly (Ash Warden, zealots, Rook's humming)? Do the
 - Places and cues: `src/sound5.js`. `air` holds what a place sings by itself: functions that play a piece and say after how many seconds they go on (the hum under the foundry, the lullaby in House Vey, the seven voices and the bell in the chamber).
 - Cues: `songhold` (seconds as second argument) and `songbreak`, which cuts it off, `ringwave bronzeclang whisper swallow silence fork lullaby mask bellcrack sevenfree`. `audio.silence(seconds)` turns everything of the place and the music off for that long.
 - Voices in `foes(audio)`: `warder()` with `baton note forte`; `eater()` with `whisper swallow silence`; `angel()` with `bell echo fall skin`; `miriam()` with `baton voices lullaby toll mask`. All have `hurt(heavy) stagger phase beaten hush`.
-- `bank.music(true,'angel')` plays the original's score "Der Engelswächter" (choir, bell and anvil), used for the clockwork guard, the angel and Miriam. The names in `src/samples.js` say who gets which piece.
+- `tune_angel` is the original's score "Der Engelswächter" (choir, bell and anvil). Who gets which piece: see Fight music below.
 
 ## Case 6
 
