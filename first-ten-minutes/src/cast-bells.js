@@ -66,11 +66,11 @@ export function bellstick(c,p,b){
 // ---- Master Hugh Brannock, bell founder ---------------------------------------------
 function brannock(c,p,b,g){
  arms(c,p,b);shirtcollar(c,p,b,cloth(0x9c8862));bibapron(c,p,b,g,leather(0x58351f),{medical:false});
- // Tongs and a chasing hammer through the belt, a rag over the shoulder strap.
+ // Tongs and a chasing hammer through the belt.
  c.bind(b.waist);let q=g.at(-.95,1.0,.05);
  c.pipe([[q[0],q[1]+.1,q[2]],[q[0]-.01,q[1]-.17,q[2]+.012]],.0115,nut,7);c.block(q[0],q[1]+.115,q[2],.04,.042,.1,iron);c.block(q[0],q[1]+.115,q[2]+.056,.032,.034,.02,pewter);
  q=g.at(1.0,1.0,.045);for(const s of [-1,1])c.pipe([[q[0]+s*.008,q[1]+.09,q[2]-s*.012],[q[0],q[1]+.02,q[2]],[q[0]-s*.016,q[1]-.06,q[2]+s*.014],[q[0]-s*.02,q[1]-.26,q[2]+s*.02]],.0062,iron,5);
- c.bind(b.chest);const rag=cloth(0x8d8064);strip(c,[g.at(-2.4,1.38,.04),[-.115,1.515,-.03],[-.12,1.505,.05],g.at(-.62,1.4,.055),g.at(-.66,1.27,.05)].map(v=>vec(...v)),.034,rag,t=>.8+.3*sin(t*9));
+ c.bind(b.chest);
  // Soot, and sparks that burned small holes.
  soil(c,0,(x,y,z)=>[.6*ramp(.56,.82,grain(x*1.4,y*1.2,z*1.2)),cloth(0x2a211b)]);
  for(let k=0;k<12;k++){const a=-.75+(k*.618%1)*1.5,v=g.at(a,1.06+(k*.377%1)*.25,.0285);c.ball(...v,.0055,.0045,.001,ink,5,2)}

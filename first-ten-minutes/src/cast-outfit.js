@@ -275,7 +275,7 @@ function skirt(c,p,b,g){
 }
 function gown(c,p,b){
  c.bind(b.waist);
- const hem=[[.1,.3,.26,.55],[.112,.302,.262,1],[.15,.3,.258,.95],[.3,.283,.238],[.48,.262,.212],[.66,.24,.186],[.82,.217,.162],[.93,.195,.14],[1.0,.166,.12],[1.06,.137,.104,.8]];
+ const hem=[[.1,.3,.26,.55],[.112,.302,.262,1],[.15,.3,.258,.95],[.3,.283,.238],[.48,.262,.212],[.66,.24,.186],[.82,.217,.162],...!['fotografin','ivy','miriam','miriam_bell'].includes(p.id)?[[.93,.201,.148],[1.0,.18,.138],[1.06,.139,.1055,.8]]:[[.93,.186,.134],[1.0,.158,.112],[1.06,.128,.094,.8]]];
  c.grid(9,44,(j,i,u)=>{const [y,rx,rz,l=1]=hem[j],a=u*tau,f=1-j/9,w=(sin(a*11+.3*j)+.5*sin(a*17-j*.2))*f**.7;
   return [rx*sin(a)*(1+.032*w),y+.006*w*f,(rz*(1+.05*w))*cos(a)-.014*f-.004,l*(.95+.17*w),b.tails[0].index,.9*f]},j=>j===2&&p.id!=='ivy'&&!p.plain?p.edge:p.breeches);
  // Apron or walking braid.
@@ -432,10 +432,10 @@ export function shawl(c,p,b,g){
  // Knitted shawl over both shoulders, crossed and pinned.
  const wool=tweed(p.shawl||0x6b4638),dark=shade(wool,.7);
  c.bind(b.chest);
- const at=(j,a,o=0)=>{const h=j/8,k=cos(a),s=abs(sin(a)),hem=mix(mix(1.17,1.2,s),1.24,max(0,k))-.09*max(0,-k)**3,top=1.512-.075*max(0,k)**2,y=mix(top,hem,h**1.75);
-  const arm=b.sides[sin(a)<0?0:1].arm.index,drape=(sin(a*9+h)+.6*sin(a*14-h*2))*.0045*h;
-  const rx=mix(.066,.258,ramp(0,.42,h))+.012*h,f=g.at(a,min(y,1.5),.018)[2],z=mix(k*.066,f+k*(.026+.02*s),ramp(0,.4,h));
-  return [sin(a)*(rx+drape+o),y-.062*ramp(.12,.55,h)*s**2*0+.022*(1-h)*s,z+k*(drape*2+o),(.92+drape*42)*(j===0?.7:1),arm,.62*ramp(.35,.95,h)*s**3]};
+ const at=(j,a,o=0)=>{const h=j/8,k=cos(a),s=abs(sin(a)),hem=mix(mix(1.17,1.225,s),1.205,max(0,k)**2)-.09*max(0,-k)**3,top=1.512-.075*max(0,k)**2,y=mix(top,hem,h**1.75);
+  const arm=b.sides[sin(a)<0?0:1].arm.index,drape=((1-2*abs(sin(a*4.5+.6+h*.5))**.7)*.0085+.6*sin(a*14-h*2)*.0045)*h;
+  const rx=mix(.066,.264,ramp(0,.5,h))+.006*h,f=g.at(a,min(y,1.5),.018)[2],z=mix(k*.066,f+k*(.026+.02*s),ramp(0,.4,h));
+  return [sin(a)*(rx+drape+o),y+.014*(1-h)*s,z+k*(drape*1.3+o),(.92+drape*42)*(j===0?.7:1),arm,.62*ramp(.35,.95,h)*s**3]};
  c.grid(8,38,(j,i,u)=>at(j,u*tau),(j,i)=>j===7?dark:wool,true,true);
  // Fringe, a stitched green patch and the overlap in front.
  for(let i=0;i<44;i++){const a=i/44*tau,q=at(8,a),r=at(8,a+.05);c.face(q,r,[(q[0]+r[0])/2,q[1]-.032,(q[2]+r[2])/2,.8,q[4],q[5]],dark,true);c.face(q,r,[(q[0]+r[0])/2,q[1]-.032,(q[2]+r[2])/2,.8,q[4],q[5]],dark)}
@@ -861,11 +861,11 @@ function boots(c,p,l,s,x){
   c.grid(2,10,(j,i,u)=>{const a=u*tau,k=cos(a),r=[.0675,.0695,.0575][j];return [x+r*sin(a),[.29,.316,.313][j]+.008*k,r*1.13*k-.012,[.8,1.1,.4][j]]},j=>j?bootLight:umber);
  }
  c.bind(l.foot);
- c.body([[0,.05*thin,.045,-.03,x],[.03,.052*thin,.05,-.029,x]],coal,10,null,false);
+ c.body([[.0005,.012,.012,-.03,x],[0,.05*thin,.045,-.03,x],[.03,.052*thin,.05,-.029,x]],coal,10,null,false);
  // Drawn in at the waist of the foot, the ball wide, the toe a little inward.
  const last=(u,rx,front,back)=>{const a=u*tau,k=cos(a),e=max(0,k)**1.4;return [x+s*.005*e+(rx*thin-.0085*e)*sin(a),k>0?front*k:back*k]};
- const shoe=[[.006,.055,.186,.07,.5],[.027,.0625,.196,.074,.75],[.037,.0635,.196,.074,1.15],[.041,.058,.187,.068,.6],[.064,.058,.183,.068,1],[.086,.0545,.15,.066,1],[.106,.0505,.105,.063,1],[.13,.049,.076,.06,.98],[.166,.0485,.058,.057,.8]];
- c.grid(shoe.length-1,12,(j,i,u)=>{const [y,rx,f,r,t]=shoe[j],[X,Z]=last(u,rx,f,r);return [X,y+(j<4&&Z>.1?.01*ramp(.12,.2,Z):0),Z,t]},j=>j<2?coal:j<4?sole:black);
+ const shoe=[[.0085,.004,.15,.05,.45],[.006,.055,.186,.07,.5],[.027,.0625,.196,.074,.75],[.037,.0635,.196,.074,1.15],[.041,.058,.187,.068,.6],[.064,.058,.183,.068,1],[.086,.0545,.15,.066,1],[.106,.0505,.105,.063,1],[.13,.049,.076,.06,.98],[.166,.0485,.058,.057,.8]];
+ c.grid(shoe.length-1,12,(j,i,u)=>{const [y,rx,f,r,t]=shoe[j],[X,Z]=last(u,rx,f,r);return [X,y+(j<5&&Z>.1?.01*ramp(.12,.2,Z):0),Z,t]},j=>j<3?coal:j<5?sole:black);
 }
 
 export function props(c,p,b){
