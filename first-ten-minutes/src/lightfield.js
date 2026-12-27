@@ -49,7 +49,7 @@ export function lightfield(){
      // Pure amber turns brown wool orange, so people get a paler lamplight.
      lfHue=mix(lfHue,vec3(dot(lfHue,vec3(.4,.4,.2)))*vec3(1.12,1.,.86),.42);
      #endif
-     reflectedLight.indirectDiffuse+=lfHue*(lfAt.r*lfFacing*lfReach*fieldTone.x)*BRDF_Lambert(diffuseColor.rgb);
+     reflectedLight.indirectDiffuse+=lfHue*(lfAt.r*lfFacing*lfReach*lampShade*fieldTone.x)*BRDF_Lambert(diffuseColor.rgb);
      #ifdef FIGURE
       // People stay readable: cold sky light along the edges, a little fill.
       float lfRim=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6);

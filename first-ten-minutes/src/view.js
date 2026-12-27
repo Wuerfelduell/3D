@@ -191,6 +191,23 @@ export function createView(canvasNode){
   let mul=lean?.35:ms?.596:.456;
   fine.value=(ms?.7:1.36)/h;ground.resize(w*mul,h*mul);changed=false;if(!gently)force=true;lastHeight=h;pace.settle();
  }
+ // Whoever stands nearest throws a shadow away from the lamps: the hero from two
+ // of them, two others from the one nearest to them. What the next lamp would give is taken
+ // off, so that a shadow fades out before another lamp takes its place.
+ const folk=[],power=(a,p)=>a?a.lum/8*Math.max(0,1/(1+((a.x-p.x)**2+(a.z-p.z)**2)*.13)-.05):0;
+ function cast(i,p,a,k){
+  const w=ground.walker[i],dx=p.x-a.x,dz=p.z-a.z,d=Math.hypot(dx,dz)||1,l=Math.min(3.4,1.75*d/Math.max(.5,a.y-1.75));
+  w.set(p.x,p.z,dx/d*Math.max(.05,l),dz/d*Math.max(.05,l));ground.dusk.setComponent(i,Math.min(.62,k*1.5)*Math.min(1,d));
+ }
+ function walkers(p){
+  ground.dusk.set(0,0,0,0);const lit=world.flares.filter(a=>a.y>1.6&&Math.abs(a.x-p.x)+Math.abs(a.z-p.z)<20);if(!lit.length)return;
+  const rank=q=>lit.map(a=>[power(a,q),a]).sort((a,b)=>b[0]-a[0]),r=rank(p);
+  for(let i=0;i<2&&r[i];i++)cast(i,p,r[i][1],r[i][0]-(r[2]?.[0]||0)*.8);
+  folk.length=0;for(const n of world.npcs||[])if(n.actor?.root.visible)folk.push(n.actor.root.position);
+  if(api.rivals)for(const n of api.rivals)if(n.root.visible)folk.push(n.root.position);
+  folk.sort((a,b)=>a.distanceToSquared(p)-b.distanceToSquared(p));let i=2;
+  for(const q of folk){if(i>3)break;const far=Math.hypot(q.x-p.x,q.z-p.z);if(far>14||q===p)continue;const o=rank(q);if(o[0])cast(i++,q,o[0][1],(o[0][0]-(o[1]?.[0]||0)*.7)*Math.min(1,(14-far)/4))}
+ }
  function draw(dt,time,focus,vision=0,localHero=hero,portrait=false,adapt=true){
   // A new size comes right before a picture, so that none is shown half changed.
   if(changed)resize(viewport,panel,true);
@@ -234,6 +251,7 @@ export function createView(canvasNode){
    const l=points[i],a=world.ranked[i];if(!a){l.intensity=0;continue}
    l.position.set(a.x,a.y-.16,a.z);l.color.set(a.col);l.intensity=a.lum*(a.col===0x76dcff?.5:1)*(world.room?1.05:base.lamp)*(portrait?.38:1)*clamp((200-a.d)/80,0,1)*dim;
   }
+  walkers(player);
   if(force||frame%2===0){
    const b=world.room?1.5:3.2;
    sun.target.position.set(Math.round((focus.x+b*forward.x)*5)/5,0,Math.round((focus.z+b*forward.z)*5)/5);
@@ -249,7 +267,7 @@ export function createView(canvasNode){
  }
  resize();
  const api={renderer,camera,material,scene,draw,resize,add,show,worlds,ground,
-  force(){force=true},adopt:field.adopt,noise,blaze:0,dim:1,mood,get world(){return world},get height(){return lastHeight},ready:ready.all,ahead:ready.ahead,steady:false,
+  force(){force=true},adopt:field.adopt,noise,blaze:0,dim:1,rivals:null,mood,get world(){return world},get height(){return lastHeight},ready:ready.all,ahead:ready.ahead,steady:false,
   setHero(h){hero=h},street(){return worlds.ashgrove||add(buildStreet(material))}};
  return api;
 }

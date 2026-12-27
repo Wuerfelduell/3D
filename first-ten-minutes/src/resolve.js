@@ -8,13 +8,17 @@ export function makeResolve(renderer){
   const sceneMap=new T.WebGLRenderTarget(1,1,{...light,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
   // The glow is soft, so an eighth of the picture's size is enough for it.
   const glowMap=new T.WebGLRenderTarget(1,1,{...light,depthBuffer:false});
-  const u={vision:{value:0},lean:{value:0}, time:{value:0}, world:{value:sceneMap.texture},shine:{value:glowMap.texture},px:{value:new T.Vector2()}};
+  // Where things meet, less of the sky gets in. Worked out from the depth of the
+  // picture at half its size: red is the shade, green the distance.
+  sceneMap.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType);
+  const shadeMap=new T.WebGLRenderTarget(1,1,{type:T.UnsignedByteType,format:T.RGFormat,depthBuffer:false,generateMipmaps:false,minFilter:T.LinearFilter});
+  const u={shade:{value:shadeMap.texture},deep:{value:.72},vision:{value:0},lean:{value:0}, time:{value:0}, world:{value:sceneMap.texture},shine:{value:glowMap.texture},px:{value:new T.Vector2()}};
   const pass=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
     uniforms:u,depthWrite:false,depthTest:false,
     vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
     fragmentShader:`
     varying vec2 v;
-    uniform sampler2D world,shine; uniform float vision,time;
+    uniform sampler2D world,shine,shade; uniform float vision,time,deep;
     uniform vec2 px;
     float intensity(vec3 col){float x=dot(col,vec3(.29,.57,.14));return x/(x+.35);}
     void main(){
@@ -32,6 +36,13 @@ export function makeResolve(renderer){
        float lum=intensity(adj);
        float w=(lum>hi+.035||lum<lo-.035)?.08:.71;
        col=mix(center,adj,w*smoothstep(.068,.43,hi-lo));
+      }
+      if(deep>0.){
+       // Four reads at the corners of the small pixels average exactly sixteen of them.
+       vec2 s=1./vec2(textureSize(shade,0)),q=(floor(v/s-.5)+1.)*s;
+       float dark=(texture2D(shade,q+s).r+texture2D(shade,q-s).r+texture2D(shade,q+vec2(-s.x,s.y)).r+texture2D(shade,q+vec2(s.x,-s.y)).r)*.25;
+       // Lamps and lit windows stay as bright as they are.
+       col*=mix(vec3(1.),mix(vec3(.02,.03,.055),vec3(1.),dark),deep*(1.-smoothstep(.45,.8,intensity(center))));
       }
       vec2 uv=v-.5;
       float vignette=dot(uv,uv);
@@ -78,8 +89,37 @@ export function makeResolve(renderer){
     }`
   }));
   shine.frustumCulled=false;
+  const corner={depth:{value:sceneMap.depthTexture},lens:{value:new T.Vector4()},px:u.px};
+  const nook=new T.Mesh(pass.geometry,new T.ShaderMaterial({
+    uniforms:corner,depthWrite:false,depthTest:false,vertexShader:pass.material.vertexShader,
+    fragmentShader:`
+    varying vec2 v;uniform highp sampler2D depth;uniform vec4 lens;uniform vec2 px;
+    vec3 spot(vec2 at){float d=textureLod(depth,at,0.).r,z=lens.z*lens.w/(lens.w-d*(lens.w-lens.z));return vec3((at*2.-1.)*lens.xy*z,-z);}
+    void main(){
+      vec3 p=spot(v);float far=-p.z;
+      if(far>24.){gl_FragColor=vec4(1.);return;}
+      vec2 s=px*2.;
+      vec3 a=spot(v+vec2(s.x,0.))-p,b=p-spot(v-vec2(s.x,0.)),c=spot(v+vec2(0.,s.y))-p,d=p-spot(v-vec2(0.,s.y));
+      vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d));
+      const float R=.6;
+      vec2 reach=min(vec2(.5*R/far)/lens.xy,vec2(.16));
+      // Sixteen turns in a square of four by four. The final pass averages just such a square.
+      vec2 g=mod(floor(gl_FragCoord.xy),4.),h=floor(g*.5);g-=h*2.;
+      float turn=.3927*(4.*mod(2.*g.x+3.*g.y,4.)+mod(2.*h.x+3.*h.y,4.)),sum=0.;
+      for(int i=0;i<8;i++){
+       float k=(float(i)+.35+.04*turn)/8.4,an=turn+float(i)*2.399;
+       vec3 q=spot(v+vec2(cos(an),sin(an))*reach*k)-p;
+       float l=dot(q,q),f=max(0.,1.-l/(R*R));
+       sum+=f*f*f*max(0.,dot(q,n)-.012-.0022*far)/(l+.008);
+      }
+      gl_FragColor=vec4(mix(max(0.,1.-sum*R*.62),1.,smoothstep(12.,24.,far)),far/24.,0.,1.);
+    }`
+  }));
+  nook.frustumCulled=false;
   const screen=new T.Camera();let built=false;
   return {
+    // How dark corners get. 0 leaves the whole step out.
+    deep(k){u.deep.value=k},
     lean(on){u.lean.value=on?1:0},
     resize(w,h,quality){
       const samples=quality?4:0;
@@ -87,17 +127,21 @@ export function makeResolve(renderer){
         sceneMap.dispose();
         sceneMap.samples=samples;
       }
-      sceneMap.setSize(w,h);glowMap.setSize(Math.ceil(w/8),Math.ceil(h/8));u.px.value.set(1/w,1/h);
+      sceneMap.setSize(w,h);glowMap.setSize(Math.ceil(w/8),Math.ceil(h/8));shadeMap.setSize(Math.ceil(w/2),Math.ceil(h/2));u.px.value.set(1/w,1/h);
     },
     // Asks for every shader below a node at once, hidden things included.
     prepare(scene,camera,onto=null){
       renderer.setRenderTarget(sceneMap);
       renderer.compile(scene,camera,onto);
       renderer.setRenderTarget(null);
-      if(!built){built=true;renderer.compile(pass,screen);renderer.setRenderTarget(glowMap);renderer.compile(shine,screen);renderer.setRenderTarget(null)}
+      if(!built){built=true;renderer.compile(pass,screen);renderer.setRenderTarget(glowMap);renderer.compile(shine,screen);renderer.setRenderTarget(shadeMap);renderer.compile(nook,screen);renderer.setRenderTarget(null)}
     },
     draw(scene,camera,vision=0,time=0){u.vision.value=vision; u.time.value=time;
       renderer.setRenderTarget(sceneMap);renderer.render(scene,camera);
+      if(u.deep.value>0){
+       const m=camera.projectionMatrix.elements;corner.lens.value.set(1/m[0],1/m[5],camera.near,camera.far);
+       renderer.setRenderTarget(shadeMap);renderer.render(nook,screen);
+      }
       renderer.setRenderTarget(glowMap);renderer.render(shine,screen);
       renderer.setRenderTarget(null);renderer.render(pass,screen);
     }

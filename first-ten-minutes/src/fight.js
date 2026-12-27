@@ -34,6 +34,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
  const hound=kind==='hound'?createHound():null,warden=kind==='warden'?rivals[0]:null,choir=kind==='zealots',pair=!!foes[kind].count,rook=kind==='rook',people=pair||rook||!!foes[kind].people,bodies=hound?[hound]:rivals||[holt],foe=bodies[0];
  const kept=[hero.root,holt.root,...(rivals||[]).map(a=>a.root)].map(n=>[n,n.position.clone(),n.rotation.clone()]);
  const bank_=shared??=bank(audio);bank_.warm();
+ view.rivals=bodies;
  if(hound){scene.add(hound.root);view.mood(1)}
  const voice=voices.choir(audio),extra=voices.extras(audio),cast=people?voices.foes?.(audio):null,throats=choir?[cast?.zealot('man'),cast?.zealot('woman')]:rook?[cast?.rook()]:[];
  const fx=lights(scene,hero,bodies,foes[kind].trail||(warden?[.16,.62,.55]:pair?[1.1,.74,.34]:undefined),{noise,kind}),mist=hound?createMist(scene,noise):null;
@@ -280,6 +281,7 @@ export function createFight({kind,root,view,world,hero,holt,rivals=null,ash=null
  }
  function dispose(){
   for(const t of throats)t?.hush?.();style?.dispose?.();bank_.music(false);bank_.on=bank_.cry=false;view.blaze=0;fx.dispose();mist?.dispose();hud.dispose();
+  view.rivals=null;
   if(hound){hound.root.removeFromParent();hound.dispose();view.mood(0)}
   for(const [n,a,q] of kept){n.position.copy(a);n.rotation.copy(q)}
  }

@@ -25,6 +25,9 @@ swap('lights_pars_begin',`light.direction = normalize( lVector );
 swap('lights_pars_begin','getPointLightInfo( const in PointLight pointLight, const in vec3 geometryPosition,','getPointLightInfo( const in PointLight pointLight, const in vec3 geometryPosition, const in vec3 geometryNormal,');
 swap('lights_fragment_begin','getPointLightInfo( pointLight, geometryPosition,','getPointLightInfo( pointLight, geometryPosition, geometryNormal,');
 swap('lights_fragment_begin','RE_Direct( directLight','if ( directLight.visible ) RE_Direct( directLight');
+// A floor knows from its plan which lamps something stands in front of (surface.js).
+swap('lights_pars_begin','uniform bool receiveShadow;','uniform bool receiveShadow;\nfloat lampShade = 1.0;');
+swap('lights_fragment_begin','getPointLightInfo( pointLight, geometryPosition, geometryNormal, directLight );','getPointLightInfo( pointLight, geometryPosition, geometryNormal, directLight );\n\t\tif ( UNROLLED_LOOP_INDEX < 2 ) directLight.color *= lampShade;');
 // Dull stone and plaster have a shine nobody sees. Only what is polished or wet
 // pays for one, and only where the highlight is.
 swap('lights_phong_pars_fragment','reflectedLight.directSpecular += irradiance * BRDF_BlinnPhong( directLight.direction, geometryViewDir, geometryNormal, material.specularColor, material.specularShininess ) * material.specularStrength;',`if ( dotNL > 0.0 && material.specularStrength > 0.07 ) {

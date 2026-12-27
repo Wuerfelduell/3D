@@ -173,9 +173,11 @@ export function masonry(noise){
      }
     }else{
      vec2 p=vReal.xy+vReal.z*vec2(.73,.38);
-     float n=texture2D(patina,p*.035).r;
+     float n=texture2D(patina,p*.035).r;vec3 pit=texture2D(patina,p*.23).rgb;
      float run=texture2D(patina,vec2(p.x*.043,vReal.y*.0021)).g;
-     float weather=.89+.18*n+.09*texture2D(patina,p*.23).r;
+     float weather=.89+.18*n+.09*pit.r;
+     // Dressed stone and plaster are never quite smooth.
+     if(f>-.5&&f<.42)slope=(pit.gb-.5)*.11;
      float grime=1.;
      if(f<-1.5){
       vec2 g=q.x>q.y?q.yx:q;
@@ -196,7 +198,7 @@ export function masonry(noise){
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.026,.04,.03),damp*(f<-.5?.6*smoothstep(.5,.72,n):.3*smoothstep(.35,.95,n)));
     }`)
    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-    if(f<-.5&&f>-1.5){vec3 up=viewMatrix[1].xyz;normal=normalize(normal+normalize(cross(up,normal)+vec3(1e-5))*slope.x*1.9+up*slope.y*1.9);}`)
+    if(f<.42&&f>-1.5){vec3 up=viewMatrix[1].xyz;normal=normalize(normal+normalize(cross(up,normal)+vec3(1e-5))*slope.x*1.9+up*slope.y*1.9);}`)
    .replace('#include <specularmap_fragment>','#include <specularmap_fragment>\n specularStrength*=mix(.065,.95,clamp(f,0.,1.))+damp*.3;')
    .replace('#include <opaque_fragment>',`if(pane>.5){
      vec3 view=normalize(vViewPosition);

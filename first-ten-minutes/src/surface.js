@@ -40,6 +40,40 @@ function boards(){
  t.generateMipmaps=true;t.anisotropy=4;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;
  return t;
 }
+// What stands in front of a lamp throws a soft shadow on the floor. Drawn once per
+// place into the green of the plan: how much of all lamplight still arrives there.
+function lampShadows(world,plan,ox,oz,scale){
+ const W=plan.width,H=plan.height,ctx=plan.getContext('2d'),image=ctx.getImageData(0,0,W,H),all=new Float32Array(W*H).fill(.03),free=new Float32Array(W*H).fill(.03);
+ const R=world.room?8:11,el=document.createElement('canvas'),S=el.width=el.height=Math.ceil(R*2*scale),c=el.getContext('2d',{willReadFrequently:true}),near=(a,b,x)=>Math.max(a-x,0,x-b);
+ for(const [x,y,z,lum=4] of world.lamps||[]){
+  if(y<.5)continue;
+  const i0=Math.round((x-R-ox)*scale),j0=Math.round((z-R-oz)*scale);c.globalAlpha=1;c.fillStyle='#fff';c.fillRect(0,0,S,S);c.fillStyle='#000';
+  for(const [a,b,p,q,h=1] of world.blocks){
+   // Not what the lamp hangs on, and nothing too low to matter.
+   if(h<.25||near(a,p,x)+near(b,q,z)>R||near(a,p,x)<.3&&near(b,q,z)<.3)continue;
+   const k=h>y-.12?14:Math.min(14,y/(y-h)),pts=[[a,b],[p,b],[p,q],[a,q]].flatMap(([u,w])=>[[u,w],[x+(u-x)*k,z+(w-z)*k]]);
+   // Railings let most of the light through.
+   c.globalAlpha=h>1.1&&h<1.25&&Math.min(p-a,q-b)<.7?.3:.92;
+   pts.sort((u,w)=>u[0]-w[0]||u[1]-w[1]);const hull=[];
+   for(const list of [pts,pts.slice().reverse()]){const base=hull.length;for(const t of list){while(hull.length>=base+2){const [u,w]=hull.slice(-2);if((w[0]-u[0])*(t[1]-u[1])-(w[1]-u[1])*(t[0]-u[0])>0)break;hull.pop()}hull.push(t)}hull.pop()}
+   c.beginPath();for(const [u,w] of hull)c.lineTo((u-ox)*scale-i0,(w-oz)*scale-j0);c.fill();
+  }
+  const m=c.getImageData(0,0,S,S).data;
+  for(let j=Math.max(0,-j0);j<S&&j+j0<H;j++)for(let i=Math.max(0,-i0);i<S&&i+i0<W;i++){
+   const u=(i-S/2)/scale,w=(j-S/2)/scale,d=u*u+w*w,s=lum/8*(world.room?1/(1+d*.55):1/(1+d*.13))*Math.max(0,1-d/(R*R));if(s<=0)continue;
+   const at=(j+j0)*W+i+i0;all[at]+=s;free[at]+=s*m[(j*S+i)*4]/255;
+  }
+ }
+ // A small blur is the penumbra.
+ const r=Math.round(scale*.13),row=new Float32Array(Math.max(W,H));let v=free.map((n,i)=>n/all[i]);
+ for(const [n,m,a,b] of [[H,W,W,1],[W,H,1,W]])for(let j=0;j<n;j++){
+  let sum=0;for(let i=-r;i<=r;i++)sum+=v[j*a+Math.min(m-1,Math.max(0,i))*b];
+  for(let i=0;i<m;i++){row[i]=sum/(2*r+1);sum+=v[j*a+Math.min(m-1,i+r+1)*b]-v[j*a+Math.max(0,i-r)*b]}
+  for(let i=0;i<m;i++)v[j*a+i*b]=row[i];
+ }
+ for(let i=0;i<W*H;i++)image.data[i*4+1]=Math.round(255*v[i]);
+ ctx.putImageData(image,0,0);
+}
 function aoMap(world){
  const w=world.room?768:1300,h=512,scale=world.room?18:12;
  const ox=world.room?-2:-10,oz=world.room?-3:0;
@@ -57,13 +91,13 @@ function aoMap(world){
    c.fillStyle=grad;c.fillRect(x-r,z-r,r*2,r*2);
   }
   c.restore();
- });t.flipY=false;t.needsUpdate=true;
+ });lampShadows(world,t.image,ox,oz,scale);t.flipY=false;t.needsUpdate=true;
  return [t,new T.Vector4(ox,oz,scale/w,scale/h)];
 }
 export function surfaces(renderer,noise){
  const cam=new T.PerspectiveCamera(),ref=new T.WebGLRenderTarget(600,340,light);
  let size=null;
- const tex=courses(1024,{rows:14,cols:8,seed:89824,wave:4,round:13,edge:9,joint:1.5,uneven:.32,rough:1.25,slope:100,lean:.3}),wood=boards(),vp=new T.Matrix4(),clock={value:0},heel={value:new T.Vector2()},foot={value:new T.Vector3(-99,-99,-10)};
+ const tex=courses(1024,{rows:14,cols:8,seed:89824,wave:4,round:13,edge:9,joint:1.5,uneven:.32,rough:1.25,slope:100,lean:.3}),wood=boards(),vp=new T.Matrix4(),clock={value:0},heel={value:new T.Vector2()},walker={value:Array.from({length:4},()=>new T.Vector4())},dusk={value:new T.Vector4()},foot={value:new T.Vector3(-99,-99,-10)};
  const forward=new T.Vector3(),look=new T.Vector3(),plane=new T.Plane(),clip=new T.Vector4(),q=new T.Vector4();
  function add(world){
   const group=new T.Group();world.root.add(group);world.surfaces=group;
@@ -73,17 +107,25 @@ export function surfaces(renderer,noise){
    const m=new T.MeshPhongMaterial({color:0xffffff,specular:0x5b5757,shininess:59});
    m.customProgramCacheKey=()=>kind+gutters.length;
    m.onBeforeCompile=s=>{
-    Object.assign(s.uniforms,{relief:{value:kind==='wood'?wood:tex},grain:{value:noise},mirrorTex:{value:ref.texture},refVP:{value:vp},mapAO:{value:ink},aoBox:{value:box},heel,foot,clock});
+    Object.assign(s.uniforms,{relief:{value:kind==='wood'?wood:tex},grain:{value:noise},mirrorTex:{value:ref.texture},refVP:{value:vp},mapAO:{value:ink},aoBox:{value:box},walker,dusk,heel,foot,clock});
     s.vertexShader='varying vec3 floorP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n floorP=(modelMatrix*vec4(position,1.)).xyz;');
     s.fragmentShader=`varying vec3 floorP;
      uniform sampler2D relief,grain,mirrorTex,mapAO;
-     uniform vec4 aoBox;
+     uniform vec4 aoBox,walker[4],dusk;
      uniform mat4 refVP;
      uniform float clock; uniform vec2 heel; uniform vec3 foot;
      #define ${kind.toUpperCase()}_PASS
     `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
      vec2 p=floorP.xz;
-     float ao=texture2D(mapAO,(p-aoBox.xy)*aoBox.zw).r;
+     vec2 plan=texture2D(mapAO,(p-aoBox.xy)*aoBox.zw).rg;float ao=plan.r;
+     #ifndef WATER_PASS
+      // People stand in the light as well: a long soft shadow away from each lamp.
+      lampShade=plan.g;
+      for(int i=0;i<4;i++)if(dusk[i]>.01){
+       vec2 a=p-walker[i].xy,b=walker[i].zw;float t=clamp(dot(a,b)/dot(b,b),0.,1.);
+       lampShade*=1.-dusk[i]*(1.-.6*t)*(1.-smoothstep(.1+.05*t,.27+.24*t,length(a-b*t)));
+      }
+     #endif
      ao*=.38+.62*smoothstep(.03,.54,distance(p,heel));
      vec2 n;float wet=1.;
      vec3 stone;
@@ -103,7 +145,7 @@ export function surfaces(renderer,noise){
       float lap=smoothstep(.5,.66,ao)*(1.-smoothstep(.7,.93,ao))*smoothstep(-.12,.3,fine.x+.32*sin(clock*1.1+p.x*.7+broad.y*8.));
       stone=vec3(.013,.05,.057)+vec3(.022,.042,.05)*crest+vec3(.05,.075,.085)*lap;
      #else
-      float wax=texture2D(grain,p*.0034).r,fleck=texture2D(grain,p*.27).b;
+      float wax=texture2D(grain,p*.0034).r;vec3 grit=texture2D(grain,p*.27).rgb;float fleck=grit.b;
       vec4 flag=texture2D(relief,p/${kind==='wood'?'4.2':'4.6'});
       n=flag.rg-.5;
       #ifdef WOOD_PASS
@@ -129,7 +171,7 @@ export function surfaces(renderer,noise){
        stone=mix(stone,vec3(.031,.052,.027),(1.-high)*smoothstep(.45,.62,low)*.85);
        stone*=1.-.45*pool;
        high=max(high,pool);
-       n*=.62*(1.-pool*.9);
+       n=(n*.62+(grit.rg-.5)*.05)*(1.-pool*.9);
        float age=clock-foot.z;
        float wave=distance(p,foot.xy);
        n.y+=cos(wave*59.-age*44.)*.02*(1.-smoothstep(.028,.158,abs(wave-age*.9)))*(1.-smoothstep(.18,.62,age));
@@ -190,7 +232,7 @@ export function surfaces(renderer,noise){
   }
  }
  return {
-  add,step(x,z,t){foot.value.set(x,z,t)},
+  add,walker:walker.value,dusk:dusk.value,step(x,z,t){foot.value.set(x,z,t)},
   // The old reflection stays in use until the next one is drawn.
   resize(w,h){size=[Math.round(w),Math.round(h)]},
   update(scene,camera,world,t,p,refresh){
