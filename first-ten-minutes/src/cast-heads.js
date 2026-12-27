@@ -3,14 +3,14 @@ import {slim,PI,sin,cos,tau,abs,max,min,sqrt,exp,clamp,mix,ramp,vec,shade,brass,
 import {harbourWigs,headwear} from './cast-harbour.js';
 import {kontor,nape} from './cast-kontor.js';
 import {brigid} from './cast-brigid.js';
-import {heroCap,heroHair} from './cast-hero.js';
+import {heroCap,heroHair,heroEar} from './cast-hero.js';
 
 // One sculpted skin per head. Brow, sockets, nose, lips and chin are pushed out
 // of the same surface, so light runs over them without seams. The numbers per
 // person follow the original portraits.
 const plain={cols:36,w:1,jaw:1,long:0,nose:1,wing:1,hump:0,cheek:1,gaunt:.4,brow:1,lips:1,mouth:1,soft:1,chin:1,eye:1,open:1,slope:0,thick:1,stubble:0,lines:0,corner:0,iris:0x59707a,blush:.5,ear:1};
 const people={
- player:{long:-.005,w:.935,jaw:.9,nose:.9,wing:.84,cheek:1.1,gaunt:.55,brow:.75,slope:.0014,thick:1.35,lips:.78,mouth:.86,open:.96,iris:0x587a6e,eye:1.17,chin:.85,corner:-.0004,cols:30,bend:.0005,stubble:.1},
+ player:{long:-.005,w:.935,jaw:.9,nose:.9,wing:.84,cheek:1.1,gaunt:.55,brow:.75,slope:.0014,thick:1.35,lips:.78,mouth:.86,open:.96,iris:0x587a6e,eye:1.17,chin:.92,corner:-.0004,cols:38,bend:.0005,stubble:.24},
  holt:{w:1.08,jaw:1.17,nose:1.2,wing:1.25,hump:.4,brow:1.7,gaunt:.2,slope:.003,thick:1.6,lines:1,open:.74,iris:0x5b7688,blush:.9,lips:.8},
  marlowe:{w:.97,jaw:.9,cheek:1.3,gaunt:.7,brow:.6,slope:.0022,thick:.85,lines:.35,open:.86,iris:0x4d6470,lips:.9,eye:1.06,corner:-.0006,blush:.95},
  greta:{long:-.004,w:1,jaw:.88,nose:.86,wing:.9,brow:.35,slope:-.0026,thick:.75,open:1.03,iris:0x6d7a4c,lips:1.12,eye:1.1,blush:1,corner:.0012,gaunt:.1},
@@ -188,7 +188,7 @@ function head(c,p,b,f,g){
  c.grid(1,8,(j,i,u)=>{const x=(u-.5)*.043*f.mouth*(1-.12*j);return slim([x,MOUTH+g.shift(MOUTH)-.0008+f.corner*(x/.02)**2+j*.0016,g.front(x,MOUTH)+.0007,1,b.smile.index,.85*G((abs(x)-.021*f.mouth)/.0095)],0,j?.0008:-.0008,0,.0008)},shade(0x4a2320),false,false);
  // Ears: a shell with a raised rim and a lobe.
  for(const s of [-1,1]){
-  const X=g.wide(1.665)*s,k=f.ear;
+  const X=g.wide(1.665)*s,k=f.ear;if(p.hero){heroEar(c,p,s,X-s*.002,skin);continue}
   const rim=[[.001,1.684,-.001],[.010,1.697*k-1.697*(k-1),-.010],[.0155,1.694,-.021],[.0155,1.679,-.026],[.0115,1.664,-.0215],[.0065,1.651,-.011],[.001,1.648,-.003]];
   const path=new T.CatmullRomCurve3(rim.map(([x,y,z])=>vec(X+s*x*k,1.67+(y-1.67)*k,z))).getPoints(11).map(q=>q.toArray());
   c.ball(X+s*.0065*k,1.672,-.012,.0065,.019*k,.0125,shade({...skin,g:skin.g*.82,b:skin.b*.78},.82),9,6);

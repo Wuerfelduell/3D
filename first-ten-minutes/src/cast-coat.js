@@ -4,7 +4,7 @@ import {PI,sin,cos,abs,max,min,sqrt,clamp,mix,ramp,vec} from './cast-mesh.js';
 // The skirt of the detective's coat as real cloth: a net of small bones that
 // swings, catches the air and lies over the legs. The mesh hangs on this net,
 // so it is still one skinned figure and one draw call.
-const COLS=11,ROWS=[0,.3,.64,1],TOP=1.052,HEM=.4,GAP=.03;
+const COLS=15,ROWS=[0,.24,.49,.75,1],TOP=1.052,HEM=.4,GAP=.03;
 export const skirtHeight=w=>mix(TOP,HEM,w);
 // How the cloth lies at rest: a from the front edge round to the other one,
 // w from the belt to the hem, o away from the body.
@@ -50,7 +50,7 @@ export function createCoat({nodes,waist}){
   T.normalize();N.crossVectors(T,U).normalize();a.crossVectors(U,N).add(T).normalize();b.crossVectors(N,a);return out.setFromRotationMatrix(m.makeBasis(a,b,N));
  };
  const home=nodes.map((_,k)=>frame(R,k+COLS,new Quaternion()).invert());
- const turns=nodes.map(()=>new Quaternion()),stiff=[0,70,34,20],pivot=waist.position.clone(),turned=vec();
+ const turns=nodes.map(()=>new Quaternion()),stiff=[0,80,44,28,19],pivot=waist.position.clone(),turned=vec();
  let known=false,swell=0,debt=0;
  // legs: capsules [ax,ay,az,bx,by,bz,ra,rb]. air: what the body does.
  function keepOut(x,y,z,legs,pad,hit,ox,oz){
@@ -99,11 +99,11 @@ export function createCoat({nodes,waist}){
     P[p]+=dx*fi;P[p+1]+=dy*fi;P[p+2]+=dz*fi;P[o]-=dx*fk;P[o+1]-=dy*fk;P[o+2]-=dz*fk;
    }
    for(const [i,k] of halves){
-    const p=i*3,o=k*3;if(!keepOut((P[p]+P[o])/2,(P[p+1]+P[o+1])/2,(P[p+2]+P[o+2])/2,legs,.03-.23*shut,hit,(D[p]+D[o])/2,(D[p+2]+D[o+2])/2))continue;
+    const p=i*3,o=k*3;if(!keepOut((P[p]+P[o])/2,(P[p+1]+P[o+1])/2,(P[p+2]+P[o+2])/2,legs,.044-.244*shut,hit,(D[p]+D[o])/2,(D[p+2]+D[o+2])/2))continue;
     const w=2/(free[i]+free[k]);for(let q=0;q<3;q++){P[p+q]+=hit[q]*w*free[i]*.5;P[o+q]+=hit[q]*w*free[k]*.5}
    }
    for(let k=COLS;k<n;k++){
-    const j=k*3;if(keepOut(P[j],P[j+1],P[j+2],legs,.034-.23*shut,hit,D[j],D[j+2])){P[j]+=hit[0];P[j+1]+=hit[1];P[j+2]+=hit[2]}
+    const j=k*3;if(keepOut(P[j],P[j+1],P[j+2],legs,.048-.244*shut,hit,D[j],D[j+2])){P[j]+=hit[0];P[j+1]+=hit[1];P[j+2]+=hit[2]}
     const low=floor(P[j+1],P[j+2]);if(low<.02){P[j+1]+=(.02-low)*air.uy;P[j+2]+=(.02-low)*air.uz}
    }
   }
@@ -135,7 +135,7 @@ export function createCoat({nodes,waist}){
    nodes.forEach((bone,k)=>{const j=(k+COLS)*3;bone.position.set(P[j],P[j+1],P[j+2]);frame(P,k+COLS,turns[k]).multiply(home[k]);const far=turns[k].angleTo(lean),most=1.05*(1-wrap);if(far>most)turns[k].slerp(lean,1-most/far)});
    // Neighbours turn alike, or the hem would show teeth.
    nodes.forEach((bone,k)=>{const i=k%COLS;bone.quaternion.copy(turns[i?k-1:k]).slerp(turns[i<COLS-1?k+1:k],.5).slerp(turns[k],.42)});
-   const k=(COLS+6)*3;swell=(Math.hypot(P[k]-x0.x,P[k+2]-x0.z)-Math.hypot(A[k]-x0.x,A[k+2]-x0.z));
+   const k=(COLS+Math.round(.6*(COLS-1)))*3;swell=(Math.hypot(P[k]-x0.x,P[k+2]-x0.z)-Math.hypot(A[k]-x0.x,A[k+2]-x0.z));
   }
  };
 }

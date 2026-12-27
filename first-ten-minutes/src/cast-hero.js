@@ -33,12 +33,15 @@ function shell(g){
   const out=.012*exp(-(((y-1.455)/.035)**2))*sin(a)**2;q[0]+=q[0]<0?-out:out;return q;
  }};
 }
-function body(c,p,b,g){
- c.bind(b.chest);
- const m=15,n=38,at=(a,y,o=0)=>{
+function surface(g){
+ return (a,y,o=0)=>{
   const s=crease(a,y),blouse=.0045*exp(-(((y-1.125)/.042)**2))*(1+1.6*max(0,-cos(a))),blade=.007*exp(-(((y-1.36)/.07)**2+((abs(abs(a>PI?a-tau:a)-2.5))/.42)**2)),spine=-.006*exp(-(((a-PI)/.16)**2))*ramp(1.12,1.3,y);
   const q=g.at(a,y,o+blouse+blade+spine-.013*s);return [q,s];
  };
+}
+function body(c,p,b,g){
+ c.bind(b.chest);
+ const m=15,n=42,at=surface(g);
  c.grid(m,n,(j,i,u)=>{
   // More rows where the cloth gathers above the belt.
   const h=j/m,a=u*tau,y=mix(1.03,1.545,h**1.12),[q,s]=at(a,y),arm=.34*exp(-((abs(abs(a>PI?a-tau:a)-PI/2)/.3)**2))*exp(-(((y-1.38)/.11)**2));
@@ -53,37 +56,41 @@ const knob=(c,g,a,y,r,t,o)=>c.ball(...g.at(a,y,o),r,r,r*.62,t,7,4);
 // Rain has darkened the shoulders and the hem, and wet wool catches lamplight.
 const damp=(t,k)=>({...shade(t,1-.24*k),rough:mix(t.rough,.5,k)});
 
-// Folds run from the belt to the hem: a few broad backs, narrow deep valleys,
-// none like the next. [angle at the belt, angle at the hem, depth, where it starts]
-const falls=[[1.05,.84,.5,.34],[1.72,1.58,.9,.1],[2.28,2.42,.55,.4],[2.74,2.64,1,.03],[PI+.05,PI+.12,.75,.22],[3.6,3.74,1.05,.05],[4.22,4.06,.5,.42],[4.62,4.77,.95,.1],[5.28,5.48,.5,.32]];
-const across=[0,.15,.42,.68,.87];
+// Folds run from the belt to the hem: broad backs that roll over into narrow
+// valleys, and every fold leans to one side. None is like the next.
+// [angle at the belt, angle at the hem, depth, where it starts, lean]
+const falls=[[1.02,.78,.55,.3,1],[1.66,1.5,.95,.08,1],[2.24,2.42,.6,.36,-1],[2.72,2.56,1.05,.02,1],[PI+.04,PI+.16,.8,.18,-1],[3.62,3.8,1.1,.04,-1],[4.2,4.02,.55,.38,1],[4.64,4.84,1,.08,-1],[5.3,5.52,.55,.3,-1]];
+const across=[0,.07,.17,.32,.52,.72,.87];
 function skirt(c,p,b,g){
- const net=b.coat,rows=[0,.05,.13,.25,.4,.56,.72,.87,.965,1],m=rows.length-1,n=(falls.length+1)*across.length,L=across.length;
+ const net=b.coat,rows=[0,.04,.1,.18,.28,.4,.52,.65,.78,.89,.968,1],m=rows.length-1,L=across.length,n=(falls.length+1)*L;
+ // How deep the cloth lies at angle a, and how far it rolls out beside the valley.
+ const where=(k,w)=>mix(falls[k][0],falls[k][1],w),grown=(k,w)=>falls[k][2]*ramp(falls[k][3],falls[k][3]+.42,w)*(.55+.45*w);
+ const fold=(a,w)=>{let v=0,r=0;for(let k=0;k<falls.length;k++){const d=(a-where(k,w))*falls[k][4],q=grown(k,w),W=.075+.05*w;v+=q*(d<0?exp(-((d/W)**2)):exp(-((d/(W*1.9))**2)));r+=q*exp(-(((d+.2)/.13)**2))}return [min(1.1,v),r]};
+ const lie=(a,w,o)=>{const [v,roll]=fold(a,w);return drapeAt(a,w,o-.062*v+.021*roll)};
  const at=(j,i,o=0)=>{
-  const w=rows[j],e=frontEdge(w),s=min(falls.length,Math.floor(i/L)),r=i===n?1:across[i%L],F=k=>falls[k],where=k=>mix(F(k)[0],F(k)[1],w);
-  const a=mix(s?where(s-1):e,s<falls.length?where(s):tau-e,r),grown=k=>k<0||k>=falls.length?0:F(k)[2]*ramp(F(k)[3],F(k)[3]+.4,w)*(.6+.4*w);
-  // The valley itself is narrow, and the cloth beside it rolls out.
-  const v=r===0?grown(s-1):r===1?0:r<.2?.32*grown(s-1):r>.8?.3*grown(s):0,roll=r>.1&&r<.95?(r<.5?grown(s-1)*(1-r):grown(s)*r)*sin(PI*r)**.5:0;
-  const q=drapeAt(a,w,o-.058*v+.024*roll-(j?0:.009));q[1]+=(.007*sin(a*3+1)-.014*v)*w*w;
-  return [...q,(1-.7*v+.15*roll)*(j?1:.62)*(j===m-1?.8:1),...hangs(net,a,w)];
+  const w=rows[j],e=frontEdge(w),s=min(falls.length,Math.floor(i/L)),r=i===n?1:across[i%L];
+  const a=mix(s?where(s-1,w):e,s<falls.length?where(s,w):tau-e,r),[v,roll]=fold(a,w),back=max(0,-cos(a)),small=ramp(0,.06,w)*(1-ramp(.1,.42,w))*(.4+.6*back)*sin(a*19+2*sin(a*3));
+  const q=drapeAt(a,w,o-.062*v+.021*roll+.0032*small-(j?0:.009));q[1]+=(.007*sin(a*3+1)-.016*v)*w*w;
+  return [...q,(1-.6*v+.1*roll+.12*small)*(j?1:.62)*(j===m-1?.84:1),...hangs(net,a,w)];
  };
- const tone=j=>damp(wool,j<5?.0:j<7?.28:.75);
+ const tone=j=>damp(wool,.75*ramp(.6,1,rows[j]));
  c.bind(b.waist);
  c.grid(m,n,(j,i)=>at(j,i),tone,false,true,(j,i)=>metres(i/n*1.5,-rows[j]*.66));
  // Lining, seen where the wind lifts the coat.
- const deepRows=[3,5,7,9];c.grid(3,n/2,(j,i)=>{const q=at(deepRows[j],i*2,-.006);q[3]*=.9;return q},inner,false,false);
+ const deepRows=[4,6,8,9,11];c.grid(4,n/2,(j,i)=>{const q=at(deepRows[j],i*2,-.006);q[3]*=.9;return q},inner,false,false);
  // Turned hem and front edges, so the wool has thickness.
  c.pipe(Array.from({length:n+1},(_,i)=>{const q=at(m,i);return [q[0],q[1],q[2],.0056,.9,...q.slice(4)]}),.0052,edge,3,false);
  for(const e of [0,n])c.pipe(Array.from({length:m+1},(_,j)=>{const q=at(j,e);return [q[0],q[1],q[2],.0052,1.05,...q.slice(4)]}),.0048,shade(edge,1.25),3,false);
- // Pocket flaps on both hips.
+ // Pockets on both hips: a flap with a pressed edge, a seam above it.
  for(const s of [-1,1]){
-  const flap=(j,u,o)=>{const w=.15+.028*j+.03*u*(s>0?1:1)+.02*(u-.5)*0,a0=1.02+.62*u,a=s>0?a0:tau-a0,q=drapeAt(a,w,.014+.004*sin(PI*j/3)+o);return [...q,[.6,1.12,1.05,.85][j],...hangs(net,a,w)]};
-  c.grid(3,5,(j,i,u)=>flap(j,u,0),shade(wool,1.06),false,s>0);
-  c.pipe(Array.from({length:6},(_,i)=>{const q=flap(3,i/5,0);return [q[0],q[1],q[2],.003,.7,...q.slice(4)]}),.003,edge,3,false);
+  const flap=(j,u,o)=>{const w=.15+.027*j+.03*u,a0=1.02+.62*u,a=s>0?a0:tau-a0,q=lie(a,w,[.0015,.0075,.0085,.007][j]+o);return [...q,[.6,1.1,1.04,.88][j],...hangs(net,a,w)]};
+  c.grid(3,6,(j,i,u)=>flap(j,u,0),shade(wool,1.06),false,s>0);
+  c.pipe([[0,0],[1,0],[2,0],[3,0],[3,.25],[3,.5],[3,.75],[3,1],[2,1],[1,1],[0,1]].map(([j,u])=>{const q=flap(j,u,.0005);return [q[0],q[1],q[2],.002,.9,...q.slice(4)]}),.002,shade(edge,1.7),3,false);
  }
 }
 
 function trimmings(c,p,b,g){
+ const at=surface(g);
  c.bind(b.waist);
  // Half belt with two brass buttons, the mark of this coat.
  const ring=(j,u,o=0)=>{const a=PI+(u-.5)*1.72,h=[-.027,-.0255,.0255,.027][j];return [...g.at(a,1.058+h,[.001,.0125,.0125,.001][j]+o),[.5,1.05,1.15,.62][j]]};
@@ -92,8 +99,12 @@ function trimmings(c,p,b,g){
  for(const h of [-.019,.019])c.pipe(Array.from({length:9},(_,i)=>g.at(PI+(i/8-.5)*1.66,1.058+h,.0132)),.0012,thread,3,false);
  for(const s of [-1,1])knob(c,g,PI+s*.5,1.058,.0125,brass,.016);
  c.bind(b.chest);
- // Double-breasted: the left side lies over the right one.
- strap(c,g,[[-.1,1.49,.005],[-.2,1.4,.005],[-.2,1.2,.005],[-.12,1.03,.005]],shade(wool,.5),.004,.0025,10);
+ // Double-breasted: the left side lies over the right one, with a turned edge and a seam beside it.
+ const edgeAt=y=>-.12-.09*ramp(1.03,1.2,y)+.04*ramp(1.3,1.46,y),lap=(y,k)=>{const q=at(edgeAt(y)+k,y,.0052*(1-ramp(.02,.5,k)));return [...q[0],1-.5*clamp(q[1])]};
+ const down=[1.028,1.07,1.11,1.15,1.19,1.23,1.27,1.31,1.35];
+ c.grid(8,5,(j,i)=>lap(down[j],[0,.05,.16,.32,.52][i]??.56),wool,false,false,(j,i)=>metres(edgeAt(1.1)*.17+[0,.05,.16,.32,.52,.56][i]*.17,down[j]));
+ c.pipe(down.map(y=>lap(y,-.002).slice(0,3)),.0034,shade(edge,1.5),4,false);
+ c.pipe(down.map(y=>{const q=lap(y,.085);return [q[0],q[1],q[2]+.0006]}),.0011,shade(wool,.62),3,false);
  for(let j=0;j<3;j++)for(const s of [-1,1])knob(c,g,s*.44+.02,1.115+j*.08,.0115,brass,.014);
  // Broad lapels with a notch, rolled from the first button.
  for(const s of [-1,1])c.grid(9,5,(j,i)=>{const h=j/9,y=mix(1.27,1.5,h),t=i/5,w=(.03+.46*ramp(0,.72,h)-.12*ramp(.8,1,h))*(j===7?.8:1);
@@ -106,11 +117,22 @@ function trimmings(c,p,b,g){
  const over=[...[[-1.3,1.05],[-.62,1.18],[.1,1.31],[.62,1.41]].map(([a,y])=>[...g.at(a,y,.019),sin(a),.1,cos(a)]),[.139,1.483,.088,.35,.7,.6],[.146,1.522,.005,.2,1,0],[.14,1.492,-.088,.3,.7,-.7],...[[2.5,1.4],[2.88,1.3],[3.5,1.16],[4.12,1.045]].map(([a,y])=>[...g.at(a,y,.021),sin(a),.1,cos(a)])];
  ribbon(c,over,.024,.0036,strapping,21);
  const q=g.at(.42,1.378,.032);c.pipe([[-.019,-.021],[.019,-.021],[.019,.021],[-.019,.021],[-.019,-.021]].map(([x,y])=>[q[0]+x*.8-y*.55,q[1]+y*.8+x*.55,q[2]+.002]),.0033,brass,4,false);
- // Scarf: rough turns, one end inside the coat. It fills the collar at the nape.
- c.pipe(Array.from({length:11},(_,i)=>{const a=mix(1.25,tau-1.25,i/10),k=max(0,-cos(a));return [.073*sin(a),1.556+.044*k+.004*sin(i*1.9),.074*cos(a)-.006+.004*k,.0165+.005*k+.002*sin(i*2.7),.95+.16*sin(i*1.3)]}),.02,shade(scarf,1.1),5,false);
- for(let k=0;k<3;k++)c.pipe(Array.from({length:17},(_,i)=>{const a=tau*i/16+k,r=.0675+.007*sin(k*2)+.003*sin(a*3+k);return [r*1.06*sin(a),1.503+.0205*k-.021*max(0,cos(a))+.006*sin(a+k*2),(r+.004)*cos(a)-.002,.0175+.0035*sin(a*4+k*2),.82+.24*sin(a*5+k)]}),.017,shade(scarf,.82+.12*k),5,false);
- strap(c,g,[[-.05,1.49,.02],[-.09,1.44,.029],[-.02,1.37,.031],[.06,1.29,.026]],scarf,.026,.007,9);
- strap(c,g,[[.17,1.49,.015],[.13,1.44,.022],[.14,1.385,.023],[.11,1.345,.02]],shade(scarf,.72),.02,.006,7);
+ // Tabs on the shoulders, buttoned towards the collar.
+ for(const e of [-1,1]){
+  const top=x=>{let lo=1.42,hi=1.56;for(let k=0;k<20;k++){const y=(lo+hi)/2;if(g.at(PI/2,y)[0]>x)lo=y;else hi=y}return lo};
+  const tab=(j,i)=>{const t=j/6,X=mix(.112,.212,t),y=max(top(min(X,.178)),1.4785-.9*max(0,X-.2)),w=(j===0?.0095:.0165+.0035*t),z=[-1,-1,-.9,.9,1,1][i];return [e*X,y+[.0005,.0055,.0085,.0085,.0055,.0005][i]-.02*z*z*w*8*.12,-.006+z*w,[.6,.85,1.1,1.1,.85,.6][i]*(j?1:.9),b.sides[e<0?0:1].arm.index,.62*ramp(.5,1,t)]};
+  c.grid(6,5,(j,i)=>tab(j,i),shade(dark,1.2),false,e<0);c.quad(tab(0,0),tab(0,1),tab(0,4),tab(0,5),dark,e>0);
+  const q=tab(1,2);c.ball(q[0],q[1]+.0005,-.006,.0078,.0052,.0078,brass,7,4);
+ }
+ // Scarf: thick knitted turns, one inside the other. They fill the collar at the nape.
+ c.pipe(Array.from({length:13},(_,i)=>{const a=mix(1.2,tau-1.2,i/12),k=max(0,-cos(a));return [.073*sin(a),1.556+.044*k+.003*sin(i*1.9),.074*cos(a)-.006+.004*k,.0165+.005*k+.0012*sin(i*2.7),.95+.1*sin(i*1.3)]}),.02,shade(scarf,1.1),7,false);
+ for(let k=0;k<3;k++)c.pipe(Array.from({length:21},(_,i)=>{const a=tau*i/20+k,r=.0675+.006*sin(k*2)+.0025*sin(a*3+k);return [r*1.06*sin(a),1.503+.0205*k-.021*max(0,cos(a))+.006*sin(a+k*2),(r+.004)*cos(a)-.002,.0178+.0026*sin(a*3+k*2),.9+.14*sin(a*4+k)]}),.017,shade(scarf,.82+.12*k),7,false);
+ // The front end: folded lengthways, laid under the lapels, with a fringe.
+ const fall=(path,color,thick,wide)=>{const n=path.length-1,ring=(j,i)=>{const [a,y,o]=path[j],u=2*i/6-1,q=g.at(a+u*wide*(1-.12*j/n)*(j?1:.6),y,o+thick*(1-u*u)**.6+.0035*cos(u*7+j*.35)-(abs(u)===1?.006:0));return [...q,(abs(u)===1?.62:.9+.14*cos(u*7+j*.35))*(j?1:.7)]};
+  c.grid(n,6,ring,color,false,true,(j,i)=>[i*.075,j*.13]);
+  for(let i=0;i<6;i++){const p0=ring(n,i),p1=ring(n,i+1),m=[0,1,2].map(k=>(p0[k]+p1[k])/2);c.pipe([[m[0],m[1]+.004,m[2]-.001,.0042,.8],[m[0]+.001*sin(i*3),m[1]-.013,m[2]+.001,.0036,.95],[m[0]+.004*sin(i*2.3),m[1]-.03-.004*sin(i*1.7),m[2]-.001,.0018,.8]],.004,color,3,false)}};
+ fall([[.15,1.495,.012],[.16,1.462,.019],[.145,1.43,.022],[.14,1.4,.021],[.15,1.37,.019]],shade(scarf,.74),.006,.16);
+ fall([[-.03,1.497,.017],[-.06,1.465,.027],[-.05,1.43,.031],[-.03,1.395,.031],[-.01,1.36,.03],[.01,1.325,.028]],scarf,.008,.2);
 }
 
 // A flat band through points in space: [x, y, z, and where its outside looks].
@@ -123,42 +145,55 @@ function ribbon(c,path,w,thick,color,n){
 }
 
 // Sleeves: one tube with folds that wind round the elbow and pile up at the cuff.
+const sleeveShape=[[1.483,.014,.018],[1.478,.036,.043],[1.462,.055,.063],[1.432,.0655,.075],[1.39,.069,.0795],[1.338,.0675,.077],[1.29,.0655,.073],[1.25,.0645,.071],[1.215,.063,.0695],[1.185,.0625,.068],[1.155,.062,.067],[1.125,.0615,.066],[1.095,.0605,.0645],[1.06,.0595,.063],[1.02,.0585,.061],[.985,.058,.06],[.955,.0585,.0595],[.93,.057,.058],[.905,.054,.055]];
+const sleeveRows=[1.483,1.478,1.462,1.436,1.41,1.384,1.358,1.33,1.302,1.276,1.252,1.23,1.21,1.192,1.175,1.158,1.141,1.124,1.107,1.09,1.072,1.052,1.03,1.008,.988,.972,.957,.942,.926,.905];
+const sleeveAt=y=>{let i=0;while(i<sleeveShape.length-2&&sleeveShape[i+1][0]>y)i++;const [A,B]=[sleeveShape[i],sleeveShape[i+1]],t=clamp((A[0]-y)/(A[0]-B[0]));return [mix(A[1],B[1],t),mix(A[2],B[2],t)]};
 function arm(c,p,b,l){
- const s=l.s,x=s*.232,rows=[[1.483,.014,.018],[1.478,.036,.043],[1.462,.055,.063],[1.432,.0655,.075],[1.39,.069,.0795],[1.338,.0675,.077],[1.29,.0655,.073],[1.25,.0645,.071],[1.215,.063,.0695],[1.185,.0625,.068],[1.155,.062,.067],[1.125,.0615,.066],[1.095,.0605,.0645],[1.06,.0595,.063],[1.02,.0585,.061],[.985,.058,.06],[.955,.0585,.0595],[.93,.057,.058],[.905,.054,.055]];
+ const s=l.s,x=s*.232;
  c.bind(l.arm);
- const bend=[[1.21,.6,1.13,.8],[1.165,-.4,1.1,1],[1.1,.3,1.055,.7],[1.25,.2,1.2,.6]];
+ // [height, how much it climbs round the arm, depth, width]: they start in the crook of the arm.
+ const bend=[[1.235,.55,.55,.011],[1.196,.9,.95,.0125],[1.16,-.35,1.05,.012],[1.121,-.8,.95,.0125],[1.078,-.5,.55,.011]];
  const fold=(a,y)=>{
-  let f=0;
-  // Creases start in the crook of the arm and fade towards the outside.
-  for(const [y0,lean,,k] of bend){const front=.5+.5*cos(a+.3*s),d=y-(y0+.018*lean*sin(a));f+=k*(.35+.65*front)*(valley(d,.011)-.5*valley(d-.021,.013))}
-  for(const [y0,t] of [[.987,.6],[.957,-.5],[.928,.4]]){const d=y-(y0+.01*sin(a*2+t*4));f+=.85*(valley(d,.009)-.5*valley(d-.015,.01))}
-  for(const e of [.5,-.4]){const d=y-(1.4+e*.05-.035*sin(a+e));f+=.55*max(0,-s*sin(a)+.25)*valley(d,.012)}
+  let f=0;const front=.5+.5*cos(a+.35*s);
+  for(const [y0,lean,k,w] of bend){const d=y-(y0+.026*lean*sin(a)*s-.008*(1-front));f+=k*(.18+.82*front**1.4)*(valley(d,w)-.55*valley(d-w*1.8,w*1.15))}
+  // The cloth is longer than the arm: rings above the cuff, deepest on the outside.
+  for(const [y0,t,k] of [[1.012,.8,.45],[.984,-.6,.8],[.958,.5,1],[.932,-.35,.6]]){const d=y-(y0+.012*sin(a*2+t*4)+.004*sin(a*3+y0*90));f+=k*(.7+.3*s*sin(a))*(valley(d,.0095)-.5*valley(d-.0165,.0105))}
+  // Pulled from the armpit across the upper arm.
+  for(const [y0,e,k] of [[1.395,.5,.8],[1.35,.1,.7],[1.302,-.35,.5]]){const d=y-(y0-.05*max(0,-s*sin(a+e))+.03*max(0,s*sin(a)));f+=k*(.15+.85*max(0,-s*sin(a+e*.6)))*(valley(d,.014)-.5*valley(d-.026,.016))}
   return f;
  };
- const last=rows.length-1,N=14;
+ const last=sleeveRows.length-1,N=18;
  c.weld=true;
  c.grid(last,N,(j,i,u)=>{
-  const [y,rx,rz]=rows[j],a=u*tau,f=j>1?fold(a,y):0,w=j<3?mix(1,1.09,j/3):1.09,near=max(0,-s*sin(a));
-  return [x-(j<6?s*(6-j)*.0078:0)+(rx*w-.0075*f)*sin(a),y-.004*f*0,(rz*w-.0075*f)*cos(a)-.003,(1-.42*clamp(f)+.1*clamp(-f*2))*(1-.3*near*exp(-(((y-1.4)/.06)**2)))*(j===last?.6:1),l.elbow.index,1-ramp(1.085,1.2,y),b.chest.index,j<6?[.56,.55,.5,.4,.25,.09][j]:0].map((v,q)=>q===5&&j<6?0:v);
- },(j,i,u,v)=>v<.3?damp(wool,.5*(1-v/.3)):wool,false,true,(j,i)=>metres(i/N*.42+s*.3,rows[j][0]));
+  const y=sleeveRows[j],[rx,rz]=sleeveAt(y),a=u*tau,f=j>1?fold(a,y):0,w=mix(1,1.09,ramp(1.483,1.432,y)),near=max(0,-s*sin(a)),off=[.56,.55,.5,.36,.24,.12,.04][j]||0;
+  return [x-s*max(0,(y-1.31))*.27*ramp(1.3,1.4,y)+(rx*w-.0125*f)*sin(a),y,(rz*w-.0125*f)*cos(a)-.003,(1-.36*clamp(f)+.1*clamp(-f*2))*(1-.25*near*exp(-(((y-1.4)/.06)**2)))*(j===last?.6:1),l.elbow.index,off?0:1-ramp(1.085,1.2,y),b.chest.index,off];
+ },(j,i,u,v)=>v<.3?damp(wool,.5*(1-v/.3)):wool,false,true,(j,i)=>metres(i/N*.42+s*.3,sleeveRows[j]));
  c.weld=false;
  c.bind(l.elbow);
- // Deep turned cuff with a slanted edge and two buttons.
- const cuff=(j,u)=>{const a=u*tau,[y,r,t]=[[.886,.05,.5],[.882,.0635,.85],[.915,.067,1.05],[.952,.0695,1.12],[.956,.062,.6]][j],slant=j>1?.012*sin(a*1+s*.6):0;return [x+(r+.0015*sin(a*3+j))*sin(a),y+slant,(r+.001)*cos(a)-.002,t]};
- c.grid(4,14,(j,i,u)=>cuff(j,u),j=>j<2?damp(dark,.3):shade(dark,1.15));
- for(const k of [0,1])c.ball(x+s*.0675,.902+k*.03,-.014,.005,.0074,.0074,brass,6,3);
+ // Deep turned cuff with a slanted edge, a stitched rim and two buttons.
+ const cuff=(j,u)=>{const a=u*tau,[y,r,t]=[[.886,.05,.5],[.8815,.0635,.85],[.8875,.0665,1.12],[.915,.0672,1.02],[.943,.069,1.02],[.952,.0697,1.18],[.956,.062,.6]][j],slant=j>2?.012*sin(a+s*.6):0;return [x+(r+.0016*sin(a*3+j*.6))*sin(a),y+slant,(r+.0012)*cos(a)-.002,t]};
+ c.grid(6,16,(j,i,u)=>cuff(j,u),j=>j<2?damp(dark,.3):shade(dark,1.15));
+ for(const k of [0,1])c.ball(x+s*.0677,.902+k*.03,-.014,.005,.0074,.0074,brass,7,4);
  fist(c,p,b,l,x);
 }
 // Mitts: leather over the palm, the fingertips are bare.
 function fist(c,p,b,l,x){
- const s=l.s,z=.015,skin=flesh(p,.9),nail=shade(skin,.9),P=(a,h,d,r=0)=>[x+a*s,.839+h,z+d,r];
+ const s=l.s,z=.015,skin=flesh(p,.9),nail=shade({...skin,rough:.42},1.12),P=(a,h,d,r=0,t=1)=>[x+a*s,.839+h,z+d,r,t];
  wrist(c,p,l);
  c.bind(l.hand);
- c.body([[-.04,.012,.027,-.003,.02],[-.026,.017,.035,-.003,.021],[.0,.0185,.0375,-.003,.02],[.024,.0185,.034,-.004,.016],[.042,.021,.027,-.007,.006],[.056,.0245,.0265,-.012,.0]].map(([h,r,d,e,o])=>[.839+h,r,d,z+e,x+s*o]),j=>j>4?shade(glove,.7):glove,10);
- c.pipe(Array.from({length:9},(_,i)=>[x+.0255*sin(i*PI/4),.889,z-.011+.028*cos(i*PI/4)]),.0034,strapping,4,false);
- for(let i=0;i<4;i++){const h=.027-i*.0188,r=.0098-(i===3?.0014:0),d=.0015*sin(i*2);
-  c.pipe([[.025,h,.026,r*1.06],[.014,h+.001,.0365+d,r*1.14],[.012,h+.001,.0375+d,r],[-.008,h,.036+d,r*.98],[-.0245,h-.001,.022,r*.94],[-.026,h-.001,.004,r*.82],[-.016,h-.001,-.006,r*.55]].map(q=>P(...q)),.01,j=>j<2?shade(glove,i%2?1.05:.95):j===4?nail:skin,5,false)}
- c.pipe([[.004,.038,.012,.013],[-.011,.032,.023,.0128],[-.013,.031,.024,.0112],[-.0245,.014,.034,.0102],[-.021,.0,.043,.0062]].map(q=>P(...q)),.01,j=>j<2?glove:skin,6);
+ // The back of the hand is flat with four knuckles, the ball of the thumb swells.
+ const back=[[-.04,.012,.027,-.003,.02],[-.028,.0165,.0345,-.003,.021],[-.012,.0182,.0372,-.003,.0208],[.004,.0188,.0376,-.003,.0195],[.022,.0185,.0345,-.004,.0165],[.036,.0195,.0285,-.006,.009],[.048,.0225,.0262,-.0095,.003],[.058,.0248,.027,-.012,.0]];
+ c.body(back.map(([h,r,d,e,o])=>[.839+h,r,d,z+e,x+s*o]),j=>j>6?shade(glove,.7):glove,14,(q,sn,k,j)=>{const h=back[j][0],out=max(0,s*sn),v=max(0,k);if(h<.032){q[0]+=s*out*v*.0035*cos((h-.0265)/.0188*tau);q[3]*=1-.16*out*(.5-.5*cos((h-.0265)/.0188*tau))}return q});
+ // Seam round the wrist, and the strap with its stud.
+ c.pipe(Array.from({length:11},(_,i)=>[x+.0262*sin(i*PI/5),.888,z-.011+.0287*cos(i*PI/5)]),.0034,strapping,4,false);
+ c.ball(x+s*.0275,.888,z-.008,.003,.0042,.0042,brass,6,3);
+ for(let i=0;i<4;i++){const h=.0275-i*.0188,r=.0099-(i===3?.0015:i===1?-.0003:0),d=.0016*sin(i*2);
+  c.pipe([[.024,h,.0245,r*1.05,.9],[.0195,h+.001,.0325+d,r*1.16,1.06],[.0125,h+.001,.0372+d,r*1.1,.86],[.0118,h+.001,.0375+d,r*.98,.8],[.002,h+.0005,.0385+d,r*.96,1.02],[-.0085,h,.0362+d,r*1.0,.92],[-.0175,h,.0305+d*.5,r*1.03,1.05],[-.0245,h-.001,.0205,r*.92,.95],[-.0265,h-.001,.009,r*.86,1],[-.024,h-.001,.0005,r*.74,1],[-.0165,h-.001,-.005,r*.42,.92]].map(q=>P(...q)),.01,j=>j<3?shade(glove,i%2?1.06:.94):skin,7,false);
+  // Nail on the outside of the fingertip.
+  const n=(u,v)=>P(-.0262-.0068*(1-.25*u*u)+.0035*max(0,-v)*.3,h-.001+.0046*u,.0045-.0052*v);c.grid(2,2,(j,i)=>[...n(i-1,j-1).slice(0,3),j===2?1.08:.98],nail,false,s<0);
+ }
+ c.pipe([[.006,.040,.008,.0125,.9],[-.004,.036,.018,.0142,1],[-.0125,.0315,.0235,.0132,.85],[-.0132,.031,.0242,.0116,.8],[-.0195,.024,.0288,.0108,1.02],[-.0236,.0155,.0333,.0112,.94],[-.0236,.007,.0382,.0104,1.02],[-.0214,-.0005,.0425,.0084,1],[-.0198,-.0045,.0448,.0046,.95]].map(q=>P(...q)),.01,j=>j<3?glove:skin,8);
+ const T=(u,v)=>P(-.0322+.0018*u*u+.0024*max(0,v),.0045-.0068*v-.001*u,.0418+.0044*u+.0026*v);c.grid(2,2,(j,i)=>[...T(i-1,j-1).slice(0,3),1],nail,false,s>0);
 }
 
 function boots(c,p,l){
@@ -171,19 +206,40 @@ function boots(c,p,l){
  c.band(x,.302,-.011,.0705,.0798,.014,strapping,12);c.pipe([[-.009,-.011],[.009,-.011],[.009,.011],[-.009,.011],[-.009,-.011]].map(([d,h])=>[x+s*.0735,.302+h,-.011+d]),.0026,brass,4,false);
  for(let j=0;j<5;j++){const y=.166+.026*j,z=.0605+.0011*j;for(const e of [-1,1])c.pipe([[x-e*.021,y,z-.004,.0026,1,...ankle(y)],[x,y+.0065,z+.0035,.0028,1,...ankle(y)],[x+e*.021,y+.013,z-.003,.0026,1,...ankle(y)]],.0027,shade(thread,.8),3,false)}
  c.bind(l.foot);
- // Sole with heel, welt, then the upper with a toe cap.
- c.body([[0,.003,.003,-.03,x],[0,.052,.046,-.03,x],[.028,.054,.05,-.03,x]],coalSole,10,null,false);
+ // Outline of the shoe seen from above: u runs round it, k makes it wider or narrower.
  const last=(u,rx,front,back)=>{const a=u*tau,k=cos(a),e=max(0,k)**1.4;return [x+s*.006*e+(rx-(.012*e))*sin(a),k>0?front*k:back*k]};
- const shoe=[[.007,.004,.01,.01,.5],[.006,.062,.2,.076,.5],[.026,.069,.208,.08,.8],[.036,.07,.208,.08,1.15],[.04,.0635,.199,.074,.6],[.062,.0635,.196,.074,.95],[.084,.06,.168,.072,1],[.103,.0555,.125,.068,1],[.124,.0555,.09,.066,1],[.15,.0575,.07,.0665,1],[.17,.059,.0665,.0665,1.05],[.174,.052,.058,.058,.4]];
- c.grid(shoe.length-1,14,(j,i,u)=>{const [y,rx,f,r,t]=shoe[j],[X,Z]=last(u,rx,f,r);return [X,y+(j<5&&Z>.1?.012*ramp(.12,.21,Z):0),Z,t*(j>4&&abs(Z-.142)<.012?.7:1),...ankle(y,true)]},j=>j<3?coalSole:j<5?shade(thread,.62):j<7?mix3(boot,mud,.35):top);
+ const toe=z=>.013*ramp(.11,.212,z),arch=z=>.0185*ramp(-.034,-.03,z)*(1-ramp(.03,.085,z))+.0035*ramp(.03,.085,z);
+ // The sole from below: a stacked heel with an iron, the arch, then the worn ball.
+ // It shows with every step the detective takes away from the camera.
+ const under=[-.08,-.066,-.05,-.0345,-.0305,-.008,.03,.066,.105,.145,.18,.2075],half=z=>{let lo=0,hi=PI;for(let k=0;k<18;k++){const m=(lo+hi)/2;if(last(m/tau,.0685,.2085,.081)[1]>z)lo=m;else hi=m}return last(lo/tau,.0685,.2085,.081)[0]-x-s*.006*max(0,cos(lo))**1.4};
+ c.grid(under.length-1,6,(j,i,u)=>{const Z=under[j],t=2*u-1,w=(j===0||j===under.length-1?.012:half(Z)*1.005)*(Z>-.034&&Z<.05?1-.1*sin(PI*clamp((Z+.034)/.084)):1),k=ramp(-.02,.2,Z);
+  return [x+s*.006*k+t*w,arch(Z)+toe(Z)+.0004,Z,(j===3||j===4?.55:1)*(abs(t)>.9?.7:1),...ankle(.02,true)]},(j,i)=>j<3?abs(i-3)===2||j===0?heelIron:soleWear:j<6?coalSole:abs(i-3)>2?coalSole:soleWear,false,false);
+ // Its edge, the welt with its seam, then the upper with a toe cap.
+ const shoe=[[0,.0665,.2065,.0795,.75],[.006,.0688,.2092,.0815,1],[.026,.0692,.2095,.0815,.9],[.0275,.0715,.2105,.0825,1.25],[.0345,.0712,.21,.082,1.2],[.0365,.0638,.1995,.0745,.55],[.05,.0648,.1985,.075,.95],[.066,.0635,.193,.0745,.98],[.084,.0605,.17,.0725,1],[.1,.0562,.13,.0692,1],[.115,.0552,.102,.0668,.88],[.13,.0563,.0835,.0672,1.04],[.143,.0548,.0735,.0658,.82],[.157,.0572,.0705,.0668,1.02],[.17,.0592,.0668,.0668,1.05],[.174,.052,.058,.058,.4]];
+ c.grid(shoe.length-1,18,(j,i,u)=>{const [y,rx,f,r,t]=shoe[j],[X,Z]=last(u,rx,f,r),crease=j>7&&j<13?.0022*sin(u*tau*2+j*1.7):0;return [X+crease*sin(u*tau),(j<1?arch(Z):y)+(j<8?toe(Z)*(1-ramp(4,9,j)):0),Z+crease*cos(u*tau),t*(j>5&&j<9&&abs(Z-.142)<.012?.72:1),...ankle(y,true)]},j=>j<3?coalSole:j<5?shade(thread,.62):j<7?mix3(boot,mud,.35):top);
+ // Seam of the toe cap, found on the upper itself.
+ const upper=(y,side)=>{let k=5;while(k<shoe.length-2&&shoe[k+1][0]<y)k++;const q=clamp((y-shoe[k][0])/(shoe[k+1][0]-shoe[k][0])),[A,B]=[shoe[k],shoe[k+1]],P=u=>last(u,mix(A[1],B[1],q),mix(A[2],B[2],q),.07);let lo=0,hi=.25;for(let n=0;n<16;n++){const m=(lo+hi)/2;if(P(m)[1]>.143)lo=m;else hi=m}const o=P(lo);return [side*(o[0]-x)+x*1+(side<0?2*s*.006*max(0,cos(lo*tau))**1.4:0),y+toe(o[1])*(1-ramp(4,9,k)),o[1]]};
+ c.pipe([[.042,-1],[.058,-1],[.075,-1],[.088,-1],[.0945,-.4],[.0945,.4],[.088,1],[.075,1],[.058,1],[.042,1]].map(([y,e])=>{const q=upper(y,e<0?-1:1),m=abs(e)<1?.55:1;return [mix(x+s*.0045,q[0],m),q[1]+(m<1?.0035:0),q[2],.0019,1,...ankle(y,true)]}),.0019,shade(boot,.6),3,false);
+ // Loop at the back to pull the boot on.
+ c.pipe([[x-.007,.3,-.0905],[x-.0075,.322,-.0925],[x,.331,-.0925],[x+.0075,.322,-.0925],[x+.007,.3,-.0905]].map(q=>[...q,.0034,1,l.foot.index,0]),.0034,strapping,3,false);
 }
+const heelIron=shade(0x4a4c50,1,.42,.6,1),soleWear=shade(0x4a3626,1,.86,0,1);
 const coalSole=shade(0x17140f,1,.8,0,1);
 const mix3=(a,b,t)=>({...a,r:mix(a.r,b.r,t),g:mix(a.g,b.g,t),b:mix(a.b,b.b,t),rough:mix(a.rough,b.rough,t)});
 
 function neck(c,p,b){
  c.bind(b.chest);
- c.grid(5,18,(j,i,u)=>{const a=u*tau,t=j/5,y=mix(1.49,1.604,t),k=cos(a),tendon=.0032*exp(-(((abs(a>PI?a-tau:a)-.55)/.22)**2))*(1-t);
-  return [(mix(.056,.0515,t)+tendon)*sin(a),y,(mix(.055,.056,t)+tendon+.0035*exp(-(((a>PI?a-tau:a)/.2)**2+((t-.5)/.16)**2)))*k-.005+.008*t,mix(.9,.55,ramp(.45,1,t)*(k>-.2?1:.6)),b.head.index,ramp(.3,1,t)*.9]},flesh(p,.84));
+ // Two cords run from behind the ears to the pit of the throat; at the top it widens into the nape.
+ c.grid(7,22,(j,i,u)=>{const a=u*tau,t=j/7,y=mix(1.487,1.612,t),k=cos(a),A=abs(a>PI?a-tau:a),cord=mix(.38,1.75,t),tendon=.0042*exp(-(((A-cord)/.17)**2))*(1-.5*t),pit=-.004*exp(-((A/.2)**2+(t/.16)**2));
+  const apple=.0042*exp(-((A/.19)**2+((t-.47)/.12)**2)),rx=mix(.0565,.0495,ramp(0,.9,t))+tendon+pit,rz=(k>0?mix(.054,.0535,t):mix(.056,.069,ramp(.35,1,t)))+tendon+pit+apple;
+  return [rx*sin(a),y-.012*t*max(0,k),rz*k-.005+.008*t,mix(.92,.56,ramp(.4,.95,t)*(k>-.2?1:.7))*(1+.1*exp(-(((A-cord)/.14)**2))-.1*exp(-(((A-cord+.3)/.14)**2))),b.head.index,ramp(.3,1,t)*.9]},flesh(p,.84));
+}
+// An ear with a rolled rim, the ridge inside it, the hollow and a lobe.
+export function heroEar(c,p,s,X,skin){
+ const n=14,rings=[[.93,.0,.7],[1.04,.5,.86],[1.05,.93,1],[.93,1.03,1.06],[.8,.74,.78],[.64,.72,.98],[.5,.6,.92],[.36,.22,.55],[.08,.12,.4]];
+ c.grid(rings.length-1,n,(j,i)=>{const a=tau*i/n,[k,o,t]=rings[j],up=cos(a),back=sin(a),low=max(0,-up),H=.0235*(up<0?.98:1),W=.0142*(up<0?1-.38*low:1)*(back<0?.8:1);
+  const flare=.0045+.0105*ramp(-.75,.7,back)*(1-.35*low),lobe=low>.7&&j>3?.35:0;
+  return [X+s*flare*mix(o,.85,lobe),1.6715+k*H*up,-.0105-k*W*back-.0045*k*up,mix(t,.95,lobe)]},(j,i)=>({...skin,g:skin.g*(j>5?.78:.88),b:skin.b*(j>5?.72:.86)}),true,s>0);
 }
 
 export function dressHero(c,p,b){
@@ -270,22 +326,30 @@ export function heroCap(c,p){
  c.ball(...tip([0,1.812,-.01]),.0105,.0055,.0105,shade(hat,.8),8,4);
 }
 // Dark, thick and never combed: it pushes out from under the cap on all sides.
+// Short at the nape, then layer over layer, each lock thinner towards its end.
 export function heroHair(c,p,b,g){
- const base=shade(p.hair,.82,.66,0,5),deep=shade(base,.5);let seed=9173;const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
- const side=a=>abs(a>PI?a-tau:a),line=a=>{const k=side(a);return k<.75?1.742:k<1.12?mix(1.742,1.705,ramp(.75,1.12,k)):k<1.5?mix(1.705,1.672,ramp(1.12,1.4,k)):k<1.78?1.7:mix(1.7,1.61,ramp(1.78,2.3,k))};
- c.grid(5,24,(j,i,u)=>{const a=u*tau-PI,y=mix(line(a),1.755,j/5);return [...g.at(a,y,j?.006:.0005),j?1:.8]},deep,true,false,(j,i)=>[i*.13,j*.05]);
- const lock=(pts,w=.012,t=1,thick=.006,seg=4)=>strand(c,pts.map(([a,y,o])=>vec(...g.at(a,y,o))),w,thick,shade(base,t),seg),tint=()=>.76+.46*rnd();
- // Back of the head: long flat locks laid over each other, combed by hand only.
- for(let r=0;r<2;r++){const n=[11,12][r];for(let i=0;i<n;i++){
-  const a=mix(1.42,tau-1.42,(i+.5*r)/(n-.5)),k=a>PI?a-tau:a,back=max(0,-cos(a)),y=1.744-.012*r+.006*rnd(),e=mix(.078,.132,back)+.016*rnd()-.02*r,d=.13*(rnd()-.5);
-  lock([[k,y,.006],[k+d*.2,y-e*.3,.0165-.004*r],[k+d*.6,y-e*.66,.0155-.004*r],[k+d*1.1,y-e,.0085+.007*rnd()]],.0172+.003*rnd(),tint()*(r?1.05:.86),.0062,4)}}
- // A few ends stand off at the nape and behind the ears.
- for(let i=0;i<7;i++){const a=PI+(i-3)*.42,d=.24*(rnd()-.5);lock([[a,1.688,.013],[a+d*.3,1.652,.0165],[a+d,1.622,.016],[a+d*1.8,1.594-.012*rnd(),.026]],.0092,tint(),.005,4)}
- // Over and before the ears.
- for(const s of [-1,1])for(let i=0;i<5;i++){const a=.98+i*.13,l=.062+.022*rnd()-.006*i;lock([[s*a,1.733,.012],[s*(a+.05),1.733-l*.4,.02],[s*(a-.02+.05*rnd()),1.733-l*.85,.015],[s*(a-.07+.16*rnd()),1.733-l*1.2,.021]],.0118,tint(),.006,4)}
- // The fringe falls across the brow, one strand between the eyes.
- for(const [a,l,d,w] of [[-.82,.03,.12,.011],[-.62,.036,.16,.012],[-.42,.03,.2,.0115],[-.2,.034,.17,.011],[-.02,.05,.08,.0085],[.16,.032,-.05,.0115],[.36,.038,.12,.012],[.58,.031,.13,.0115],[.78,.036,.06,.011]])
-  lock([[a-.1,1.752,.012],[a-.02,1.733,.022],[a+d*.6,1.733-l*.65,.0165],[a+d,1.733-l*1.05,.0085]],w,tint()*1.08,.0055,5);
+ const base=shade(p.hair,.86,.6,0,5),deep=shade(base,.5),skin=flesh(p,.62);let seed=9173;const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+ const side=a=>abs(a>PI?a-tau:a),line=a=>{const k=side(a);return k<.75?1.742:k<1.12?mix(1.742,1.705,ramp(.75,1.12,k)):k<1.5?mix(1.705,1.672,ramp(1.12,1.4,k)):k<1.78?1.7:mix(1.7,1.622,ramp(1.78,2.3,k))};
+ c.grid(5,28,(j,i,u)=>{const a=u*tau-PI,y=mix(line(a),1.755,j/5);return [...g.at(a,y,[.0004,.0035,.006,.007,.008,.008][j]),j?1:.9]},j=>j?deep:mix3(deep,skin,.45),true,false,(j,i)=>[i*.13,j*.05]);
+ const lock=(pts,w,t,thick=.005,seg=5)=>strand(c,pts.map(([a,y,o])=>vec(...g.at(a,y,o))),w,thick,shade(base,t),seg,null,q=>(.7+.42*sin(PI*min(1,q*1.3+.08)))*(1-.94*ramp(.42,1,q))),tint=()=>.84+.32*rnd();
+ // Everything at the back drifts a little towards the middle, as if combed with the hand.
+ const back=(n,from,y0,len,offs,w,thick,seg,t)=>{for(let i=0;i<n;i++){const a=mix(from,tau-from,(i+.5+.35*(rnd()-.5))/n),k=a>PI?a-tau:a,far=(PI-abs(k)),e=len*(.82+.36*rnd()),d=.1*(rnd()-.5)+.12*Math.sign(k)*min(1,far),y=y0+.006*(rnd()-.5);
+  lock([[k,y,offs[0]],[k+d*.25,y-e*.3,offs[1]],[k+d*.6,y-e*.66,offs[2]],[k+d*1.05,y-e,offs[3]+.004*(rnd()-.3)]],w*(.85+.3*rnd()),tint()*t,thick,seg)}};
+ back(19,1.92,1.662,.052,[.003,.008,.0085,.0035],.0102,.004,4,.8);
+ back(18,1.72,1.702,.068,[.006,.0155,.0165,.0095],.0128,.0052,5,.9);
+ back(17,1.6,1.748,.088,[.008,.0235,.0245,.0165],.0152,.006,6,1.04);
+ for(const s of [-1,1]){
+  // Hair before the ear, then swept back over its upper edge.
+  for(let i=0;i<4;i++){const a=1.2+.055*i;lock([[s*a,1.705,.003],[s*(a+.01),1.685,.005],[s*(a-.01),1.662-.005*rnd()+.004*i,.002]],.0062,tint()*.86,.0028,3)}
+  for(let i=0;i<8;i++){const a=.86+i*.095,l=.05+.02*rnd()+.003*i,d=.16+.1*rnd();lock([[s*a,1.75,.01],[s*(a+d*.3),1.75-l*.42,.021+.001*i],[s*(a+d*.75),1.75-l*.8,.0195],[s*(a+d*1.1),1.75-l*1.12,.0135+.007*rnd()]],.0108+.002*rnd(),tint()*(.95+.02*i),.005,5)}
+  // Loose ones that never lie down.
+  lock([[s*1.02,1.738,.014],[s*1.06,1.705,.021],[s*1.0,1.678,.021],[s*1.1,1.652,.027]],.0046,tint(),.0026,5);
+ }
+ for(let i=0;i<5;i++){const a=PI+(i-2)*.5+.2*(rnd()-.5),d=.3*(rnd()-.5);lock([[a,1.7,.018],[a+d*.3,1.664,.0215],[a+d,1.634,.0195],[a+d*1.7,1.606-.01*rnd(),.028]],.0052,tint(),.003,5)}
+ // The fringe falls across the brow in one sweep, a few strands go their own way.
+ for(const [a,l,d,w] of [[-.88,.03,.1,.0095],[-.74,.036,.15,.0105],[-.6,.032,.19,.0095],[-.46,.04,.2,.0105],[-.32,.032,.21,.0095],[-.18,.039,.2,.01],[-.06,.031,.17,.009],[.05,.05,.07,.0072],[.17,.034,-.06,.0098],[.3,.041,.13,.0102],[.44,.034,.15,.0098],[.58,.04,.14,.0102],[.72,.034,.1,.0095],[.84,.04,.04,.009]])
+  lock([[a-.1,1.754,.011],[a-.03,1.734,.0215],[a+d*.55,1.734-l*.62,.0175],[a+d,1.734-l*1.05,.0075]],w,tint()*1.05,.0046,5);
+ for(const [a,l,d] of [[-.5,.05,.33],[.28,.054,-.2],[.66,.05,.24]])lock([[a-.05,1.748,.016],[a+.02,1.728,.026],[a+d*.6,1.728-l*.6,.0225],[a+d,1.728-l,.0135]],.0034,tint()*1.15,.0022,5);
 }
 
 // ---- What he carries -------------------------------------------------------
